@@ -6,7 +6,7 @@ namespace MatchRunEngine
 {
     public class DataClasses
     {
-        public enum DataSource_EnumValues { candidate, donor };
+        public enum DataSource_EnumValues {candidate, donor};
         public abstract class Field
         {
             public string FieldName;
@@ -19,7 +19,7 @@ namespace MatchRunEngine
                                 ,string source)
             {
                 this.FieldName = name;
-                this.DataSource = (string)Enum.Parse(typeof(DataSource_EnumValues), source);
+                this.DataSource = Enum.Parse(typeof(DataSource_EnumValues), source).ToString();
             }
         }
         
@@ -32,7 +32,7 @@ namespace MatchRunEngine
                                     ,string[] level)
             {
                 this.FieldName = name;
-                this.DataSource = (string)Enum.Parse(typeof(DataSource_EnumValues), source);
+                this.DataSource = Enum.Parse(typeof(DataSource_EnumValues), source).ToString();
                 levels.AddRange(level);
             }
         }
