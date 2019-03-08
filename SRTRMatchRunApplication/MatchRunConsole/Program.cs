@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using MatchRunEngine;
 
 namespace MatchRunConsole
 {
@@ -15,7 +17,7 @@ namespace MatchRunConsole
                 //Environment.Exit(0);
             }
             // call policy reader function
-            ReadPolicyFile(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\policy_file.txt");
+            ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt");
             //ReadPolicyFile(args[0]);
         }
 
@@ -35,10 +37,18 @@ namespace MatchRunConsole
             bool inrule = false;
             bool infilter = false;
             bool intierlist = false;
-            // PolicyObject MainPolicy = new PolicyObject.Create();
-            // RuleObject Rule = null;
-            // TierObject TierList = null;
-            // FilterObject Filter = null;
+            // Policy variables
+            PolicyClass MainPolicy = null;
+            string MainPolicyName = null;
+            List<RuleClass> MainPolicyRules = new List<RuleClass>();
+            // Rule variables
+            RuleClass Rule = null;
+            string rulename = null;
+            string donorfilter = null;
+            // Tier variables
+            TierClass Tier = null;
+            List<TierClass> TierList = new List<TierClass>();
+
             try
             {
                 while ((line = sr.ReadLine()) != null)
@@ -51,6 +61,7 @@ namespace MatchRunConsole
                     else if (line == "</POLICY>")
                     {
                         inpolicy = false;
+                        MainPolicy = new PolicyClass(MainPolicyName, MainPolicyRules);
                         continue;
                     }
                     else if (inpolicy)
@@ -58,61 +69,66 @@ namespace MatchRunConsole
                         if (line == "<RULE>")
                         {
                             inrule = true;
-                            //Rule = new RuleObject.Create();
                             continue;
                         }
                         else if (line == "</RULE>")
                         {
                             inrule = false;
-                            // MainPolicy.AddRule(Rule);
+                            Rule = new RuleClass(rulename, donorfilter, TierList);
+                            MainPolicyRules.Add(Rule);
                             continue;
                         }
                         else if (line == "<FILTER>")
                         {
                             infilter = true;
-                            // Filter = new FilterObject.Create();
                             continue;
                         }
                         else if (line == "</FILTER>")
                         {
                             infilter = false;
-                            // Rule.AddFilter(Filter);
                             continue;
                         }
                         else if (line == "<TIERLIST>")
                         {
                             intierlist = true;
-                            // TierList = new TierObject.Create();
+                            TierList.Clear();
                             continue;
                         }
                         else if (line == "</TIERLIST>")
                         {
                             intierlist = false;
-                            // Rule.AddTier(TierList);
                             continue;
                         }
                         // if in policy but not any other tags, the next line is the policy name
                         else if ((inrule == false) && (infilter == false) && (intierlist == false))
                         {
-                            // MainPolicy.name = line;
+                            MainPolicyName = line;
                             continue;
                         }
                         // if in policy and rule but not others, it is a rule name
                         else if ((inrule == true) && (infilter == false) && (intierlist == false))
                         {
-                            // Rule.name = line; or create object here with name
+                            rulename = line;
                             continue;
                         }
                         // this line is the filter value
                         else if ((inrule == true) && (infilter == true) && (intierlist == false))
                         {
-                            // Filter.Add(line);
+                            donorfilter = line;
                             continue;
                         }
                         // this line is a tier string (filter and sort)
                         else if ((inrule == true) && (infilter == false) && (intierlist == true))
                         {
-                            // TierList.Add(line);
+                            string[] fulltierline = line.Split(":");
+                            string filter = fulltierline[0];
+                            string[] tierfields = fulltierline[1].Split(",");
+                            List<FieldClasses.Field> Fields = new List<FieldClasses.Field>();
+                            foreach (string field in tierfields)
+                            {
+                                Fields.Add(new FieldClasses.NumericField(field, "candidate"));
+                            }
+                            TierList.Add(new TierClass(filter, Fields));
                             continue;
                         }
                     }
