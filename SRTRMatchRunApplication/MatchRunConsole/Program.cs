@@ -42,11 +42,9 @@ namespace MatchRunConsole
             string MainPolicyName = null;
             List<RuleClass> MainPolicyRules = new List<RuleClass>();
             // Rule variables
-            RuleClass Rule = null;
             string rulename = null;
             string donorfilter = null;
             // Tier variables
-            TierClass Tier = null;
             List<TierClass> TierList = new List<TierClass>();
 
             try
@@ -74,8 +72,7 @@ namespace MatchRunConsole
                         else if (line == "</RULE>")
                         {
                             inrule = false;
-                            Rule = new RuleClass(rulename, donorfilter, TierList);
-                            MainPolicyRules.Add(Rule);
+                            MainPolicyRules.Add(new RuleClass(rulename, donorfilter, TierList));
                             continue;
                         }
                         else if (line == "<FILTER>")
