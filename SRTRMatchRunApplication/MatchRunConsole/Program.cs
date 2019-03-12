@@ -1,13 +1,16 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using MatchRunEngine;
 
 namespace MatchRunConsole
 {
-    class Program
+    public class Program
     {
         static void Main(string[] args)
+        {
+            // verifies the args and reads the files
+            ParseArguments(args);
+        }
+
+        public static void ParseArguments (string[] args)
         {
             // check for the correct number of arguments
             if (args.Length != 5)
@@ -17,125 +20,8 @@ namespace MatchRunConsole
                 //Environment.Exit(0);
             }
             // call policy reader function
-            ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt");
-            //ReadPolicyFile(args[0]);
-        }
-
-        // read the policy file from the passed in path to a text file
-        private static void ReadPolicyFile(string policy_path)
-        {
-            // check that the file exists
-            if (!File.Exists(policy_path))
-            {
-                Console.WriteLine("Error reading in policy file: file not found");
-                Environment.Exit(0);
-            }
-
-            StreamReader sr = new StreamReader(policy_path);
-            string line;
-            bool inpolicy = false;
-            bool inrule = false;
-            bool infilter = false;
-            bool intierlist = false;
-            // Policy variables
-            PolicyClass MainPolicy = null;
-            string MainPolicyName = null;
-            List<RuleClass> MainPolicyRules = new List<RuleClass>();
-            // Rule variables
-            string rulename = null;
-            string donorfilter = null;
-            // Tier variables
-            List<TierClass> TierList = new List<TierClass>();
-
-            try
-            {
-                while ((line = sr.ReadLine()) != null)
-                {
-                    if (line == "<POLICY>")
-                    {
-                        inpolicy = true;
-                        continue;
-                    }
-                    else if (line == "</POLICY>")
-                    {
-                        inpolicy = false;
-                        MainPolicy = new PolicyClass(MainPolicyName, MainPolicyRules);
-                        continue;
-                    }
-                    else if (inpolicy)
-                    {
-                        if (line == "<RULE>")
-                        {
-                            inrule = true;
-                            continue;
-                        }
-                        else if (line == "</RULE>")
-                        {
-                            inrule = false;
-                            MainPolicyRules.Add(new RuleClass(rulename, donorfilter, TierList));
-                            continue;
-                        }
-                        else if (line == "<FILTER>")
-                        {
-                            infilter = true;
-                            continue;
-                        }
-                        else if (line == "</FILTER>")
-                        {
-                            infilter = false;
-                            continue;
-                        }
-                        else if (line == "<TIERLIST>")
-                        {
-                            intierlist = true;
-                            TierList.Clear();
-                            continue;
-                        }
-                        else if (line == "</TIERLIST>")
-                        {
-                            intierlist = false;
-                            continue;
-                        }
-                        // if in policy but not any other tags, the next line is the policy name
-                        else if ((inrule == false) && (infilter == false) && (intierlist == false))
-                        {
-                            MainPolicyName = line;
-                            continue;
-                        }
-                        // if in policy and rule but not others, it is a rule name
-                        else if ((inrule == true) && (infilter == false) && (intierlist == false))
-                        {
-                            rulename = line;
-                            continue;
-                        }
-                        // this line is the filter value
-                        else if ((inrule == true) && (infilter == true) && (intierlist == false))
-                        {
-                            donorfilter = line;
-                            continue;
-                        }
-                        // this line is a tier string (filter and sort)
-                        else if ((inrule == true) && (infilter == false) && (intierlist == true))
-                        {
-                            string[] fulltierline = line.Split(":");
-                            string filter = fulltierline[0];
-                            string[] tierfields = fulltierline[1].Split(",");
-                            List<FieldClasses.Field> Fields = new List<FieldClasses.Field>();
-                            foreach (string field in tierfields)
-                            {
-                                Fields.Add(new FieldClasses.NumericField(field, "candidate"));
-                            }
-                            TierList.Add(new TierClass(filter, Fields));
-                            continue;
-                        }
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("Error parsing the policy file " + e.ToString());
-                Environment.Exit(0);
-            }
+            FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt");
+            //FileReader.ReadPolicyFile(args[0]);
         }
     }
 }
