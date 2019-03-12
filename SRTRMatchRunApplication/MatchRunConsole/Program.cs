@@ -131,9 +131,9 @@ namespace MatchRunConsole
                     }
                 }
             }
-            catch
+            catch (Exception e)
             {
-                Console.WriteLine("Error parsing the policy file");
+                Console.WriteLine("Error parsing the policy file " + e.ToString());
                 Environment.Exit(0);
             }
         }
