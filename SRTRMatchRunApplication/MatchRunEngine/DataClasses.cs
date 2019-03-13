@@ -15,12 +15,16 @@ namespace MatchRunEngine
 
         public class NumericField : Field
         {
-            public NumericField(string name
-                                ,string source)
+            public NumericField(string name=null
+                                ,string source=null)
             {
                 this.FieldName = name;
                 this.DataSource = Enum.Parse(typeof(DataSource_EnumValues), source).ToString();
             }
+
+            // required for yaml deserializer
+            public NumericField() { }
+
         }
         
         public class CategoricalField : Field

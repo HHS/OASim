@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.IO;
 using MatchRunEngine;
+using YamlDotNet.Serialization;
+using YamlDotNet.Serialization.NamingConventions;
 
 namespace MatchRunConsole
 {
@@ -16,11 +18,18 @@ namespace MatchRunConsole
                 Console.WriteLine("Format: program.exe policy_file candidate_file donor_file output_path");
                 //Environment.Exit(0);
             }
+
             // call policy reader function
-            ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt");
+            //ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt");
             //ReadPolicyFile(args[0]);
+
+            var input = new StreamReader("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
+            var deserializer = new Deserializer();
+            var Policy = deserializer.Deserialize<PolicyClass>(input);
+
         }
 
+        /*
         // read the policy file from the passed in path to a text file
         private static void ReadPolicyFile(string policy_path)
         {
@@ -136,6 +145,6 @@ namespace MatchRunConsole
                 Console.WriteLine("Error parsing the policy file");
                 Environment.Exit(0);
             }
-        }
+        }*/
     }
 }
