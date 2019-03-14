@@ -27,15 +27,11 @@ namespace MatchRunConsole
             }
 
             // call policy reader function
-            //ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt");
-            //ReadPolicyFile(args[0]);
-
+           
             var input = new StreamReader("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
             var deserializer = new Deserializer();
             var Policy = deserializer.Deserialize<PolicyClass>(input);
-
-        }
-
+            
             //FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt");
             //FileReader.ReadPolicyFile(args[0]);
         }
