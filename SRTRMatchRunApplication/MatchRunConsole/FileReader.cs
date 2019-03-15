@@ -122,6 +122,7 @@ namespace MatchRunConsole
                             string[] fulltierline = line.Split(":");
                             string filter = fulltierline[0];
                             string[] tierfields = fulltierline[1].Split(",");
+                            // get rid of extra spaces (necessary for the unit test YmlVsTxtPolicyObjectComparisonTest)
                             for (int index = 0; index < tierfields.Length; index++)
                             {
                                 tierfields[index] = tierfields[index].Trim();
