@@ -15,6 +15,8 @@ namespace MatchRunEngine
             Name = policyname;
             RuleList.AddRange(rules);
         }
+
+        public PolicyClass() { }
     }
 
     public class RuleClass
@@ -24,26 +26,30 @@ namespace MatchRunEngine
         public List<TierClass> TierList = new List<TierClass>();
 
         public RuleClass(string rulename
-                         ,string filter
-                         ,List<TierClass> tiers)
+                         , string filter
+                         , List<TierClass> tiers)
         {
             Name = rulename;
             DonorFilter = filter;
             TierList.AddRange(tiers);
         }
+
+        public RuleClass() { }
     }
 
     public class TierClass
     {
         public string CandidateFilter { get; set; }
-        public List<FieldClasses.Field> SortFields = new List<FieldClasses.Field>();
+        public List<FieldClasses.NumericField> SortFields = new List<FieldClasses.NumericField>();
 
         public TierClass(string filter
-                         , List<FieldClasses.Field> fields)
+                         , List<FieldClasses.NumericField> fields)
         {
             CandidateFilter = filter;
             SortFields.AddRange(fields);
         }
+
+        public TierClass() { }
     }
 
 

@@ -10,17 +10,22 @@ namespace MatchRunEngine
         public abstract class Field
         {
             public string FieldName;
-            public string DataSource; 
+            private string dataSource = "candidate"; 
+            public string DataSource { get => dataSource; set => dataSource = value; }
         }
 
         public class NumericField : Field
         {
-            public NumericField(string name
-                                ,string source)
+            public NumericField(string name=null
+                                ,string source=null)
             {
                 this.FieldName = name;
                 this.DataSource = Enum.Parse(typeof(DataSource_EnumValues), source).ToString();
             }
+
+            // required for yaml deserializer
+            public NumericField() { }
+
         }
         
         public class CategoricalField : Field

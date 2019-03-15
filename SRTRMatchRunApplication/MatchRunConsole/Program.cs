@@ -1,4 +1,9 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using MatchRunEngine;
+using YamlDotNet.Serialization;
+using YamlDotNet.Serialization.NamingConventions;
 
 namespace MatchRunConsole
 {
@@ -17,11 +22,24 @@ namespace MatchRunConsole
             {
                 Console.WriteLine("Invalid number of arguments");
                 Console.WriteLine("Format: program.exe policy_file candidate_file donor_file output_path");
+                //FIXME once setting debug CLI arguments is working:
                 //Environment.Exit(0);
             }
+
+            PolicyClass Policy = null;
+
             // call policy reader function
-            FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt");
-            //FileReader.ReadPolicyFile(args[0]);
+            // FIXME once arguments are working (get rid of the true)
+            if (Path.GetExtension(args[0]) == ".yml" || true)
+            {
+                Policy = FileReader.ReadYamlFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
+                //FileReader.ReadYamlFile(args[0]);
+            }
+            else
+            {
+                Policy = FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt");
+                //FileReader.ReadPolicyFile(args[0]);
+            }
         }
     }
 }
