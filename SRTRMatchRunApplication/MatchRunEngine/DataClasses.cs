@@ -16,11 +16,11 @@ namespace MatchRunEngine
 
         public class NumericField : Field
         {
-            public NumericField(string name=null
-                                ,string source=null)
+            public NumericField(string name
+                                ,DataSource_EnumValues source)
             {
                 this.FieldName = name;
-                this.DataSource = Enum.Parse(typeof(DataSource_EnumValues), source).ToString();
+                this.DataSource = source.ToString();
             }
 
             // required for yaml deserializer
@@ -33,11 +33,11 @@ namespace MatchRunEngine
             List<string> levels = new List<string>();
             //public List<string> levels;
             public CategoricalField(string name
-                                    ,string source
+                                    ,DataSource_EnumValues source
                                     ,string[] level)
             {
                 this.FieldName = name;
-                this.DataSource = Enum.Parse(typeof(DataSource_EnumValues), source).ToString();
+                this.DataSource = source.ToString();
                 levels.AddRange(level);
             }
         }

@@ -49,6 +49,8 @@ namespace MatchRunTests
             string SortNumber1 = "numeric_field_2";
             string SortNumber2 = "numeric_field_3";
 
+            FieldClasses.DataSource_EnumValues Source = FieldClasses.DataSource_EnumValues.candidate;
+
             ManualPolicy = new PolicyClass(PolicyName,PolicyRules);
 
             ManualPolicy.RuleList.Add(new RuleClass(RuleName1, DonorFilter1, TierList));
@@ -62,17 +64,17 @@ namespace MatchRunTests
             ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter22, Fields));
             ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter23, Fields));
 
-            ManualPolicy.RuleList[0].TierList[0].SortFields.Add(new FieldClasses.NumericField(SortNumber1, "candidate"));
-            ManualPolicy.RuleList[0].TierList[0].SortFields.Add(new FieldClasses.NumericField(SortNumber2, "candidate"));
-            ManualPolicy.RuleList[0].TierList[1].SortFields.Add(new FieldClasses.NumericField(SortNumber1, "candidate"));
-            ManualPolicy.RuleList[0].TierList[1].SortFields.Add(new FieldClasses.NumericField(SortNumber2, "candidate"));
-            ManualPolicy.RuleList[0].TierList[2].SortFields.Add(new FieldClasses.NumericField(SortNumber2, "candidate"));
+            ManualPolicy.RuleList[0].TierList[0].SortFields.Add(new FieldClasses.NumericField(SortNumber1, Source));
+            ManualPolicy.RuleList[0].TierList[0].SortFields.Add(new FieldClasses.NumericField(SortNumber2, Source));
+            ManualPolicy.RuleList[0].TierList[1].SortFields.Add(new FieldClasses.NumericField(SortNumber1, Source));
+            ManualPolicy.RuleList[0].TierList[1].SortFields.Add(new FieldClasses.NumericField(SortNumber2, Source));
+            ManualPolicy.RuleList[0].TierList[2].SortFields.Add(new FieldClasses.NumericField(SortNumber2, Source));
 
-            ManualPolicy.RuleList[1].TierList[0].SortFields.Add(new FieldClasses.NumericField(SortNumber1, "candidate"));
-            ManualPolicy.RuleList[1].TierList[0].SortFields.Add(new FieldClasses.NumericField(SortNumber2, "candidate"));
-            ManualPolicy.RuleList[1].TierList[1].SortFields.Add(new FieldClasses.NumericField(SortNumber1, "candidate"));
-            ManualPolicy.RuleList[1].TierList[1].SortFields.Add(new FieldClasses.NumericField(SortNumber2, "candidate"));
-            ManualPolicy.RuleList[1].TierList[2].SortFields.Add(new FieldClasses.NumericField(SortNumber2, "candidate"));
+            ManualPolicy.RuleList[1].TierList[0].SortFields.Add(new FieldClasses.NumericField(SortNumber1, Source));
+            ManualPolicy.RuleList[1].TierList[0].SortFields.Add(new FieldClasses.NumericField(SortNumber2, Source));
+            ManualPolicy.RuleList[1].TierList[1].SortFields.Add(new FieldClasses.NumericField(SortNumber1, Source));
+            ManualPolicy.RuleList[1].TierList[1].SortFields.Add(new FieldClasses.NumericField(SortNumber2, Source));
+            ManualPolicy.RuleList[1].TierList[2].SortFields.Add(new FieldClasses.NumericField(SortNumber2, Source));
 
             PolicyClass DeserializedPolicy = FileReader.ReadYamlFile(FilePath);
 

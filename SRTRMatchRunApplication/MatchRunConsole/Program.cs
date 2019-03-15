@@ -30,7 +30,8 @@ namespace MatchRunConsole
 
             // call policy reader function
             // FIXME once arguments are working (get rid of the true)
-            if (Path.GetExtension(args[0]) == ".yml" || true)
+            // if (Path.GetExtension(args[0]) == ".yml")
+            if (true)
             {
                 Policy = FileReader.ReadYamlFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
                 //FileReader.ReadYamlFile(args[0]);
