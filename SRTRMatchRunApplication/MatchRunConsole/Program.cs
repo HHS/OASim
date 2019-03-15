@@ -25,17 +25,8 @@ namespace MatchRunConsole
                 Environment.Exit(0);
             }
 
-            PolicyClass Policy;
-
             // call policy reader function
-            if (Path.GetExtension(args[0]) == ".yml")
-            {
-                Policy = FileReader.ReadYamlFile(args[0]);
-            }
-            else
-            {
-                Policy = FileReader.ReadPolicyFile(args[0]);
-            }
+            PolicyClass Policy = FileReader.ReadPolicyFile(args[0]);
         }
     }
 }
