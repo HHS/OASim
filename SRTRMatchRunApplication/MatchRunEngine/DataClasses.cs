@@ -10,7 +10,8 @@ namespace MatchRunEngine
         public abstract class Field
         {
             public string FieldName;
-            public string DataSource; 
+            private string dataSource = "candidate"; 
+            public string DataSource { get => dataSource; set => dataSource = value; }
         }
 
         public class NumericField : Field

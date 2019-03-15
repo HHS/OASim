@@ -2,13 +2,29 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using YamlDotNet.Serialization;
 
 namespace MatchRunConsole
 {
-    class FileReader
+    public class FileReader
     {
+        /// <summary>
+        /// Reads in the policy file, in .yml format, 
+        /// and creates a PolicyClass object directly
+        /// from the file using YamlDotNet's Deserializer
+        /// </summary>
+        /// <param name="policy_path"></param>
+        /// <returns> Returns PolicyClass object </returns>
+        public static PolicyClass ReadYamlFile(string policy_path)
+        {
+            var input = new StreamReader(policy_path);
+            var deserializer = new Deserializer();
+            var Policy = deserializer.Deserialize<PolicyClass>(input);
+            return Policy;
+        }
+
         // read the policy file from the passed in path to a text file
-        public static void ReadPolicyFile(string policy_path)
+        public static PolicyClass ReadPolicyFile(string policy_path)
         {
             // check that the file exists
             if (!File.Exists(policy_path))
@@ -106,7 +122,11 @@ namespace MatchRunConsole
                             string[] fulltierline = line.Split(":");
                             string filter = fulltierline[0];
                             string[] tierfields = fulltierline[1].Split(",");
-                            List<FieldClasses.Field> Fields = new List<FieldClasses.Field>();
+                            for (int index = 0; index < tierfields.Length; index++)
+                            {
+                                tierfields[index] = tierfields[index].Trim();
+                            }
+                            List<FieldClasses.NumericField> Fields = new List<FieldClasses.NumericField>();
                             foreach (string field in tierfields)
                             {
                                 Fields.Add(new FieldClasses.NumericField(field, "candidate"));
@@ -122,6 +142,7 @@ namespace MatchRunConsole
                 Console.WriteLine("Error parsing the policy file " + e.ToString());
                 Environment.Exit(0);
             }
+            return MainPolicy;
         }
     }
 }
