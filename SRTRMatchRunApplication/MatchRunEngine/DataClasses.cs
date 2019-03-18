@@ -6,7 +6,14 @@ namespace MatchRunEngine
 {
     public class FieldClasses
     {
+        /// <value>Property <c>DataSource_EnumValues</c> lists the available sources of input data</value>
         public enum DataSource_EnumValues {candidate, donor};
+
+        /// <summary>
+        /// Abstract <c>Field</c> class; all field classes are derived from here. All "data" will be described and stored in these derived classes. 
+        /// </summary>
+        /// <value>Property <c>FieldName</c> is the field (column) name.</value>
+        /// <value>Property <c>DataSource</c> is the source data table, one of: candidate or donor.</value>
         public abstract class Field
         {
             public string FieldName;
@@ -14,6 +21,11 @@ namespace MatchRunEngine
             public string DataSource { get => dataSource; set => dataSource = value; }
         }
 
+        /// <summary>
+        /// Describes numeric columns
+        /// </summary>
+        /// <value>Property <c>FieldName</c> is the field (column) name.</value>
+        /// <value>Property <c>DataSource</c> is the source data table, one of: candidate or donor.</value>
         public class NumericField : Field
         {
             public NumericField(string name
@@ -27,7 +39,13 @@ namespace MatchRunEngine
             public NumericField() { }
 
         }
-        
+
+        /// <summary>
+        /// Describes categorical (factor) columns
+        /// </summary>
+        /// <value>Property <c>FieldName</c> is the field (column) name.</value>
+        /// <value>Property <c>DataSource</c> is the source data table, one of: candidate or donor.</value>
+        /// <value>Property <c>levels</c> are all of the levels (defined in the policy <see cref="PolicyClass"/>) for the given <c>DataSource</c> and <c>FieldName</c>.</value>
         public class CategoricalField : Field
         {
             List<string> levels = new List<string>();
@@ -43,8 +61,17 @@ namespace MatchRunEngine
         }
     }
 
+
     public class DataClasses
     {
+
+        /// <summary>
+        /// Stores all data from a single donor required by the policy, <see cref="PolicyClass"/>
+        /// </summary>
+        /// <value>Property <c>id</c> is the donor id.</value>
+        /// <value>Property <c>organType</c> is the organ type being allocated.</value>
+        /// <value>Property <c>NumericValues</c> holds all donor numeric fields <see cref="FieldClasses.NumericField"/>, and the value(s) associated with this given donor.</value>
+        /// <value>Property <c>CategoricalValues</c> holds all donor categorical values <see cref="FieldClasses.CategoricalField"/>, and the value(s) associated with this given donor.</value>
         public class DonorClass
         {
             public string id { get; set; }
@@ -65,6 +92,13 @@ namespace MatchRunEngine
           
         }
 
+        /// <summary>
+        /// Stores all data from a single candidate required by the policy, <see cref="PolicyClass"/>
+        /// </summary>
+        /// <value>Property <c>id</c> is the candidate id.</value>
+        /// <value>Property <c>organsNeeded</c> are the organ(s) needed by the candidate.</value>
+        /// <value>Property <c>NumericValues</c> holds all candidate numeric values <see cref="FieldClasses.NumericField"/>, and the value(s) associated with this given candidate.</value>
+        /// <value>Property <c>CategoricalValues</c> holds all candidate categorical values <see cref="FieldClasses.CategoricalField"/>, and the value(s) associated with this given candidate.</value>
         public class CandidateClass
         {
             public string id { get; set; }
