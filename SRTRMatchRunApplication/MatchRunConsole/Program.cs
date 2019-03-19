@@ -41,6 +41,8 @@ namespace MatchRunConsole
                 Policy = FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt");
                 //FileReader.ReadPolicyFile(args[0]);
             }
+
+            List<FieldClasses.Field> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
         }
     }
 }
