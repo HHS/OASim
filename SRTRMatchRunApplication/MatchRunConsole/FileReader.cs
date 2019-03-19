@@ -119,6 +119,7 @@ namespace MatchRunConsole
                         // this line is a tier string (filter and sort)
                         else if ((inrule == true) && (infilter == false) && (intierlist == true))
                         {
+                            FieldClasses.DataSource_EnumValues Source = FieldClasses.DataSource_EnumValues.candidate;
                             string[] fulltierline = line.Split(":");
                             string filter = fulltierline[0];
                             string[] tierfields = fulltierline[1].Split(",");
@@ -130,7 +131,7 @@ namespace MatchRunConsole
                             List<FieldClasses.NumericField> Fields = new List<FieldClasses.NumericField>();
                             foreach (string field in tierfields)
                             {
-                                Fields.Add(new FieldClasses.NumericField(field, "candidate"));
+                                Fields.Add(new FieldClasses.NumericField(field, Source));
                             }
                             TierList.Add(new TierClass(filter, Fields));
                             continue;
