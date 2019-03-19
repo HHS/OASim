@@ -23,6 +23,34 @@ namespace MatchRunEngine
         }
 
         public PolicyClass() { }
+
+
+        /// <summary>
+        /// Returns the list of required fields and levels given a policy object
+        /// </summary>
+        public static List<FieldClasses.Field> GetRequiredFields(PolicyClass Policy)
+        {
+            List<FieldClasses.Field> requiredfields = new List<FieldClasses.Field>();
+            foreach (var Rule in Policy.RuleList)
+            {
+                //FIXME when we have expression parsing:
+                // parse the Rule.DonorFilter fields and levels (?)
+                foreach (var Tier in Rule.TierList)
+                {
+                    //FIXME when we have expression parsing:
+                    // parse the Tier.CandidateFilter fields and levels
+                    foreach (var Sort in Tier.SortFields)
+                    {
+                        if (!requiredfields.Exists(x => (x.FieldName.Equals(Sort.FieldName))
+                                                   && (x.DataSource.Equals(Sort.DataSource))))
+                        {
+                            requiredfields.Add(Sort);
+                        }
+                    }
+                }
+            }
+            return requiredfields;
+        }
     }
 
     /// <summary>
