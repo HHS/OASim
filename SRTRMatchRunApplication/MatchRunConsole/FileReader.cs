@@ -24,7 +24,7 @@ namespace MatchRunConsole
         }
 
         // read the policy file from the passed in path to a text file
-        public static PolicyClass ReadPolicyFile(string policy_path)
+        public static PolicyClass ReadTagsFile(string policy_path)
         {
             // check that the file exists
             if (!File.Exists(policy_path))
@@ -144,6 +144,28 @@ namespace MatchRunConsole
                 Environment.Exit(0);
             }
             return MainPolicy;
+        }
+
+        /// <summary>
+        /// Creates a PolicyClass object from a file. Parsing of the policy
+        /// file is handled by the appropriate parsing function based on
+        /// the file extension.
+        /// </summary>
+        /// <param name="policy_path"> Path to a policy file in yaml or tags format </param>
+        /// <returns> Returns PolicyClass object </returns>
+        public static PolicyClass ReadPolicyFile(string policy_path)
+        {
+            PolicyClass Policy;
+            if (Path.GetExtension(policy_path) == ".yml")
+            {
+                Policy = ReadYamlFile(policy_path);
+            }
+            else
+            {
+                Policy = ReadTagsFile(policy_path);
+            }
+
+            return Policy;
         }
     }
 }
