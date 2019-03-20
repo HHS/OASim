@@ -144,7 +144,79 @@ namespace MatchRunConsole
                 Console.WriteLine("Error parsing the policy file " + e.ToString());
                 Environment.Exit(0);
             }
+            sr.Close();
             return MainPolicy;
+        }
+
+        /// <summary>
+        /// Checks that the given candidate and donor files have all the required fields,
+        /// and returns a list of missing fields if there are any
+        /// </summary>
+        /// <param name="policy_path"></param>
+        /// <returns> Returns PolicyClass object </returns>
+        public static bool ValidateHeaders(string candidate_path, string donor_path, List<FieldClasses.Field> requiredfieldslist, out List<(string, string)> missingfields)
+        {
+            List<(string, string)> cand_miss_list = ReturnMissingFields(candidate_path, 
+                                                                        requiredfieldslist.FindAll(x => x.FieldName == FieldClasses.DataSource_EnumValues.candidate.ToString()));
+
+            List<(string, string)> donor_miss_list = ReturnMissingFields(donor_path,
+                                                                        requiredfieldslist.FindAll(x => x.FieldName == FieldClasses.DataSource_EnumValues.donor.ToString()));
+            missingfields = new List<(string, string)>();
+            missingfields.AddRange(cand_miss_list);
+            missingfields.AddRange(donor_miss_list);
+            // there are missing fields
+            if (missingfields.Count > 0)
+            {
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Returns a tuple list of missing fields and their type given a file path and list of required fields to compare to
+        /// </summary>
+        private static List<(string, string)> ReturnMissingFields(string file_path, List<FieldClasses.Field> requiredfieldslist)
+        {
+            // get the headers from the given file
+            string[] headers = ReturnHeaders(file_path);
+            // compare headers to list of fields and return new list
+
+            return new List<(string, string)>();
+        }
+
+
+        /// <summary>
+        /// Returns a string[] of the headers (first non-comment line) from given file
+        /// </summary>
+        private static string[] ReturnHeaders(string file_path)
+        {
+            // check that the file exists
+            if (!File.Exists(file_path))
+            {
+                Console.WriteLine("Error reading in the file for header validation: file not found " + file_path);
+                Environment.Exit(0);
+            }
+
+            StreamReader sr = new StreamReader(file_path);
+            string line;
+            string[] headers = null;
+            try
+            {
+                // get first non-comment line in the file
+                while ((line = sr.ReadLine())[0] != '#')
+                {
+                    headers = line.Trim('"').Split(",");
+                    break;
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error parsing the file " + e.ToString());
+                Environment.Exit(0);
+            }
+            sr.Close();
+
+            return headers;
         }
     }
 }
