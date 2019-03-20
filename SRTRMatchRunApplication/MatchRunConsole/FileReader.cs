@@ -158,45 +158,32 @@ namespace MatchRunConsole
         public static bool ValidateHeaders(string candidate_path, string donor_path, List<FieldClasses.Field> requiredfieldslist, out List<(string, string)> missingfields)
         {
             missingfields = new List<(string, string)>();
-
-            List<string> cand_miss_list = ReturnMissingFields(candidate_path, 
-                                            requiredfieldslist.FindAll(x => x.DataSource == FieldClasses.DataSource_EnumValues.candidate.ToString()));
-
-            foreach (string field in cand_miss_list)
+            // get the list of required fields not present in candidate headers and add to missingfields list with candidate type
+            foreach (string field in requiredfieldslist.FindAll(x => x.DataSource == FieldClasses.DataSource_EnumValues.candidate.ToString())
+                                                        .Select(x => x.FieldName).ToList()
+                                                        .Except(ReturnHeaders(candidate_path)).ToList())
             {
                 missingfields.Add((field, FieldClasses.DataSource_EnumValues.candidate.ToString()));
             }
-
-            List<string> donor_miss_list = ReturnMissingFields(donor_path,
-                                            requiredfieldslist.FindAll(x => x.DataSource == FieldClasses.DataSource_EnumValues.donor.ToString()));
-
-            foreach (string field in donor_miss_list)
+            // get the list of required fields not present in donor headers and add to missingfields list with donor type
+            foreach (string field in requiredfieldslist.FindAll(x => x.DataSource == FieldClasses.DataSource_EnumValues.donor.ToString())
+                                                        .Select(x => x.FieldName).ToList()
+                                                        .Except(ReturnHeaders(donor_path)).ToList())
             {
                 missingfields.Add((field, FieldClasses.DataSource_EnumValues.donor.ToString()));
             }
+
             // if there is at least one missing field, return false
             if (missingfields.Count > 0)
             {
                 return false;
             }
+
             return true;
         }
 
         /// <summary>
-        /// Returns a tuple list of missing fields and their type given a file path and list of required fields to compare to
-        /// </summary>
-        private static List<string> ReturnMissingFields(string file_path, List<FieldClasses.Field> requiredfieldslist)
-        {
-            // get the headers from the given file
-            List<string> headers = ReturnHeaders(file_path);
-            // compare headers to list of fields and return new list
-            List<string> missingfields = (requiredfieldslist.Select(x => x.FieldName).ToList().Except(headers)).ToList();
-            // create the missing field list which contains source
-            return missingfields;
-        }
-
-        /// <summary>
-        /// Returns a string[] of the headers (first non-comment line) from given file
+        /// Returns a stringlist of the headers (first non-comment line) from given file
         /// </summary>
         private static List<string> ReturnHeaders(string file_path)
         {
