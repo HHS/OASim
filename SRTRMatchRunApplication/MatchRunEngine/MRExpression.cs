@@ -10,14 +10,14 @@ namespace MatchRunEngine
     /// and supplies a member function Calculate() to
     /// evaluate the expression
     /// </summary>
-    public abstract class MRExpression
+    public abstract class MRExpression<T>
     {
         public Expression ParserExpression { get; set; }
         public HashSet<string> FieldNameList { get; protected set; }
 
         protected abstract void FindLevels(LogicalExpression Expression);
 
-        public object Evaluate(DataClasses.DonorClass Donor
+        public T Evaluate<T>(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
                                , bool CheckForErrors = false)
         {
@@ -57,10 +57,27 @@ namespace MatchRunEngine
                     ParserExpression.Parameters[param] = Candidate.CategoricalValues[CandCatField];
                     continue;
                 }
-
             }
+            return (T)ParserExpression.Evaluate();
+        }
 
-            return ParserExpression.Evaluate();
+        protected void CheckForErrors(bool IsNumeric, string ExpressionString)
+        {
+            object result = Evaluate<object>(null, null, true);
+            if (IsNumeric)
+            {
+                if (!(result is int || result is double || result is decimal || result is float || result is long))
+                {
+                    throw new ArgumentException("Expected a numeric expression and didn't get it: " + ExpressionString);
+                }
+            }
+            else
+            {
+                if (!(result is bool))
+                {
+                    throw new ArgumentException("Expected a logical expression and didn't get it: " + ExpressionString);
+                }
+            }
         }
 
 
@@ -128,6 +145,8 @@ namespace MatchRunEngine
 
             FieldNameList = visitor.Parameters;
 
+            CheckForErrors(!IsBoolean, ExpressionString);
+
             if (IsBoolean)
             {
                 FindLevels(exp);
@@ -135,16 +154,13 @@ namespace MatchRunEngine
         }
     }
 
-    public class MRBooleanExpression : MRExpression
+    public class MRBooleanExpression : MRExpression<bool>
     {
         public Dictionary<string, string> CategoricalPairs { get; set; }
         public Dictionary<string, string> NumericPairs { get; set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
-            bool CheckForErrors = true;
-            object result = Evaluate(null, null, CheckForErrors);
-
             CategoricalPairs = new Dictionary<string, string>();
             NumericPairs = new Dictionary<string, string>();
             DeclareProperties(ExpressionString, true);
@@ -190,34 +206,30 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    if (LeftExp.GetType() == typeof(Identifier) && (RightExp.GetType() == typeof(Identifier) || RightExp.GetType() == typeof(ValueExpression)))
+                    bool IsNumericExpression = false;
+                    if (RightExp.GetType() != typeof(Identifier) && RightExp.GetType() != typeof(ValueExpression))
+                    {
+                        string right_operator = ((BinaryExpression)RightExp).Type.ToString();
+                        if (right_operator == "Plus" || right_operator == "Minus" || right_operator == "Times" || right_operator == "Div" || right_operator == "Modulo")
+                        {
+                            IsNumericExpression = true;
+                        }
+                    }
+                    if (LeftExp.GetType() == typeof(Identifier) && (RightExp.GetType() == typeof(Identifier) || RightExp.GetType() == typeof(ValueExpression) || IsNumericExpression))
                     {
                         bool IsNumeric = double.TryParse(RightExp.ToString(), out double n);
-                        if (IsNumeric)
+                        bool IsParameter = FieldNameList.Contains(RightExp.ToString().Trim('[',']'));
+                        if (IsNumeric || IsParameter || IsNumericExpression)
                         {
-                            NumericPairs.Add(LeftExp.ToString(), TypeOfOperator + RightExp.ToString());
+                            NumericPairs.Add(LeftExp.ToString().Trim('[',']'), TypeOfOperator + RightExp.ToString());
                             return;
                         }
                         else
                         {
-                            CategoricalPairs.Add(LeftExp.ToString(), RightExp.ToString());
+                            CategoricalPairs.Add(LeftExp.ToString().Trim('[',']'), RightExp.ToString());
                             return;
                         }
                     }
-                   /* else if (LeftExp.GetType() == typeof(ValueExpression) && (RightExp.GetType() == typeof(Identifier)))
-                    {
-                        bool IsNumeric = double.TryParse(LeftExp.ToString(), out double n);
-                        if (IsNumeric)
-                        {
-                            NumericPairs.Add(RightExp.ToString(), TypeOfOperator + LeftExp.ToString());
-                            return;
-                        }
-                        else
-                        {
-                            CategoricalPairs.Add(RightExp.ToString(), LeftExp.ToString());
-                            return;
-                        }
-                    }*/
                     else
                     {
                         throw new ArgumentException("Unexpected expression: " + Expression.ToString());
@@ -227,13 +239,10 @@ namespace MatchRunEngine
         }
     }
 
-    public class MRNumericExpression : MRExpression
+    public class MRNumericExpression : MRExpression<double>
     {
         public MRNumericExpression(string ExpressionString)
         {
-            bool CheckForErrors = true;
-            object result = Evaluate(null, null, CheckForErrors);
-
             DeclareProperties(ExpressionString);
         }
 
