@@ -9,7 +9,7 @@ namespace MatchRunEngine
         public enum DataSource_EnumValues {candidate, donor};
         public abstract class Field
         {
-            public string FieldName;
+            public MRNumericExpression FieldName;
             private string dataSource = "candidate"; 
             public string DataSource { get => dataSource; set => dataSource = value; }
         }
@@ -19,7 +19,7 @@ namespace MatchRunEngine
             public NumericField(string name
                                 ,DataSource_EnumValues source)
             {
-                this.FieldName = name;
+                this.FieldName = new MRNumericExpression(name);
                 this.DataSource = source.ToString();
             }
 
@@ -36,7 +36,7 @@ namespace MatchRunEngine
                                     ,DataSource_EnumValues source
                                     ,string[] level=null)
             {
-                this.FieldName = name;
+                this.FieldName = new MRNumericExpression(name);
                 this.DataSource = source.ToString();
                 levels.AddRange(level);
             }

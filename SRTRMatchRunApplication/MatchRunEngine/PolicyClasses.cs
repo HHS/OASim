@@ -34,7 +34,7 @@ namespace MatchRunEngine
     public class RuleClass
     {
         public string Name { get; set; }
-        public MRExpression DonorFilter { get; set; }
+        public MRBooleanExpression DonorFilter { get; set; }
         public List<TierClass> TierList { get; set; }
         
         public RuleClass(string rulename
@@ -42,7 +42,7 @@ namespace MatchRunEngine
                          , List<TierClass> tiers)
         {
             Name = rulename;
-            DonorFilter = new MRExpression(filter);
+            DonorFilter = new MRBooleanExpression(filter);
             TierList = new List<TierClass>();
             TierList.AddRange(tiers);
         }
@@ -57,13 +57,13 @@ namespace MatchRunEngine
     /// <value>Property <c>SortFields</c> is a <c>List<T></c> of type <c>FieldClasses.NumericField</c> (<see cref="FieldClasses.NumericField"/>), used to sort the selected candidates, in the order in which they appear in the list.</value>
     public class TierClass
     {
-        public MRExpression CandidateFilter { get; set; }
+        public MRBooleanExpression CandidateFilter { get; set; }
         public List<FieldClasses.NumericField> SortFields { get; set; }
 
         public TierClass(string filter
                          , List<FieldClasses.NumericField> fields)
         {
-            CandidateFilter = new MRExpression(filter);
+            CandidateFilter = new MRBooleanExpression(filter);
             SortFields = new List<FieldClasses.NumericField>();
             SortFields.AddRange(fields);
         }
