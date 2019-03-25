@@ -27,9 +27,9 @@ namespace MatchRunEngine
         /// <param name="CheckForErrors"></param>
         /// <returns> Returns a boolean when called by an MRBooleanExpression object 
         /// and returns a double when called by an MRNumericExpression object </returns>
-        public T Evaluate<T>(DataClasses.DonorClass Donor
-                               , DataClasses.CandidateClass Candidate
-                               , bool CheckForErrors = false)
+        public T Evaluate<T>(DataClasses.DonorClass Donor 
+                             , DataClasses.CandidateClass Candidate
+                             , bool CheckForErrors = false)
         {
             foreach (string param in FieldNameList)
             {
@@ -276,12 +276,17 @@ namespace MatchRunEngine
                     if (ToDictionary || RightExpIsNumeric) // if it's ready to go into the dictionary
                     {
                         // check if the right side is a number (as opposed to a level)
-                        bool IsNumeric = double.TryParse(RightExp.ToString(), out double n);
+                        if (double.TryParse(RightExp.ToString(), out double n))
+                        {
+                            RightExpIsNumeric = true;
+                        }
+                        //bool IsNumeric = double.TryParse(RightExp.ToString(), out double n);
+
                         // check if the right side is a field name
-                        bool IsParameter = FieldNameList.Contains(RightExp.ToString().Trim('[',']'));
+                        bool RightExpIsParameter = FieldNameList.Contains(RightExp.ToString().Trim('[',']'));
                         string LeftExpKey = LeftExp.ToString().Trim('[', ']');
 
-                        if (IsNumeric || IsParameter || RightExpIsNumeric) // this means it goes into the NumericPairs dictionary
+                        if (RightExpIsParameter || RightExpIsNumeric) // this means it goes into the NumericPairs dictionary
                         {
                             string[] Range = null;
                             // check if this field name already appeared in an earlier subexpression
