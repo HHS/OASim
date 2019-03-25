@@ -17,6 +17,16 @@ namespace MatchRunEngine
 
         protected abstract void FindLevels(LogicalExpression Expression);
 
+        /// <summary>
+        /// Evaluates a mathematical expression
+        /// and returns the result as a boolean or a double
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="Donor"></param>
+        /// <param name="Candidate"></param>
+        /// <param name="CheckForErrors"></param>
+        /// <returns> Returns a boolean when called by an MRBooleanExpression object 
+        /// and returns a double when called by an MRNumericExpression object </returns>
         public T Evaluate<T>(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
                                , bool CheckForErrors = false)
@@ -63,7 +73,13 @@ namespace MatchRunEngine
             return (T)ParserExpression.Evaluate();
         }
 
-        // check if the expression is boolean for MRBooleanExpression or numeric for MRNumericExpression
+        /// <summary>
+        /// Checks if the expression is of the expected form - a logical
+        /// expression for MRBooleanExpression or a numeric expression
+        /// for MRNumericExpression
+        /// </summary>
+        /// <param name="IsNumeric"></param>
+        /// <param name="ExpressionString"></param>
         protected void CheckForErrors(bool IsNumeric
                                       , string ExpressionString)
         {
@@ -86,6 +102,7 @@ namespace MatchRunEngine
 
 
         // class taken from https://stackoverflow.com/questions/23013542/get-the-parameters-in-an-expression-using-ncalc
+        // that allows the code to extract the undefined parameters from an NCalc expression
         protected class ParameterExtractionVisitor : LogicalExpressionVisitor
         {
             public HashSet<string> Parameters = new HashSet<string>();
@@ -135,26 +152,34 @@ namespace MatchRunEngine
             }
         }
 
-        // acts as the constructor for the two different MRExpression derived classes
+        /// <summary>
+        /// Acts as the constructor for the two different MRExpression derived classes
+        /// </summary>
+        /// <param name="ExpressionString"></param>
+        /// <param name="IsBoolean"></param>
         public void DeclareProperties(string ExpressionString
                                       , bool IsBoolean = false)
         {
             ParserExpression = new Expression(ExpressionString);
+            // check if it follows NCalc expression syntax
             if (ParserExpression.HasErrors())
             {
                 throw new ArgumentException("Invalid syntax in mathematical expression: " + ExpressionString);
             }
 
+            // find the undefined parameters in the NCalc expression
             LogicalExpression exp = Expression.Compile(ExpressionString, false);
             ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
             exp.Accept(visitor);
-
             FieldNameList = visitor.Parameters;
 
+            // make sure the expression is logical for MRBooleanExpression 
+            // or numeric for MRNumericExpression
             CheckForErrors(!IsBoolean, ExpressionString);
 
             if (IsBoolean)
             {
+                // find the levels associated with the different field names in the expression
                 FindLevels(exp);
             }
         }
@@ -179,9 +204,14 @@ namespace MatchRunEngine
             return new MRBooleanExpression(ExpressionString);
         }
 
-        // find all the levels for the boolean expressions
-        // the categorical ones will be put in the dictionary as {"field_name","level"}
-        // the numeric ones will be put as {"field_name","(min_value, max_value)"} where min_value/max_value are default set to -inf/inf
+        /// <summary>
+        /// Finds all the levels associated with the field names in an expression,
+        /// creating dictionaries with entries of the form {"field_name","level"} for
+        /// categorical fields and dictionaries with entries of the form
+        /// {"field_name","( min_value , max_value)"} for numeric fields with the
+        /// default min/max values being -inf/inf
+        /// </summary>
+        /// <param name="Expression"></param>
         protected override void FindLevels(LogicalExpression Expression)
         {
             LogicalExpression LeftExp = null;
@@ -189,6 +219,8 @@ namespace MatchRunEngine
             string TypeOfOperator = null;
 
             Type ExpressionType = Expression.GetType();
+            // if ExpressionType is an identifier or value expression, then it's just something of
+            // the form "donor_age" or "25", which cannot be turned into a binary expression
             if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression))
             {
                 LeftExp = ((BinaryExpression)Expression).LeftExpression;
@@ -197,6 +229,7 @@ namespace MatchRunEngine
             }
             else
             {
+                // there shouldn't be any lone identifiers or value expressions in an MRBooleanExpression
                 throw new ArgumentException("Unexpected expression: " + Expression.ToString());
             }
 
@@ -206,11 +239,14 @@ namespace MatchRunEngine
                 , RightExp
             };
 
+            // find all the levels, if any, within each left/right expression and
+            // if there are none, put the field names and levels into the appropriate dictionaries
             foreach (LogicalExpression exp in Expressions)
             {
                 Type expType = exp.GetType();
                 if (expType != typeof(Identifier) && expType != typeof(ValueExpression))
                 {
+                    // if it's not an identifier or value expressions, then it's got levels inside it
                     FindLevels(exp);
                 }
                 else
@@ -218,6 +254,8 @@ namespace MatchRunEngine
                     bool ToDictionary = false;
                     bool RightExpIsNumeric = false;
 
+                    // evaluate the right side to see if it's numeric - this allows us to distinguish between
+                    // something like "1 < age < 10", which is not allowed, and "age < (1 + 10)", which is allowed
                     Expression saveParserExpression = ParserExpression;
                     ParserExpression = new Expression(RightExp.ToString());
                     object result = Evaluate<object>(null, null, true);
@@ -225,34 +263,42 @@ namespace MatchRunEngine
 
                     if (LeftExp.GetType() == typeof(Identifier) && (RightExp.GetType() == typeof(Identifier) || RightExp.GetType() == typeof(ValueExpression)))
                     {
+                        // it's ready to go to the dictionary if the left side is an identifier and the right side is either a parameter, a level, or a number
                         ToDictionary = true;
                     }
                     else if (!(result is bool))
                     {
+                        // if the right side is not an identifier or a value expression but is still numeric (i.e. "(1 + 10)"), then it's 
+                        // still ready to go into the dictionary
                         RightExpIsNumeric = true;
                     }
 
-                    if (ToDictionary || RightExpIsNumeric)
+                    if (ToDictionary || RightExpIsNumeric) // if it's ready to go into the dictionary
                     {
+                        // check if the right side is a number (as opposed to a level)
                         bool IsNumeric = double.TryParse(RightExp.ToString(), out double n);
+                        // check if the right side is a field name
                         bool IsParameter = FieldNameList.Contains(RightExp.ToString().Trim('[',']'));
                         string LeftExpKey = LeftExp.ToString().Trim('[', ']');
 
-                        if (IsNumeric || IsParameter || RightExpIsNumeric)
+                        if (IsNumeric || IsParameter || RightExpIsNumeric) // this means it goes into the NumericPairs dictionary
                         {
                             string[] Range = null;
+                            // check if this field name already appeared in an earlier subexpression
                             if (NumericPairs.ContainsKey(LeftExpKey))
                             {
-                                Range = NumericPairs[LeftExpKey].Split(' ');
+                                Range = NumericPairs[LeftExpKey].Split(' '); // this will be of the form "( min , max )"
                                 for (int i = 0; i < (Range.Length - 1); i++)
                                 {
-                                    Range[i] = Range[i] + " ";
+                                    Range[i] = Range[i] + " "; // keep spaces between characters
                                 }
                             }
                             else
                             {
+                                // if the field name hasn't already appeared, declare the default range values
                                 Range = new[] { "( ", "-inf ", ", ", "inf ", ")" };
                             }
+                            // fill in the range appropriately
                             if (Expression.ToString().Contains(">="))
                             {
                                 Range[0] = "[ ";
@@ -275,6 +321,7 @@ namespace MatchRunEngine
                             {
                                 throw new ArgumentException("Expected a numerical inequality: " + Expression.ToString());
                             }
+                            // put the result in the dictionary
                             if (NumericPairs.ContainsKey(LeftExpKey))
                             {
                                 NumericPairs[LeftExpKey] = string.Join("", Range);
@@ -293,6 +340,7 @@ namespace MatchRunEngine
                     }
                     else
                     {
+                        // if it doesn't fit into any of those categories, then it's not an accepted expression
                         throw new ArgumentException("Unexpected expression: " + Expression.ToString());
                     }
                 }
