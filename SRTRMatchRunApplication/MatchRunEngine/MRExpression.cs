@@ -12,6 +12,7 @@ namespace MatchRunEngine
     /// </summary>
     public abstract class MRExpression<T>
     {
+        //public string SortNumber { get; set; }
         public Expression ParserExpression { get; set; }
         public HashSet<string> FieldNameList { get; protected set; }
 
@@ -29,7 +30,7 @@ namespace MatchRunEngine
         /// and returns a double when called by an MRNumericExpression object </returns>
         public T Evaluate<T>(DataClasses.DonorClass Donor 
                              , DataClasses.CandidateClass Candidate
-                             , bool CheckForErrors = false)
+                             , bool CheckForErrors = false) //where U : MRExpression<T>
         {
             foreach (string param in FieldNameList)
             {
@@ -49,25 +50,29 @@ namespace MatchRunEngine
                 FieldClasses.CategoricalField CandCatField = new FieldClasses.CategoricalField(param, CandSource);
 
                 // find which dictionary contains the parameter and supply the value
-                if (Donor.NumericValues.ContainsKey(DonorNumField))
+                if (Donor.NumericValues != null && Donor.NumericValues.ContainsKey(DonorNumField))
                 {
                     ParserExpression.Parameters[param] = Donor.NumericValues[DonorNumField];
                     continue;
                 }
-                else if (Donor.CategoricalValues.ContainsKey(DonorCatField))
+                else if (Donor.CategoricalValues != null && Donor.CategoricalValues.ContainsKey(DonorCatField))
                 {
                     ParserExpression.Parameters[param] = Donor.CategoricalValues[DonorCatField];
                     continue;
                 }
-                else if (Candidate.NumericValues.ContainsKey(CandNumField))
+                else if (Candidate.NumericValues != null && Candidate.NumericValues.ContainsKey(CandNumField))
                 {
                     ParserExpression.Parameters[param] = Candidate.NumericValues[CandNumField];
                     continue;
                 }
-                else if (Candidate.CategoricalValues.ContainsKey(CandCatField))
+                else if (Candidate.CategoricalValues != null && Candidate.CategoricalValues.ContainsKey(CandCatField))
                 {
                     ParserExpression.Parameters[param] = Candidate.CategoricalValues[CandCatField];
                     continue;
+                }
+                else
+                {
+                    throw new ArgumentException("Parameter not defined in any of the given data: " + param);
                 }
             }
             return (T)ParserExpression.Evaluate();
@@ -197,6 +202,8 @@ namespace MatchRunEngine
             DeclareProperties(ExpressionString, true);
         }
 
+        //public MRBooleanExpression() { }
+
         // allows for conversion between strings and MRExpressions for yaml deserialization
         // taken from https://stackoverflow.com/questions/37639539/how-to-specify-serialize-custom-type-in-yamldotnet
         public static implicit operator MRBooleanExpression(string ExpressionString)
@@ -211,143 +218,198 @@ namespace MatchRunEngine
         /// {"field_name","( min_value , max_value)"} for numeric fields with the
         /// default min/max values being -inf/inf
         /// </summary>
-        /// <param name="Expression"></param>
-        protected override void FindLevels(LogicalExpression Expression)
+        /// <param name="expression"></param>
+        protected override void FindLevels(LogicalExpression expression)
         {
             LogicalExpression LeftExp = null;
             LogicalExpression RightExp = null;
-            string TypeOfOperator = null;
 
-            Type ExpressionType = Expression.GetType();
-            // if ExpressionType is an identifier or value expression, then it's just something of
-            // the form "donor_age" or "25", which cannot be turned into a binary expression
-            if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression))
-            {
-                LeftExp = ((BinaryExpression)Expression).LeftExpression;
-                RightExp = ((BinaryExpression)Expression).RightExpression;
-                TypeOfOperator = ((BinaryExpression)Expression).Type.ToString();
-            }
-            else
-            {
-                // there shouldn't be any lone identifiers or value expressions in an MRBooleanExpression
-                throw new ArgumentException("Unexpected expression: " + Expression.ToString());
-            }
-
-            List<LogicalExpression> Expressions = new List<LogicalExpression>
-            {
-                LeftExp
-                , RightExp
-            };
+            List<LogicalExpression> Expressions = CreateList();
 
             // find all the levels, if any, within each left/right expression and
             // if there are none, put the field names and levels into the appropriate dictionaries
             foreach (LogicalExpression exp in Expressions)
             {
+                Expression saveParserExpression = ParserExpression;
+                ParserExpression = new Expression(exp.ToString());
+                object expResult = Evaluate<object>(null, null, true);
+                ParserExpression = saveParserExpression;
+
                 Type expType = exp.GetType();
-                if (expType != typeof(Identifier) && expType != typeof(ValueExpression))
+                if (expType != typeof(Identifier) && expType != typeof(ValueExpression) && (expResult is bool))
                 {
                     // if it's not an identifier or value expressions, then it's got levels inside it
                     FindLevels(exp);
                 }
                 else
                 {
-                    bool ToDictionary = false;
-                    bool RightExpIsNumeric = false;
+                    PutInDictionary();
+                    return;
+                }
+            }
 
-                    // evaluate the right side to see if it's numeric - this allows us to distinguish between
-                    // something like "1 < age < 10", which is not allowed, and "age < (1 + 10)", which is allowed
-                    Expression saveParserExpression = ParserExpression;
-                    ParserExpression = new Expression(RightExp.ToString());
-                    object result = Evaluate<object>(null, null, true);
-                    ParserExpression = saveParserExpression;
 
-                    if (LeftExp.GetType() == typeof(Identifier) && (RightExp.GetType() == typeof(Identifier) || RightExp.GetType() == typeof(ValueExpression)))
-                    {
-                        // it's ready to go to the dictionary if the left side is an identifier and the right side is either a parameter, a level, or a number
-                        ToDictionary = true;
-                    }
-                    else if (!(result is bool))
+            /// <summary>
+            /// Creates list
+            /// </summary>
+            /// <param name="expression"></param>
+            /// <returns></returns>
+            List<LogicalExpression> CreateList()
+            {
+                string TypeOfOperator = null;
+
+                Type ExpressionType = expression.GetType();
+                // if ExpressionType is an identifier or value expression, then it's just something of
+                // the form "donor_age" or "25", which cannot be turned into a binary expression
+                if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression))
+                {
+                    LeftExp = ((BinaryExpression)expression).LeftExpression;
+                    RightExp = ((BinaryExpression)expression).RightExpression;
+                    TypeOfOperator = ((BinaryExpression)expression).Type.ToString();
+                }
+                else
+                {
+                    // there shouldn't be any lone identifiers or value expressions in an MRBooleanExpression
+                    throw new ArgumentException("Unexpected expression: " + expression.ToString());
+                }
+
+                Expressions = new List<LogicalExpression>
+                {
+                    LeftExp
+                    , RightExp
+                };
+
+                return Expressions;
+            }
+
+            /// <summary>
+            /// Puts data in dictionaries
+            /// </summary>
+            /// <param name="expression"></param>
+            /// <param name="RightExp"></param>
+            /// <param name="LeftExp"></param>
+            void PutInDictionary()
+            {
+
+                bool ToDictionary = false;
+                bool RightExpIsNumeric = false;
+                bool LeftExpIsNumeric = false;
+
+                // evaluate the right side to see if it's numeric - this allows us to distinguish between
+                // something like "1 < age < 10", which is not allowed, and "age < (1 + 10)", which is allowed
+                Expression saveParserExpression = ParserExpression;
+                ParserExpression = new Expression(RightExp.ToString());
+                object RightExpResult = Evaluate<object>(null, null, true);
+
+                // evaluate the right side to see if it's numeric - this allows us to distinguish between
+                // something like "1 < age < 10", which is not allowed, and "age < (1 + 10)", which is allowed
+                ParserExpression = new Expression(LeftExp.ToString());
+                object LeftExpResult = Evaluate<object>(null, null, true);
+                ParserExpression = saveParserExpression;
+
+                if (LeftExp.GetType() == typeof(Identifier) && (RightExp.GetType() == typeof(Identifier) || RightExp.GetType() == typeof(ValueExpression)))
+                {
+                    // it's ready to go to the dictionary if the left side is an identifier and the right side is either a parameter, a level, or a number
+                    ToDictionary = true;
+                }
+                else
+                {
+                    if (!(RightExpResult is bool))
                     {
                         // if the right side is not an identifier or a value expression but is still numeric (i.e. "(1 + 10)"), then it's 
                         // still ready to go into the dictionary
                         RightExpIsNumeric = true;
                     }
-
-                    if (ToDictionary || RightExpIsNumeric) // if it's ready to go into the dictionary
+                    if (!(LeftExpResult is bool))
                     {
-                        // check if the right side is a number (as opposed to a level)
-                        if (double.TryParse(RightExp.ToString(), out double n))
-                        {
-                            RightExpIsNumeric = true;
-                        }
-                        //bool IsNumeric = double.TryParse(RightExp.ToString(), out double n);
+                        LeftExpIsNumeric = true;
+                    }
+                }
 
-                        // check if the right side is a field name
-                        bool RightExpIsParameter = FieldNameList.Contains(RightExp.ToString().Trim('[',']'));
-                        string LeftExpKey = LeftExp.ToString().Trim('[', ']');
+                if (LeftExp.GetType() != typeof(Identifier) && !LeftExpIsNumeric)
+                {
+                    return;
+                }
 
-                        if (RightExpIsParameter || RightExpIsNumeric) // this means it goes into the NumericPairs dictionary
-                        {
-                            string[] Range = null;
-                            // check if this field name already appeared in an earlier subexpression
-                            if (NumericPairs.ContainsKey(LeftExpKey))
-                            {
-                                Range = NumericPairs[LeftExpKey].Split(' '); // this will be of the form "( min , max )"
-                                for (int i = 0; i < (Range.Length - 1); i++)
-                                {
-                                    Range[i] = Range[i] + " "; // keep spaces between characters
-                                }
-                            }
-                            else
-                            {
-                                // if the field name hasn't already appeared, declare the default range values
-                                Range = new[] { "( ", "-inf ", ", ", "inf ", ")" };
-                            }
-                            // fill in the range appropriately
-                            if (Expression.ToString().Contains(">="))
-                            {
-                                Range[0] = "[ ";
-                                Range[1] = RightExp.ToString() + " ";
-                            }
-                            else if (Expression.ToString().Contains("<="))
-                            {
-                                Range[4] = "]";
-                                Range[3] = RightExp.ToString() + " ";
-                            }
-                            else if (Expression.ToString().Contains(">"))
-                            {
-                                Range[1] = RightExp.ToString() + " ";
-                            }
-                            else if (Expression.ToString().Contains("<"))
-                            {
-                                Range[3] = RightExp.ToString() + " ";
-                            }
-                            else
-                            {
-                                throw new ArgumentException("Expected a numerical inequality: " + Expression.ToString());
-                            }
-                            // put the result in the dictionary
-                            if (NumericPairs.ContainsKey(LeftExpKey))
-                            {
-                                NumericPairs[LeftExpKey] = string.Join("", Range);
-                            }
-                            else
-                            {
-                                NumericPairs.Add(LeftExpKey, string.Join("", Range));// TypeOfOperator + RightExp.ToString());
-                            }
-                            return;
-                        }
-                        else
-                        {
-                            CategoricalPairs.Add(LeftExpKey, RightExp.ToString());
-                            return;
-                        }
+                if (ToDictionary || RightExpIsNumeric)// || LeftExpIsNumeric) // if it's ready to go into the dictionary
+                {
+                    // check if the right side is a number (as opposed to a level)
+                    if (double.TryParse(RightExp.ToString(), out double n))
+                    {
+                        RightExpIsNumeric = true;
+                    }
+
+                    // check if the right side is a field name
+                    bool RightExpIsParameter = FieldNameList.Contains(RightExp.ToString().Trim('[', ']'));
+                    string LeftExpKey = LeftExp.ToString().Trim('[', ']');
+
+                    if (RightExpIsParameter || RightExpIsNumeric) // this means it goes into the NumericPairs dictionary
+                    {
+                        CreateInterval(LeftExpKey);
+                        return;
                     }
                     else
                     {
-                        // if it doesn't fit into any of those categories, then it's not an accepted expression
-                        throw new ArgumentException("Unexpected expression: " + Expression.ToString());
+                        CategoricalPairs.Add(LeftExpKey, RightExp.ToString());
+                        return;
                     }
+                }
+                else
+                {
+                    // if it doesn't fit into any of those categories, then it's not an accepted expression
+                    throw new ArgumentException("Unexpected expression: " + expression.ToString());
+                }
+
+            }
+
+            void CreateInterval(string LeftExpKey)
+            {
+                string[] Range = null;
+                // check if this field name already appeared in an earlier subexpression
+                if (NumericPairs.ContainsKey(LeftExpKey))
+                {
+                    Range = NumericPairs[LeftExpKey].Split(' '); // this will be of the form "( min , max )" split into the form "(min,max)"
+                    for (int i = 0; i < (Range.Length - 1); i++)
+                    {
+                        Range[i] = Range[i] + " "; // keep spaces between characters
+                    }
+                }
+                else
+                {
+                    // if the field name hasn't already appeared, declare the default range values
+                    Range = new[] { "( ", "-inf ", ", ", "inf ", ")" };
+                }
+                // fill in the range appropriately
+                if (expression.ToString().Contains(">="))
+                {
+                    Range[0] = "[ ";
+                    Range[1] = RightExp.ToString() + " ";
+                }
+                else if (expression.ToString().Contains("<="))
+                {
+                    Range[4] = "]";
+                    Range[3] = RightExp.ToString() + " ";
+                }
+                else if (expression.ToString().Contains(">"))
+                {
+                    Range[1] = RightExp.ToString() + " ";
+                }
+                else if (expression.ToString().Contains("<"))
+                {
+                    Range[3] = RightExp.ToString() + " ";
+                }
+                else
+                {
+                    throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                }
+                // put the result in the dictionary
+                if (NumericPairs.ContainsKey(LeftExpKey))
+                {
+                    NumericPairs[LeftExpKey] = string.Join("", Range);
+                }
+                else
+                {
+                    NumericPairs.Add(LeftExpKey, string.Join("", Range));
                 }
             }
         }
