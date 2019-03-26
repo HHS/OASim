@@ -10,7 +10,7 @@ namespace MatchRunEngine
     /// and supplies a member function Calculate() to
     /// evaluate the expression
     /// </summary>
-    public abstract class MRExpression<T>
+    public abstract class MRExpression
     {
         //public string SortNumber { get; set; }
         public Expression ParserExpression { get; set; }
@@ -190,7 +190,7 @@ namespace MatchRunEngine
         }
     }
 
-    public class MRBooleanExpression : MRExpression<bool>
+    public class MRBooleanExpression : MRExpression
     {
         public Dictionary<string, string> CategoricalPairs { get; set; }
         public Dictionary<string, string> NumericPairs { get; set; }
@@ -391,7 +391,7 @@ namespace MatchRunEngine
         }
     }
 
-    public class MRNumericExpression : MRExpression<double>
+    public class MRNumericExpression : MRExpression
     {
         public MRNumericExpression(string ExpressionString)
         {

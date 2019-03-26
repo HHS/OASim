@@ -20,12 +20,13 @@ namespace MatchRunTests
         [Fact]
         public void CategoricalFieldDuplicateLevelTest()
         {
+            /*
             FieldClasses.DataSource_EnumValues Source = FieldClasses.DataSource_EnumValues.candidate;
             FieldClasses.CategoricalField cf = new FieldClasses.CategoricalField("Test CF"
                                                                                  ,Source
                                                                                  ,new string[] { "test1", "test1" });
             // once levels getter is implemented, test whether the duplicate was saved
-
+            */
         }
     }
 }

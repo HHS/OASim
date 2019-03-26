@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Xunit;
 using Xunit.Abstractions;
 using MatchRunEngine;
+using FluentAssertions;
 
 namespace MatchRunTests
 {
@@ -110,6 +111,36 @@ namespace MatchRunTests
             };
 
             Assert.Equal(Parameters, Expression.FieldNameList);
+        }
+
+        [Fact]
+        public void CategoricalPairsTest()
+        {
+            string ExpressionString = "blood_type == 'A' && name == 'Todd'";
+            MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
+
+            Dictionary<string, string> CategoricalPairs = new Dictionary<string, string>
+            {
+                { "blood_type", "'A'" }
+                , { "name", "'Todd'" }
+            };
+
+            CategoricalPairs.Should().BeEquivalentTo(Expression.CategoricalPairs);
+        }
+
+        [Fact]
+        public void NumericPairsTest()
+        {
+            string ExpressionString = "age > 5 && height < 12 && height >= 2";
+            MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
+
+            Dictionary<string, string> NumericPairs = new Dictionary<string, string>
+            {
+                { "age", "( 5 , inf )" }
+                , { "height", "[ 2 , 12 )"}
+            };
+
+            NumericPairs.Should().BeEquivalentTo(Expression.NumericPairs);
         }
     }
 }
