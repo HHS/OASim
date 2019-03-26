@@ -34,7 +34,7 @@ namespace MatchRunTests
             string PolicyName = "Test Policy, that uses this name";
 
             string RuleName1 = "Older Donors";
-            string DonorFilter1 = "(donor_numeric_1 + donor_age) > 1000";
+            string DonorFilter1 = "donor_numeric_1 > 1000";
             string RuleName2 = "Younger Donors";
             string DonorFilter2 = "donor_numeric_1 <= 1000";
 

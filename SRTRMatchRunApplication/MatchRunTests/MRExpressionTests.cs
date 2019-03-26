@@ -96,5 +96,20 @@ namespace MatchRunTests
 
             Assert.Equal(5,result);
         }
+
+        [Fact]
+        public void FieldNameTest()
+        {
+            string ExpressionString = "age > 5 && height < 12 && height > 2";
+            MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
+
+            HashSet<string> Parameters = new HashSet<string>
+            {
+                "age"
+                , "height"
+            };
+
+            Assert.Equal(Parameters, Expression.FieldNameList);
+        }
     }
 }
