@@ -106,7 +106,7 @@ namespace MatchRunEngine
         }
 
 
-        // class taken from https://stackoverflow.com/questions/23013542/get-the-parameters-in-an-expression-using-ncalc
+        // class adapted from https://www.codeproject.com/Articles/18880/State-of-the-Art-Expression-Evaluation
         // that allows the code to extract the undefined parameters from an NCalc expression
         protected class ParameterExtractionVisitor : LogicalExpressionVisitor
         {
@@ -205,7 +205,7 @@ namespace MatchRunEngine
         //public MRBooleanExpression() { }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
-        // taken from https://stackoverflow.com/questions/37639539/how-to-specify-serialize-custom-type-in-yamldotnet
+        // documented in https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/implicit
         public static implicit operator MRBooleanExpression(string ExpressionString)
         {
             return new MRBooleanExpression(ExpressionString);
@@ -423,7 +423,7 @@ namespace MatchRunEngine
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
-        // taken from https://stackoverflow.com/questions/37639539/how-to-specify-serialize-custom-type-in-yamldotnet
+        // documented in https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/implicit
         public static implicit operator MRNumericExpression(string ExpressionString)
         {
             return new MRNumericExpression(ExpressionString);
