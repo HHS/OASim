@@ -9,7 +9,7 @@ namespace MatchRunEngine
         public enum DataSource_EnumValues {candidate, donor};
         public abstract class Field
         {
-            public MRNumericExpression FieldName;
+            public string FieldName;
             private string dataSource = "candidate"; 
             public string DataSource { get => dataSource; set => dataSource = value; }
         }
@@ -17,10 +17,26 @@ namespace MatchRunEngine
         public class NumericField : Field
         {
             public NumericField(string name
-                                ,DataSource_EnumValues source)
+                                , DataSource_EnumValues source)
             {
-                this.FieldName = new MRNumericExpression(name);
+                this.FieldName = name;
                 this.DataSource = source.ToString();
+            }
+
+            public override bool Equals(object obj)
+            {
+                var k = obj as NumericField;
+                if (k != null)
+                {
+                    return FieldName == k.FieldName && DataSource == k.DataSource;
+                }
+                return base.Equals(obj);
+            }
+
+            public override int GetHashCode()
+            {
+                string combined = FieldName + "||" + DataSource;
+                return combined.GetHashCode();
             }
 
             // required for yaml deserializer
@@ -33,12 +49,28 @@ namespace MatchRunEngine
             List<string> levels = new List<string>();
             //public List<string> levels;
             public CategoricalField(string name
-                                    ,DataSource_EnumValues source
-                                    ,string[] level=null)
+                                    , DataSource_EnumValues source
+                                    , string[] level=null)
             {
-                this.FieldName = new MRNumericExpression(name);
+                this.FieldName = name;
                 this.DataSource = source.ToString();
-                levels.AddRange(level);
+                //levels.AddRange(level);
+            }
+
+            public override bool Equals(object obj)
+            {
+                var k = obj as CategoricalField;
+                if (k != null)
+                {
+                    return FieldName == k.FieldName && DataSource == k.DataSource;
+                }
+                return base.Equals(obj);
+            }
+
+            public override int GetHashCode()
+            {
+                string combined = FieldName + "||" + DataSource;
+                return combined.GetHashCode();
             }
         }
     }

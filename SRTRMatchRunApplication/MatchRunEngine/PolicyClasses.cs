@@ -58,16 +58,28 @@ namespace MatchRunEngine
     public class TierClass
     {
         public MRBooleanExpression CandidateFilter { get; set; }
-        public List<FieldClasses.NumericField> SortFields { get; set; }
+        public List<SortClass> SortFields { get; set; }
 
         public TierClass(string filter
-                         , List<FieldClasses.NumericField> fields)
+                         , List<SortClass> fields)
         {
             CandidateFilter = new MRBooleanExpression(filter);
-            SortFields = new List<FieldClasses.NumericField>();
+            SortFields = new List<SortClass>();// FieldClasses.NumericField>();
             SortFields.AddRange(fields);
         }
 
         public TierClass() { }
+    }
+
+    public class SortClass
+    {
+        public MRNumericExpression SortNumber { get; set; }
+
+        public SortClass(string ExpressionString)
+        {
+            SortNumber = new MRNumericExpression(ExpressionString);
+        }
+
+        public SortClass() { }
     }
 }
