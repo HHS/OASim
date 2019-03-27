@@ -55,7 +55,7 @@ namespace MatchRunTests
 
             MRBooleanExpression BoolExp = new MRBooleanExpression("param1 > 15 && param2 == 'A' && param3 < 100 && param4 == 'B'");
             
-            bool result = BoolExp.Evaluate<bool>(Donor, Candidate);
+            bool result = BoolExp.Evaluate(Donor, Candidate);
 
             Assert.False(result);
         }
@@ -93,7 +93,7 @@ namespace MatchRunTests
 
             MRNumericExpression BoolExp = new MRNumericExpression("param1 + 15 - param2 * 1 + param3 / 1 - param4 + 1");
 
-            double result = BoolExp.Evaluate<double>(Donor, Candidate);
+            double result = BoolExp.Evaluate(Donor, Candidate);
 
             Assert.Equal(5,result);
         }
@@ -101,12 +101,13 @@ namespace MatchRunTests
         [Fact]
         public void FieldNameTest()
         {
-            string ExpressionString = "age > 5 && height < 12 && height > 2";
+            string ExpressionString = "(age + weight) > 5 && height < 12 && height > 2";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
             HashSet<string> Parameters = new HashSet<string>
             {
                 "age"
+                , "weight"
                 , "height"
             };
 

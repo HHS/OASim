@@ -28,7 +28,7 @@ namespace MatchRunEngine
         /// <param name="CheckForErrors"></param>
         /// <returns> Returns a boolean when called by an MRBooleanExpression object 
         /// and returns a double when called by an MRNumericExpression object </returns>
-        public T Evaluate<T>(DataClasses.DonorClass Donor 
+        protected T evaluate<T>(DataClasses.DonorClass Donor 
                              , DataClasses.CandidateClass Candidate
                              , bool CheckForCorrectType = false)
         {
@@ -88,7 +88,7 @@ namespace MatchRunEngine
         protected void CheckForCorrectType(bool IsNumeric
                                            , string ExpressionString)
         {
-            object result = Evaluate<object>(null, null, true);
+            object result = evaluate<object>(null, null, true);
             if (IsNumeric)
             {
                 if (!(result is int || result is double || result is decimal || result is float || result is long))
@@ -209,6 +209,12 @@ namespace MatchRunEngine
             return new MRBooleanExpression(ExpressionString);
         }
 
+        public bool Evaluate(DataClasses.DonorClass Donor
+                             , DataClasses.CandidateClass Candidate)
+        {
+            return evaluate<bool>(Donor, Candidate);
+        }
+
         /// <summary>
         /// Finds all the levels associated with the field names in an expression,
         /// creating dictionaries with entries of the form {"field_name","level"} for
@@ -221,6 +227,8 @@ namespace MatchRunEngine
         {
             LogicalExpression LeftExp = null;
             LogicalExpression RightExp = null;
+            object LeftExpResult = null;
+            object RightExpResult = null;
 
             List<LogicalExpression> Expressions = CreateList();
 
@@ -230,7 +238,7 @@ namespace MatchRunEngine
             {
                 Expression saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(exp.ToString());
-                object expResult = Evaluate<object>(null, null, true);
+                object expResult = evaluate<object>(null, null, true);
                 ParserExpression = saveParserExpression;
 
                 Type expType = exp.GetType();
@@ -273,6 +281,23 @@ namespace MatchRunEngine
                     , RightExp
                 };
 
+                Expression saveParserExpression = ParserExpression;
+                ParserExpression = new Expression(LeftExp.ToString());
+                LeftExpResult = evaluate<object>(null, null, true);
+                ParserExpression = saveParserExpression;
+
+                saveParserExpression = ParserExpression;
+                ParserExpression = new Expression(RightExp.ToString());
+                RightExpResult = evaluate<object>(null, null, true);
+                ParserExpression = saveParserExpression;
+
+                // check that if one side is boolean, both sides are
+                // (like "1 < num1 && 2 > num2" as opposed to "1 < num1 < 2")
+                if ((LeftExpResult is bool && !(RightExpResult is bool)) || (!(LeftExpResult is bool) && RightExpResult is bool))
+                {
+                    throw new ArgumentException("Unexpected expression: " + expression.ToString());
+                }
+
                 return Expressions;
             }
 
@@ -282,54 +307,43 @@ namespace MatchRunEngine
             void PutInDictionary()
             {
 
-                bool ToDictionary = false;
                 bool RightExpIsNumeric = false;
+                bool RightExpIsCategorical = false;
 
-                // evaluate the right side to see if it's numeric - this allows us to distinguish between
-                // something like "1 < age < 10", which is not allowed, and "age < (1 + 10)", which is allowed
-                Expression saveParserExpression = ParserExpression;
-                ParserExpression = new Expression(RightExp.ToString());
-                object RightExpResult = Evaluate<object>(null, null, true);
-                ParserExpression = saveParserExpression;
+                string LeftExpKey = LeftExp.ToString();
+                LeftExpKey = LeftExpKey.Replace("(", "");
+                LeftExpKey = LeftExpKey.Replace(")", "");
+                LeftExpKey = LeftExpKey.Replace("[", "");
+                LeftExpKey = LeftExpKey.Replace("]", "");
 
-                if (LeftExp.GetType() == typeof(Identifier) && (RightExp.GetType() == typeof(Identifier) || RightExp.GetType() == typeof(ValueExpression)))
+                // check if the right side is a number (as opposed to a level)
+                if (double.TryParse(RightExp.ToString(), out double n) || (!(RightExpResult is bool) && !(RightExpResult is string)))
                 {
-                    // it's ready to go to the dictionary if the left side is an identifier and the right side is either a parameter, a level, or a number
-                    ToDictionary = true;
-                }
-                else if (!(RightExpResult is bool))
-                {
-                    // if the right side is not an identifier or a value expression but is still numeric (i.e. "(1 + 10)"), then it's 
-                    // still ready to go into the dictionary
                     RightExpIsNumeric = true;
                 }
-
-                if (ToDictionary || RightExpIsNumeric) // if it's ready to go into the dictionary
+                // check if it's a level
+                else if (!(RightExpResult is bool) && RightExpResult is string)
                 {
-                    // check if the right side is a number (as opposed to a level)
-                    if (double.TryParse(RightExp.ToString(), out double n))
-                    {
-                        RightExpIsNumeric = true;
-                    }
-
-                    // check if the right side is a field name
-                    bool RightExpIsParameter = FieldNameList.Contains(RightExp.ToString().Trim('[', ']'));
-                    string LeftExpKey = LeftExp.ToString().Trim('[', ']');
-
-                    if (RightExpIsParameter || RightExpIsNumeric) // this means it goes into the NumericPairs dictionary
-                    {
-                        CreateInterval(LeftExpKey, RightExpIsParameter);
-                        return;
-                    }
-                    else
-                    {
-                        CategoricalPairs.Add(LeftExpKey, RightExp.ToString());
-                        return;
-                    }
+                    RightExpIsCategorical = true;
                 }
                 else
                 {
-                    // if it doesn't fit into any of those categories, then it's not an accepted expression
+                    throw new ArgumentException("Unexpected expression: " + expression.ToString());
+                }
+
+                if (RightExpIsNumeric) 
+                {
+                    CreateInterval(LeftExpKey);
+                    return;
+                }
+                else if (RightExpIsCategorical)
+                {
+                    CategoricalPairs.Add(LeftExpKey, RightExp.ToString());
+                    return;
+                }
+                else
+                {
+                    // if it doesn't fit into either of those categories, then it's not an accepted expression
                     throw new ArgumentException("Unexpected expression: " + expression.ToString());
                 }
 
@@ -337,7 +351,7 @@ namespace MatchRunEngine
 
             // Creates the range associated with a numeric field name and stores
             // the two of them together in the appropriate dictionary
-            void CreateInterval(string LeftExpKey, bool RightExpIsParameter)
+            void CreateInterval(string LeftExpKey)
             {
                 string[] Range = null;
                 // check if this field name already appeared in an earlier subexpression
@@ -355,24 +369,28 @@ namespace MatchRunEngine
                     Range = new[] { "( ", "-inf ", ", ", "inf ", ")" };
                 }
 
+                string RightExpString = RightExp.ToString();
+                RightExpString = RightExpString.Replace("[", "");
+                RightExpString = RightExpString.Replace("]", "");
+
                 // fill in the range appropriately
                 if (expression.ToString().Contains(">="))
                 {
                     Range[0] = "[ ";
-                    Range[1] = RightExp.ToString() + " ";
+                    Range[1] = RightExpString + " ";
                 }
                 else if (expression.ToString().Contains("<="))
                 {
                     Range[4] = "]";
-                    Range[3] = RightExp.ToString() + " ";
+                    Range[3] = RightExpString + " ";
                 }
                 else if (expression.ToString().Contains(">"))
                 {
-                    Range[1] = RightExp.ToString() + " ";
+                    Range[1] = RightExpString + " ";
                 }
                 else if (expression.ToString().Contains("<"))
                 {
-                    Range[3] = RightExp.ToString() + " ";
+                    Range[3] = RightExpString + " ";
                 }
                 else
                 {
@@ -403,6 +421,12 @@ namespace MatchRunEngine
         public static implicit operator MRNumericExpression(string ExpressionString)
         {
             return new MRNumericExpression(ExpressionString);
+        }
+
+        public double Evaluate(DataClasses.DonorClass Donor
+                               , DataClasses.CandidateClass Candidate)
+        {
+            return evaluate<double>(Donor, Candidate);
         }
 
         protected override void FindLevels(LogicalExpression Expression)
