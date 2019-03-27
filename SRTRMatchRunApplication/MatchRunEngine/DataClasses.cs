@@ -10,22 +10,37 @@ namespace MatchRunEngine
         public abstract class Field
         {
             public string FieldName;
-            private string dataSource = "candidate"; 
+            private string dataSource = "candidate";
             public string DataSource { get => dataSource; set => dataSource = value; }
+
+            public override int GetHashCode()
+            {
+                string combined = FieldName + "||" + DataSource;
+                return combined.GetHashCode();
+            }
+
+            public override bool Equals(object obj)
+            {
+                var k = obj as Field;
+                if (k != null)
+                {
+                    return FieldName == k.FieldName && DataSource == k.DataSource;
+                }
+                return base.Equals(obj);
+            }
         }
 
         public class NumericField : Field
         {
-            public NumericField(string name=null
-                                ,string source=null)
+            public NumericField(string name
+                                , DataSource_EnumValues source)
             {
                 this.FieldName = name;
-                this.DataSource = Enum.Parse(typeof(DataSource_EnumValues), source).ToString();
+                this.DataSource = source.ToString();
             }
 
             // required for yaml deserializer
             public NumericField() { }
-
         }
         
         public class CategoricalField : Field
@@ -33,12 +48,12 @@ namespace MatchRunEngine
             List<string> levels = new List<string>();
             //public List<string> levels;
             public CategoricalField(string name
-                                    ,string source
-                                    ,string[] level)
+                                    , DataSource_EnumValues source
+                                    , string[] level=null)
             {
                 this.FieldName = name;
-                this.DataSource = Enum.Parse(typeof(DataSource_EnumValues), source).ToString();
-                levels.AddRange(level);
+                this.DataSource = source.ToString();
+                //levels.AddRange(level);
             }
         }
     }

@@ -127,10 +127,10 @@ namespace MatchRunConsole
                             {
                                 tierfields[index] = tierfields[index].Trim();
                             }
-                            List<FieldClasses.NumericField> Fields = new List<FieldClasses.NumericField>();
+                            List<SortClass> Fields = new List<SortClass>();
                             foreach (string field in tierfields)
                             {
-                                Fields.Add(new FieldClasses.NumericField(field, "candidate"));
+                                Fields.Add(new SortClass(field));
                             }
                             TierList.Add(new TierClass(filter, Fields));
                             continue;
