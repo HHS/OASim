@@ -192,8 +192,8 @@ namespace MatchRunEngine
 
     public class MRBooleanExpression : MRExpression
     {
-        public Dictionary<string, HashSet<string>> CategoricalPairs { get; set; }
-        public Dictionary<string, string> NumericPairs { get; set; }
+        public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
+        public Dictionary<string, string> NumericPairs { get; protected set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
