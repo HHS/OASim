@@ -13,9 +13,9 @@ namespace MatchRunEngine
     public abstract class MRExpression
     {
         public Expression ParserExpression { get; set; }
-        public HashSet<string> FieldNameList { get; protected set; }
+        public HashSet<string> FieldNames { get; protected set; }
 
-        protected abstract void FindLevels(LogicalExpression Expression);
+        protected virtual void FindLevels(LogicalExpression Expression) { }
 
         /// <summary>
         /// Evaluates a mathematical expression
@@ -28,10 +28,10 @@ namespace MatchRunEngine
         /// <returns> Returns a boolean when called by an MRBooleanExpression object 
         /// and returns a double when called by an MRNumericExpression object </returns>
         protected T evaluate<T>(DataClasses.DonorClass Donor 
-                             , DataClasses.CandidateClass Candidate
-                             , bool CheckForCorrectType = false)
+                                , DataClasses.CandidateClass Candidate
+                                , bool CheckForCorrectType = false)
         {
-            foreach (string param in FieldNameList)
+            foreach (string param in FieldNames)
             {
                 // fill in all values with a 1 just to find what return type it has (bool or numeric)
                 if (CheckForCorrectType)
@@ -175,7 +175,7 @@ namespace MatchRunEngine
             LogicalExpression exp = Expression.Compile(ExpressionString, false);
             ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
             exp.Accept(visitor);
-            FieldNameList = visitor.Parameters;
+            FieldNames = visitor.Parameters;
 
             // make sure the expression is logical for MRBooleanExpression 
             // or numeric for MRNumericExpression
@@ -431,11 +431,6 @@ namespace MatchRunEngine
                                , DataClasses.CandidateClass Candidate)
         {
             return evaluate<double>(Donor, Candidate);
-        }
-
-        protected override void FindLevels(LogicalExpression Expression)
-        {
-            throw new NotImplementedException();
         }
     }
 }

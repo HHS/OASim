@@ -120,10 +120,13 @@ namespace MatchRunTests
             string ExpressionString = "blood_type == 'A' && name == 'Todd'";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
-            Dictionary<string, string> CategoricalPairs = new Dictionary<string, string>
+            HashSet<string> Levels1 = new HashSet<string> { "'A'" };
+            HashSet<string> Levels2 = new HashSet<string> { "'Todd'" };
+
+            Dictionary<string, HashSet<string>> CategoricalPairs = new Dictionary<string, HashSet<string>>
             {
-                { "blood_type", "'A'" }
-                , { "name", "'Todd'" }
+                { "blood_type", Levels1 }
+                , { "name", Levels2 }
             };
 
             CategoricalPairs.Should().BeEquivalentTo(Expression.CategoricalPairs);

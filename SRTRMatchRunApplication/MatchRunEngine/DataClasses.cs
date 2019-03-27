@@ -10,8 +10,14 @@ namespace MatchRunEngine
         public abstract class Field
         {
             public string FieldName;
-            private string dataSource = "candidate"; 
+            private string dataSource = "candidate";
             public string DataSource { get => dataSource; set => dataSource = value; }
+
+            public override int GetHashCode()
+            {
+                string combined = FieldName + "||" + DataSource;
+                return combined.GetHashCode();
+            }
         }
 
         public class NumericField : Field
@@ -31,12 +37,6 @@ namespace MatchRunEngine
                     return FieldName == k.FieldName && DataSource == k.DataSource;
                 }
                 return base.Equals(obj);
-            }
-
-            public override int GetHashCode()
-            {
-                string combined = FieldName + "||" + DataSource;
-                return combined.GetHashCode();
             }
 
             // required for yaml deserializer
@@ -65,12 +65,6 @@ namespace MatchRunEngine
                     return FieldName == k.FieldName && DataSource == k.DataSource;
                 }
                 return base.Equals(obj);
-            }
-
-            public override int GetHashCode()
-            {
-                string combined = FieldName + "||" + DataSource;
-                return combined.GetHashCode();
             }
         }
     }
