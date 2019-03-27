@@ -12,7 +12,6 @@ namespace MatchRunEngine
     /// </summary>
     public abstract class MRExpression
     {
-        //public string SortNumber { get; set; }
         public Expression ParserExpression { get; set; }
         public HashSet<string> FieldNameList { get; protected set; }
 
@@ -186,18 +185,19 @@ namespace MatchRunEngine
             {
                 // find the levels associated with the different field names in the expression
                 FindLevels(exp);
+
             }
         }
     }
 
     public class MRBooleanExpression : MRExpression
     {
-        public Dictionary<string, string> CategoricalPairs { get; set; }
+        public Dictionary<string, HashSet<string>> CategoricalPairs { get; set; }
         public Dictionary<string, string> NumericPairs { get; set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
-            CategoricalPairs = new Dictionary<string, string>();
+            CategoricalPairs = new Dictionary<string, HashSet<string>>();
             NumericPairs = new Dictionary<string, string>();
             DeclareProperties(ExpressionString, true);
         }
@@ -338,7 +338,18 @@ namespace MatchRunEngine
                 }
                 else if (RightExpIsCategorical)
                 {
-                    CategoricalPairs.Add(LeftExpKey, RightExp.ToString());
+                    if (CategoricalPairs.ContainsKey(LeftExpKey))
+                    {
+                        CategoricalPairs[LeftExpKey].Add(RightExp.ToString());
+                    }
+                    else
+                    {
+                        HashSet<string> Level = new HashSet<string>
+                        {
+                            RightExp.ToString()
+                        };
+                        CategoricalPairs.Add(LeftExpKey, Level);
+                    }
                     return;
                 }
                 else
