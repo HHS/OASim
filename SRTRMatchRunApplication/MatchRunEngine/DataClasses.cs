@@ -18,6 +18,16 @@ namespace MatchRunEngine
                 string combined = FieldName + "||" + DataSource;
                 return combined.GetHashCode();
             }
+
+            public override bool Equals(object obj)
+            {
+                var k = obj as Field;
+                if (k != null)
+                {
+                    return FieldName == k.FieldName && DataSource == k.DataSource;
+                }
+                return base.Equals(obj);
+            }
         }
 
         public class NumericField : Field
@@ -29,19 +39,8 @@ namespace MatchRunEngine
                 this.DataSource = source.ToString();
             }
 
-            public override bool Equals(object obj)
-            {
-                var k = obj as NumericField;
-                if (k != null)
-                {
-                    return FieldName == k.FieldName && DataSource == k.DataSource;
-                }
-                return base.Equals(obj);
-            }
-
             // required for yaml deserializer
             public NumericField() { }
-
         }
         
         public class CategoricalField : Field
@@ -55,16 +54,6 @@ namespace MatchRunEngine
                 this.FieldName = name;
                 this.DataSource = source.ToString();
                 //levels.AddRange(level);
-            }
-
-            public override bool Equals(object obj)
-            {
-                var k = obj as CategoricalField;
-                if (k != null)
-                {
-                    return FieldName == k.FieldName && DataSource == k.DataSource;
-                }
-                return base.Equals(obj);
             }
         }
     }
