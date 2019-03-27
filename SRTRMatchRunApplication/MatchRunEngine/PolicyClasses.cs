@@ -64,7 +64,7 @@ namespace MatchRunEngine
                          , List<SortClass> fields)
         {
             CandidateFilter = new MRBooleanExpression(filter);
-            SortFields = new List<SortClass>();// FieldClasses.NumericField>();
+            SortFields = new List<SortClass>();
             SortFields.AddRange(fields);
         }
 

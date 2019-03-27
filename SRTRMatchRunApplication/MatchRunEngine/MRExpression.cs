@@ -161,7 +161,7 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="ExpressionString"></param>
         /// <param name="IsBoolean"></param>
-        public void DeclareProperties(string ExpressionString
+        protected void DeclareProperties(string ExpressionString
                                       , bool IsBoolean = false)
         {
             ParserExpression = new Expression(ExpressionString);
