@@ -242,7 +242,7 @@ namespace MatchRunEngine
                 ParserExpression = saveParserExpression;
 
                 Type expType = exp.GetType();
-                if (expType != typeof(Identifier) && expType != typeof(ValueExpression) && (expResult is bool))
+                if (expResult is bool)
                 {
                     // if it's not an identifier or value expressions, then it's got levels inside it
                     FindLevels(exp);
@@ -258,8 +258,6 @@ namespace MatchRunEngine
             // and creates a list of those subexpressions
             List<LogicalExpression> CreateList()
             {
-                string TypeOfOperator = null;
-
                 Type ExpressionType = expression.GetType();
                 // if ExpressionType is an identifier or value expression, then it's just something of
                 // the form "donor_age" or "25", which cannot be turned into a binary expression
@@ -267,7 +265,6 @@ namespace MatchRunEngine
                 {
                     LeftExp = ((BinaryExpression)expression).LeftExpression;
                     RightExp = ((BinaryExpression)expression).RightExpression;
-                    TypeOfOperator = ((BinaryExpression)expression).Type.ToString();
                 }
                 else
                 {
@@ -317,18 +314,14 @@ namespace MatchRunEngine
                 LeftExpKey = LeftExpKey.Replace("]", "");
 
                 // check if the right side is a number (as opposed to a level)
-                if (double.TryParse(RightExp.ToString(), out double n) || (!(RightExpResult is bool) && !(RightExpResult is string)))
+                if (!(RightExpResult is string))
                 {
                     RightExpIsNumeric = true;
                 }
-                // check if it's a level
-                else if (!(RightExpResult is bool) && RightExpResult is string)
+                // it's a level
+                else 
                 {
                     RightExpIsCategorical = true;
-                }
-                else
-                {
-                    throw new ArgumentException("Unexpected expression: " + expression.ToString());
                 }
 
                 if (RightExpIsNumeric) 
@@ -354,7 +347,7 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    // if it doesn't fit into either of those categories, then it's not an accepted expression
+                    // if it doesn't fit into either of those categories, then it's not an accepted expression (and shouldn't have made it to this part of the code)
                     throw new ArgumentException("Unexpected expression: " + expression.ToString());
                 }
 
