@@ -41,10 +41,13 @@ namespace MatchRunEngine
                     // parse the Tier.CandidateFilter fields and levels
                     foreach (var Sort in Tier.SortFields)
                     {
-                        if (!requiredfields.Exists(x => (x.FieldName.Equals(Sort.FieldName))
-                                                   && (x.DataSource.Equals(Sort.DataSource))))
+                        foreach (var SortFieldName in Sort.SortNumber.FieldNames)
                         {
-                            requiredfields.Add(Sort);
+                            if (!requiredfields.Exists(x => (x.FieldName.Equals(SortFieldName))))
+                            {
+                                //TODO: can we count on fields in the sort being candidate fields only?
+                                requiredfields.Add(new FieldClasses.NumericField(SortFieldName, FieldClasses.DataSource_EnumValues.candidate));
+                            }
                         }
                     }
                 }
@@ -62,15 +65,15 @@ namespace MatchRunEngine
     public class RuleClass
     {
         public string Name { get; set; }
-        public string DonorFilter { get; set; }
+        public MRBooleanExpression DonorFilter { get; set; }
         public List<TierClass> TierList { get; set; }
-
+        
         public RuleClass(string rulename
-                            , string filter
-                            , List<TierClass> tiers)
+                         , string filter
+                         , List<TierClass> tiers)
         {
             Name = rulename;
-            DonorFilter = filter;
+            DonorFilter = new MRBooleanExpression(filter);
             TierList = new List<TierClass>();
             TierList.AddRange(tiers);
         }
@@ -85,17 +88,29 @@ namespace MatchRunEngine
     /// <value>Property <c>SortFields</c> is a <c>List<T></c> of type <c>FieldClasses.NumericField</c> (<see cref="FieldClasses.NumericField"/>), used to sort the selected candidates, in the order in which they appear in the list.</value>
     public class TierClass
     {
-        public string CandidateFilter { get; set; }
-        public List<FieldClasses.NumericField> SortFields { get; set; }
+        public MRBooleanExpression CandidateFilter { get; set; }
+        public List<SortClass> SortFields { get; set; }
 
         public TierClass(string filter
-                            , List<FieldClasses.NumericField> fields)
+                         , List<SortClass> fields)
         {
-            CandidateFilter = filter;
-            SortFields = new List<FieldClasses.NumericField>();
+            CandidateFilter = new MRBooleanExpression(filter);
+            SortFields = new List<SortClass>();
             SortFields.AddRange(fields);
         }
 
         public TierClass() { }
+    }
+
+    public class SortClass
+    {
+        public MRNumericExpression SortNumber { get; set; }
+
+        public SortClass(string ExpressionString)
+        {
+            SortNumber = new MRNumericExpression(ExpressionString);
+        }
+
+        public SortClass() { }
     }
 }

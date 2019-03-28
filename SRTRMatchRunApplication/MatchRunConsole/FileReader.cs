@@ -25,7 +25,7 @@ namespace MatchRunConsole
         }
 
         // read the policy file from the passed in path to a text file
-        public static PolicyClass ReadPolicyFile(string policy_path)
+        public static PolicyClass ReadTagsFile(string policy_path)
         {
             // check that the file exists
             if (!File.Exists(policy_path))
@@ -120,7 +120,6 @@ namespace MatchRunConsole
                         // this line is a tier string (filter and sort)
                         else if ((inrule == true) && (infilter == false) && (intierlist == true))
                         {
-                            FieldClasses.DataSource_EnumValues Source = FieldClasses.DataSource_EnumValues.candidate;
                             string[] fulltierline = line.Split(":");
                             string filter = fulltierline[0];
                             string[] tierfields = fulltierline[1].Split(",");
@@ -129,10 +128,10 @@ namespace MatchRunConsole
                             {
                                 tierfields[index] = tierfields[index].Trim();
                             }
-                            List<FieldClasses.NumericField> Fields = new List<FieldClasses.NumericField>();
+                            List<SortClass> Fields = new List<SortClass>();
                             foreach (string field in tierfields)
                             {
-                                Fields.Add(new FieldClasses.NumericField(field, Source));
+                                Fields.Add(new SortClass(field));
                             }
                             TierList.Add(new TierClass(filter, Fields));
                             continue;
@@ -364,6 +363,28 @@ namespace MatchRunConsole
             sr.Close();
 
             return donorlist;
+        }
+
+        /// <summary>
+        /// Creates a PolicyClass object from a file. Parsing of the policy
+        /// file is handled by the appropriate parsing function based on
+        /// the file extension.
+        /// </summary>
+        /// <param name="policy_path"> Path to a policy file in yaml or tags format </param>
+        /// <returns> Returns PolicyClass object </returns>
+        public static PolicyClass ReadPolicyFile(string policy_path)
+        {
+            PolicyClass Policy;
+            if (Path.GetExtension(policy_path) == ".yml")
+            {
+                Policy = ReadYamlFile(policy_path);
+            }
+            else
+            {
+                Policy = ReadTagsFile(policy_path);
+            }
+
+            return Policy;
         }
     }
 }

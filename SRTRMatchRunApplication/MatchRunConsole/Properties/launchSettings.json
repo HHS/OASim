@@ -1,0 +1,20 @@
+{
+  "profiles": {
+    "MatchRunConsole": {
+      "commandName": "Project",
+      "commandLineArgs": "policy_file candidate_file donor_file output_path"
+    },
+    "MatchRunConsole - yaml policy": {
+      "commandName": "Project",
+      "commandLineArgs": "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml candidate_file donor_file output_path"
+    },
+    "MatchRunConsole - tags policy": {
+      "commandName": "Project",
+      "commandLineArgs": "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt candidate_file donor_file output_path"
+    },
+    "MatchRunConsole - incorrect args": {
+      "commandName": "Project",
+      "commandLineArgs": "only three arguments"
+    }
+  }
+}
