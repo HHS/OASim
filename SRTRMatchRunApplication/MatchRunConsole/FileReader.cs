@@ -152,30 +152,18 @@ namespace MatchRunConsole
         /// Checks that the given candidate and donor files have all the required fields,
         /// and returns a list of missing fields if there are any
         /// </summary>
-        public static bool ValidateHeaders(string candidate_path, string donor_path, List<FieldClasses.Field> requiredfieldslist, out List<(string, string)> missingfields)
+        public static bool ValidateHeaders(string candidate_path, string donor_path, List<(string, HashSet<string>)> requiredfieldslist, out List<string> missingfields)
         {
-            missingfields = new List<(string, string)>();
-            // get the list of required fields not present in candidate headers and add to missingfields list with candidate type
-            foreach (string field in requiredfieldslist.FindAll(x => x.DataSource == FieldClasses.DataSource_EnumValues.candidate.ToString())
-                                                        .Select(x => x.FieldName).ToList()
-                                                        .Except(ReturnHeaders(candidate_path)).ToList())
-            {
-                missingfields.Add((field, FieldClasses.DataSource_EnumValues.candidate.ToString()));
-            }
-            // get the list of required fields not present in donor headers and add to missingfields list with donor type
-            foreach (string field in requiredfieldslist.FindAll(x => x.DataSource == FieldClasses.DataSource_EnumValues.donor.ToString())
-                                                        .Select(x => x.FieldName).ToList()
-                                                        .Except(ReturnHeaders(donor_path)).ToList())
-            {
-                missingfields.Add((field, FieldClasses.DataSource_EnumValues.donor.ToString()));
-            }
-
+            missingfields = new List<string>();
+            // create a list of headers from both cand and donor
+            List<string> headerfields = ReturnHeaders(candidate_path).Concat(ReturnHeaders(donor_path)).ToList();
+            // get the set difference between the requiredfieldlist and headerfields 
+            missingfields = requiredfieldslist.Select(x => x.Item1).Except(headerfields).ToList();
             // if there is at least one missing field, return false
             if (missingfields.Count > 0)
             {
                 return false;
             }
-
             return true;
         }
 

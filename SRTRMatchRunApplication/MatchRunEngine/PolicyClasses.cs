@@ -69,7 +69,6 @@ namespace MatchRunEngine
         public static void AddRequiredFields(List<(string, HashSet<string>)> requiredfields, string fieldname, 
                                              Dictionary<string, HashSet<string>> categoricalfields)
         {
-            HashSet<string> currentvalues = new HashSet<string>();
             // if it's a new field, add to required fields
             if (!requiredfields.Exists(x => (x.Item1.Equals(fieldname))))
             {
@@ -78,6 +77,7 @@ namespace MatchRunEngine
             // if it's a categorical field, also add levels
             if (categoricalfields.ContainsKey(fieldname))
             {
+                HashSet<string> currentvalues = new HashSet<string>();
                 int fieldindex = requiredfields.FindIndex(x => (x.Item1 == fieldname));
                 if (categoricalfields.TryGetValue(fieldname, out currentvalues))
                 {

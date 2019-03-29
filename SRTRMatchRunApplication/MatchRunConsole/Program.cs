@@ -30,22 +30,22 @@ namespace MatchRunConsole
 
             List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
 
-            //// read the candidate_file headers to check if it has all the required fields
-            //string candidate_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_good.csv";
-            //string donor_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\donor_data_good.csv";
-            ////bool header_check = FileReader.ValidateHeaders(candidate_file, donor_file, RequiredFieldsList, out List<(string, string)> missingfields);
-            //if (!header_check)
-            //{
-            //    Console.WriteLine("Error: The following required fields are missing: ");
-            //    foreach (var field in missingfields)
-            //    {
-            //        Console.WriteLine(field.Item1 + "from " + field.Item2);
-            //    }
-            //    Environment.Exit(0);
-            //}
+            // read the candidate_file headers to check if it has all the required fields
+            string candidate_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_good.csv";
+            string donor_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\donor_data_good.csv";
+            bool header_check = FileReader.ValidateHeaders(candidate_file, donor_file, RequiredFieldsList, out List<string> missingfields);
+            if (!header_check)
+            {
+                Console.WriteLine("Error: The following required fields are missing: ");
+                foreach (var field in missingfields)
+                {
+                    Console.WriteLine(field);
+                }
+                Environment.Exit(0);
+            }
 
-            ////List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile(candidate_file, RequiredFieldsList);
-            ////List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile(donor_file, RequiredFieldsList);
+            //List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile(candidate_file, RequiredFieldsList);
+            //List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile(donor_file, RequiredFieldsList);
 
         }
     }
