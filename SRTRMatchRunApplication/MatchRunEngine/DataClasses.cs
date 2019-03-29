@@ -45,7 +45,7 @@ namespace MatchRunEngine
         
         public class CategoricalField : Field
         {
-            List<string> levels = new List<string>();
+            public List<string> levels = new List<string>();
             //public List<string> levels;
             public CategoricalField(string name
                                     , DataSource_EnumValues source
