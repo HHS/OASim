@@ -219,8 +219,8 @@ namespace MatchRunConsole
             string[] values;
             double numeric_value;
             List<DataClasses.CandidateClass> candidatelist = new List<DataClasses.CandidateClass>();
-            Dictionary<FieldClasses.NumericField, double> numericfields = new Dictionary<FieldClasses.NumericField, double>();
-            Dictionary<FieldClasses.CategoricalField, string> categoricalfields = new Dictionary<FieldClasses.CategoricalField, string>();
+            Dictionary<FieldClasses.NumericField, double> numericfields;
+            Dictionary<FieldClasses.CategoricalField, string> categoricalfields; 
             try
             {
                 // get first non-comment line in the file
@@ -242,8 +242,8 @@ namespace MatchRunConsole
                     while ((line = sr.ReadLine()) != null)
                     {
                         values = line.Replace("\"", "").Split(",");
-                        numericfields.Clear();
-                        categoricalfields.Clear();
+                        numericfields = new Dictionary<FieldClasses.NumericField, double>();
+                        categoricalfields = new Dictionary<FieldClasses.CategoricalField, string>();
                         foreach (string field in cand_req_fields)
                         {
                             HashSet<string> levels = requiredfields.Find(x => x.Item1 == field).Item2;
@@ -303,8 +303,8 @@ namespace MatchRunConsole
             string[] values;
             double numeric_value;
             List<DataClasses.DonorClass> donorlist = new List<DataClasses.DonorClass>();
-            Dictionary<FieldClasses.NumericField, double> numericfields = new Dictionary<FieldClasses.NumericField, double>();
-            Dictionary<FieldClasses.CategoricalField, string> categoricalfields = new Dictionary<FieldClasses.CategoricalField, string>();
+            Dictionary<FieldClasses.NumericField, double> numericfields;
+            Dictionary<FieldClasses.CategoricalField, string> categoricalfields;
             try
             {
                 // get first non-comment line in the file
@@ -326,8 +326,8 @@ namespace MatchRunConsole
                     while ((line = sr.ReadLine()) != null)
                     {
                         values = line.Replace("\"", "").Split(",");
-                        numericfields.Clear();
-                        categoricalfields.Clear();
+                        numericfields = new Dictionary<FieldClasses.NumericField, double>();
+                        categoricalfields = new Dictionary<FieldClasses.CategoricalField, string>();
                         foreach (string field in don_req_fields)
                         {
                             HashSet<string> levels = requiredfields.Find(x => x.Item1 == field).Item2;
