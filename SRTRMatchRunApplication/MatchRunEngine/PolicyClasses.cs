@@ -81,7 +81,7 @@ namespace MatchRunEngine
                 int fieldindex = requiredfields.FindIndex(x => (x.Item1 == fieldname));
                 if (categoricalfields.TryGetValue(fieldname, out currentvalues))
                 {
-                    requiredfields[fieldindex].Item2.UnionWith(currentvalues);
+                    requiredfields[fieldindex].Item2.UnionWith(currentvalues.Select(x => x.Trim('\'')));
                 }
             }
         }

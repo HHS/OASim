@@ -204,7 +204,7 @@ namespace MatchRunConsole
         /// <summary>
         /// Returns a list of Candidate objects given a candidate file and required fields
         /// </summary>
-        public static List<DataClasses.CandidateClass> ParseCandidateFile(string file_path, List<FieldClasses.Field> requiredfields)
+        public static List<DataClasses.CandidateClass> ParseCandidateFile(string file_path, List<(string, HashSet<string>)> requiredfields)
         {
             // check that the file exists
             if (!File.Exists(file_path))
@@ -217,6 +217,7 @@ namespace MatchRunConsole
             string line;
             string[] headers;
             string[] values;
+            double numeric_value;
             List<DataClasses.CandidateClass> candidatelist = new List<DataClasses.CandidateClass>();
             Dictionary<FieldClasses.NumericField, double> numericfields = new Dictionary<FieldClasses.NumericField, double>();
             Dictionary<FieldClasses.CategoricalField, string> categoricalfields = new Dictionary<FieldClasses.CategoricalField, string>();
@@ -227,7 +228,6 @@ namespace MatchRunConsole
                 {
                     // get headers and find the ids of the required fields
                     headers = line.Replace("\"", "").Split(",");
-                    List<(FieldClasses.Field, int)> req_field_positions = new List<(FieldClasses.Field, int)>();
                     int id = Array.IndexOf(headers, "ID");
                     // TODO: get a list of indeces of multiple organs needed
                     // if the id is not found (TODO: add checking for organs too)
@@ -236,32 +236,40 @@ namespace MatchRunConsole
                         Console.WriteLine("Error: ID column not found in candidate file");
                         Environment.Exit(0);
                     }
-                    // get all candidate required fields and create two lists of required numeric and categorical fields
-                    requiredfields = requiredfields.FindAll(x => x.DataSource == FieldClasses.DataSource_EnumValues.candidate.ToString());
-                    List<FieldClasses.Field> requiredfields_numeric = requiredfields.FindAll(x => x.GetType() == typeof(FieldClasses.NumericField));
-                    List<FieldClasses.Field> requiredfields_categorical = requiredfields.FindAll(x => x.GetType() == typeof(FieldClasses.CategoricalField));
-                    // create a list of required fields and their position in the candidate file
-                    foreach (FieldClasses.Field field in requiredfields)
-                    {
-                        req_field_positions.Add((field, Array.IndexOf(headers, field.FieldName)));
-                    }
+                    // get the candidate only required fields by intersecting its headers with the full requiredfields list
+                    List<string> cand_req_fields = (List<string>)requiredfields.Select(x => x.Item1).ToList().Intersect(headers).ToList();
                     // every line after this should be a candidate
                     while ((line = sr.ReadLine()) != null)
                     {
                         values = line.Replace("\"", "").Split(",");
                         numericfields.Clear();
                         categoricalfields.Clear();
-                        foreach (FieldClasses.NumericField num_field in requiredfields_numeric)
+                        foreach (string field in cand_req_fields)
                         {
-                            numericfields.Add(num_field, Double.Parse(values[req_field_positions.Find(x => x.Item1 == num_field).Item2]));
+                            HashSet<string> levels = requiredfields.Find(x => x.Item1 == field).Item2;
+                            string cand_value = values[Array.IndexOf(headers, field)];
+                            // if the hashset is empty, it's a numerical
+                            if (levels.Count == 0)
+                            {
+                                // try parsing the value as a double and exit with an error message if it fails
+                                if (!Double.TryParse(cand_value, out numeric_value))
+                                {
+                                    Console.WriteLine("Error: Candidate with ID " + values[id] + " has an uparsable value of "  + cand_value + " for " + field);
+                                    Environment.Exit(0);
+                                }
+                                numericfields.Add(new FieldClasses.NumericField(field, FieldClasses.DataSource_EnumValues.candidate), numeric_value);
+                            }
+                            // categorical field, also check if level is correct
+                            else
+                            {
+                                if (!levels.Contains(cand_value)){
+                                    Console.WriteLine("Error: Candidate with ID " + values[id] + " has a value not found in the policy file "+ cand_value + " for " + field);
+                                    Environment.Exit(0);
+                                }
+                                categoricalfields.Add(new FieldClasses.CategoricalField(field, FieldClasses.DataSource_EnumValues.candidate), cand_value);
+                            }
                         }
-                        foreach (FieldClasses.CategoricalField cat_field in requiredfields_categorical)
-                        {
-                            categoricalfields.Add(cat_field, values[req_field_positions.Find(x => x.Item1 == cat_field).Item2]);
-                        }
-                        // create candidate object with its id, needed organ and lists of required fields and values
-                        // TODO: verify the levels for categoricals
-                        candidatelist.Add(new DataClasses.CandidateClass(values[id], new string[2]{"kidney", "liver"}, numericfields, categoricalfields));
+                        candidatelist.Add(new DataClasses.CandidateClass(values[id], new string[2]{"organ_1", "organ_2"}, numericfields, categoricalfields));
                     }
                     // finished reading the file
                     break;
@@ -280,7 +288,7 @@ namespace MatchRunConsole
         /// <summary>
         /// Returns a list of Donor objects given a donor file and required fields
         /// </summary>
-        public static List<DataClasses.DonorClass> ParseDonorFile(string file_path, List<FieldClasses.Field> requiredfields)
+        public static List<DataClasses.DonorClass> ParseDonorFile(string file_path, List<(string, HashSet<string>)> requiredfields)
         {
             // check that the file exists
             if (!File.Exists(file_path))
@@ -293,6 +301,7 @@ namespace MatchRunConsole
             string line;
             string[] headers;
             string[] values;
+            double numeric_value;
             List<DataClasses.DonorClass> donorlist = new List<DataClasses.DonorClass>();
             Dictionary<FieldClasses.NumericField, double> numericfields = new Dictionary<FieldClasses.NumericField, double>();
             Dictionary<FieldClasses.CategoricalField, string> categoricalfields = new Dictionary<FieldClasses.CategoricalField, string>();
@@ -303,41 +312,49 @@ namespace MatchRunConsole
                 {
                     // get headers and find the ids of the required fields
                     headers = line.Replace("\"", "").Split(",");
-                    List<(FieldClasses.Field, int)> req_field_positions = new List<(FieldClasses.Field, int)>();
                     int id = Array.IndexOf(headers, "ID");
-                    // TODO: get the index of the organ
-                    // if the id is not found (TODO: add checking for organs)
+                    // TODO: get a list of indeces of multiple organs needed
+                    // if the id is not found (TODO: add checking for organs too)
                     if (id == -1)
                     {
-                        Console.WriteLine("Error: ID column not found in candidate file");
+                        Console.WriteLine("Error: ID column not found in donor file");
                         Environment.Exit(0);
                     }
-                    // get all donor required fields and create two lists of required numeric and categorical fields
-                    requiredfields = requiredfields.FindAll(x => x.DataSource == FieldClasses.DataSource_EnumValues.donor.ToString());
-                    List<FieldClasses.Field> requiredfields_numeric = requiredfields.FindAll(x => x.GetType() == typeof(FieldClasses.NumericField));
-                    List<FieldClasses.Field> requiredfields_categorical = requiredfields.FindAll(x => x.GetType() == typeof(FieldClasses.CategoricalField));
-                    // create a list of required fields and their position in the candidate file
-                    foreach (FieldClasses.Field field in requiredfields)
-                    {
-                        req_field_positions.Add((field, Array.IndexOf(headers, field.FieldName)));
-                    }
+                    // get the donor only required fields by intersecting its headers with the full requiredfields list
+                    List<string> don_req_fields = (List<string>)requiredfields.Select(x => x.Item1).ToList().Intersect(headers).ToList();
                     // every line after this should be a candidate
                     while ((line = sr.ReadLine()) != null)
                     {
                         values = line.Replace("\"", "").Split(",");
                         numericfields.Clear();
                         categoricalfields.Clear();
-                        foreach (FieldClasses.NumericField num_field in requiredfields_numeric)
+                        foreach (string field in don_req_fields)
                         {
-                            numericfields.Add(num_field, Double.Parse(values[req_field_positions.Find(x => x.Item1 == num_field).Item2]));
+                            HashSet<string> levels = requiredfields.Find(x => x.Item1 == field).Item2;
+                            string don_value = values[Array.IndexOf(headers, field)];
+                            // if the hashset is empty, it's a numerical
+                            if (levels.Count == 0)
+                            {
+                                // try parsing the value as a double and exit with an error message if it fails
+                                if (!Double.TryParse(don_value, out numeric_value))
+                                {
+                                    Console.WriteLine("Error: Donor with ID " + values[id] + " has an uparsable value of " + don_value + " for " + field);
+                                    Environment.Exit(0);
+                                }
+                                numericfields.Add(new FieldClasses.NumericField(field, FieldClasses.DataSource_EnumValues.donor), numeric_value);
+                            }
+                            // categorical field, also check if level is correct
+                            else
+                            {
+                                if (!levels.Contains(don_value))
+                                {
+                                    Console.WriteLine("Error: Donor with ID " + values[id] + " has a value not found in the policy file " + don_value + " for " + field);
+                                    Environment.Exit(0);
+                                }
+                                categoricalfields.Add(new FieldClasses.CategoricalField(field, FieldClasses.DataSource_EnumValues.donor), don_value);
+                            }
                         }
-                        foreach (FieldClasses.CategoricalField cat_field in requiredfields_categorical)
-                        {
-                            categoricalfields.Add(cat_field, values[req_field_positions.Find(x => x.Item1 == cat_field).Item2]);
-                        }
-                        // create candidate object with its id, needed organ and lists of required fields and values
-                        // TODO: verify the levels for categoricals
-                        donorlist.Add(new DataClasses.DonorClass(values[id], "kidney", numericfields, categoricalfields));
+                        donorlist.Add(new DataClasses.DonorClass(values[id], "organ_1", numericfields, categoricalfields)); 
                     }
                     // finished reading the file
                     break;

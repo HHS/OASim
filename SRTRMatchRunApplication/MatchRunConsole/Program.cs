@@ -44,8 +44,8 @@ namespace MatchRunConsole
                 Environment.Exit(0);
             }
 
-            //List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile(candidate_file, RequiredFieldsList);
-            //List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile(donor_file, RequiredFieldsList);
+            List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile(candidate_file, RequiredFieldsList);
+            List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile(donor_file, RequiredFieldsList);
 
         }
     }
