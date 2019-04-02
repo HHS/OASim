@@ -26,10 +26,10 @@ namespace MatchRunTests
             {
                 Console.SetOut(sw);
                 PolicyClass Policy = FileReader.ReadYamlFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
-                List<FieldClasses.Field> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
+                List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
                 string candidate_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_good.csv";
                 string donor_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\donor_data_good.csv";
-                bool header_check = FileReader.ValidateHeaders(candidate_file, donor_file, RequiredFieldsList, out List<(string, string)> missingfields);
+                bool header_check = FileReader.ValidateHeaders(candidate_file, donor_file, RequiredFieldsList, out List<string> missingfields);
 
                 header_check.Should().BeTrue();
                 missingfields.Count.Should().Be(0);
@@ -44,15 +44,41 @@ namespace MatchRunTests
             {
                 Console.SetOut(sw);
                 PolicyClass Policy = FileReader.ReadYamlFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
-                List<FieldClasses.Field> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
+                List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
                 string candidate_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_bad.csv";
                 string donor_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\donor_data_good.csv";
-                bool header_check = FileReader.ValidateHeaders(candidate_file, donor_file, RequiredFieldsList, out List<(string, string)> missingfields);
+                bool header_check = FileReader.ValidateHeaders(candidate_file, donor_file, RequiredFieldsList, out List<string> missingfields);
 
                 header_check.Should().BeFalse();
                 missingfields.Count.Should().Be(1);
-                missingfields[0].Item1.Should().Be("numeric_field_3");
-                missingfields[0].Item2.Should().Be("candidate");
+                missingfields[0].Should().Be("numeric_field_3");
+            }
+
+        }
+
+        [Fact]
+        public void ValidateCandidateAndDonorValues()
+        {
+            using (StringWriter sw = new StringWriter())
+            {
+                Console.SetOut(sw);
+                PolicyClass Policy = FileReader.ReadYamlFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
+                List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
+                string candidate_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_good.csv";
+                string donor_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\donor_data_good.csv";
+
+                List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file,
+                                                                                                             RequiredFieldsList,
+                                                                                                             FieldClasses.DataSource_EnumValues.candidate);
+                List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file,
+                                                                                                                             RequiredFieldsList,
+                                                                                                                             FieldClasses.DataSource_EnumValues.donor);
+                candidates.Count.Should().Be(100);
+                donors.Count.Should().Be(50);
+
+                candidates[10].id.Should().Be("C811");
+                candidates[10].NumericValues.Count.Should().Be(3);
+
             }
 
         }

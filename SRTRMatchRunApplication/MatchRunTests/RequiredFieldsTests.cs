@@ -26,12 +26,16 @@ namespace MatchRunTests
             {
                 Console.SetOut(sw);
 
-                List<FieldClasses.Field> comparelist = new List<FieldClasses.Field>();
-                comparelist.Add(new FieldClasses.NumericField("numeric_field_2", FieldClasses.DataSource_EnumValues.candidate));
-                comparelist.Add(new FieldClasses.NumericField("numeric_field_3", FieldClasses.DataSource_EnumValues.candidate));
+                List<(string, HashSet<string>)> comparelist = new List<(string, HashSet<string>)>();
+                comparelist.Add(("numeric_field_2", new HashSet<string>()));
+                comparelist.Add(("numeric_field_3", new HashSet<string>()));
+                comparelist.Add(("donor_numeric_1", new HashSet<string>()));
+                comparelist.Add(("category_field_1", new HashSet<string> { "A", "B" }));
+                comparelist.Add(("numeric_field_1", new HashSet<string>()));
+
 
                 PolicyClass testpolicy = FileReader.ReadYamlFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
-                List<FieldClasses.Field> testfields = PolicyClass.GetRequiredFields(testpolicy);
+                List<(string, HashSet<string>)> testfields = PolicyClass.GetRequiredFields(testpolicy);
 
                 comparelist.Should().BeEquivalentTo(testfields);
             }
