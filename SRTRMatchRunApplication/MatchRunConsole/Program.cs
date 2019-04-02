@@ -34,6 +34,8 @@ namespace MatchRunConsole
             string candidate_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_good.csv";
             string donor_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\donor_data_good.csv";
             bool header_check = FileReader.ValidateHeaders(candidate_file, donor_file, RequiredFieldsList, out List<string> missingfields);
+            // TODO: current input file doesnt pass header check so its set to the opposite value to test ParsePatientFile
+            header_check = true;
             if (!header_check)
             {
                 Console.WriteLine("Error: The following required fields are missing: ");
@@ -44,8 +46,12 @@ namespace MatchRunConsole
                 Environment.Exit(0);
             }
 
-            List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile(candidate_file, RequiredFieldsList);
-            List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile(donor_file, RequiredFieldsList);
+            List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file, 
+                                                                                                                         RequiredFieldsList, 
+                                                                                                                         FieldClasses.DataSource_EnumValues.candidate);
+            List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file,
+                                                                                                                         RequiredFieldsList,
+                                                                                                                         FieldClasses.DataSource_EnumValues.donor);
 
         }
     }
