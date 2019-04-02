@@ -263,7 +263,7 @@ namespace MatchRunConsole
                                 // try parsing the value as a double and exit with an error message if it fails
                                 if (!Double.TryParse(file_value, out numeric_value))
                                 {
-                                    Console.WriteLine("Error: Patient with ID " + id + " has an uparsable value of " + file_value + " for " + field);
+                                    Console.WriteLine("Error: Patient with ID " + values[id] + " has an uparsable value of " + file_value + " for " + field.Item2);
                                     Environment.Exit(0);
                                 }
                                 numericfields.Add(new FieldClasses.NumericField(field.Item2, type), numeric_value);
@@ -273,7 +273,7 @@ namespace MatchRunConsole
                             {
                                 if (!field.Item3.Contains(file_value))
                                 {
-                                    Console.WriteLine("Error: Patient with ID " + id + " has a value not found in the policy file " + file_value + " for " + field);
+                                    Console.WriteLine("Error: Patient with ID " + values[id] + " has a value not found in the policy file " + file_value + " for " + field.Item2);
                                     Environment.Exit(0);
                                 }
                                 categoricalfields.Add(new FieldClasses.CategoricalField(field.Item2, type), file_value);

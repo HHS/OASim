@@ -67,12 +67,12 @@ namespace MatchRunTests
                 string candidate_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_good.csv";
                 string donor_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\donor_data_good.csv";
 
-                List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file,
-                                                                                                             RequiredFieldsList,
-                                                                                                             FieldClasses.DataSource_EnumValues.candidate);
-                List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file,
-                                                                                                                             RequiredFieldsList,
-                                                                                                                             FieldClasses.DataSource_EnumValues.donor);
+                List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file
+                                                                                                                            ,RequiredFieldsList
+                                                                                                                            ,FieldClasses.DataSource_EnumValues.candidate);
+                List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file
+                                                                                                                ,RequiredFieldsList
+                                                                                                                ,FieldClasses.DataSource_EnumValues.donor);
                 candidates.Count.Should().Be(100);
                 donors.Count.Should().Be(50);
 
