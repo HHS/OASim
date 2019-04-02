@@ -152,7 +152,10 @@ namespace MatchRunConsole
         /// Checks that the given candidate and donor files have all the required fields,
         /// and returns a list of missing fields if there are any
         /// </summary>
-        public static bool ValidateHeaders(string candidate_path, string donor_path, List<(string, HashSet<string>)> requiredfieldslist, out List<string> missingfields)
+        public static bool ValidateHeaders(string candidate_path
+                                           ,string donor_path
+                                           ,List<(string, HashSet<string>)> requiredfieldslist
+                                           ,out List<string> missingfields)
         {
             missingfields = new List<string>();
             // create a list of headers from both cand and donor
@@ -204,7 +207,9 @@ namespace MatchRunConsole
         /// <summary>
         /// Returns a list of candidate or donor objects given an input file, required fields and type
         /// </summary>
-        public static object ParsePatientFile(string file_path, List<(string, HashSet<string>)> requiredfields, FieldClasses.DataSource_EnumValues type)
+        public static object ParsePatientFile(string file_path
+                                              ,List<(string, HashSet<string>)> requiredfields
+                                              ,FieldClasses.DataSource_EnumValues type)
         {
             // check that the file exists
             if (!File.Exists(file_path))

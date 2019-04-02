@@ -44,12 +44,12 @@ namespace MatchRunConsole
                 Environment.Exit(0);
             }
 
-            List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file, 
-                                                                                                                         RequiredFieldsList, 
-                                                                                                                         FieldClasses.DataSource_EnumValues.candidate);
-            List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file,
-                                                                                                                         RequiredFieldsList,
-                                                                                                                         FieldClasses.DataSource_EnumValues.donor);
+            List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file 
+                                                                                                                        ,RequiredFieldsList 
+                                                                                                                        ,FieldClasses.DataSource_EnumValues.candidate);
+            List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file
+                                                                                                            ,RequiredFieldsList
+                                                                                                            ,FieldClasses.DataSource_EnumValues.donor);
 
         }
     }
