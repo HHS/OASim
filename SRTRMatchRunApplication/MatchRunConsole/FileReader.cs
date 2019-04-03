@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using YamlDotNet.Serialization;
 
 namespace MatchRunConsole
@@ -26,13 +27,6 @@ namespace MatchRunConsole
         // read the policy file from the passed in path to a text file
         public static PolicyClass ReadTagsFile(string policy_path)
         {
-            // check that the file exists
-            if (!File.Exists(policy_path))
-            {
-                Console.WriteLine("Error reading in policy file: file not found");
-                Environment.Exit(0);
-            }
-
             StreamReader sr = new StreamReader(policy_path);
             string line;
             bool inpolicy = false;
@@ -49,102 +43,226 @@ namespace MatchRunConsole
             // Tier variables
             List<TierClass> TierList = new List<TierClass>();
 
-            try
+            while ((line = sr.ReadLine()) != null)
             {
-                while ((line = sr.ReadLine()) != null)
+                if (line == "<POLICY>")
                 {
-                    if (line == "<POLICY>")
+                    inpolicy = true;
+                    continue;
+                }
+                else if (line == "</POLICY>")
+                {
+                    inpolicy = false;
+                    MainPolicy = new PolicyClass(MainPolicyName, MainPolicyRules);
+                    continue;
+                }
+                else if (inpolicy)
+                {
+                    if (line == "<RULE>")
                     {
-                        inpolicy = true;
+                        inrule = true;
                         continue;
                     }
-                    else if (line == "</POLICY>")
+                    else if (line == "</RULE>")
                     {
-                        inpolicy = false;
-                        MainPolicy = new PolicyClass(MainPolicyName, MainPolicyRules);
+                        inrule = false;
+                        MainPolicyRules.Add(new RuleClass(rulename, donorfilter, TierList));
                         continue;
                     }
-                    else if (inpolicy)
+                    else if (line == "<FILTER>")
                     {
-                        if (line == "<RULE>")
+                        infilter = true;
+                        continue;
+                    }
+                    else if (line == "</FILTER>")
+                    {
+                        infilter = false;
+                        continue;
+                    }
+                    else if (line == "<TIERLIST>")
+                    {
+                        intierlist = true;
+                        TierList.Clear();
+                        continue;
+                    }
+                    else if (line == "</TIERLIST>")
+                    {
+                        intierlist = false;
+                        continue;
+                    }
+                    // if in policy but not any other tags, the next line is the policy name
+                    else if ((inrule == false) && (infilter == false) && (intierlist == false))
+                    {
+                        MainPolicyName = line;
+                        continue;
+                    }
+                    // if in policy and rule but not others, it is a rule name
+                    else if ((inrule == true) && (infilter == false) && (intierlist == false))
+                    {
+                        rulename = line;
+                        continue;
+                    }
+                    // this line is the filter value
+                    else if ((inrule == true) && (infilter == true) && (intierlist == false))
+                    {
+                        donorfilter = line;
+                        continue;
+                    }
+                    // this line is a tier string (filter and sort)
+                    else if ((inrule == true) && (infilter == false) && (intierlist == true))
+                    {
+                        string[] fulltierline = line.Split(":");
+                        string filter = fulltierline[0];
+                        string[] tierfields = fulltierline[1].Split(",");
+                        // get rid of extra spaces (necessary for the unit test YmlVsTxtPolicyObjectComparisonTest)
+                        for (int index = 0; index < tierfields.Length; index++)
                         {
-                            inrule = true;
-                            continue;
+                            tierfields[index] = tierfields[index].Trim();
                         }
-                        else if (line == "</RULE>")
+                        List<SortClass> Fields = new List<SortClass>();
+                        foreach (string field in tierfields)
                         {
-                            inrule = false;
-                            MainPolicyRules.Add(new RuleClass(rulename, donorfilter, TierList));
-                            continue;
+                            Fields.Add(new SortClass(field));
                         }
-                        else if (line == "<FILTER>")
-                        {
-                            infilter = true;
-                            continue;
-                        }
-                        else if (line == "</FILTER>")
-                        {
-                            infilter = false;
-                            continue;
-                        }
-                        else if (line == "<TIERLIST>")
-                        {
-                            intierlist = true;
-                            TierList.Clear();
-                            continue;
-                        }
-                        else if (line == "</TIERLIST>")
-                        {
-                            intierlist = false;
-                            continue;
-                        }
-                        // if in policy but not any other tags, the next line is the policy name
-                        else if ((inrule == false) && (infilter == false) && (intierlist == false))
-                        {
-                            MainPolicyName = line;
-                            continue;
-                        }
-                        // if in policy and rule but not others, it is a rule name
-                        else if ((inrule == true) && (infilter == false) && (intierlist == false))
-                        {
-                            rulename = line;
-                            continue;
-                        }
-                        // this line is the filter value
-                        else if ((inrule == true) && (infilter == true) && (intierlist == false))
-                        {
-                            donorfilter = line;
-                            continue;
-                        }
-                        // this line is a tier string (filter and sort)
-                        else if ((inrule == true) && (infilter == false) && (intierlist == true))
-                        {
-                            string[] fulltierline = line.Split(":");
-                            string filter = fulltierline[0];
-                            string[] tierfields = fulltierline[1].Split(",");
-                            // get rid of extra spaces (necessary for the unit test YmlVsTxtPolicyObjectComparisonTest)
-                            for (int index = 0; index < tierfields.Length; index++)
-                            {
-                                tierfields[index] = tierfields[index].Trim();
-                            }
-                            List<SortClass> Fields = new List<SortClass>();
-                            foreach (string field in tierfields)
-                            {
-                                Fields.Add(new SortClass(field));
-                            }
-                            TierList.Add(new TierClass(filter, Fields));
-                            continue;
-                        }
+                        TierList.Add(new TierClass(filter, Fields));
+                        continue;
                     }
                 }
             }
-            catch (Exception e)
-            {
-                Console.WriteLine("Error parsing the policy file " + e.ToString());
-                Environment.Exit(0);
-            }
+            sr.Close();
             return MainPolicy;
         }
+
+        /// <summary>
+        /// Checks that the given candidate and donor files have all the required fields,
+        /// and returns a list of missing fields if there are any
+        /// </summary>
+        public static bool ValidateHeaders(string candidate_path
+                                           ,string donor_path
+                                           ,List<(string, HashSet<string>)> requiredfieldslist
+                                           ,out List<string> missingfields)
+        {
+            missingfields = new List<string>();
+            // create a list of headers from both cand and donor
+            List<string> headerfields = ReturnHeaders(candidate_path).Concat(ReturnHeaders(donor_path)).ToList();
+            // get the set difference between the requiredfieldlist and headerfields 
+            missingfields = requiredfieldslist.Select(x => x.Item1).Except(headerfields).ToList();
+            // if there is at least one missing field, return false
+            if (missingfields.Count > 0)
+            {
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Returns a stringlist of the headers (first non-comment line) from given file
+        /// </summary>
+        private static List<string> ReturnHeaders(string file_path)
+        {
+            StreamReader sr = new StreamReader(file_path);
+            string line;
+            List<string> headers = null;
+            // get first non-comment line in the file
+            while ((line = sr.ReadLine())[0] != '#')
+            {
+                headers = line.Replace("\"", "").Split(",").ToList();
+                break;
+            }
+            sr.Close();
+
+            return headers;
+        }
+     
+        /// <summary>
+        /// Returns a list of candidate or donor objects given an input file, required fields and type
+        /// </summary>
+        public static object ParsePatientFile(string file_path
+                                              ,List<(string, HashSet<string>)> requiredfields
+                                              ,FieldClasses.DataSource_EnumValues type)
+        {
+            List<DataClasses.CandidateClass> candidatelist = new List<DataClasses.CandidateClass>();
+            List<DataClasses.DonorClass> donorlist = new List<DataClasses.DonorClass>();
+            Dictionary<FieldClasses.NumericField, double> numericfields;
+            Dictionary<FieldClasses.CategoricalField, string> categoricalfields;
+            StreamReader sr = new StreamReader(file_path);
+            string line;
+            double numeric_value;
+            // get first non-comment line in the file
+            while ((line = sr.ReadLine())[0] != '#')
+            {
+                // get headers and find the ids of the required fields
+                string[] headers = line.Replace("\"", "").Split(",");
+                int id = Array.IndexOf(headers, "ID");
+                // TODO: get a list of indeces of multiple organs needed
+                // if the id is not found (TODO: add checking for organs too)
+                if (id == -1)
+                {
+                    throw new ArgumentException("Error: ID column not found in patient file");
+                }
+                // get only required fields for the file by intersecting its headers with the full requiredfields list and saving its position
+                List<(int, string, HashSet<string>)> reqfields_and_positions = new List<(int, string, HashSet<string>)>();
+                foreach (string field in requiredfields.Select(x => x.Item1))
+                {
+                    if (headers.Contains(field))
+                    {
+                        reqfields_and_positions.Add((Array.IndexOf(headers, field), field, requiredfields.Find(x => x.Item1 == field).Item2));
+                    }
+                }
+                // every line after this should be a patient
+                while ((line = sr.ReadLine()) != null)
+                {
+                    string[] values = line.Replace("\"", "").Split(",");
+                    numericfields = new Dictionary<FieldClasses.NumericField, double>();
+                    categoricalfields = new Dictionary<FieldClasses.CategoricalField, string>();
+                    foreach ((int, string, HashSet<string>) field in reqfields_and_positions)
+                    {
+                        string file_value = values[field.Item1];
+                        // if the hashset is empty, it's a numerical
+                        if (field.Item3.Count == 0)
+                        {
+                            // try parsing the value as a double and exit with an error message if it fails
+                            if (!Double.TryParse(file_value, out numeric_value))
+                            {
+                                throw new ArgumentException("Error: Patient with ID " + values[id] + " has an uparsable value of " + file_value + " for " + field.Item2);
+                            }
+                            numericfields.Add(new FieldClasses.NumericField(field.Item2, type), numeric_value);
+                        }
+                        // categorical field, also check if level is correct
+                        else
+                        {
+                            if (!field.Item3.Contains(file_value))
+                            {
+                                throw new ArgumentException("Error: Patient with ID " + values[id] + " has a value not found in the policy file " + file_value + " for " + field.Item2);
+                            }
+                            categoricalfields.Add(new FieldClasses.CategoricalField(field.Item2, type), file_value);
+                        }
+                    }
+                    // add to the correct list
+                    if (type == FieldClasses.DataSource_EnumValues.candidate)
+                    {
+                        candidatelist.Add(new DataClasses.CandidateClass(values[id], new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields));
+                    }
+                    else if (type == FieldClasses.DataSource_EnumValues.donor)
+                    {
+                        donorlist.Add(new DataClasses.DonorClass(values[id], "organ_1", numericfields, categoricalfields));
+                    }
+                }
+                // finished reading the file
+                break;
+            }
+            sr.Close();
+
+            if (type == FieldClasses.DataSource_EnumValues.candidate)
+            {
+                return candidatelist;
+            }
+            else
+            {
+                return donorlist;
+            }
+        }
+
 
         /// <summary>
         /// Creates a PolicyClass object from a file. Parsing of the policy
