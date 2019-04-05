@@ -4,6 +4,7 @@ using System.IO;
 using MatchRunEngine;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
+using static MatchRunEngine.MRFunction;
 
 namespace MatchRunConsole
 {
@@ -21,7 +22,7 @@ namespace MatchRunConsole
             if (args.Length != 4)
             {
                 Console.WriteLine("Invalid number of arguments");
-                Console.WriteLine("Format: program.exe policy_file candidate_file donor_file output_path");
+                Console.WriteLine("Format: program.exe policy_file candidate_file donor_file output_file");
                 Environment.Exit(0);
             }
             try
@@ -48,6 +49,12 @@ namespace MatchRunConsole
                 List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(args[2]
                                                                                                , RequiredFieldsList
                                                                                                , FieldClasses.DataSource_EnumValues.donor);
+
+                // run the matchrun to get the sorted list of candidates
+                MRFunction matchrun = new MRFunction();
+                List<MRCandidate> sorted_candidates = matchrun.RunMRFunction(Policy, candidates, donors[3]);
+                matchrun.WriteCandidatesToFile(sorted_candidates, args[3]);
+                
             }
 
             catch (Exception e)
