@@ -21,11 +21,11 @@ namespace MatchRunEngine
             public List<double> sortvalues { get; set; }
 
             public MRCandidate(int tier
-                            , string cand_id
-                            , string rulename
-                            , string tiername
-                            , string sortfieldstring
-                            , List<double> sortvalues)
+                               ,string cand_id
+                               ,string rulename
+                               ,string tiername
+                               ,string sortfieldstring
+                               ,List<double> sortvalues)
             {
                 this.tier = tier;
                 this.cand_id = cand_id;
@@ -56,8 +56,8 @@ namespace MatchRunEngine
         /// Returns a sorted list of candidates based on the donor and policy
         /// </summary>
         public List<MRCandidate> RunMRFunction(PolicyClass policy
-                                          , List<DataClasses.CandidateClass> candidates
-                                          , DataClasses.DonorClass donor)
+                                               ,List<DataClasses.CandidateClass> candidates
+                                               ,DataClasses.DonorClass donor)
         {
             List<MRCandidate> parsed_candidates = new List<MRCandidate>();
             foreach (var Rule in policy.RuleList)
@@ -94,10 +94,6 @@ namespace MatchRunEngine
                         {
                             for (int i = 0; i < x.sortvalues.Count; i++)
                             {
-                                if ((x.sortfieldstring != y.sortfieldstring) && (x.sortvalues.Count != y.sortvalues.Count))
-                                {
-                                    throw new ArgumentException("Error: " + x.cand_id + " and " + y.cand_id + " should have the same sort string and count");
-                                }
                                 ret = y.sortvalues[i].CompareTo(x.sortvalues[i]);
                                 if (ret != 0)
                                 {

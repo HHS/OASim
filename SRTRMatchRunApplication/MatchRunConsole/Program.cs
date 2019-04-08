@@ -52,7 +52,7 @@ namespace MatchRunConsole
 
                 // run the matchrun to get the sorted list of candidates
                 MRFunction matchrun = new MRFunction();
-                List<MRCandidate> sorted_candidates = matchrun.RunMRFunction(Policy, candidates, donors[3]);
+                List<MRCandidate> sorted_candidates = matchrun.RunMRFunction(Policy, candidates, donors[0]);
                 matchrun.WriteCandidatesToFile(sorted_candidates, args[3]);
                 
             }
