@@ -12,12 +12,6 @@ namespace MatchRunConsole
     {
         static void Main(string[] args)
         {
-            // verifies the args and reads the files
-            ParseArguments(args);
-        }
-
-        public static void ParseArguments(string[] args)
-        {
             // check for the correct number of arguments
             if (args.Length != 4)
             {
@@ -25,14 +19,26 @@ namespace MatchRunConsole
                 Console.WriteLine("Format: program.exe policy_file candidate_file donor_file output_file");
                 Environment.Exit(0);
             }
+            // runs the matchrun
+            CreateMatchRun(args[0], args[1], args[2], args[3]);
+        }
+
+        /// <summary>
+        /// Runs the matchrun for the given input file strings
+        /// </summary>
+        public static void CreateMatchRun(string policy_file 
+                                          ,string candidate_file
+                                          ,string donor_file
+                                          ,string output_file)
+        {
             try
             {
-                // call policy reader function
-                PolicyClass Policy = FileReader.ReadPolicyFile(args[0]);
-                // create the required fields list
+                // create the Policy object from the policy_file
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                // create the required fields list from the Policy object
                 List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
-                // read the candidate_file headers to check if it has all the required fields
-                bool header_check = FileReader.ValidateHeaders(args[1], args[2], RequiredFieldsList, out List<string> missingfields);
+                // read the candidate and donor file headers to check if they have all the required fields
+                bool header_check = FileReader.ValidateHeaders(candidate_file, donor_file, RequiredFieldsList, out List<string> missingfields);
                 if (!header_check)
                 {
                     Console.WriteLine("Error: The following required fields are missing: ");
@@ -43,18 +49,17 @@ namespace MatchRunConsole
                     Environment.Exit(0);
                 }
                 // create the candidate and donor lists
-                List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(args[1]
+                List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file
                                                                                                                             , RequiredFieldsList
                                                                                                                             , FieldClasses.DataSource_EnumValues.candidate);
-                List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(args[2]
+                List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file
                                                                                                , RequiredFieldsList
                                                                                                , FieldClasses.DataSource_EnumValues.donor);
 
-                // run the matchrun to get the sorted list of candidates
-                MRFunction matchrun = new MRFunction();
-                List<MRCandidate> sorted_candidates = matchrun.RunMRFunction(Policy, candidates, donors[0]);
-                matchrun.WriteCandidatesToFile(sorted_candidates, args[3]);
-                Console.WriteLine("Matchrun file written to " + args[3]);                
+                // run the matchrun to get the sorted list of candidates and output it
+                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0]);
+                WriteCandidatesToFile(sorted_candidates, output_file);
+                Console.WriteLine("Matchrun file written to " + output_file);                
             }
 
             catch (Exception e)

@@ -74,7 +74,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Returns a sorted list of candidates based on the donor and policy
         /// </summary>
-        public List<MRCandidate> RunMRFunction(PolicyClass policy
+        public static List<MRCandidate> RunMRFunction(PolicyClass policy
                                                ,List<DataClasses.CandidateClass> candidates
                                                ,DataClasses.DonorClass donor)
         {
@@ -121,7 +121,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Writes a list of MRCandidate objects to the given file location
         /// </summary>
-        public void WriteCandidatesToFile(List<MRCandidate> candidates, string output)
+        public static void WriteCandidatesToFile(List<MRCandidate> candidates, string output)
         {
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(output));
             using (System.IO.StreamWriter file = System.IO.File.CreateText(output))

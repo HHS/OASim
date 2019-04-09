@@ -38,8 +38,7 @@ namespace MatchRunTests
                 List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file
                                                                                                                 , RequiredFieldsList
                                                                                                                 , FieldClasses.DataSource_EnumValues.donor);
-                MRFunction matchrun = new MRFunction();
-                List<MRCandidate> sorted_candidates = matchrun.RunMRFunction(Policy, candidates, donors[0]);
+                List<MRCandidate> sorted_candidates = MRFunction.RunMRFunction(Policy, candidates, donors[0]);
 
                 sorted_candidates.FindAll(x => x.tier == 0).Count.Should().Be(22);
                 sorted_candidates.FindAll(x => x.tier == 1).Count.Should().Be(21);
