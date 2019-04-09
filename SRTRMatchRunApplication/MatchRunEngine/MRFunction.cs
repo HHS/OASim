@@ -11,7 +11,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Class to save candidates and their sort information for output
         /// </summary>
-        public class MRCandidate
+        public class MRCandidate : IComparable<MRCandidate>
         {
             public int tier { get; set; }
             public string cand_id { get; set; }
@@ -50,6 +50,25 @@ namespace MatchRunEngine
                 return cand_string;
             }
 
+            /// <summary>
+            /// Compares candidates by tier and then their sort fields
+            /// </summary>
+            public int CompareTo(MRCandidate other)
+            {
+                var ret = this.tier.CompareTo(other.tier);
+                if (ret == 0)
+                {
+                    for (int i = 0; i < this.sortvalues.Count; i++)
+                    {
+                        ret = other.sortvalues[i].CompareTo(this.sortvalues[i]);
+                        if (ret != 0)
+                        {
+                            return ret;
+                        }
+                    }
+                }
+                return ret;            
+            }
         }
 
         /// <summary>
@@ -87,24 +106,14 @@ namespace MatchRunEngine
                         }
                     }
                     // sort the candidates by their tier and then their sort fields
-                    parsed_candidates.Sort(delegate (MRCandidate x, MRCandidate y)
-                    {
-                        var ret = x.tier.CompareTo(y.tier);
-                        if (ret == 0)
-                        {
-                            for (int i = 0; i < x.sortvalues.Count; i++)
-                            {
-                                ret = y.sortvalues[i].CompareTo(x.sortvalues[i]);
-                                if (ret != 0)
-                                {
-                                    return ret;
-                                }
-                            }
-                        }
-                        return ret;
-                    });
+                    parsed_candidates.Sort();
                     break;
                 }
+            }
+            // verify that all candidates have been assigned (also means donor has been assigned)
+            if (parsed_candidates.Count != candidates.Count)
+            {
+                throw new ArgumentException("Error: sorted candidates count doesnt match input candidates count");
             }
             return parsed_candidates;
         }

@@ -54,7 +54,7 @@ namespace MatchRunConsole
                 MRFunction matchrun = new MRFunction();
                 List<MRCandidate> sorted_candidates = matchrun.RunMRFunction(Policy, candidates, donors[0]);
                 matchrun.WriteCandidatesToFile(sorted_candidates, args[3]);
-                
+                Console.WriteLine("Matchrun file written to " + args[3]);                
             }
 
             catch (Exception e)
