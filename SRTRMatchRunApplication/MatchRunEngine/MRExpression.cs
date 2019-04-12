@@ -2,6 +2,7 @@
 using NCalc;
 using NCalc.Domain;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MatchRunEngine
 {
@@ -104,10 +105,9 @@ namespace MatchRunEngine
             }
         }
 
-
         // class adapted from https://www.codeproject.com/Articles/18880/State-of-the-Art-Expression-Evaluation
         // that allows the code to extract the undefined parameters from an NCalc expression
-        protected class ParameterExtractionVisitor : LogicalExpressionVisitor
+        public class ParameterExtractionVisitor : LogicalExpressionVisitor
         {
             public HashSet<string> Parameters = new HashSet<string>();
 
@@ -153,6 +153,23 @@ namespace MatchRunEngine
             public override void Visit(ValueExpression expression)
             {
 
+            }
+
+            /// <summary>
+            /// Parses the given expression and returns a list of fields found in it
+            /// </summary>
+            public List<string> ReturnFields(string expression)
+            {
+                Expression ParserExpression = new Expression(expression);
+                if (ParserExpression.HasErrors())
+                {
+                    throw new ArgumentException("Invalid syntax in mathematical expression: " + expression);
+                }
+                // find the undefined parameters in the NCalc expression
+                LogicalExpression exp = Expression.Compile(expression, false);
+                exp.Accept(this);
+
+                return this.Parameters.ToList();
             }
         }
 

@@ -137,16 +137,44 @@ namespace MatchRunConsole
         /// Checks that the given candidate and donor files have all the required fields,
         /// and returns a list of missing fields if there are any
         /// </summary>
-        public static bool ValidateHeaders(string candidate_path
-                                           ,string donor_path
-                                           ,List<(string, HashSet<string>)> requiredfieldslist
-                                           ,out List<string> missingfields)
+        public static bool ValidateFields(string candidate_path
+                                          ,string donor_path
+                                          ,List<(string, HashSet<string>)> requiredfieldslist
+                                          ,Dictionary<string, string> derivedfieldlist
+                                          ,out List<string> missingfields)
         {
+            List<string> remainder = new List<string>();
+            List<string> innerleftover = new List<string>();
+            List<string> cleared_fields = new List<string>();
             missingfields = new List<string>();
+            MRExpression.ParameterExtractionVisitor extract = new MRExpression.ParameterExtractionVisitor();
             // create a list of headers from both cand and donor
-            List<string> headerfields = ReturnHeaders(candidate_path).Concat(ReturnHeaders(donor_path)).ToList();
+            List<string> availablefields = ReturnHeaders(candidate_path).Concat(ReturnHeaders(donor_path)).ToList();
             // get the set difference between the requiredfieldlist and headerfields 
-            missingfields = requiredfieldslist.Select(x => x.Item1).Except(headerfields).ToList();
+            remainder = requiredfieldslist.Select(x => x.Item1).Except(availablefields).ToList();
+            // find remaining fields in derivedfieldlist 
+            while (remainder.Any())
+            {
+                foreach (string field in remainder)
+                {
+                    // if not in derived fields, then it is a missing field
+                    if (!derivedfieldlist.ContainsKey(field))
+                    {
+                        missingfields.Add(field);
+                        cleared_fields.Add(field);
+                        continue;
+                    }
+                    availablefields.Add(field);
+                    // TODO: for tables, open their source table and parse column names
+                    string source = derivedfieldlist.GetValueOrDefault(field);
+                    List<string> FieldNames = extract.ReturnFields(source);
+                    innerleftover = FieldNames.Select(x => x).Except(availablefields).ToList();
+                    remainder = remainder.Concat(innerleftover).ToList();
+                    cleared_fields.Add(field);
+                }
+                remainder = remainder.Except(cleared_fields).ToList();
+                cleared_fields.Clear();
+            }
             // if there is at least one missing field, return false
             if (missingfields.Count > 0)
             {
@@ -173,7 +201,34 @@ namespace MatchRunConsole
 
             return headers;
         }
-     
+
+        /// <summary>
+        /// Creates a dictionary of derived fields and their sources
+        /// </summary>
+        public static Dictionary<string, string> ParseDerivedFields(string file_path)
+        {
+            Dictionary<string, string> derived_fields = new Dictionary<string, string>();
+
+            StreamReader sr = new StreamReader(file_path);
+            string line;
+            // get first non-comment line in the file
+            while ((line = sr.ReadLine())[0] != '#')
+            {
+                // TODO: do this differently depending on what we can assume
+                if (line != "name,source")
+                {
+                    throw new ArgumentException("Error: First Non-Comment Line in the Derived Field file should be column names: name,source");
+                }
+                while ((line = sr.ReadLine()) != null)
+                {
+                    string[] values = line.Replace("\"", "").Split(",");
+                    derived_fields.Add(values[0], values[1]);
+                }
+                break;
+            }
+            return derived_fields;
+        }
+
         /// <summary>
         /// Returns a list of candidate or donor objects given an input file, required fields and type
         /// </summary>
