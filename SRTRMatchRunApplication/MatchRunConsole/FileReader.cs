@@ -147,6 +147,7 @@ namespace MatchRunConsole
             List<string> innerleftover = new List<string>();
             List<string> cleared_fields = new List<string>();
             missingfields = new List<string>();
+            List<string> FieldNames;
             MRExpression.ParameterExtractionVisitor extract = new MRExpression.ParameterExtractionVisitor();
             // create a list of headers from both cand and donor
             List<string> availablefields = ReturnHeaders(candidate_path).Concat(ReturnHeaders(donor_path)).ToList();
@@ -165,9 +166,15 @@ namespace MatchRunConsole
                         continue;
                     }
                     availablefields.Add(field);
-                    // TODO: for tables, open their source table and parse column names
                     string source = derivedfieldlist.GetValueOrDefault(field);
-                    List<string> FieldNames = extract.ReturnFields(source);
+                    if (File.Exists(source))
+                    {
+                        FieldNames = ReturnHeaders(source);
+                    }
+                    else
+                    {
+                        FieldNames = extract.ReturnFields(source);
+                    }
                     innerleftover = FieldNames.Select(x => x).Except(availablefields).ToList();
                     remainder = remainder.Concat(innerleftover).ToList();
                     cleared_fields.Add(field);
@@ -192,8 +199,9 @@ namespace MatchRunConsole
             string line;
             List<string> headers = null;
             // get first non-comment line in the file
-            while ((line = sr.ReadLine())[0] != '#')
+            while ((line = sr.ReadLine()) != null)
             {
+                if (line.StartsWith("#")) continue;
                 headers = line.Replace("\"", "").Split(",").ToList();
                 break;
             }
@@ -211,21 +219,16 @@ namespace MatchRunConsole
 
             StreamReader sr = new StreamReader(file_path);
             string line;
-            // get first non-comment line in the file
-            while ((line = sr.ReadLine())[0] != '#')
+            while ((line = sr.ReadLine()) != null)
             {
-                // TODO: do this differently depending on what we can assume
-                if (line != "name,source")
+                if ((line.StartsWith("#")) || (line == "name,source"))
                 {
-                    throw new ArgumentException("Error: First Non-Comment Line in the Derived Field file should be column names: name,source");
+                    continue;
                 }
-                while ((line = sr.ReadLine()) != null)
-                {
-                    string[] values = line.Replace("\"", "").Split(",");
-                    derived_fields.Add(values[0], values[1]);
-                }
-                break;
+                string[] values = line.Replace("\"", "").Split(",");
+                derived_fields.Add(values[0], values[1]);
             }
+            sr.Close();
             return derived_fields;
         }
 
@@ -243,9 +246,10 @@ namespace MatchRunConsole
             StreamReader sr = new StreamReader(file_path);
             string line;
             double numeric_value;
-            // get first non-comment line in the file
-            while ((line = sr.ReadLine())[0] != '#')
+            // parse the input file
+            while ((line = sr.ReadLine()) != null)
             {
+                if (line.StartsWith("#")) continue;
                 // get headers and find the ids of the required fields
                 string[] headers = line.Replace("\"", "").Split(",");
                 int id = Array.IndexOf(headers, "ID");
@@ -303,8 +307,6 @@ namespace MatchRunConsole
                         donorlist.Add(new DataClasses.DonorClass(values[id], "organ_1", numericfields, categoricalfields));
                     }
                 }
-                // finished reading the file
-                break;
             }
             sr.Close();
 
