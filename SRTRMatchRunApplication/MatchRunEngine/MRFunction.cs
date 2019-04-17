@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Linq;
+using System.Data;
 
 namespace MatchRunEngine
 {
@@ -76,27 +77,29 @@ namespace MatchRunEngine
         /// </summary>
         public static List<MRCandidate> RunMRFunction(PolicyClass policy
                                                ,List<DataClasses.CandidateClass> candidates
-                                               ,DataClasses.DonorClass donor)
+                                               ,DataClasses.DonorClass donor
+                                               ,Dictionary<string, string> DerivedFields
+                                               ,Dictionary<string, DataTable> Tables)
         {
             List<MRCandidate> parsed_candidates = new List<MRCandidate>();
             foreach (var Rule in policy.RuleList)
             {
                 // the donor matches this rule
-                if (Rule.DonorFilter.Evaluate(donor, null))
+                if (Rule.DonorFilter.Evaluate(donor, null, DerivedFields, Tables))
                 {
                     // go through the candidates and assign them to tiers
                     foreach (DataClasses.CandidateClass candidate in candidates)
                     {
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
-                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate))
+                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, DerivedFields, Tables))
                             {
                                 string tierfilter = Rule.TierList[i].CandidateFilter.ParserExpression.ParsedExpression.ToString();
                                 List<double> cand_sortfields = new List<double>();
                                 string sortfieldnames = "";
                                 foreach (var sortfield in Rule.TierList[i].SortFields)
                                 {
-                                    cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, candidate));
+                                    cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, candidate, DerivedFields, Tables));
                                     sortfieldnames = sortfieldnames + sortfield.SortNumber.ParserExpression.ParsedExpression.ToString() + delimiter;
                                 }
                                 sortfieldnames = sortfieldnames.TrimEnd(',');

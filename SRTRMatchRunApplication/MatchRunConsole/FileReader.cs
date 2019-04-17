@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using YamlDotNet.Serialization;
+using System.Data;
+using GenericParsing;
 
 namespace MatchRunConsole
 {
@@ -213,9 +215,11 @@ namespace MatchRunConsole
         /// <summary>
         /// Creates a dictionary of derived fields and their sources
         /// </summary>
-        public static Dictionary<string, string> ParseDerivedFields(string file_path)
+        public static Dictionary<string, string> ParseDerivedFields(string file_path
+                                                                    , out Dictionary<string, DataTable> Tables)
         {
             Dictionary<string, string> derived_fields = new Dictionary<string, string>();
+            Tables = new Dictionary<string, DataTable>();
 
             StreamReader sr = new StreamReader(file_path);
             string line;
@@ -227,6 +231,45 @@ namespace MatchRunConsole
                 }
                 string[] values = line.Replace("\"", "").Split(",");
                 derived_fields.Add(values[0], values[1]);
+                if (File.Exists(values[1]))
+                {
+                    DataTable table = new DataTable();
+                    DataColumn column;
+                    DataRow row;
+
+                    using (GenericParser parser = new GenericParser())
+                    {
+                        parser.SetDataSource(values[1]);
+                        parser.ColumnDelimiter = ',';
+                        parser.FirstRowHasHeader = true;
+
+                        List<string> FileColumns = new List<string>();
+
+                        if (parser.Read())
+                        {
+                            for (int i = 0; i < parser.ColumnCount; i++)
+                            {
+                                FileColumns.Add(parser.GetColumnName(i));
+                                column = new DataColumn();
+                                column.DataType = typeof(string);
+                                column.ColumnName = parser.GetColumnName(i);
+                                column.ReadOnly = true;
+                                table.Columns.Add(column);
+                            }
+                        }
+
+                        while (parser.Read())
+                        {
+                            row = table.NewRow();
+                            foreach (string name in FileColumns)
+                            {
+                                row[name] = parser[name];
+                            }
+                            table.Rows.Add(row);
+                        }
+                    }
+                    Tables[values[0]] = table;
+                }
             }
             sr.Close();
             return derived_fields;

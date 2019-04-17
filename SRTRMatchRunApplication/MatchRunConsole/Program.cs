@@ -5,6 +5,7 @@ using MatchRunEngine;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 using static MatchRunEngine.MRFunction;
+using System.Data;
 
 namespace MatchRunConsole
 {
@@ -37,7 +38,7 @@ namespace MatchRunConsole
                 // create the Policy object from the policy_file
                 PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
                 // read the derived fields file
-                Dictionary<string, string> derived_fields = FileReader.ParseDerivedFields(derivedfields_file);
+                Dictionary<string, string> derived_fields = FileReader.ParseDerivedFields(derivedfields_file, out Dictionary<string, DataTable> Tables);
                 // create the required fields list from the Policy object
                 List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
                 // read the candidate and donor file headers to check if they have all the required fields
@@ -60,7 +61,7 @@ namespace MatchRunConsole
                                                                                                , FieldClasses.DataSource_EnumValues.donor);
 
                 // run the matchrun to get the sorted list of candidates and output it
-                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0]);
+                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0], derived_fields, Tables);
                 WriteCandidatesToFile(sorted_candidates, output_file);
                 Console.WriteLine("Matchrun file written to " + output_file);                
             }
