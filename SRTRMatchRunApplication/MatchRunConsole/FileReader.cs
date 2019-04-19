@@ -216,21 +216,26 @@ namespace MatchRunConsole
         /// Creates a dictionary of derived fields and their sources
         /// </summary>
         public static Dictionary<string, string> ParseDerivedFields(string file_path
+                                                                    , out List<string> FileColumns
                                                                     , out Dictionary<string, DataTable> Tables)
         {
             Dictionary<string, string> derived_fields = new Dictionary<string, string>();
             Tables = new Dictionary<string, DataTable>();
+            FileColumns = new List<string>();
 
             StreamReader sr = new StreamReader(file_path);
             string line;
             while ((line = sr.ReadLine()) != null)
             {
+                List<string> tempFileColumns = new List<string>();
                 if ((line.StartsWith("#")) || (line == "name,source"))
                 {
                     continue;
                 }
                 string[] values = line.Replace("\"", "").Split(",");
                 derived_fields.Add(values[0], values[1]);
+
+                // if the derived field refers to a file, the create a table from the data in the file
                 if (File.Exists(values[1]))
                 {
                     DataTable table = new DataTable();
@@ -242,26 +247,34 @@ namespace MatchRunConsole
                         parser.SetDataSource(values[1]);
                         parser.ColumnDelimiter = ',';
                         parser.FirstRowHasHeader = true;
+                        List<DataColumn> PrimaryKeys = new List<DataColumn>();
 
-                        List<string> FileColumns = new List<string>();
-
+                        // create columns
                         if (parser.Read())
                         {
                             for (int i = 0; i < parser.ColumnCount; i++)
                             {
-                                FileColumns.Add(parser.GetColumnName(i));
+                                tempFileColumns.Add(parser.GetColumnName(i));
                                 column = new DataColumn();
                                 column.DataType = typeof(string);
                                 column.ColumnName = parser.GetColumnName(i);
                                 column.ReadOnly = true;
+                                if (parser.GetColumnName(i) != values[0])
+                                {
+                                    PrimaryKeys.Add(column);
+                                }
                                 table.Columns.Add(column);
                             }
                         }
 
+                        // use primary keys to find the data in the table later
+                        table.PrimaryKey = PrimaryKeys.ToArray();
+
+                        // create rows
                         while (parser.Read())
                         {
                             row = table.NewRow();
-                            foreach (string name in FileColumns)
+                            foreach (string name in tempFileColumns)
                             {
                                 row[name] = parser[name];
                             }
@@ -269,6 +282,7 @@ namespace MatchRunConsole
                         }
                     }
                     Tables[values[0]] = table;
+                    FileColumns.AddRange(tempFileColumns);
                 }
             }
             sr.Close();
@@ -287,6 +301,7 @@ namespace MatchRunConsole
             Dictionary<FieldClasses.NumericField, double> numericfields;
             Dictionary<FieldClasses.CategoricalField, string> categoricalfields;
             StreamReader sr = new StreamReader(file_path);
+
             string line;
             double numeric_value;
             // parse the input file
@@ -333,7 +348,7 @@ namespace MatchRunConsole
                         // categorical field, also check if level is correct
                         else
                         {
-                            if (!field.Item3.Contains(file_value))
+                            if (!field.Item3.Contains(file_value) && !field.Item3.Contains("levels"))
                             {
                                 throw new ArgumentException("Error: Patient with ID " + values[id] + " has a value not found in the policy file " + file_value + " for " + field.Item2);
                             }

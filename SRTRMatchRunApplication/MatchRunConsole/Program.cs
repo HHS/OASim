@@ -20,6 +20,7 @@ namespace MatchRunConsole
                 Console.WriteLine("Format: program.exe policy_file derivedfields_file candidate_file donor_file output_file");
                 Environment.Exit(0);
             }
+
             // runs the matchrun
             CreateMatchRun(args[0], args[1], args[2], args[3], args[4]);
         }
@@ -38,9 +39,9 @@ namespace MatchRunConsole
                 // create the Policy object from the policy_file
                 PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
                 // read the derived fields file
-                Dictionary<string, string> derived_fields = FileReader.ParseDerivedFields(derivedfields_file, out Dictionary<string, DataTable> Tables);
+                Dictionary<string, string> derived_fields = FileReader.ParseDerivedFields(derivedfields_file, out List<string> FileColumns, out Dictionary<string, DataTable> Tables);
                 // create the required fields list from the Policy object
-                List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
+                List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy, FileColumns);
                 // read the candidate and donor file headers to check if they have all the required fields
                 bool field_check = FileReader.ValidateFields(candidate_file, donor_file, RequiredFieldsList, derived_fields, out List<string> missingfields);
                 if (!field_check)
@@ -59,7 +60,6 @@ namespace MatchRunConsole
                 List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file
                                                                                                , RequiredFieldsList
                                                                                                , FieldClasses.DataSource_EnumValues.donor);
-
                 // run the matchrun to get the sorted list of candidates and output it
                 List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0], derived_fields, Tables);
                 WriteCandidatesToFile(sorted_candidates, output_file);
@@ -72,6 +72,5 @@ namespace MatchRunConsole
                 Environment.Exit(0);
             }
         }
-
     }
 }
