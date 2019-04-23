@@ -177,6 +177,11 @@ namespace MatchRunConsole
                     {
                         FieldNames = extract.ReturnFields(source);
                     }
+                    // add any fields used in the source to the required fields list
+                    foreach (string source_field in FieldNames)
+                    {
+                        PolicyClass.AddRequiredFields(requiredfieldslist, source_field, null);
+                    }
                     innerleftover = FieldNames.Select(x => x).Except(availablefields).ToList();
                     remainder = remainder.Concat(innerleftover).ToList();
                     cleared_fields.Add(field);
