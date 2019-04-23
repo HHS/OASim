@@ -79,7 +79,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Adds the field and its levels (if its a categorical) to the required field list
         /// </summary>
-        private static void AddRequiredFields(List<(string, HashSet<string>)> requiredfields
+        public static void AddRequiredFields(List<(string, HashSet<string>)> requiredfields
                                               ,string fieldname 
                                               ,Dictionary<string
                                               ,HashSet<string>> categoricalfields)
