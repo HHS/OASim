@@ -30,7 +30,8 @@ namespace MatchRunEngine
         /// Returns the list of required fields and levels given a policy object
         /// </summary>
         ///<param name="Policy"></param>
-        public static List<(string, HashSet<string>)> GetRequiredFields(PolicyClass Policy)
+        public static List<(string, HashSet<string>)> GetRequiredFields(PolicyClass Policy
+                                                                        , List<string> FileColumns)
         {
             List<(string, HashSet<string>)> requiredfields = new List<(string, HashSet<string>)>();
             // parse each Rule in the Policy
@@ -60,6 +61,18 @@ namespace MatchRunEngine
                     }
                 }
             }
+            // put something in the dictionary for fields from derived field files 
+            // so that they don't get marked as numeric fields later
+            foreach (string name in FileColumns)
+            {
+                Dictionary<string, HashSet<string>> dictionary = new Dictionary<string, HashSet<string>>();
+                HashSet<string> hashset = new HashSet<string>
+                {
+                    "levels"
+                };
+                dictionary[name] = hashset;
+                AddRequiredFields(requiredfields, name, dictionary);
+            }
             return requiredfields;
         }
 
@@ -77,7 +90,7 @@ namespace MatchRunEngine
                 requiredfields.Add((fieldname, new HashSet<string>()));
             }
             // if it's a categorical field, also add levels
-            if (categoricalfields.ContainsKey(fieldname))
+            if (categoricalfields != null && categoricalfields.ContainsKey(fieldname))
             {
                 HashSet<string> currentvalues = new HashSet<string>();
                 int fieldindex = requiredfields.FindIndex(x => (x.Item1 == fieldname));

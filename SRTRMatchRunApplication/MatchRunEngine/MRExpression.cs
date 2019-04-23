@@ -2,6 +2,9 @@
 using NCalc;
 using NCalc.Domain;
 using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using System.Data;
 
 namespace MatchRunEngine
 {
@@ -29,6 +32,9 @@ namespace MatchRunEngine
         /// and returns a double when called by an MRNumericExpression object </returns>
         protected T evaluate<T>(DataClasses.DonorClass Donor 
                                 , DataClasses.CandidateClass Candidate
+                                , Dictionary<string, string> DerivedFields = null
+                                , Dictionary<string, DataTable> Tables = null
+                                , List<string> ColumnNames = null
                                 , bool CheckForCorrectType = false)
         {
             foreach (string param in FieldNames)
@@ -37,6 +43,65 @@ namespace MatchRunEngine
                 if (CheckForCorrectType)
                 {
                     ParserExpression.Parameters[param] = 1;
+                    continue;
+                }
+
+                // check if the parameter is actually a derived field
+                if (DerivedFields != null && DerivedFields.ContainsKey(param))
+                {
+                    // if the parameter does not refer to a file, then treat it as an expression
+                    if (!File.Exists(DerivedFields[param]))
+                    {
+                        MRGenericExpression exp = new MRGenericExpression(DerivedFields[param]);
+                        object Result = exp.Evaluate(Donor, Candidate, DerivedFields, Tables);
+                        ParserExpression.Parameters[param] = Result;
+                    }
+                    // else it is a file
+                    else
+                    {
+                        // if the Tables dictionary that we made contains the parameter, then find the value in the table
+                        if (Tables.ContainsKey(param))
+                        {
+                            MRGenericExpression NameExp;
+                            object result;
+
+                            // create the list of column names from the table
+                            if (ColumnNames == null)
+                            {
+                                ColumnNames = Tables[param].Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+                                ColumnNames.Remove(param);
+                            }  
+
+                            // find the correct values for the given candidate/donor parameters
+                            List<object> EvaluatedRow = new List<object>();
+                            foreach (string name in ColumnNames)
+                            {
+                                NameExp = new MRGenericExpression(name);
+                                result = NameExp.Evaluate(Donor, Candidate, DerivedFields, Tables, ColumnNames);
+                                EvaluatedRow.Add(result);
+                            }
+
+                            // find where the corresponding row exists in the table
+                            object[] RowArray = EvaluatedRow.ToArray();
+                            DataRow FindRow = Tables[param].Rows.Find(RowArray);
+
+                            string TableResult;
+                            if (FindRow != null)
+                            {
+                                TableResult = FindRow[param] as string;
+                            }
+                            else
+                            {
+                                throw new ArgumentException("No row in table associated with given data");
+                            }
+                            ParserExpression.Parameters[param] = TableResult;
+                        }
+                        // else there's a problem
+                        else
+                        {
+                            throw new ArgumentException("No table given for parameter: " + param);
+                        }
+                    }
                     continue;
                 }
 
@@ -74,6 +139,7 @@ namespace MatchRunEngine
                     throw new ArgumentException("Parameter not defined in any of the given data: " + param);
                 }
             }
+
             return (T)ParserExpression.Evaluate();
         }
 
@@ -87,10 +153,10 @@ namespace MatchRunEngine
         protected void CheckForCorrectType(bool IsNumeric
                                            , string ExpressionString)
         {
-            object result = evaluate<object>(null, null, true);
+            object result = evaluate<object>(null, null, null, null, null, true);
             if (IsNumeric)
             {
-                if (!(result is int || result is double || result is decimal || result is float || result is long))
+                if (!double.TryParse(Convert.ToString(result), out double n))
                 {
                     throw new ArgumentException("Expected a numeric expression and didn't get it: " + ExpressionString);
                 }
@@ -104,10 +170,9 @@ namespace MatchRunEngine
             }
         }
 
-
         // class adapted from https://www.codeproject.com/Articles/18880/State-of-the-Art-Expression-Evaluation
         // that allows the code to extract the undefined parameters from an NCalc expression
-        protected class ParameterExtractionVisitor : LogicalExpressionVisitor
+        public class ParameterExtractionVisitor : LogicalExpressionVisitor
         {
             public HashSet<string> Parameters = new HashSet<string>();
 
@@ -154,6 +219,23 @@ namespace MatchRunEngine
             {
 
             }
+
+            /// <summary>
+            /// Parses the given expression and returns a list of fields found in it
+            /// </summary>
+            public List<string> ReturnFields(string expression)
+            {
+                Expression ParserExpression = new Expression(expression);
+                if (ParserExpression.HasErrors())
+                {
+                    throw new ArgumentException("Invalid syntax in mathematical expression: " + expression);
+                }
+                // find the undefined parameters in the NCalc expression
+                LogicalExpression exp = Expression.Compile(expression, false);
+                exp.Accept(this);
+
+                return Parameters.ToList();
+            }
         }
 
         /// <summary>
@@ -162,7 +244,8 @@ namespace MatchRunEngine
         /// <param name="ExpressionString"></param>
         /// <param name="IsBoolean"></param>
         protected void DeclareProperties(string ExpressionString
-                                      , bool IsBoolean = false)
+                                        , bool IsBoolean = false
+                                        , bool IsGeneric = false)
         {
             ParserExpression = new Expression(ExpressionString);
             // check if it follows NCalc expression syntax
@@ -177,16 +260,39 @@ namespace MatchRunEngine
             exp.Accept(visitor);
             FieldNames = visitor.Parameters;
 
-            // make sure the expression is logical for MRBooleanExpression 
-            // or numeric for MRNumericExpression
-            CheckForCorrectType(!IsBoolean, ExpressionString);
-
-            if (IsBoolean)
+            if (!IsGeneric)
             {
-                // find the levels associated with the different field names in the expression
-                FindLevels(exp);
+                // make sure the expression is logical for MRBooleanExpression 
+                // or numeric for MRNumericExpression
+                CheckForCorrectType(!IsBoolean, ExpressionString);
 
+                if (IsBoolean)
+                {
+                    // find the levels associated with the different field names in the expression
+                    FindLevels(exp);
+
+                }
             }
+        }
+    }
+
+    /// <summary>
+    /// to be used when you don't know if the return type will be numeric or boolean
+    /// </summary>
+    public class MRGenericExpression : MRExpression
+    {
+        public MRGenericExpression(string ExpressionString)
+        {
+            DeclareProperties(ExpressionString, false, true);
+        }
+
+        public object Evaluate(DataClasses.DonorClass Donor
+                               , DataClasses.CandidateClass Candidate
+                               , Dictionary<string, string> DerivedFields = null
+                               , Dictionary<string, DataTable> Tables = null
+                               , List<string> ColumnNames = null)
+        {
+            return evaluate<object>(Donor, Candidate, DerivedFields, Tables, ColumnNames);
         }
     }
 
@@ -210,9 +316,11 @@ namespace MatchRunEngine
         }
 
         public bool Evaluate(DataClasses.DonorClass Donor
-                             , DataClasses.CandidateClass Candidate)
+                             , DataClasses.CandidateClass Candidate
+                             , Dictionary<string, string> DerivedFields = null
+                             , Dictionary<string, DataTable> Tables = null)
         {
-            return evaluate<bool>(Donor, Candidate);
+            return evaluate<bool>(Donor, Candidate, DerivedFields, Tables);
         }
 
         /// <summary>
@@ -238,7 +346,7 @@ namespace MatchRunEngine
             {
                 Expression saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(exp.ToString());
-                object expResult = evaluate<object>(null, null, true);
+                object expResult = evaluate<object>(null, null, null, null, null, true);
                 ParserExpression = saveParserExpression;
 
                 Type expType = exp.GetType();
@@ -280,12 +388,12 @@ namespace MatchRunEngine
 
                 Expression saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(LeftExp.ToString());
-                LeftExpResult = evaluate<object>(null, null, true);
+                LeftExpResult = evaluate<object>(null, null, null, null, null, true);
                 ParserExpression = saveParserExpression;
 
                 saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(RightExp.ToString());
-                RightExpResult = evaluate<object>(null, null, true);
+                RightExpResult = evaluate<object>(null, null, null, null, null, true);
                 ParserExpression = saveParserExpression;
 
                 // check that if one side is boolean, both sides are
@@ -428,7 +536,9 @@ namespace MatchRunEngine
         }
 
         public double Evaluate(DataClasses.DonorClass Donor
-                               , DataClasses.CandidateClass Candidate)
+                               , DataClasses.CandidateClass Candidate
+                               , Dictionary<string, string> DerivedFields = null
+                               , Dictionary<string, DataTable> Tables = null)
         {
             return evaluate<double>(Donor, Candidate);
         }

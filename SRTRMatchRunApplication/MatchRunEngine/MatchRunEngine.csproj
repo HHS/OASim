@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="CoreCLR-NCalc" Version="2.2.51" />
+    <PackageReference Include="GenericParsing" Version="1.2.0" />
   </ItemGroup>
 
 </Project>

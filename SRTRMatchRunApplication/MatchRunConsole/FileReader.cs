@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using YamlDotNet.Serialization;
+using System.Data;
+using GenericParsing;
 
 namespace MatchRunConsole
 {
@@ -137,16 +139,51 @@ namespace MatchRunConsole
         /// Checks that the given candidate and donor files have all the required fields,
         /// and returns a list of missing fields if there are any
         /// </summary>
-        public static bool ValidateHeaders(string candidate_path
-                                           ,string donor_path
-                                           ,List<(string, HashSet<string>)> requiredfieldslist
-                                           ,out List<string> missingfields)
+        public static bool ValidateFields(string candidate_path
+                                          ,string donor_path
+                                          ,List<(string, HashSet<string>)> requiredfieldslist
+                                          ,Dictionary<string, string> derivedfieldlist
+                                          ,out List<string> missingfields)
         {
+            List<string> remainder = new List<string>();
+            List<string> innerleftover = new List<string>();
+            List<string> cleared_fields = new List<string>();
             missingfields = new List<string>();
+            List<string> FieldNames;
+            MRExpression.ParameterExtractionVisitor extract = new MRExpression.ParameterExtractionVisitor();
             // create a list of headers from both cand and donor
-            List<string> headerfields = ReturnHeaders(candidate_path).Concat(ReturnHeaders(donor_path)).ToList();
+            List<string> availablefields = ReturnHeaders(candidate_path).Concat(ReturnHeaders(donor_path)).ToList();
             // get the set difference between the requiredfieldlist and headerfields 
-            missingfields = requiredfieldslist.Select(x => x.Item1).Except(headerfields).ToList();
+            remainder = requiredfieldslist.Select(x => x.Item1).Except(availablefields).ToList();
+            // find remaining fields in derivedfieldlist 
+            while (remainder.Any())
+            {
+                foreach (string field in remainder)
+                {
+                    // if not in derived fields, then it is a missing field
+                    if (!derivedfieldlist.ContainsKey(field))
+                    {
+                        missingfields.Add(field);
+                        cleared_fields.Add(field);
+                        continue;
+                    }
+                    availablefields.Add(field);
+                    string source = derivedfieldlist.GetValueOrDefault(field);
+                    if (File.Exists(source))
+                    {
+                        FieldNames = ReturnHeaders(source);
+                    }
+                    else
+                    {
+                        FieldNames = extract.ReturnFields(source);
+                    }
+                    innerleftover = FieldNames.Select(x => x).Except(availablefields).ToList();
+                    remainder = remainder.Concat(innerleftover).ToList();
+                    cleared_fields.Add(field);
+                }
+                remainder = remainder.Except(cleared_fields).ToList();
+                cleared_fields.Clear();
+            }
             // if there is at least one missing field, return false
             if (missingfields.Count > 0)
             {
@@ -164,8 +201,9 @@ namespace MatchRunConsole
             string line;
             List<string> headers = null;
             // get first non-comment line in the file
-            while ((line = sr.ReadLine())[0] != '#')
+            while ((line = sr.ReadLine()) != null)
             {
+                if (line.StartsWith("#")) continue;
                 headers = line.Replace("\"", "").Split(",").ToList();
                 break;
             }
@@ -173,7 +211,84 @@ namespace MatchRunConsole
 
             return headers;
         }
-     
+
+        /// <summary>
+        /// Creates a dictionary of derived fields and their sources
+        /// </summary>
+        public static Dictionary<string, string> ParseDerivedFields(string file_path
+                                                                    , out List<string> FileColumns
+                                                                    , out Dictionary<string, DataTable> Tables)
+        {
+            Dictionary<string, string> derived_fields = new Dictionary<string, string>();
+            Tables = new Dictionary<string, DataTable>();
+            FileColumns = new List<string>();
+
+            StreamReader sr = new StreamReader(file_path);
+            string line;
+            while ((line = sr.ReadLine()) != null)
+            {
+                List<string> tempFileColumns = new List<string>();
+                if ((line.StartsWith("#")) || (line == "name,source"))
+                {
+                    continue;
+                }
+                string[] values = line.Replace("\"", "").Split(",");
+                derived_fields.Add(values[0], values[1]);
+
+                // if the derived field refers to a file, the create a table from the data in the file
+                if (File.Exists(values[1]))
+                {
+                    DataTable table = new DataTable();
+                    DataColumn column;
+                    DataRow row;
+
+                    using (GenericParser parser = new GenericParser())
+                    {
+                        parser.SetDataSource(values[1]);
+                        parser.ColumnDelimiter = ',';
+                        parser.FirstRowHasHeader = true;
+                        List<DataColumn> PrimaryKeys = new List<DataColumn>();
+
+                        // create columns
+                        if (parser.Read())
+                        {
+                            for (int i = 0; i < parser.ColumnCount; i++)
+                            {
+                                tempFileColumns.Add(parser.GetColumnName(i));
+                                column = new DataColumn();
+                                column.DataType = typeof(string);
+                                column.ColumnName = parser.GetColumnName(i);
+                                column.ReadOnly = true;
+                                if (parser.GetColumnName(i) != values[0])
+                                {
+                                    PrimaryKeys.Add(column);
+                                }
+                                table.Columns.Add(column);
+                            }
+                        }
+
+                        // use primary keys to find the data in the table later
+                        table.PrimaryKey = PrimaryKeys.ToArray();
+
+                        // create rows
+                        while (parser.Read())
+                        {
+                            row = table.NewRow();
+                            foreach (string name in tempFileColumns)
+                            {
+                                row[name] = parser[name];
+                            }
+                            table.Rows.Add(row);
+                        }
+                    }
+                    Tables[values[0]] = table;
+                    FileColumns.AddRange(tempFileColumns);
+                }
+            }
+            sr.Close();
+            return derived_fields;
+        }
+
         /// <summary>
         /// Returns a list of candidate or donor objects given an input file, required fields and type
         /// </summary>
@@ -186,11 +301,13 @@ namespace MatchRunConsole
             Dictionary<FieldClasses.NumericField, double> numericfields;
             Dictionary<FieldClasses.CategoricalField, string> categoricalfields;
             StreamReader sr = new StreamReader(file_path);
+
             string line;
             double numeric_value;
-            // get first non-comment line in the file
-            while ((line = sr.ReadLine())[0] != '#')
+            // parse the input file
+            while ((line = sr.ReadLine()) != null)
             {
+                if (line.StartsWith("#")) continue;
                 // get headers and find the ids of the required fields
                 string[] headers = line.Replace("\"", "").Split(",");
                 int id = Array.IndexOf(headers, "ID");
@@ -231,7 +348,7 @@ namespace MatchRunConsole
                         // categorical field, also check if level is correct
                         else
                         {
-                            if (!field.Item3.Contains(file_value))
+                            if (!field.Item3.Contains(file_value) && !field.Item3.Contains("levels"))
                             {
                                 throw new ArgumentException("Error: Patient with ID " + values[id] + " has a value not found in the policy file " + file_value + " for " + field.Item2);
                             }
@@ -248,8 +365,6 @@ namespace MatchRunConsole
                         donorlist.Add(new DataClasses.DonorClass(values[id], "organ_1", numericfields, categoricalfields));
                     }
                 }
-                // finished reading the file
-                break;
             }
             sr.Close();
 
