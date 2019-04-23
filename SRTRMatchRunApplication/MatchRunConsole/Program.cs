@@ -51,7 +51,7 @@ namespace MatchRunConsole
                     {
                         Console.WriteLine(field);
                     }
-                    //Environment.Exit(0);
+                    Environment.Exit(0);
                 }
                 // create the candidate and donor lists
                 List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file
