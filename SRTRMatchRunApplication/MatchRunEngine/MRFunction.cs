@@ -116,6 +116,7 @@ namespace MatchRunEngine
             // verify that all candidates have been assigned (also means donor has been assigned)
             if (parsed_candidates.Count != candidates.Count)
             {
+                List<string> missed_candidates = candidates.Select(x => x.id).Except(parsed_candidates.Select(x => x.cand_id)).ToList();
                 throw new ArgumentException("Error: sorted candidates count doesnt match input candidates count");
             }
             return parsed_candidates;

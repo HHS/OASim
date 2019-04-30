@@ -80,7 +80,7 @@ namespace MatchRunEngine
                             {
                                 NameExp = new MRGenericExpression(name);
                                 result = NameExp.Evaluate(Donor, Candidate, DerivedFields, Tables, ColumnNames);
-                                EvaluatedRow.Add(result);
+                                EvaluatedRow.Add(result.ToString().Trim(' ') as object);
                             }
 
                             // find where the corresponding row exists in the table
@@ -149,8 +149,8 @@ namespace MatchRunEngine
             {
                 if (name == "atan2")
                 {
-                    double x = Convert.ToDouble(funcArgs.Parameters[0].Parameters["b"]);//.Evaluate());
-                    double y = Convert.ToDouble(funcArgs.Parameters[0].Parameters["a"]);// Evaluate());
+                    double x = Convert.ToDouble(funcArgs.Parameters[0].Parameters["b"]);
+                    double y = Convert.ToDouble(funcArgs.Parameters[0].Parameters["a"]);
 
                     if (x > 0)
                     {
