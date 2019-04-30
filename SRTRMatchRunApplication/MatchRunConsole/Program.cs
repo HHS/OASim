@@ -18,16 +18,11 @@ namespace MatchRunConsole
             {
                 Console.WriteLine("Invalid number of arguments");
                 Console.WriteLine("Format: program.exe policy_file derivedfields_file candidate_file donor_file output_file");
-                //Environment.Exit(0);
+                Environment.Exit(0);
             }
 
-            args[0] = "C:\\Users\\GKnefelkamp\\Documents\\LungAllocationPolicy.yml";
-            args[1] = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv";
-            args[2] = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv";
-            args[3] = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table.csv";
-
             // runs the matchrun
-            CreateMatchRun(args[0], args[1], args[2], args[3], "C:\\Users\\GKnefelkamp\\Documents\\output.txt");// args[4]);
+            CreateMatchRun(args[0], args[1], args[2], args[3], args[4]);
         }
 
         /// <summary>
@@ -39,8 +34,8 @@ namespace MatchRunConsole
                                           ,string donor_file
                                           ,string output_file)
         {
-            //try
-            //{
+            try
+            {
                 // create the Policy object from the policy_file
                 PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
                 // read the derived fields file
@@ -69,13 +64,13 @@ namespace MatchRunConsole
                 List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[1], derived_fields, Tables);
                 WriteCandidatesToFile(sorted_candidates, output_file);
                 Console.WriteLine("Matchrun file written to " + output_file);                
-            //}
+            }
 
-            //catch (Exception e)
-            //{
-                //Console.WriteLine(e.Message);
-                //Environment.Exit(0);
-            //}
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+                Environment.Exit(0);
+            }
         }
     }
 }

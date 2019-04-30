@@ -46,8 +46,6 @@ namespace MatchRunEngine
                     continue;
                 }
 
-                ParserExpression.Parameters["pi"] = 3.14159;
-
                 // check if the parameter is actually a derived field
                 if (DerivedFields != null && DerivedFields.ContainsKey(param))
                 {
@@ -138,10 +136,7 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    if (param != "pi")
-                    {
-                        throw new ArgumentException("Parameter not defined in any of the given data: " + param);
-                    }
+                    throw new ArgumentException("Parameter not defined in any of the given data: " + param);
                 }
             }
 
