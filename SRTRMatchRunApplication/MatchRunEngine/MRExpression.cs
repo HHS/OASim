@@ -46,6 +46,8 @@ namespace MatchRunEngine
                     continue;
                 }
 
+                ParserExpression.Parameters["pi"] = 3.14159;
+
                 // check if the parameter is actually a derived field
                 if (DerivedFields != null && DerivedFields.ContainsKey(param))
                 {
@@ -136,9 +138,68 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    throw new ArgumentException("Parameter not defined in any of the given data: " + param);
+                    if (param != "pi")
+                    {
+                        throw new ArgumentException("Parameter not defined in any of the given data: " + param);
+                    }
                 }
             }
+
+            ParserExpression.EvaluateFunction += delegate (string name, FunctionArgs funcArgs)
+            {
+                if (name == "atan2")
+                {
+                    double x = Convert.ToDouble(funcArgs.Parameters[0].Parameters["b"]);//.Evaluate());
+                    double y = Convert.ToDouble(funcArgs.Parameters[0].Parameters["a"]);// Evaluate());
+
+                    if (x > 0)
+                    {
+                        Expression exp = new Expression("Atan(y/x)");
+                        exp.Parameters["y"] = y;
+                        exp.Parameters["x"] = x;
+                        funcArgs.Result = exp.Evaluate();
+                    }
+                    else if (x < 0 && y >= 0)
+                    {
+                        Expression exp = new Expression("Atan(y/x) + pi");
+                        exp.Parameters["y"] = y;
+                        exp.Parameters["x"] = x;
+                        exp.Parameters["pi"] = 3.14159;
+                        funcArgs.Result = exp.Evaluate();
+                    }
+                    else if (x < 0 && y < 0)
+                    {
+                        Expression exp = new Expression("Atan(y/x) - pi");
+                        exp.Parameters["y"] = y;
+                        exp.Parameters["x"] = x;
+                        exp.Parameters["pi"] = 3.14159;
+                        funcArgs.Result = exp.Evaluate();
+                    }
+                    else if (x == 0 && y > 0)
+                    {
+                        Expression exp = new Expression("pi/2");
+                        exp.Parameters["pi"] = 3.14159;
+                        funcArgs.Result = exp.Evaluate();
+                    }
+                    else if (x == 0 && y < 0)
+                    {
+                        Expression exp = new Expression("-pi/2");
+                        exp.Parameters["pi"] = 3.14159;
+                        funcArgs.Result = exp.Evaluate();
+                    }
+                    else
+                    {
+                        if (ParserExpression.ParsedExpression == null)
+                        {
+                            throw new ArgumentException("Invalid input for function atan2(y,x): " + ParserExpression.ParsedExpression.ToString());
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Invalid input for function atan2(y,x)");
+                        }
+                    }
+                }
+            };
 
             return (T)ParserExpression.Evaluate();
         }
