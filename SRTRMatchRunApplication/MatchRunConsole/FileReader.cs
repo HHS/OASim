@@ -289,15 +289,6 @@ namespace MatchRunConsole
                             table.Rows.Add(row);
                         }
 
-                        foreach (DataRow dataRow in table.Rows)
-                        {
-                            foreach (var item in dataRow.ItemArray)
-                            {
-                                Console.Write(item);
-                            }
-                            Console.WriteLine();
-                        }
-
                         // use primary keys to find the data in the table later
                         table.PrimaryKey = PrimaryKeys.ToArray();
                     }
