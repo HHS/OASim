@@ -144,8 +144,14 @@ namespace MatchRunEngine
             {
                 if (name == "atan2")
                 {
-                    double x = Convert.ToDouble(funcArgs.Parameters[0].Parameters["b"]);
-                    double y = Convert.ToDouble(funcArgs.Parameters[0].Parameters["a"]);
+                    List<string> arguments = new List<string>();
+                    foreach (KeyValuePair<string, object> entry in funcArgs.Parameters[0].Parameters)
+                    {
+                        arguments.Add(entry.Key);
+                    }
+
+                    double x = Convert.ToDouble(funcArgs.Parameters[0].Parameters[arguments[1]]);
+                    double y = Convert.ToDouble(funcArgs.Parameters[0].Parameters[arguments[0]]);
 
                     funcArgs.Result = Math.Atan2(y, x);
                 }
