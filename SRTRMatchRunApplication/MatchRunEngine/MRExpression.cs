@@ -147,52 +147,7 @@ namespace MatchRunEngine
                     double x = Convert.ToDouble(funcArgs.Parameters[0].Parameters["b"]);
                     double y = Convert.ToDouble(funcArgs.Parameters[0].Parameters["a"]);
 
-                    if (x > 0)
-                    {
-                        Expression exp = new Expression("Atan(y/x)");
-                        exp.Parameters["y"] = y;
-                        exp.Parameters["x"] = x;
-                        funcArgs.Result = exp.Evaluate();
-                    }
-                    else if (x < 0 && y >= 0)
-                    {
-                        Expression exp = new Expression("Atan(y/x) + pi");
-                        exp.Parameters["y"] = y;
-                        exp.Parameters["x"] = x;
-                        exp.Parameters["pi"] = 3.14159;
-                        funcArgs.Result = exp.Evaluate();
-                    }
-                    else if (x < 0 && y < 0)
-                    {
-                        Expression exp = new Expression("Atan(y/x) - pi");
-                        exp.Parameters["y"] = y;
-                        exp.Parameters["x"] = x;
-                        exp.Parameters["pi"] = 3.14159;
-                        funcArgs.Result = exp.Evaluate();
-                    }
-                    else if (x == 0 && y > 0)
-                    {
-                        Expression exp = new Expression("pi/2");
-                        exp.Parameters["pi"] = 3.14159;
-                        funcArgs.Result = exp.Evaluate();
-                    }
-                    else if (x == 0 && y < 0)
-                    {
-                        Expression exp = new Expression("-pi/2");
-                        exp.Parameters["pi"] = 3.14159;
-                        funcArgs.Result = exp.Evaluate();
-                    }
-                    else
-                    {
-                        if (ParserExpression.ParsedExpression == null)
-                        {
-                            throw new ArgumentException("Invalid input for function atan2(y,x): " + ParserExpression.ParsedExpression.ToString());
-                        }
-                        else
-                        {
-                            throw new ArgumentException("Invalid input for function atan2(y,x)");
-                        }
-                    }
+                    funcArgs.Result = Math.Atan2(y, x);
                 }
             };
 
