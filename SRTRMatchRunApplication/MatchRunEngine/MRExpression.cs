@@ -30,7 +30,7 @@ namespace MatchRunEngine
         /// <param name="CheckForErrors"></param>
         /// <returns> Returns a boolean when called by an MRBooleanExpression object 
         /// and returns a double when called by an MRNumericExpression object </returns>
-        protected T evaluate<T>(DataClasses.DonorClass Donor 
+        protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
                                 , Dictionary<string, string> DerivedFields = null
                                 , Dictionary<string, DataTable> Tables = null
@@ -70,7 +70,7 @@ namespace MatchRunEngine
                             {
                                 ColumnNames = Tables[param].Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
                                 ColumnNames.Remove(param);
-                            }  
+                            }
 
                             // find the correct values for the given candidate/donor parameters
                             List<object> EvaluatedRow = new List<object>();
@@ -105,33 +105,24 @@ namespace MatchRunEngine
                     continue;
                 }
 
-                FieldClasses.DataSource_EnumValues DonorSource = FieldClasses.DataSource_EnumValues.donor;
-                FieldClasses.NumericField DonorNumField = new FieldClasses.NumericField(param, DonorSource);
-                FieldClasses.CategoricalField DonorCatField = new FieldClasses.CategoricalField(param, DonorSource);
-
-                FieldClasses.DataSource_EnumValues CandSource = FieldClasses.DataSource_EnumValues.candidate;
-                FieldClasses.NumericField CandNumField = new FieldClasses.NumericField(param, CandSource);
-                FieldClasses.CategoricalField CandCatField = new FieldClasses.CategoricalField(param, CandSource);
-
-                // find which dictionary contains the parameter and supply the value
-                if (Donor.NumericValues != null && Donor.NumericValues.ContainsKey(DonorNumField))
+                if (Donor.NumericValues != null && Donor.NumericValues.ContainsKey(param))
                 {
-                    ParserExpression.Parameters[param] = Donor.NumericValues[DonorNumField];
+                    ParserExpression.Parameters[param] = Donor.NumericValues[param];
                     continue;
                 }
-                else if (Donor.CategoricalValues != null && Donor.CategoricalValues.ContainsKey(DonorCatField))
+                else if (Donor.CategoricalValues != null && Donor.CategoricalValues.ContainsKey(param))
                 {
-                    ParserExpression.Parameters[param] = Donor.CategoricalValues[DonorCatField];
+                    ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
                     continue;
                 }
-                else if (Candidate.NumericValues != null && Candidate.NumericValues.ContainsKey(CandNumField))
+                else if (Candidate.NumericValues != null && Candidate.NumericValues.ContainsKey(param))
                 {
-                    ParserExpression.Parameters[param] = Candidate.NumericValues[CandNumField];
+                    ParserExpression.Parameters[param] = Candidate.NumericValues[param];
                     continue;
                 }
-                else if (Candidate.CategoricalValues != null && Candidate.CategoricalValues.ContainsKey(CandCatField))
+                else if (Candidate.CategoricalValues != null && Candidate.CategoricalValues.ContainsKey(param))
                 {
-                    ParserExpression.Parameters[param] = Candidate.CategoricalValues[CandCatField];
+                    ParserExpression.Parameters[param] = Candidate.CategoricalValues[param];
                     continue;
                 }
                 else

@@ -56,14 +56,14 @@ namespace MatchRunConsole
                 // create the candidate and donor lists
                 List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file
                                                                                                                             , RequiredFieldsList
-                                                                                                                            , FieldClasses.DataSource_EnumValues.candidate);
+                                                                                                                            , Field.FieldSourceEnum.candidate);
                 List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file
                                                                                                , RequiredFieldsList
-                                                                                               , FieldClasses.DataSource_EnumValues.donor);
+                                                                                               , Field.FieldSourceEnum.donor);
                 // run the matchrun to get the sorted list of candidates and output it
                 List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0], derived_fields, Tables);
                 WriteCandidatesToFile(sorted_candidates, output_file);
-                Console.WriteLine("Matchrun file written to " + output_file);                
+                Console.WriteLine("Matchrun file written to " + output_file);       
             }
 
             catch (Exception e)

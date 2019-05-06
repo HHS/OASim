@@ -294,17 +294,14 @@ namespace MatchRunConsole
             return derived_fields;
         }
 
-        /// <summary>
-        /// Returns a list of candidate or donor objects given an input file, required fields and type
-        /// </summary>
         public static object ParsePatientFile(string file_path
-                                              ,List<(string, HashSet<string>)> requiredfields
-                                              ,FieldClasses.DataSource_EnumValues type)
+                                          , List<(string, HashSet<string>)> requiredfields
+                                          , Field.FieldSourceEnum source)
         {
             List<DataClasses.CandidateClass> candidatelist = new List<DataClasses.CandidateClass>();
             List<DataClasses.DonorClass> donorlist = new List<DataClasses.DonorClass>();
-            Dictionary<FieldClasses.NumericField, double> numericfields;
-            Dictionary<FieldClasses.CategoricalField, string> categoricalfields;
+            Dictionary<string, double> numericfields;
+            Dictionary<string, string> categoricalfields;
             StreamReader sr = new StreamReader(file_path);
 
             string line;
@@ -335,8 +332,8 @@ namespace MatchRunConsole
                 while ((line = sr.ReadLine()) != null)
                 {
                     string[] values = line.Replace("\"", "").Split(",");
-                    numericfields = new Dictionary<FieldClasses.NumericField, double>();
-                    categoricalfields = new Dictionary<FieldClasses.CategoricalField, string>();
+                    numericfields = new Dictionary<string, double>();
+                    categoricalfields = new Dictionary<string, string>();
                     foreach ((int, string, HashSet<string>) field in reqfields_and_positions)
                     {
                         string file_value = values[field.Item1];
@@ -344,11 +341,11 @@ namespace MatchRunConsole
                         if (field.Item3.Count == 0)
                         {
                             // try parsing the value as a double and exit with an error message if it fails
-                            if (!Double.TryParse(file_value, out numeric_value))
+                            if (!double.TryParse(file_value, out numeric_value))
                             {
                                 throw new ArgumentException("Error: Patient with ID " + values[id] + " has an uparsable value of " + file_value + " for " + field.Item2);
                             }
-                            numericfields.Add(new FieldClasses.NumericField(field.Item2, type), numeric_value);
+                            numericfields.Add(field.Item2, numeric_value);
                         }
                         // categorical field, also check if level is correct
                         else
@@ -357,15 +354,15 @@ namespace MatchRunConsole
                             {
                                 throw new ArgumentException("Error: Patient with ID " + values[id] + " has a value not found in the policy file " + file_value + " for " + field.Item2);
                             }
-                            categoricalfields.Add(new FieldClasses.CategoricalField(field.Item2, type), file_value);
+                            categoricalfields.Add(field.Item2, file_value);
                         }
                     }
                     // add to the correct list
-                    if (type == FieldClasses.DataSource_EnumValues.candidate)
+                    if (source == Field.FieldSourceEnum.candidate)
                     {
                         candidatelist.Add(new DataClasses.CandidateClass(values[id], new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields));
                     }
-                    else if (type == FieldClasses.DataSource_EnumValues.donor)
+                    else if (source == Field.FieldSourceEnum.donor)
                     {
                         donorlist.Add(new DataClasses.DonorClass(values[id], "organ_1", numericfields, categoricalfields));
                     }
@@ -373,7 +370,7 @@ namespace MatchRunConsole
             }
             sr.Close();
 
-            if (type == FieldClasses.DataSource_EnumValues.candidate)
+            if (source == Field.FieldSourceEnum.candidate)
             {
                 return candidatelist;
             }
