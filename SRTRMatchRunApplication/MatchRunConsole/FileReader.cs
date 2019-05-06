@@ -238,6 +238,10 @@ namespace MatchRunConsole
                     continue;
                 }
                 string[] values = line.Replace("\"", "").Split(",");
+                for (int i = 0; i < values.Length; i++)
+                {
+                    values[i] = values[i].Replace(";", ",");
+                }
                 derived_fields.Add(values[0], values[1]);
 
                 // if the derived field refers to a file, the create a table from the data in the file
@@ -254,30 +258,29 @@ namespace MatchRunConsole
                         parser.FirstRowHasHeader = true;
                         List<DataColumn> PrimaryKeys = new List<DataColumn>();
 
-                        // create columns
-                        if (parser.Read())
-                        {
-                            for (int i = 0; i < parser.ColumnCount; i++)
-                            {
-                                tempFileColumns.Add(parser.GetColumnName(i));
-                                column = new DataColumn();
-                                column.DataType = typeof(string);
-                                column.ColumnName = parser.GetColumnName(i);
-                                column.ReadOnly = true;
-                                if (parser.GetColumnName(i) != values[0])
-                                {
-                                    PrimaryKeys.Add(column);
-                                }
-                                table.Columns.Add(column);
-                            }
-                        }
-
-                        // use primary keys to find the data in the table later
-                        table.PrimaryKey = PrimaryKeys.ToArray();
-
                         // create rows
+                        bool FirstRow = true;
                         while (parser.Read())
                         {
+                            if (FirstRow)
+                            {
+                                for (int i = 0; i < parser.ColumnCount; i++)
+                                {
+                                    tempFileColumns.Add(parser.GetColumnName(i));
+                                    column = new DataColumn();
+                                    column.DataType = typeof(string);
+                                    column.ColumnName = parser.GetColumnName(i);
+                                    column.ReadOnly = true;
+                                    if (parser.GetColumnName(i) != values[0])
+                                    {
+                                        PrimaryKeys.Add(column);
+                                    }
+                                    table.Columns.Add(column);
+                                }
+
+                                FirstRow = false;
+                            }
+
                             row = table.NewRow();
                             foreach (string name in tempFileColumns)
                             {
@@ -285,6 +288,9 @@ namespace MatchRunConsole
                             }
                             table.Rows.Add(row);
                         }
+
+                        // use primary keys to find the data in the table later
+                        table.PrimaryKey = PrimaryKeys.ToArray();
                     }
                     Tables[values[0]] = table;
                     FileColumns.AddRange(tempFileColumns);
