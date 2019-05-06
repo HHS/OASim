@@ -78,7 +78,7 @@ namespace MatchRunEngine
                             {
                                 NameExp = new MRGenericExpression(name);
                                 result = NameExp.Evaluate(Donor, Candidate, DerivedFields, Tables, ColumnNames);
-                                EvaluatedRow.Add(result);
+                                EvaluatedRow.Add(result.ToString().Trim(' ') as object);
                             }
 
                             // find where the corresponding row exists in the table
@@ -139,6 +139,23 @@ namespace MatchRunEngine
                     throw new ArgumentException("Parameter not defined in any of the given data: " + param);
                 }
             }
+
+            ParserExpression.EvaluateFunction += delegate (string name, FunctionArgs funcArgs)
+            {
+                if (name == "atan2")
+                {
+                    List<string> arguments = new List<string>();
+                    foreach (KeyValuePair<string, object> entry in funcArgs.Parameters[0].Parameters)
+                    {
+                        arguments.Add(entry.Key);
+                    }
+
+                    double x = Convert.ToDouble(funcArgs.Parameters[0].Parameters[arguments[1]]);
+                    double y = Convert.ToDouble(funcArgs.Parameters[0].Parameters[arguments[0]]);
+
+                    funcArgs.Result = Math.Atan2(y, x);
+                }
+            };
 
             return (T)ParserExpression.Evaluate();
         }
