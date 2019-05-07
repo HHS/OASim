@@ -180,7 +180,7 @@ namespace MatchRunConsole
                     // add any fields used in the source to the required fields list
                     foreach (string source_field in FieldNames)
                     {
-                        PolicyClass.AddRequiredFields(requiredfieldslist, source_field, null);
+                        AddRequiredFields(requiredfieldslist, source_field, null);
                     }
                     innerleftover = FieldNames.Select(x => x).Except(availablefields).ToList();
                     remainder = remainder.Concat(innerleftover).ToList();
@@ -200,7 +200,7 @@ namespace MatchRunConsole
         /// <summary>
         /// Returns a stringlist of the headers (first non-comment line) from given file
         /// </summary>
-        private static List<string> ReturnHeaders(string file_path)
+        public static List<string> ReturnHeaders(string file_path)
         {
             StreamReader sr = new StreamReader(file_path);
             string line;
@@ -216,6 +216,145 @@ namespace MatchRunConsole
 
             return headers;
         }
+
+        /// <summary>
+        /// Returns the list of required fields and levels given a policy object
+        /// </summary>
+        ///<param name="Policy"></param>
+        public static List<(string, HashSet<string>)> GetRequiredFields(PolicyClass Policy
+                                                                        , Dictionary<string, string> derived_list
+                                                                        , Dictionary<string, string> screened_list
+                                                                        , List<string> FileColumns)
+        {
+            List<(string, HashSet<string>)> requiredfields = new List<(string, HashSet<string>)>();
+            // parse each Rule in the Policy
+            foreach (var Rule in Policy.RuleList)
+            {
+                // parse the fields in donorfilter
+                foreach (var fieldname in Rule.DonorFilter.FieldNames)
+                {
+                    AddRequiredFields(requiredfields, fieldname, Rule.DonorFilter.CategoricalPairs);
+                }
+                // parse the Tier list
+                foreach (var Tier in Rule.TierList)
+                {
+                    // parse the fields in the candidatefilter
+                    foreach (var fieldname in Tier.CandidateFilter.FieldNames)
+                    {
+                        AddRequiredFields(requiredfields, fieldname, Tier.CandidateFilter.CategoricalPairs);
+                    }
+                    // parse the SortNumber field
+                    foreach (var Sort in Tier.SortFields)
+                    {
+                        // parse the SortNumber numeric fields and add them to the required field list
+                        foreach (var numericfield in Sort.SortNumber.FieldNames)
+                        {
+                            AddRequiredFields(requiredfields, numericfield, Tier.CandidateFilter.CategoricalPairs);
+                        }
+                    }
+                }
+            }
+            // add all the fields and levels used in screened fields to required fields
+            foreach (var field in screened_list)
+            {
+                MRBooleanExpression screened_expression = new MRBooleanExpression(field.Value);
+                foreach (var inner_field in screened_expression.FieldNames)
+                {
+                    AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
+                }
+            }
+
+            // parse required derived fields to get all the fields they require
+            var required_derivedfields = derived_list.Where(x => requiredfields.Select(y => y.Item1)
+                                                                                .Contains(x.Key))
+                                                                                .ToDictionary(x => x.Key, x => x.Value);
+            List<string> FieldNames;
+            List<string> remainder = required_derivedfields.Select(x => x.Key).ToList();
+            List<string> availablefields = required_derivedfields.Select(x => x.Key).ToList();
+            List<string> innerleftover = new List<string>();
+            List<string> cleared_fields = new List<string>();
+
+            while (remainder.Any())
+            {
+                foreach (string fieldname in remainder)
+                {
+                    required_derivedfields.TryGetValue(fieldname, out string expression);
+                    if (File.Exists(expression))
+                    {
+                        FieldNames = ReturnHeaders(expression);
+                        // table fields dont have levels to add
+                        foreach (var table_field in FieldNames)
+                        {
+                            AddRequiredFields(requiredfields, table_field, null);
+                        }
+                    }
+                    else
+                    {
+                        MRBooleanExpression screened_expression = new MRBooleanExpression(expression);
+                        FieldNames = screened_expression.FieldNames.ToList();
+                        foreach (var inner_field in screened_expression.FieldNames)
+                        {
+                            AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
+                        }
+                    }
+                    innerleftover = FieldNames.Intersect(requiredfields.Select(x => x.Item1)).ToList();
+                    remainder = remainder.Concat(innerleftover).ToList();
+                    cleared_fields.Add(fieldname);
+                }
+                remainder = remainder.Except(cleared_fields).ToList();
+                cleared_fields.Clear();
+            }
+
+            return requiredfields;
+        }
+
+        /// <summary>
+        /// Adds the field and its levels (if its a categorical) to the required field list
+        /// </summary>
+        public static void AddRequiredFields(List<(string, HashSet<string>)> requiredfields
+                                              , string fieldname
+                                              , Dictionary<string
+                                              , HashSet<string>> categoricalfields)
+        {
+            // if it's a new field, add to required fields
+            if (!requiredfields.Exists(x => (x.Item1.Equals(fieldname))))
+            {
+                requiredfields.Add((fieldname, new HashSet<string>()));
+            }
+            // if it's a categorical field, also add levels
+            if (categoricalfields != null && categoricalfields.ContainsKey(fieldname))
+            {
+                HashSet<string> currentvalues = new HashSet<string>();
+                int fieldindex = requiredfields.FindIndex(x => (x.Item1 == fieldname));
+                if (categoricalfields.TryGetValue(fieldname, out currentvalues))
+                {
+                    requiredfields[fieldindex].Item2.UnionWith(currentvalues.Select(x => x.Trim('\'')));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Creates a dictionary of field names and sources from given created fields file
+        /// </summary>
+        public static Dictionary<string, string> ParseCreatedFields(string file_path)
+        {
+            Dictionary<string, string> created_fields = new Dictionary<string, string>();
+            foreach (string line in File.ReadLines(file_path))
+            {
+                if ((line.StartsWith("#")) || (line == "name,source"))
+                {
+                    continue;
+                }
+                string[] values = line.Replace("\"", "").Split(",");
+                for (int i = 0; i < values.Length; i++)
+                {
+                    values[i] = values[i].Replace(";", ",");
+                }
+                created_fields.Add(values[0], values[1]);
+            }
+            return created_fields;
+        }
+
 
         /// <summary>
         /// Creates a dictionary of derived fields and their sources
