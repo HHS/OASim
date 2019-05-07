@@ -343,24 +343,31 @@ namespace MatchRunConsole
                     foreach ((int, string, HashSet<string>) field in reqfields_and_positions)
                     {
                         string file_value = values[field.Item1];
-                        // if the hashset is empty, it's a numerical
-                        if (field.Item3.Count == 0)
+                        if (file_value != "NULL")
                         {
-                            // try parsing the value as a double and exit with an error message if it fails
-                            if (!double.TryParse(file_value, out numeric_value))
+                            // if the hashset is empty, it's a numerical
+                            if (field.Item3.Count == 0)
                             {
-                                throw new ArgumentException("Error: Patient with ID " + values[id] + " has an uparsable value of " + file_value + " for " + field.Item2);
+                                // try parsing the value as a double and exit with an error message if it fails
+                                if (!double.TryParse(file_value, out numeric_value) && !DateTime.TryParse(file_value, out dt))
+                                {
+                                    throw new ArgumentException("Error: Patient with ID " + values[id] + " has an uparsable value of " + file_value + " for " + field.Item2);
+                                }
+                                numericfields.Add(field.Item2, numeric_value);
                             }
-                            numericfields.Add(field.Item2, numeric_value);
+                            // categorical field, also check if level is correct
+                            else
+                            {
+                                if (!field.Item3.Contains(file_value) && !field.Item3.Contains("levels") && !field.Item2.Contains("cand_incompat_abo_eligible"))
+                                {
+                                    throw new ArgumentException("Error: Patient with ID " + values[id] + " has a value not found in the policy file " + file_value + " for " + field.Item2);
+                                }
+                                categoricalfields.Add(field.Item2, file_value);
+                            }
                         }
-                        // categorical field, also check if level is correct
                         else
                         {
-                            if (!field.Item3.Contains(file_value) && !field.Item3.Contains("levels"))
-                            {
-                                throw new ArgumentException("Error: Patient with ID " + values[id] + " has a value not found in the policy file " + file_value + " for " + field.Item2);
-                            }
-                            categoricalfields.Add(field.Item2, file_value);
+                            numericfields.Add(field.Item2, double.NaN);
                         }
                     }
                     // add to the correct list

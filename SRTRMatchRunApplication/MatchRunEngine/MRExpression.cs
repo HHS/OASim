@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using System.Data;
+using GenericParsing;
 
 namespace MatchRunEngine
 {
@@ -16,6 +17,8 @@ namespace MatchRunEngine
     public abstract class MRExpression
     {
         public Expression ParserExpression { get; set; }
+        //public object ParserExpression { get; set; }
+        public DataTable Table { get; set; }
         public HashSet<string> FieldNames { get; protected set; }
 
         protected virtual void FindLevels(LogicalExpression Expression) { }
@@ -32,11 +35,14 @@ namespace MatchRunEngine
         /// and returns a double when called by an MRNumericExpression object </returns>
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
-                                , Dictionary<string, string> DerivedFields = null
-                                , Dictionary<string, DataTable> Tables = null
-                                , List<string> ColumnNames = null
+                                , List<Field> fields
+                                //, Dictionary<string, string> DerivedFields = null
+                                //, Dictionary<string, DataTable> Tables = null
+                                //, List<string> ColumnNames = null
                                 , bool CheckForCorrectType = false)
         {
+            List<string> column_names = new List<string>();
+
             foreach (string param in FieldNames)
             {
                 // fill in all values with a 1 just to find what return type it has (bool or numeric)
@@ -46,6 +52,91 @@ namespace MatchRunEngine
                     continue;
                 }
 
+                Field current_field = fields.Single(x => x.FieldName == param);
+
+                if (current_field.EvalMethod == Field.EvalMethodEnum.derived)
+                {
+                    object Result = current_field.Expression.Evaluate(Donor, Candidate, fields);//, DerivedFields, Tables);
+                    ParserExpression.Parameters[param] = Result;
+                }
+                else if (current_field.EvalMethod == Field.EvalMethodEnum.table)
+                {
+                    MRGenericExpression NameExp;
+                    object result;
+
+                    if (column_names == null)
+                    {
+                        column_names = current_field.Expression.Table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+                        column_names.Remove(param);
+                    }
+                        
+                    // find the correct values for the given candidate/donor parameters
+                    List<object> EvaluatedRow = new List<object>();
+                    foreach (string name in column_names)
+                    {
+                        NameExp = new MRGenericExpression(name);
+                        result = NameExp.Evaluate(Donor, Candidate, fields);//, DerivedFields, Tables, ColumnNames);
+                        EvaluatedRow.Add(result.ToString().Trim(' ') as object);
+                    }
+
+                    // find where the corresponding row exists in the table
+                    object[] RowArray = EvaluatedRow.ToArray();
+                    DataRow FindRow = current_field.Expression.Table.Rows.Find(RowArray);
+
+                    string TableResult;
+                    if (FindRow != null)
+                    {
+                        TableResult = FindRow[param] as string;
+                    }
+                    else
+                    {
+                        throw new ArgumentException("No row in table associated with given data");
+                    }
+                    ParserExpression.Parameters[param] = TableResult;
+                }
+                else if (current_field.EvalMethod == Field.EvalMethodEnum.direct)
+                {
+                    if (Donor.NumericValues != null && Donor.NumericValues.ContainsKey(param))
+                    {
+                        ParserExpression.Parameters[param] = Donor.NumericValues[param];
+                        continue;
+                    }
+                    else if (Donor.CategoricalValues != null && Donor.CategoricalValues.ContainsKey(param))
+                    {
+                        ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
+                        continue;
+                    }
+                    else if (Candidate.NumericValues != null && Candidate.NumericValues.ContainsKey(param))
+                    {
+                        ParserExpression.Parameters[param] = Candidate.NumericValues[param];
+                        continue;
+                    }
+                    else if (Candidate.CategoricalValues != null && Candidate.CategoricalValues.ContainsKey(param))
+                    {
+                        ParserExpression.Parameters[param] = Candidate.CategoricalValues[param];
+                        continue;
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Parameter not defined in any of the given data: " + param);
+                    }
+                }
+                else
+                {
+                    throw new ArgumentException("No evaluation method found for the given parameter: " + param);
+                }
+
+
+
+
+
+
+
+
+
+
+                /*
+                ////////////////////////////////////////////////////////////////////////////
                 // check if the parameter is actually a derived field
                 if (DerivedFields != null && DerivedFields.ContainsKey(param))
                 {
@@ -129,6 +220,7 @@ namespace MatchRunEngine
                 {
                     throw new ArgumentException("Parameter not defined in any of the given data: " + param);
                 }
+                */
             }
 
             ParserExpression.EvaluateFunction += delegate (string name, FunctionArgs funcArgs)
@@ -161,7 +253,7 @@ namespace MatchRunEngine
         protected void CheckForCorrectType(bool IsNumeric
                                            , string ExpressionString)
         {
-            object result = evaluate<object>(null, null, null, null, null, true);
+            object result = evaluate<object>(null, null, null, true);
             if (IsNumeric)
             {
                 if (!double.TryParse(Convert.ToString(result), out double n))
@@ -255,6 +347,13 @@ namespace MatchRunEngine
                                         , bool IsBoolean = false
                                         , bool IsGeneric = false)
         {
+            if (File.Exists(ExpressionString))
+            {
+                MakeTable();
+
+                return;
+            }
+
             ParserExpression = new Expression(ExpressionString);
             // check if it follows NCalc expression syntax
             if (ParserExpression.HasErrors())
@@ -278,8 +377,77 @@ namespace MatchRunEngine
                 {
                     // find the levels associated with the different field names in the expression
                     FindLevels(exp);
-
                 }
+            }
+
+            void MakeTable()
+            {
+                List<string> FileColumns = new List<string>();
+
+                StreamReader sr = new StreamReader(ExpressionString);
+                string line;
+                while ((line = sr.ReadLine()) != null)
+                {
+                    List<string> tempFileColumns = new List<string>();
+                    if ((line.StartsWith("#")) || (line == "name,source"))
+                    {
+                        continue;
+                    }
+                    string[] values = line.Replace("\"", "").Split(',');
+                    for (int i = 0; i < values.Length; i++)
+                    {
+                        values[i] = values[i].Replace(";", ",");
+                    }
+
+                    DataTable table = new DataTable();
+                    DataColumn column;
+                    DataRow row;
+
+                    using (GenericParser parser = new GenericParser())
+                    {
+                        parser.SetDataSource(ExpressionString);
+                        parser.ColumnDelimiter = ',';
+                        parser.FirstRowHasHeader = true;
+                        List<DataColumn> PrimaryKeys = new List<DataColumn>();
+
+                        // create rows
+                        bool FirstRow = true;
+                        while (parser.Read())
+                        {
+                            if (FirstRow)
+                            {
+                                for (int i = 0; i < parser.ColumnCount; i++)
+                                {
+                                    tempFileColumns.Add(parser.GetColumnName(i));
+                                    column = new DataColumn();
+                                    column.DataType = typeof(string);
+                                    column.ColumnName = parser.GetColumnName(i);
+                                    column.ReadOnly = true;
+                                    if (parser.GetColumnName(i) != values[values.Length - 1])
+                                    {
+                                        PrimaryKeys.Add(column);
+                                    }
+                                    table.Columns.Add(column);
+                                }
+
+                                FirstRow = false;
+                            }
+
+                            row = table.NewRow();
+                            foreach (string name in tempFileColumns)
+                            {
+                                row[name] = parser[name];
+                            }
+                            table.Rows.Add(row);
+                        }
+
+                        // use primary keys to find the data in the table later
+                        table.PrimaryKey = PrimaryKeys.ToArray();
+                    }
+                    Table = table;
+                    FileColumns.AddRange(tempFileColumns);
+                }
+                sr.Close();
             }
         }
     }
@@ -296,11 +464,12 @@ namespace MatchRunEngine
 
         public object Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
-                               , Dictionary<string, string> DerivedFields = null
-                               , Dictionary<string, DataTable> Tables = null
-                               , List<string> ColumnNames = null)
+                               , List<Field> fields)
+                               //, Dictionary<string, string> DerivedFields = null
+                               //, Dictionary<string, DataTable> Tables = null
+                               //, List<string> ColumnNames = null)
         {
-            return evaluate<object>(Donor, Candidate, DerivedFields, Tables, ColumnNames);
+            return evaluate<object>(Donor, Candidate, fields);// DerivedFields, Tables, ColumnNames);
         }
     }
 
@@ -325,10 +494,11 @@ namespace MatchRunEngine
 
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
-                             , Dictionary<string, string> DerivedFields = null
-                             , Dictionary<string, DataTable> Tables = null)
+                             , List<Field> fields)
+                             //, Dictionary<string, string> DerivedFields = null
+                             //, Dictionary<string, DataTable> Tables = null)
         {
-            return evaluate<bool>(Donor, Candidate, DerivedFields, Tables);
+            return evaluate<bool>(Donor, Candidate, fields);// DerivedFields, Tables);
         }
 
         /// <summary>
@@ -354,7 +524,7 @@ namespace MatchRunEngine
             {
                 Expression saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(exp.ToString());
-                object expResult = evaluate<object>(null, null, null, null, null, true);
+                object expResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
 
                 Type expType = exp.GetType();
@@ -396,12 +566,12 @@ namespace MatchRunEngine
 
                 Expression saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(LeftExp.ToString());
-                LeftExpResult = evaluate<object>(null, null, null, null, null, true);
+                LeftExpResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
 
                 saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(RightExp.ToString());
-                RightExpResult = evaluate<object>(null, null, null, null, null, true);
+                RightExpResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
 
                 // check that if one side is boolean, both sides are
@@ -545,10 +715,11 @@ namespace MatchRunEngine
 
         public double Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
-                               , Dictionary<string, string> DerivedFields = null
-                               , Dictionary<string, DataTable> Tables = null)
+                               , List<Field> fields)
+                               //, Dictionary<string, string> DerivedFields = null
+                               //, Dictionary<string, DataTable> Tables = null)
         {
-            return evaluate<double>(Donor, Candidate);
+            return evaluate<double>(Donor, Candidate, fields);
         }
     }
 }
