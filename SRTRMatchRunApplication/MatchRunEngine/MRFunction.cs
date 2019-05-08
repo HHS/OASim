@@ -85,21 +85,21 @@ namespace MatchRunEngine
             foreach (var Rule in policy.RuleList)
             {
                 // the donor matches this rule
-                if (Rule.DonorFilter.Evaluate(donor, null, DerivedFields, Tables))
+                if (Rule.DonorFilter.Evaluate(donor, null, null))
                 {
                     // go through the candidates and assign them to tiers
                     foreach (DataClasses.CandidateClass candidate in candidates)
                     {
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
-                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, DerivedFields, Tables))
+                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, null))
                             {
                                 string tierfilter = Rule.TierList[i].CandidateFilter.ParserExpression.ParsedExpression.ToString();
                                 List<double> cand_sortfields = new List<double>();
                                 string sortfieldnames = "";
                                 foreach (var sortfield in Rule.TierList[i].SortFields)
                                 {
-                                    cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, candidate, DerivedFields, Tables));
+                                    cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, candidate, null));
                                     sortfieldnames = sortfieldnames + sortfield.SortNumber.ParserExpression.ParsedExpression.ToString() + delimiter;
                                 }
                                 sortfieldnames = sortfieldnames.TrimEnd(',');

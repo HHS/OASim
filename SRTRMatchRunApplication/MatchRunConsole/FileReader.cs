@@ -270,7 +270,6 @@ namespace MatchRunConsole
                                                                                 .ToDictionary(x => x.Key, x => x.Value);
             List<string> FieldNames;
             List<string> remainder = required_derivedfields.Select(x => x.Key).ToList();
-            List<string> availablefields = required_derivedfields.Select(x => x.Key).ToList();
             List<string> innerleftover = new List<string>();
             List<string> cleared_fields = new List<string>();
 
@@ -278,7 +277,7 @@ namespace MatchRunConsole
             {
                 foreach (string fieldname in remainder)
                 {
-                    required_derivedfields.TryGetValue(fieldname, out string expression);
+                    derived_list.TryGetValue(fieldname, out string expression);
                     if (File.Exists(expression))
                     {
                         FieldNames = ReturnHeaders(expression);
@@ -290,14 +289,14 @@ namespace MatchRunConsole
                     }
                     else
                     {
-                        MRBooleanExpression screened_expression = new MRBooleanExpression(expression);
-                        FieldNames = screened_expression.FieldNames.ToList();
-                        foreach (var inner_field in screened_expression.FieldNames)
+                        MRBooleanExpression req_expression = new MRBooleanExpression(expression);
+                        FieldNames = req_expression.FieldNames.ToList();
+                        foreach (var inner_field in req_expression.FieldNames)
                         {
-                            AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
+                            AddRequiredFields(requiredfields, inner_field, req_expression.CategoricalPairs);
                         }
                     }
-                    innerleftover = FieldNames.Intersect(requiredfields.Select(x => x.Item1)).ToList();
+                    innerleftover = FieldNames.Intersect(derived_list.Select(x => x.Key)).ToList();
                     remainder = remainder.Concat(innerleftover).ToList();
                     cleared_fields.Add(fieldname);
                 }
@@ -488,7 +487,7 @@ namespace MatchRunConsole
                             if (field.Item3.Count == 0)
                             {
                                 // try parsing the value as a double and exit with an error message if it fails
-                                if (!double.TryParse(file_value, out numeric_value) && !DateTime.TryParse(file_value, out dt))
+                                if (!double.TryParse(file_value, out numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
                                 {
                                     throw new ArgumentException("Error: Patient with ID " + values[id] + " has an uparsable value of " + file_value + " for " + field.Item2);
                                 }
