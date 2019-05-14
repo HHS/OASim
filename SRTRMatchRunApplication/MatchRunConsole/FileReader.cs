@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using YamlDotNet.Serialization;
 using System.Data;
-using GenericParsing;
 
 namespace MatchRunConsole
 {
@@ -209,39 +208,58 @@ namespace MatchRunConsole
             // add all the fields and levels used in screened fields to required fields
             foreach (var field in screened_list)
             {
-                MRBooleanExpression screened_expression = new MRBooleanExpression(field.Value);
+                MRGenericExpression screened_expression = new MRGenericExpression(field.Value);
                 foreach (var inner_field in screened_expression.FieldNames)
                 {
                     AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
                 }
             }
+            // add all the fields and levels used in derived fields to required fields
+            AddDerivedRequiredFields(derived_list, requiredfields);
 
+            return requiredfields;
+        }
+
+        /// <summary>
+        /// Adds all the fields in derived fields that are required to run the policy
+        /// </summary>
+        public static void AddDerivedRequiredFields(Dictionary<string, string> derived_list
+                                                    ,List<(string, HashSet<string>)> requiredfields)
+        {
             // parse required derived fields to get all the fields they require
             var required_derivedfields = derived_list.Where(x => requiredfields.Select(y => y.Item1)
                                                                                 .Contains(x.Key))
                                                                                 .ToDictionary(x => x.Key, x => x.Value);
             List<string> FieldNames;
-            List<string> remainder = required_derivedfields.Select(x => x.Key).ToList();
             List<string> innerleftover = new List<string>();
             List<string> cleared_fields = new List<string>();
+            List<string> remainder = required_derivedfields.Select(x => x.Key).ToList();
+            var table_dictionary = new Dictionary<string, HashSet<string>>();
+            
 
             while (remainder.Any())
             {
                 foreach (string fieldname in remainder)
                 {
                     derived_list.TryGetValue(fieldname, out string expression);
-                    if (File.Exists(expression))
+                    MRGenericExpression req_expression = new MRGenericExpression(expression);
+                    if (req_expression.Table != null)
                     {
                         FieldNames = ReturnHeaders(expression);
-                        // table fields dont have levels to add
                         foreach (var table_field in FieldNames)
                         {
-                            AddRequiredFields(requiredfields, table_field, null);
+                            // get levels used in the table for this field
+                            var table_levels = new HashSet<string>();
+                            foreach (DataRow row in req_expression.Table.Rows)
+                            {
+                                table_levels.Add(row[table_field].ToString());
+                            }
+                            table_dictionary.Add(table_field, table_levels);
+                            AddRequiredFields(requiredfields, table_field, table_dictionary);
                         }
                     }
                     else
                     {
-                        MRBooleanExpression req_expression = new MRBooleanExpression(expression);
                         FieldNames = req_expression.FieldNames.ToList();
                         foreach (var inner_field in req_expression.FieldNames)
                         {
@@ -255,8 +273,6 @@ namespace MatchRunConsole
                 remainder = remainder.Except(cleared_fields).ToList();
                 cleared_fields.Clear();
             }
-
-            return requiredfields;
         }
 
         /// <summary>
@@ -293,38 +309,49 @@ namespace MatchRunConsole
                                                                       ,Dictionary<string, string> derived_list)
         {
             var Fields = new List<Field>();
+            Field.EvalTypeEnum fieldtype = new Field.EvalTypeEnum();
+            MRGenericExpression derived_exp = null;
             foreach (var req_field in requiredfields)
             {
-                // candidate field
-                if (cand_headers.Contains(req_field.Item1))
+                // check if it is a derived field
+                if (derived_list.TryGetValue(req_field.Item1, out string expression))
                 {
-                    // category field
-                    if (req_field.Item2.Count > 0)
+                    derived_exp = new MRGenericExpression(expression);
+                    // table field
+                    if (derived_exp.Table != null)
                     {
-                        //TODO: add to new Field object here
+                        fieldtype = Field.EvalTypeEnum.table;
                     }
-                    // numerical field
+                    // derived field
                     else
                     {
-                        //TODO: add to new Field object here
+                        fieldtype = Field.EvalTypeEnum.derived;
                     }
                 }
-                // donor field
-                else if (don_headers.Contains(req_field.Item1))
+                // candidate categorical field
+                else if (cand_headers.Contains(req_field.Item1) && req_field.Item2.Count > 0)
                 {
-                    // category field
-                    if (req_field.Item2.Count > 0)
-                    {
-                        //TODO: add to new Field object here
-                    }
-                    // numerical field
-                    else
-                    {
-                        //TODO: add to new Field object here
-                    }
+                    fieldtype = Field.EvalTypeEnum.cand_categorical;
                 }
-                // derived field
-                // TODO: add with req_field.Item2 as expression
+                // candidate numerical field
+                else if (cand_headers.Contains(req_field.Item1) && req_field.Item2.Count == 0)
+                {
+                    fieldtype = Field.EvalTypeEnum.cand_numeric;
+                }
+                // donor categorical field
+                else if (don_headers.Contains(req_field.Item1) && req_field.Item2.Count > 0)
+                {
+                    fieldtype = Field.EvalTypeEnum.don_categorical;
+                }
+                // donor numerical field
+                else if (don_headers.Contains(req_field.Item1) && req_field.Item2.Count == 0)
+                {
+                    fieldtype = Field.EvalTypeEnum.don_numeric;
+                }
+                // add it to the Field list with selected type and expression
+                Fields.Add(new Field(req_field.Item1, fieldtype, derived_exp));
+                // reset expression for non-derived fields
+                derived_exp = null;
             }
 
             return Fields;
@@ -353,40 +380,43 @@ namespace MatchRunConsole
             return created_fields;
         }
 
+        /// <summary>
+        /// Creates a list of patient objects with required fields from given input file
+        /// </summary>
         public static object ParsePatientFile(string file_path
                                           , List<(string, HashSet<string>)> requiredfields
-                                          , Field.FieldSourceEnum source)
+                                          , string source)
         {
-            List<DataClasses.CandidateClass> candidatelist = new List<DataClasses.CandidateClass>();
-            List<DataClasses.DonorClass> donorlist = new List<DataClasses.DonorClass>();
+            var candidatelist = new List<DataClasses.CandidateClass>();
+            var donorlist = new List<DataClasses.DonorClass>();
             Dictionary<string, double> numericfields;
             Dictionary<string, string> categoricalfields;
             double numeric_value;
             int id = -1;
             bool headers_checked = false;
-            List<(int, string, HashSet<string>)> reqfields_and_positions = new List<(int, string, HashSet<string>)>();
+            var reqfields_and_positions = new List<(int, string, HashSet<string>)>();
             // parse the input file
             foreach (string line in File.ReadLines(file_path))
             {
                 // skip comment lines
                 if (line.StartsWith("#")) continue;
-
                 string[] values = line.Replace("\"", "").Split(",");
                 if (!headers_checked)
                 {
+                    // if the id is not found (TODO: add checking for organs too)
                     id = Array.IndexOf(values, "ID");
                     if (id == -1)
                     {
                         throw new ArgumentException("Error: ID column not found in patient file");
                     }
                     // TODO: get a list of indeces of multiple organs needed
-                    // if the id is not found (TODO: add checking for organs too)
                     // get only required fields for the file by intersecting its headers with the full requiredfields list and saving its position
                     foreach (string field in requiredfields.Select(x => x.Item1))
                     {
                         if (values.Contains(field))
                         {
-                            reqfields_and_positions.Add((Array.IndexOf(values, field), field, requiredfields.Find(x => x.Item1 == field).Item2));
+                            var field_levels = requiredfields.Find(x => x.Item1 == field).Item2;
+                            reqfields_and_positions.Add((Array.IndexOf(values, field), field, field_levels));
                         }
                     }
                     headers_checked = true;
@@ -395,9 +425,9 @@ namespace MatchRunConsole
                 // every line after this should be a patient
                 numericfields = new Dictionary<string, double>();
                 categoricalfields = new Dictionary<string, string>();
-                foreach ((int, string, HashSet<string>) field in reqfields_and_positions)
+                foreach (var field in reqfields_and_positions)
                 {
-                    string file_value = values[field.Item1];
+                    string file_value = values[field.Item1].Trim();
                     if (file_value != "NULL")
                     {
                         // if the hashset is empty, it's a numerical
@@ -413,30 +443,30 @@ namespace MatchRunConsole
                         // categorical field, also check if level is correct
                         else
                         {
-                            if (!field.Item3.Contains(file_value) && !field.Item3.Contains("levels") && !field.Item2.Contains("cand_incompat_abo_eligible"))
+                            if (!field.Item3.Contains(file_value))
                             {
                                 throw new ArgumentException("Error: Patient with ID " + values[id] + " has a value not found in the policy file " + file_value + " for " + field.Item2);
                             }
                             categoricalfields.Add(field.Item2, file_value);
                         }
-                    }
+                    }                   
                     else
                     {
                         numericfields.Add(field.Item2, double.NaN);
                     }
                 }
                 // add to the correct list
-                if (source == Field.FieldSourceEnum.candidate)
+                if (source == "candidate")
                 {
                     candidatelist.Add(new DataClasses.CandidateClass(values[id], new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields));
                 }
-                else if (source == Field.FieldSourceEnum.donor)
+                else if (source == "donor")
                 {
                     donorlist.Add(new DataClasses.DonorClass(values[id], "organ_1", numericfields, categoricalfields));
                 }               
             }
 
-            if (source == Field.FieldSourceEnum.candidate)
+            if (source == "candidate")
             {
                 return candidatelist;
             }
