@@ -384,9 +384,7 @@ namespace MatchRunEngine
             {
                 List<string> FileColumns = new List<string>();
 
-                StreamReader sr = new StreamReader(ExpressionString);
-                string line;
-                while ((line = sr.ReadLine()) != null)
+                foreach (string line in File.ReadLines(ExpressionString))
                 {
                     List<string> tempFileColumns = new List<string>();
                     if ((line.StartsWith("#")) || (line == "name,source"))
@@ -447,7 +445,6 @@ namespace MatchRunEngine
                     Table = table;
                     FileColumns.AddRange(tempFileColumns);
                 }
-                sr.Close();
             }
         }
     }

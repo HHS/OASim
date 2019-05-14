@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using MatchRunEngine;
-using YamlDotNet.Serialization;
-using YamlDotNet.Serialization.NamingConventions;
 using static MatchRunEngine.MRFunction;
-using System.Data;
+using static MatchRunConsole.FileReader;
 
 namespace MatchRunConsole
 {
@@ -38,16 +35,16 @@ namespace MatchRunConsole
             try
             {
                 // create the Policy object from the policy_file
-                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                PolicyClass Policy = ReadPolicyFile(policy_file);
                 // read the derived fields file
-                Dictionary<string, string> derived_fields = FileReader.ParseDerivedFields(derivedfields_file, out List<string> FileColumns, out Dictionary<string, DataTable> Tables);
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derivedfields_file);
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screenedfields_file);
+                Dictionary<string, string> derived_list = ParseCreatedFields(derivedfields_file);
+                Dictionary<string, string> screened_list = ParseCreatedFields(screenedfields_file);
                 // create the required fields list from the Policy object
-                List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list, FileColumns);
-
+                List<(string, HashSet<string>)> RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list);
                 // read the candidate and donor file headers to check if they have all the required fields
-                bool field_check = FileReader.ValidateFields(candidate_file, donor_file, RequiredFieldsList, derived_fields, out List<string> missingfields);
+                List<string> cand_headers = ReturnHeaders(candidate_file);
+                List<string> don_headers = ReturnHeaders(donor_file);
+                bool field_check = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list, out List<string> missingfields);
                 if (!field_check)
                 {
                     Console.WriteLine("Error: The following required fields are missing: ");
@@ -55,17 +52,20 @@ namespace MatchRunConsole
                     {
                         Console.WriteLine(field);
                     }
-                    //Environment.Exit(0);
+                    Environment.Exit(0);
                 }
+                // create the Dictionary of Fields from the RequiredFieldsList
+                List<Field> FieldList = CreateFieldList(RequiredFieldsList, cand_headers, don_headers, derived_list);
+
                 // create the candidate and donor lists
-                List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file
+                List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)ParsePatientFile(candidate_file
                                                                                                                             , RequiredFieldsList
                                                                                                                             , Field.FieldSourceEnum.candidate);
-                List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file
+                List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)ParsePatientFile(donor_file
                                                                                                , RequiredFieldsList
                                                                                                , Field.FieldSourceEnum.donor);
                 // run the matchrun to get the sorted list of candidates and output it
-                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[1], derived_fields, Tables);
+                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[1], derived_list, null);
                 WriteCandidatesToFile(sorted_candidates, output_file);
                 Console.WriteLine("Matchrun file written to " + output_file);       
             }
