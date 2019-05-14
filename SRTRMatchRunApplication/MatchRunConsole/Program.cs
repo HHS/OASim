@@ -67,7 +67,7 @@ namespace MatchRunConsole
                 // run the matchrun to get the sorted list of candidates and output it
                 List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[1], derived_list, null);
                 WriteCandidatesToFile(sorted_candidates, output_file);
-                Console.WriteLine("Matchrun file written to " + output_file);       
+                Console.WriteLine("Matchrun file written to " + output_file);
             }
 
             catch (Exception e)

@@ -6,27 +6,19 @@ namespace MatchRunEngine
 {
     public class Field
     {
-        public enum FieldSourceEnum { candidate, donor, both };
-        public enum FieldTypeEnum { boolean, numeric, categorical };
-        public enum EvalMethodEnum { direct, derived, table };
+        public enum EvalTypeEnum { cand_numeric, cand_categorical, don_numeric, don_categorical, derived, table };
 
         public string FieldName { get; set; }
-        public FieldSourceEnum FieldSource { get; set; }
-        public FieldTypeEnum FieldType { get; set; }
+        public EvalTypeEnum? EvalType { get; set; }
         public MRGenericExpression Expression { get; set; }
-        public EvalMethodEnum EvalMethod { get; set; }
 
         public Field(string name
-                    , FieldSourceEnum source = FieldSourceEnum.both
-                    , FieldTypeEnum type = FieldTypeEnum.boolean
-                    , MRGenericExpression exp = null
-                    , EvalMethodEnum method = EvalMethodEnum.derived)
+                    , EvalTypeEnum? type = null
+                    , MRGenericExpression exp = null)
         {
             FieldName = name;
-            FieldSource = source;
-            FieldType = type;
+            EvalType = type;
             Expression = exp;
-            EvalMethod = method;
         }
     }
 
