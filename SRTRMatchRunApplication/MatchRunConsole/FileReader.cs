@@ -303,12 +303,12 @@ namespace MatchRunConsole
         /// <summary>
         /// Creates a list of Fields for all the fields required to run the policy
         /// </summary>
-        public static List<Field> CreateFieldList(List<(string, HashSet<string>)> requiredfields
+        public static HashSet<Field> CreateFields(List<(string, HashSet<string>)> requiredfields
                                                                       ,List<string> cand_headers
                                                                       ,List<string> don_headers
                                                                       ,Dictionary<string, string> derived_list)
         {
-            var Fields = new List<Field>();
+            var Fields = new HashSet<Field>();
             Field.EvalTypeEnum fieldtype = new Field.EvalTypeEnum();
             MRGenericExpression derived_exp = null;
             foreach (var req_field in requiredfields)
@@ -381,9 +381,144 @@ namespace MatchRunConsole
         }
 
         /// <summary>
-        /// Creates a list of patient objects with required fields from given input file
+        /// Creates a list of candidate objects with required fields from given input file
         /// </summary>
-        public static object ParsePatientFile(string file_path
+        public static List<DataClasses.CandidateClass> ParseCandidateFile(string file_path
+                                                                          , List<(string, HashSet<string>)> requiredfields)
+        {
+            var candidatelist = new List<DataClasses.CandidateClass>();
+            // get all non-comment lines
+            string[] cand_file = File.ReadAllLines(file_path).Where(x => !x.StartsWith("#")).ToArray();
+            // find the positions of the required fields
+            string[] headers = cand_file[0].Replace("\"", "").Split(",");
+            var reqfields_and_positions = CreateRequiredFieldsAndPositions(headers, requiredfields);
+            int id_position = Array.IndexOf(headers, "ID");
+            // parse the candidates
+            foreach (string line in cand_file.Skip(1))
+            {
+                string[] values = line.Replace("\"", "").Split(",");
+                string id = values[id_position];
+                var numericfields = new Dictionary<string, double>();
+                var categoricalfields = new Dictionary<string, string>();
+                var candidate = new DataClasses.CandidateClass(id, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields);
+                foreach (var field in reqfields_and_positions)
+                {
+                    string file_value = values[field.Item1].Trim();
+                    ParseField(file_value, field, candidate.NumericValues, candidate.CategoricalValues, id);
+                }
+                // add it to the candidate list
+                candidatelist.Add(candidate);
+            }
+            return candidatelist;
+        }
+
+        /// <summary>
+        /// Creates a list of donor objects with required fields from given input file
+        /// </summary>
+        public static List<DataClasses.DonorClass> ParseDonorFile(string file_path
+                                                           , List<(string, HashSet<string>)> requiredfields)
+        {
+            var donorlist = new List<DataClasses.DonorClass>();
+            // get all non-comment lines
+            string[] don_file = File.ReadAllLines(file_path).Where(x => !x.StartsWith("#")).ToArray();
+            // find the positions of the required fields
+            string[] headers = don_file[0].Replace("\"", "").Split(",");
+            var reqfields_and_positions = CreateRequiredFieldsAndPositions(headers, requiredfields);
+            int id_position = Array.IndexOf(headers, "ID");
+            // parse the donors
+            foreach (string line in don_file.Skip(1))
+            {
+                string[] values = line.Replace("\"", "").Split(",");
+                string id = values[id_position];
+                var numericfields = new Dictionary<string, double>();
+                var categoricalfields = new Dictionary<string, string>();
+                var donor = new DataClasses.DonorClass(id, "organ_1", numericfields, categoricalfields);
+                foreach (var field in reqfields_and_positions)
+                {
+                    string file_value = values[field.Item1].Trim();
+                    ParseField(file_value, field, donor.NumericValues, donor.CategoricalValues, id);
+                }
+                // add it to the candidate list
+                donorlist.Add(donor);
+            }
+            return donorlist;
+        }
+
+        /// <summary>
+        /// Creates a a list of the required fields and their column indices 
+        /// </summary>
+        public static List<(int, string, HashSet<string>)> CreateRequiredFieldsAndPositions(string[] values
+                                                                                    ,List<(string, HashSet<string>)> requiredfields)
+        {
+            var reqfields_and_positions = new List<(int, string, HashSet<string>)>();
+            // if the id is not found (TODO: add checking for organs too)
+            int id = Array.IndexOf(values, "ID");
+            if (id == -1)
+            {
+                throw new ArgumentException("Error: ID column not found in candidate file");
+            }
+            // TODO: get a list of indeces of multiple organs needed
+            // get only required fields for the file by intersecting its headers with the full requiredfields list and saving its position
+            foreach (string field in requiredfields.Select(x => x.Item1))
+            {
+                if (values.Contains(field))
+                {
+                    var field_levels = requiredfields.Find(x => x.Item1 == field).Item2;
+                    reqfields_and_positions.Add((Array.IndexOf(values, field), field, field_levels));
+                }
+            }
+            return reqfields_and_positions;
+        }
+
+        /// <summary>
+        /// Verifies that the field value is correct and adds it to the dictionary 
+        /// </summary>
+        public static void ParseField(string file_value
+                                      , (int, string, HashSet<string>) field
+                                      , Dictionary<string, double> numericfields
+                                      , Dictionary<string, string> categoricalfields
+                                      , string id)
+        {
+            // 0 = numerical, 1 = categorical
+            int fieldtype = field.Item3.Count;
+            // check for null value
+            if (file_value == "NULL")
+            {
+                if (fieldtype == 0)
+                {
+                    numericfields.Add(field.Item2, double.NaN);
+                }
+                else
+                {
+                    categoricalfields.Add(field.Item2, null);
+                }
+            }
+            else
+            {
+                if (fieldtype == 0)
+                {
+                    // try parsing the value as a double and exit with an error message if it fails
+                    if (!double.TryParse(file_value, out double numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
+                    {
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + field.Item2);
+                    }
+                    numericfields.Add(field.Item2, numeric_value);
+                }
+                else
+                {
+                    if (!field.Item3.Contains(file_value))
+                    {
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + field.Item2);
+                    }
+                    categoricalfields.Add(field.Item2, file_value);
+                }
+            }
+        }
+
+            /// <summary>
+            /// Creates a list of patient objects with required fields from given input file
+            /// </summary>
+            public static object ParsePatientFile(string file_path
                                           , List<(string, HashSet<string>)> requiredfields
                                           , string source)
         {

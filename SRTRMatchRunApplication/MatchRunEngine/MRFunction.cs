@@ -76,30 +76,55 @@ namespace MatchRunEngine
         /// Returns a sorted list of candidates based on the donor and policy
         /// </summary>
         public static List<MRCandidate> RunMRFunction(PolicyClass policy
-                                               ,List<DataClasses.CandidateClass> candidates
-                                               ,DataClasses.DonorClass donor
-                                               ,Dictionary<string, string> DerivedFields
-                                               ,Dictionary<string, DataTable> Tables)
+                                                      , List<DataClasses.CandidateClass> candidates
+                                                      , DataClasses.DonorClass donor
+                                                      , HashSet<Field> FieldList
+                                                      , Dictionary<string, string> screened_list)
         {
-            List<MRCandidate> parsed_candidates = new List<MRCandidate>();
+            var parsed_candidates = new List<MRCandidate>();
+            var removed_candidates = new List<MRCandidate>();
+            var screened_candidates = new List<DataClasses.CandidateClass>();
+            bool screen_passed;
+            // remove patients that fail any of the screened fields
+            foreach (var candidate in candidates)
+            {
+                screen_passed = true;
+                foreach (var field in screened_list)
+                {
+                    var screened_expression = new MRBooleanExpression(field.Value);
+                    if (screened_expression.Evaluate(donor, candidate, FieldList))
+                    {
+                        // TODO: need number for tier, is -1 right?
+                        removed_candidates.Add(new MRCandidate(-2, candidate.id, field.Key, field.Value, "", new List<double>()));
+                        screen_passed = false;
+                        break;
+                    }
+                }
+                // all screened fields passed
+                if (screen_passed)
+                {
+                    screened_candidates.Add(candidate);
+                }
+            }
+
             foreach (var Rule in policy.RuleList)
             {
                 // the donor matches this rule
-                if (Rule.DonorFilter.Evaluate(donor, null, null))
+                if (Rule.DonorFilter.Evaluate(donor, null, FieldList))
                 {
                     // go through the candidates and assign them to tiers
-                    foreach (DataClasses.CandidateClass candidate in candidates)
+                    foreach (DataClasses.CandidateClass candidate in screened_candidates)
                     {
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
-                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, null))
+                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList))
                             {
                                 string tierfilter = Rule.TierList[i].CandidateFilter.ParserExpression.ParsedExpression.ToString();
                                 List<double> cand_sortfields = new List<double>();
                                 string sortfieldnames = "";
                                 foreach (var sortfield in Rule.TierList[i].SortFields)
                                 {
-                                    cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, candidate, null));
+                                    cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, candidate, FieldList));
                                     sortfieldnames = sortfieldnames + sortfield.SortNumber.ParserExpression.ParsedExpression.ToString() + delimiter;
                                 }
                                 sortfieldnames = sortfieldnames.TrimEnd(',');
@@ -113,6 +138,8 @@ namespace MatchRunEngine
                     break;
                 }
             }
+            // add the removed patients to the bottom of the sort list
+            parsed_candidates.AddRange(removed_candidates);
             // verify that all candidates have been assigned (also means donor has been assigned)
             if (parsed_candidates.Count != candidates.Count)
             {
