@@ -186,7 +186,9 @@ namespace MatchRunEngine
 
             public override void Visit(UnaryExpression expression)
             {
-                expression.Accept(this);
+                //expression.Accept(this);
+                char[] trim = { '(', '[', ']', ')' };
+                Parameters.Add(expression.ToString().Replace("!","").Trim(trim));
             }
 
             public override void Visit(BinaryExpression expression)
@@ -456,28 +458,32 @@ namespace MatchRunEngine
             LogicalExpression RightExp = null;
             object LeftExpResult = null;
             object RightExpResult = null;
+            string exp_type = null;
 
             List<LogicalExpression> Expressions = CreateList();
 
-            // find all the levels, if any, within each left/right expression and
-            // if there are none, put the field names and levels into the appropriate dictionaries
-            foreach (LogicalExpression exp in Expressions)
+            if (Expressions != null)
             {
-                Expression saveParserExpression = ParserExpression;
-                ParserExpression = new Expression(exp.ToString());
-                object expResult = evaluate<object>(null, null, null, true);
-                ParserExpression = saveParserExpression;
+                // find all the levels, if any, within each left/right expression and
+                // if there are none, put the field names and levels into the appropriate dictionaries
+                foreach (LogicalExpression exp in Expressions)
+                {
+                    Expression saveParserExpression = ParserExpression;
+                    ParserExpression = new Expression(exp.ToString());
+                    object expResult = evaluate<object>(null, null, null, true);
+                    ParserExpression = saveParserExpression;
 
-                Type expType = exp.GetType();
-                if (expResult is bool)
-                {
-                    // if it's not an identifier or value expressions, then it's got levels inside it
-                    FindLevels(exp.ToString());
-                }
-                else
-                {
-                    PutInDictionary();
-                    return;
+                    Type expType = exp.GetType();
+                    if (expResult is bool)
+                    {
+                        // if it's not an identifier or value expressions, then it's got levels inside it
+                        FindLevels(exp.ToString());
+                    }
+                    else
+                    {
+                        PutInDictionary();
+                        return;
+                    }
                 }
             }
 
@@ -488,7 +494,11 @@ namespace MatchRunEngine
                 Type ExpressionType = expression.GetType();
                 // if ExpressionType is an identifier or value expression, then it's just something of
                 // the form "donor_age" or "25", which cannot be turned into a binary expression
-                if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression))
+                if (ExpressionType == typeof(UnaryExpression))
+                {
+                    return null;
+                }
+                else if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression))
                 {
                     LeftExp = ((BinaryExpression)expression).LeftExpression;
                     RightExp = ((BinaryExpression)expression).RightExpression;
@@ -515,9 +525,11 @@ namespace MatchRunEngine
                 RightExpResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
 
+                exp_type = ((BinaryExpression)expression).Type.ToString();
+
                 // check that if one side is boolean, both sides are
                 // (like "1 < num1 && 2 > num2" as opposed to "1 < num1 < 2")
-                if ((LeftExpResult is bool && !(RightExpResult is bool)) || (!(LeftExpResult is bool) && RightExpResult is bool))
+                if (((LeftExpResult is bool && !(RightExpResult is bool)) || (!(LeftExpResult is bool) && RightExpResult is bool)) && !(exp_type == "And" || exp_type == "Or"))
                 {
                     throw new ArgumentException("Unexpected expression: " + expression.ToString());
                 }
@@ -530,6 +542,10 @@ namespace MatchRunEngine
             // numerical range (as a string) for numeric fields
             void PutInDictionary()
             {
+                if (exp_type == "And" || exp_type == "Or")
+                {
+                    return;
+                }
 
                 bool RightExpIsNumeric = false;
                 bool RightExpIsCategorical = false;

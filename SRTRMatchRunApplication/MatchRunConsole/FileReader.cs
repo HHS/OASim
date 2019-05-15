@@ -524,7 +524,7 @@ namespace MatchRunConsole
         {
             var candidatelist = new List<DataClasses.CandidateClass>();
             var donorlist = new List<DataClasses.DonorClass>();
-            Dictionary<string, double> numericfields;
+            Dictionary<string, double?> numericfields;
             Dictionary<string, string> categoricalfields;
             double numeric_value;
             int id = -1;
@@ -558,7 +558,7 @@ namespace MatchRunConsole
                     continue;
                 }
                 // every line after this should be a patient
-                numericfields = new Dictionary<string, double>();
+                numericfields = new Dictionary<string, double?>();
                 categoricalfields = new Dictionary<string, string>();
                 foreach (var field in reqfields_and_positions)
                 {

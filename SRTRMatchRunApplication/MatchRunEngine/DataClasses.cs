@@ -28,12 +28,12 @@ namespace MatchRunEngine
         {
             public string id { get; set; }
             public string organType { get; set; }
-            public Dictionary<string, double> NumericValues { get; set; }
+            public Dictionary<string, double?> NumericValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
 
             public DonorClass(string id
                               , string organType
-                              , Dictionary<string, double> NumericValues
+                              , Dictionary<string, double?> NumericValues
                               , Dictionary<string, string> CategoricalValues)
             {
                 this.id = id;
@@ -48,12 +48,12 @@ namespace MatchRunEngine
         {
             public string id { get; set; }
             public List<string> organsNeeded = new List<string>();
-            public Dictionary<string, double> NumericValues { get; set; }
+            public Dictionary<string, double?> NumericValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
            
             public CandidateClass(string id
                                   ,string[] organsNeeded
-                                  ,Dictionary<string, double> NumericValues
+                                  ,Dictionary<string, double?> NumericValues
                                   ,Dictionary<string, string> CategoricalValues)
             {
                 this.id = id;
