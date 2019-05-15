@@ -57,18 +57,10 @@ namespace MatchRunConsole
                 // create the set of Fields from the RequiredFieldsList
                 HashSet<Field> FieldList = CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list);
                 // create the candidate and donor lists
-                List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)ParsePatientFile(candidate_file
-                                                                                                                 , RequiredFieldsList
-                                                                                                                 , "candidate");
-                List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)ParsePatientFile(donor_file
-                                                                                               , RequiredFieldsList
-                                                                                               , "donor");
-
-
-                List<DataClasses.CandidateClass> candidates2 = ParseCandidateFile(candidate_file, RequiredFieldsList);
-                List<DataClasses.DonorClass> donors2 = ParseDonorFile(donor_file, RequiredFieldsList);
+                List<DataClasses.CandidateClass> candidates = ParseCandidateFile(candidate_file, RequiredFieldsList);
+                List<DataClasses.DonorClass> donors = ParseDonorFile(donor_file, RequiredFieldsList);
                 // run the matchrun to get the sorted list of candidates and output it
-                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates2, donors2[1], FieldList, screened_list);
+                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[1], FieldList, screened_list);
                 WriteCandidatesToFile(sorted_candidates, output_file);
                 Console.WriteLine("Matchrun file written to " + output_file);
             }
