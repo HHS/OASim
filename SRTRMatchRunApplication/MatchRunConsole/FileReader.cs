@@ -398,7 +398,7 @@ namespace MatchRunConsole
             {
                 string[] values = line.Replace("\"", "").Split(",");
                 string id = values[id_position];
-                var numericfields = new Dictionary<string, double>();
+                var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var candidate = new DataClasses.CandidateClass(id, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields);
                 foreach (var field in reqfields_and_positions)
@@ -430,7 +430,7 @@ namespace MatchRunConsole
             {
                 string[] values = line.Replace("\"", "").Split(",");
                 string id = values[id_position];
-                var numericfields = new Dictionary<string, double>();
+                var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var donor = new DataClasses.DonorClass(id, "organ_1", numericfields, categoricalfields);
                 foreach (var field in reqfields_and_positions)
@@ -475,7 +475,7 @@ namespace MatchRunConsole
         /// </summary>
         public static void ParseField(string file_value
                                       , (int, string, HashSet<string>) field
-                                      , Dictionary<string, double> numericfields
+                                      , Dictionary<string, double?> numericfields
                                       , Dictionary<string, string> categoricalfields
                                       , string id)
         {
