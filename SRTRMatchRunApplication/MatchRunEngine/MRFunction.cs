@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Linq;
-using System.Data;
+using System.IO;
 
 namespace MatchRunEngine
 {
@@ -113,14 +112,14 @@ namespace MatchRunEngine
                 if (Rule.DonorFilter.Evaluate(donor, null, FieldList))
                 {
                     // go through the candidates and assign them to tiers
-                    foreach (DataClasses.CandidateClass candidate in screened_candidates)
+                    foreach (var candidate in screened_candidates)
                     {
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList))
                             {
                                 string tierfilter = Rule.TierList[i].CandidateFilter.ParserExpression.ParsedExpression.ToString();
-                                List<double> cand_sortfields = new List<double>();
+                                var cand_sortfields = new List<double>();
                                 string sortfieldnames = "";
                                 foreach (var sortfield in Rule.TierList[i].SortFields)
                                 {
@@ -143,7 +142,7 @@ namespace MatchRunEngine
             // verify that all candidates have been assigned (also means donor has been assigned)
             if (parsed_candidates.Count != candidates.Count)
             {
-                List<string> missed_candidates = candidates.Select(x => x.id).Except(parsed_candidates.Select(x => x.cand_id)).ToList();
+                var missed_candidates = candidates.Select(x => x.id).Except(parsed_candidates.Select(x => x.cand_id)).ToList();
                 throw new ArgumentException("Error: sorted candidates count doesnt match input candidates count");
             }
             return parsed_candidates;
@@ -154,17 +153,15 @@ namespace MatchRunEngine
         /// </summary>
         public static void WriteCandidatesToFile(List<MRCandidate> candidates, string output)
         {
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(output));
-            using (System.IO.StreamWriter file = System.IO.File.CreateText(output))
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            var candidate_output = new List<string>();
+            string headers = "ranking,tier,cand_id,rulename,tiername,sortfields,sortvalues";
+            candidate_output.Add(headers);
+            for (int i = 0; i < candidates.Count; i++)
             {
-                string headers = "ranking,tier,cand_id,rulename,tiername,sortfields,sortvalues";
-                file.WriteLine(headers);
-                for (int i = 0; i < candidates.Count; i++)
-                {
-                    file.WriteLine(candidates[i].ConvertToString(i));
-                }
+                candidate_output.Add(candidates[i].ConvertToString(i));
             }
-
+            File.WriteAllLines(output, candidate_output);
         }
     }
 }
