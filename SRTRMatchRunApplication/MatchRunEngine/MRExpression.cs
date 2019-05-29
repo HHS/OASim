@@ -17,11 +17,20 @@ namespace MatchRunEngine
     public abstract class MRExpression
     {
         public Expression ParserExpression { get; set; }
+        protected HashSet<string> subexpressions { get; set; }
         public DataTable Table { get; set; }
         public HashSet<string> FieldNames { get; protected set; }
-        //public HashSet<Field> Fields { get; protected set; }
 
-        protected virtual void FindLevels(string expression) { } // LogicalExpression Expression) { }
+        protected virtual void FindLevels(string expression) { }
+
+        protected T evaluate<T>(DataClasses.DonorClass Donor
+                                , DataClasses.CandidateClass Candidate
+                                , HashSet<Field> fields
+                                , bool CheckForCorrectType = false)
+        {
+            HashSet<DataClasses.CandidateClass> cands_with_nulls = new HashSet<DataClasses.CandidateClass>();
+            return evaluate<T>(Donor, Candidate, fields, ref cands_with_nulls, CheckForCorrectType);
+        }
 
         /// <summary>
         /// Evaluates a mathematical expression
@@ -36,10 +45,42 @@ namespace MatchRunEngine
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
                                 , HashSet<Field> fields
+                                , ref HashSet<DataClasses.CandidateClass> candidates_with_nulls
                                 , bool CheckForCorrectType = false)
-        {
+        {            
             List<string> column_names = new List<string>();
+            string parser_string = null;
+            string[] sub_exps = new string[subexpressions.Count];
+            Expression expression = null;
 
+            // substitute new strings for each subexpression in the ParserExpression
+            // so that "age < 100 && bloodtype == 'A'" becomes "subexpression_0 && subexpression_1"
+            // where subexpression_0 = "age < 100" and subexpression_1 = "bloodtype == 'A'"
+            if (subexpressions.Count > 1 && ParserExpression != null && ParserExpression.ParsedExpression != null)
+            {
+                parser_string = ParserExpression.ParsedExpression.ToString();
+
+                for (int i = 0; i < subexpressions.Count; i++)
+                {
+                    sub_exps[i] = "subexpression_" + i;
+                    parser_string = parser_string.Replace(subexpressions.ElementAt(i), sub_exps[i]);
+                }
+
+                expression = new Expression(parser_string);
+
+                for (int i = 0; i < sub_exps.Length; i++)
+                {
+                    MRBooleanExpression sub_exp = new MRBooleanExpression(subexpressions.ElementAt(i));
+                    expression.Parameters[sub_exps[i]] = sub_exp.Evaluate(Donor, Candidate, fields, ref candidates_with_nulls);
+                }
+
+                if (sub_exps.Length > 0)
+                {
+                    return (T)expression.Evaluate();
+                }
+            }
+                            
+            // define all the parameters in the expression
             foreach (string param in FieldNames)
             {
                 // fill in all values with a 1 just to find what return type it has (bool or numeric)
@@ -53,11 +94,11 @@ namespace MatchRunEngine
 
                 if (current_field.EvalType == Field.EvalTypeEnum.derived)
                 {
-                    DerivedFieldEval(param, current_field);
+                    DerivedFieldEval(param, current_field, ref candidates_with_nulls);
                 }
                 else if (current_field.EvalType == Field.EvalTypeEnum.table)
                 {
-                    TableFieldEval(param, current_field);
+                    TableFieldEval(param, current_field, ref candidates_with_nulls);
                 }
                 else
                 {
@@ -65,15 +106,60 @@ namespace MatchRunEngine
                 }
             }
 
+            // if any parameters are null, set them to appropriate values
+            foreach (KeyValuePair<string, object> param in ParserExpression.Parameters)
+            {
+                if (param.Value == null)
+                {
+                    if (typeof(T) != typeof(double))
+                    {
+                        if (ParserExpression.ParsedExpression.ToString().Contains("!="))
+                        {
+                            return (T)(object)true;
+                        }
+                        else
+                        {
+                            candidates_with_nulls.Add(Candidate);
+                            return (T)(object)false;
+                        }
+                    }
+                    else
+                    {
+                        return (T)(object)double.NaN;
+                    }
+                }
+            }
+
+            // if a numeric expression has boolean parameters, 
+            // that means that it's a derived field with errors that should return null
+            bool has_boolean_param = false;
+            foreach (KeyValuePair<string, object> my_param in ParserExpression.Parameters)
+            {
+                if (my_param.Value is bool)
+                {
+                    has_boolean_param = true;
+                }
+            }
+            if (has_boolean_param)
+            {
+                object my_result = evaluate<object>(null, null, null, true);
+                if (double.TryParse(Convert.ToString(my_result), out double n))
+                {
+                    return (T)(object)null;
+                }
+            }
+            
             return (T)ParserExpression.Evaluate();
 
-            void DerivedFieldEval(string param, Field current_field)
+            // evaluate a derived field
+            void DerivedFieldEval(string param, Field current_field, ref HashSet<DataClasses.CandidateClass> cands_with_nulls)
             {
-                object Result = current_field.Expression.Evaluate(Donor, Candidate, fields);
+                object Result = current_field.Expression.Evaluate(Donor, Candidate, fields, ref cands_with_nulls);
                 ParserExpression.Parameters[param] = Result;
             }
 
-            void TableFieldEval(string param, Field current_field)
+            // evaluate a field with a table lookup
+            void TableFieldEval(string param, Field current_field, ref HashSet<DataClasses.CandidateClass> cands_with_nulls)
             {
                 MRGenericExpression NameExp;
                 object result;
@@ -87,7 +173,7 @@ namespace MatchRunEngine
                 foreach (string name in column_names)
                 {
                     NameExp = new MRGenericExpression(name);
-                    result = NameExp.Evaluate(Donor, Candidate, fields);
+                    result = NameExp.Evaluate(Donor, Candidate, fields, ref cands_with_nulls);
                     type = result.GetType();
                     EvaluatedRow.Add(result.ToString().Trim(' ') as object);
                 }
@@ -116,6 +202,7 @@ namespace MatchRunEngine
                 ParserExpression.Parameters[param] = TableResult;
             }
 
+            // evaluate a field that exists in one of the donor/candidate numeric/categorical dictionaries
             void DirectFieldEval(string param, Field current_field)
             {
                 if (current_field.EvalType == Field.EvalTypeEnum.cand_categorical)
@@ -252,6 +339,7 @@ namespace MatchRunEngine
                                         , bool IsGeneric = false)
         {
             FieldNames = new HashSet<string>();
+            subexpressions = new HashSet<string>();
 
             if (File.Exists(ExpressionString))
             {
@@ -370,9 +458,10 @@ namespace MatchRunEngine
 
         public object Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
-                               , HashSet<Field> fields)
+                               , HashSet<Field> fields
+                               , ref HashSet<DataClasses.CandidateClass> cands_with_nulls)
         {
-            return evaluate<object>(Donor, Candidate, fields);
+            return evaluate<object>(Donor, Candidate, fields, ref cands_with_nulls);
         }
 
         protected override void FindLevels(string expression)
@@ -437,9 +526,10 @@ namespace MatchRunEngine
 
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
-                             , HashSet<Field> fields)
+                             , HashSet<Field> fields
+                             , ref HashSet<DataClasses.CandidateClass> cands_with_nulls)
         {
-            return evaluate<bool>(Donor, Candidate, fields);
+            return evaluate<bool>(Donor, Candidate, fields, ref cands_with_nulls);
         }
 
         /// <summary>
@@ -454,6 +544,12 @@ namespace MatchRunEngine
         {
             LogicalExpression expression = Expression.Compile(ExpressionString, false);
 
+            string exp_string = expression.ToString();
+            if (!exp_string.Contains(" and ") && !exp_string.Contains(" or ") && (exp_string.Contains('<') || exp_string.Contains('>') || exp_string.Contains('=')))
+            {
+                subexpressions.Add(exp_string);
+            }
+                
             LogicalExpression LeftExp = null;
             LogicalExpression RightExp = null;
             object LeftExpResult = null;
@@ -461,6 +557,14 @@ namespace MatchRunEngine
             string exp_type = null;
 
             List<LogicalExpression> Expressions = CreateList();
+            foreach (LogicalExpression expr in Expressions)
+            {
+                exp_string = expr.ToString();
+                if (!exp_string.Contains(" and ") && !exp_string.Contains(" or ") && (exp_string.Contains('<') || exp_string.Contains('>') || exp_string.Contains('=')))
+                {
+                    subexpressions.Add(exp_string);
+                }
+            }
 
             if (Expressions != null)
             {
@@ -672,9 +776,10 @@ namespace MatchRunEngine
 
         public double Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
-                               , HashSet<Field> fields)
+                               , HashSet<Field> fields
+                               , ref HashSet<DataClasses.CandidateClass> cands_with_nulls)
         {
-            return evaluate<double>(Donor, Candidate, fields);
+            return evaluate<double>(Donor, Candidate, fields, ref cands_with_nulls);
         }
     }
 }

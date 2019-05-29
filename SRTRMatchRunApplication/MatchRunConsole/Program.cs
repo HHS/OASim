@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MatchRunEngine;
+using System.Linq;
 using static MatchRunEngine.MRFunction;
 using static MatchRunConsole.FileReader;
 
@@ -11,15 +12,15 @@ namespace MatchRunConsole
         static void Main(string[] args)
         {
             // check for the correct number of arguments
-            if (args.Length != 6)
+            if (args.Length != 7)
             {
                 Console.WriteLine("Invalid number of arguments");
-                Console.WriteLine("Format: program.exe policy_file derivedfields_file screenedfields_file candidate_file donor_file output_file");
+                Console.WriteLine("Format: program.exe policy_file derivedfields_file screenedfields_file candidate_file donor_file output_file null_candidates_output_file");
                 Environment.Exit(0);
             }
 
             // runs the matchrun
-            CreateMatchRun(args[0], args[1], args[2], args[3], args[4], args[5]);
+            CreateMatchRun(args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
         }
 
         /// <summary>
@@ -30,7 +31,8 @@ namespace MatchRunConsole
                                           ,string screenedfields_file
                                           ,string candidate_file
                                           ,string donor_file
-                                          ,string output_file)
+                                          ,string output_file
+                                          ,string null_cands_output_file)
         {
             try
             {
@@ -60,7 +62,12 @@ namespace MatchRunConsole
                 List<DataClasses.CandidateClass> candidates = ParseCandidateFile(candidate_file, RequiredFieldsList);
                 List<DataClasses.DonorClass> donors = ParseDonorFile(donor_file, RequiredFieldsList);
                 // run the matchrun to get the sorted list of candidates and output it
-                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[1], FieldList, screened_list);
+                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list);
+                if (sorted_candidates.Count != candidates.Count)
+                {
+                    List<string> missed_candidates = candidates.Select(x => x.id).Except((sorted_candidates.Select(x => x.cand_id))).ToList();
+                    WriteNullCandidateIDsToFile(missed_candidates, null_cands_output_file);
+                }
                 WriteCandidatesToFile(sorted_candidates, output_file);
                 Console.WriteLine("Matchrun file written to " + output_file);
             }

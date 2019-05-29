@@ -477,7 +477,7 @@ namespace MatchRunConsole
             {
                 if (fieldtype == 0)
                 {
-                    numericfields.Add(field.Item2, double.NaN);
+                    numericfields.Add(field.Item2, null);
                 }
                 else
                 {
