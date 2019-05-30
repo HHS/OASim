@@ -62,11 +62,10 @@ namespace MatchRunConsole
                 List<DataClasses.CandidateClass> candidates = ParseCandidateFile(candidate_file, RequiredFieldsList);
                 List<DataClasses.DonorClass> donors = ParseDonorFile(donor_file, RequiredFieldsList);
                 // run the matchrun to get the sorted list of candidates and output it
-                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list);
-                if (sorted_candidates.Count != candidates.Count)
+                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list, out HashSet<string> null_cand_ids);
+                if (null_cand_ids.Count > 0)
                 {
-                    List<string> missed_candidates = candidates.Select(x => x.id).Except((sorted_candidates.Select(x => x.cand_id))).ToList();
-                    WriteNullCandidateIDsToFile(missed_candidates, null_cands_output_file);
+                    WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
                 }
                 WriteCandidatesToFile(sorted_candidates, output_file);
                 Console.WriteLine("Matchrun file written to " + output_file);

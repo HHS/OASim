@@ -28,7 +28,7 @@ namespace MatchRunEngine
                                 , HashSet<Field> fields
                                 , bool CheckForCorrectType = false)
         {
-            HashSet<DataClasses.CandidateClass> cands_with_nulls = new HashSet<DataClasses.CandidateClass>();
+            HashSet<string> cands_with_nulls = new HashSet<string>();
             return evaluate<T>(Donor, Candidate, fields, ref cands_with_nulls, CheckForCorrectType);
         }
 
@@ -45,7 +45,7 @@ namespace MatchRunEngine
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
                                 , HashSet<Field> fields
-                                , ref HashSet<DataClasses.CandidateClass> candidates_with_nulls
+                                , ref HashSet<string> candidates_with_nulls
                                 , bool CheckForCorrectType = false)
         {            
             List<string> column_names = new List<string>();
@@ -119,7 +119,7 @@ namespace MatchRunEngine
                         }
                         else
                         {
-                            candidates_with_nulls.Add(Candidate);
+                            candidates_with_nulls.Add(Candidate.id);
                             return (T)(object)false;
                         }
                     }
@@ -152,14 +152,14 @@ namespace MatchRunEngine
             return (T)ParserExpression.Evaluate();
 
             // evaluate a derived field
-            void DerivedFieldEval(string param, Field current_field, ref HashSet<DataClasses.CandidateClass> cands_with_nulls)
+            void DerivedFieldEval(string param, Field current_field, ref HashSet<string> cands_with_nulls)
             {
                 object Result = current_field.Expression.Evaluate(Donor, Candidate, fields, ref cands_with_nulls);
                 ParserExpression.Parameters[param] = Result;
             }
 
             // evaluate a field with a table lookup
-            void TableFieldEval(string param, Field current_field, ref HashSet<DataClasses.CandidateClass> cands_with_nulls)
+            void TableFieldEval(string param, Field current_field, ref HashSet<string> cands_with_nulls)
             {
                 MRGenericExpression NameExp;
                 object result;
@@ -459,7 +459,7 @@ namespace MatchRunEngine
         public object Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
                                , HashSet<Field> fields
-                               , ref HashSet<DataClasses.CandidateClass> cands_with_nulls)
+                               , ref HashSet<string> cands_with_nulls)
         {
             return evaluate<object>(Donor, Candidate, fields, ref cands_with_nulls);
         }
@@ -527,7 +527,7 @@ namespace MatchRunEngine
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
                              , HashSet<Field> fields
-                             , ref HashSet<DataClasses.CandidateClass> cands_with_nulls)
+                             , ref HashSet<string> cands_with_nulls)
         {
             return evaluate<bool>(Donor, Candidate, fields, ref cands_with_nulls);
         }
@@ -777,7 +777,7 @@ namespace MatchRunEngine
         public double Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
                                , HashSet<Field> fields
-                               , ref HashSet<DataClasses.CandidateClass> cands_with_nulls)
+                               , ref HashSet<string> cands_with_nulls)
         {
             return evaluate<double>(Donor, Candidate, fields, ref cands_with_nulls);
         }
