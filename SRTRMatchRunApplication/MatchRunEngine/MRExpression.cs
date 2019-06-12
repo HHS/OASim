@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using System.Data;
+using GenericParsing;
 
 namespace MatchRunEngine
 {
@@ -16,9 +17,20 @@ namespace MatchRunEngine
     public abstract class MRExpression
     {
         public Expression ParserExpression { get; set; }
+        protected HashSet<string> subexpressions { get; set; }
+        public DataTable Table { get; set; }
         public HashSet<string> FieldNames { get; protected set; }
 
-        protected virtual void FindLevels(LogicalExpression Expression) { }
+        protected virtual void FindLevels(string expression) { }
+
+        protected T evaluate<T>(DataClasses.DonorClass Donor
+                                , DataClasses.CandidateClass Candidate
+                                , HashSet<Field> fields
+                                , bool CheckForCorrectType = false)
+        {
+            HashSet<string> cands_with_nulls = new HashSet<string>();
+            return evaluate<T>(Donor, Candidate, fields, ref cands_with_nulls, CheckForCorrectType);
+        }
 
         /// <summary>
         /// Evaluates a mathematical expression
@@ -30,13 +42,45 @@ namespace MatchRunEngine
         /// <param name="CheckForErrors"></param>
         /// <returns> Returns a boolean when called by an MRBooleanExpression object 
         /// and returns a double when called by an MRNumericExpression object </returns>
-        protected T evaluate<T>(DataClasses.DonorClass Donor 
+        protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
-                                , Dictionary<string, string> DerivedFields = null
-                                , Dictionary<string, DataTable> Tables = null
-                                , List<string> ColumnNames = null
+                                , HashSet<Field> fields
+                                , ref HashSet<string> candidates_with_nulls
                                 , bool CheckForCorrectType = false)
-        {
+        {            
+            List<string> column_names = new List<string>();
+            string parser_string = null;
+            string[] sub_exps = new string[subexpressions.Count];
+            Expression expression = null;
+
+            // substitute new strings for each subexpression in the ParserExpression
+            // so that "age < 100 && bloodtype == 'A'" becomes "subexpression_0 && subexpression_1"
+            // where subexpression_0 = "age < 100" and subexpression_1 = "bloodtype == 'A'"
+            if (subexpressions.Count > 1 && ParserExpression != null && ParserExpression.ParsedExpression != null)
+            {
+                parser_string = ParserExpression.ParsedExpression.ToString();
+
+                for (int i = 0; i < subexpressions.Count; i++)
+                {
+                    sub_exps[i] = "subexpression_" + i;
+                    parser_string = parser_string.Replace(subexpressions.ElementAt(i), sub_exps[i]);
+                }
+
+                expression = new Expression(parser_string);
+
+                for (int i = 0; i < sub_exps.Length; i++)
+                {
+                    MRBooleanExpression sub_exp = new MRBooleanExpression(subexpressions.ElementAt(i));
+                    expression.Parameters[sub_exps[i]] = sub_exp.Evaluate(Donor, Candidate, fields, ref candidates_with_nulls);
+                }
+
+                if (sub_exps.Length > 0)
+                {
+                    return (T)expression.Evaluate();
+                }
+            }
+                            
+            // define all the parameters in the expression
             foreach (string param in FieldNames)
             {
                 // fill in all values with a 1 just to find what return type it has (bool or numeric)
@@ -46,118 +90,146 @@ namespace MatchRunEngine
                     continue;
                 }
 
-                // check if the parameter is actually a derived field
-                if (DerivedFields != null && DerivedFields.ContainsKey(param))
+                Field current_field = fields.Single(x => x.FieldName == param);
+
+                if (current_field.EvalType == Field.EvalTypeEnum.derived)
                 {
-                    // if the parameter does not refer to a file, then treat it as an expression
-                    if (!File.Exists(DerivedFields[param]))
-                    {
-                        MRGenericExpression exp = new MRGenericExpression(DerivedFields[param]);
-                        object Result = exp.Evaluate(Donor, Candidate, DerivedFields, Tables);
-                        ParserExpression.Parameters[param] = Result;
-                    }
-                    // else it is a file
-                    else
-                    {
-                        // if the Tables dictionary that we made contains the parameter, then find the value in the table
-                        if (Tables.ContainsKey(param))
-                        {
-                            MRGenericExpression NameExp;
-                            object result;
-
-                            // create the list of column names from the table
-                            if (ColumnNames == null)
-                            {
-                                ColumnNames = Tables[param].Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
-                                ColumnNames.Remove(param);
-                            }  
-
-                            // find the correct values for the given candidate/donor parameters
-                            List<object> EvaluatedRow = new List<object>();
-                            foreach (string name in ColumnNames)
-                            {
-                                NameExp = new MRGenericExpression(name);
-                                result = NameExp.Evaluate(Donor, Candidate, DerivedFields, Tables, ColumnNames);
-                                EvaluatedRow.Add(result.ToString().Trim(' ') as object);
-                            }
-
-                            // find where the corresponding row exists in the table
-                            object[] RowArray = EvaluatedRow.ToArray();
-                            DataRow FindRow = Tables[param].Rows.Find(RowArray);
-
-                            string TableResult;
-                            if (FindRow != null)
-                            {
-                                TableResult = FindRow[param] as string;
-                            }
-                            else
-                            {
-                                throw new ArgumentException("No row in table associated with given data");
-                            }
-                            ParserExpression.Parameters[param] = TableResult;
-                        }
-                        // else there's a problem
-                        else
-                        {
-                            throw new ArgumentException("No table given for parameter: " + param);
-                        }
-                    }
-                    continue;
+                    DerivedFieldEval(param, current_field, ref candidates_with_nulls);
                 }
-
-                FieldClasses.DataSource_EnumValues DonorSource = FieldClasses.DataSource_EnumValues.donor;
-                FieldClasses.NumericField DonorNumField = new FieldClasses.NumericField(param, DonorSource);
-                FieldClasses.CategoricalField DonorCatField = new FieldClasses.CategoricalField(param, DonorSource);
-
-                FieldClasses.DataSource_EnumValues CandSource = FieldClasses.DataSource_EnumValues.candidate;
-                FieldClasses.NumericField CandNumField = new FieldClasses.NumericField(param, CandSource);
-                FieldClasses.CategoricalField CandCatField = new FieldClasses.CategoricalField(param, CandSource);
-
-                // find which dictionary contains the parameter and supply the value
-                if (Donor.NumericValues != null && Donor.NumericValues.ContainsKey(DonorNumField))
+                else if (current_field.EvalType == Field.EvalTypeEnum.table)
                 {
-                    ParserExpression.Parameters[param] = Donor.NumericValues[DonorNumField];
-                    continue;
-                }
-                else if (Donor.CategoricalValues != null && Donor.CategoricalValues.ContainsKey(DonorCatField))
-                {
-                    ParserExpression.Parameters[param] = Donor.CategoricalValues[DonorCatField];
-                    continue;
-                }
-                else if (Candidate.NumericValues != null && Candidate.NumericValues.ContainsKey(CandNumField))
-                {
-                    ParserExpression.Parameters[param] = Candidate.NumericValues[CandNumField];
-                    continue;
-                }
-                else if (Candidate.CategoricalValues != null && Candidate.CategoricalValues.ContainsKey(CandCatField))
-                {
-                    ParserExpression.Parameters[param] = Candidate.CategoricalValues[CandCatField];
-                    continue;
+                    TableFieldEval(param, current_field, ref candidates_with_nulls);
                 }
                 else
                 {
-                    throw new ArgumentException("Parameter not defined in any of the given data: " + param);
+                    DirectFieldEval(param, current_field);
                 }
             }
 
-            ParserExpression.EvaluateFunction += delegate (string name, FunctionArgs funcArgs)
+            // if any parameters are null, set them to appropriate values
+            foreach (KeyValuePair<string, object> param in ParserExpression.Parameters)
             {
-                if (name == "atan2")
+                if (param.Value == null)
                 {
-                    List<string> arguments = new List<string>();
-                    foreach (KeyValuePair<string, object> entry in funcArgs.Parameters[0].Parameters)
+                    if (typeof(T) != typeof(double))
                     {
-                        arguments.Add(entry.Key);
+                        if (ParserExpression.ParsedExpression.ToString().Contains("!="))
+                        {
+                            return (T)(object)true;
+                        }
+                        else
+                        {
+                            candidates_with_nulls.Add(Candidate.id);
+                            return (T)(object)false;
+                        }
                     }
-
-                    double x = Convert.ToDouble(funcArgs.Parameters[0].Parameters[arguments[1]]);
-                    double y = Convert.ToDouble(funcArgs.Parameters[0].Parameters[arguments[0]]);
-
-                    funcArgs.Result = Math.Atan2(y, x);
+                    else
+                    {
+                        return (T)(object)double.NaN;
+                    }
                 }
-            };
+            }
 
+            // if a numeric expression has boolean parameters, 
+            // that means that it's a derived field with errors that should return null
+            bool has_boolean_param = false;
+            foreach (KeyValuePair<string, object> my_param in ParserExpression.Parameters)
+            {
+                if (my_param.Value is bool)
+                {
+                    has_boolean_param = true;
+                }
+            }
+            if (has_boolean_param)
+            {
+                object my_result = evaluate<object>(null, null, null, true);
+                if (double.TryParse(Convert.ToString(my_result), out double n))
+                {
+                    return (T)(object)null;
+                }
+            }
+            
             return (T)ParserExpression.Evaluate();
+
+            // evaluate a derived field
+            void DerivedFieldEval(string param, Field current_field, ref HashSet<string> cands_with_nulls)
+            {
+                object Result = current_field.Expression.Evaluate(Donor, Candidate, fields, ref cands_with_nulls);
+                ParserExpression.Parameters[param] = Result;
+            }
+
+            // evaluate a field with a table lookup
+            void TableFieldEval(string param, Field current_field, ref HashSet<string> cands_with_nulls)
+            {
+                MRGenericExpression NameExp;
+                object result;
+
+                column_names = current_field.Expression.Table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+                column_names.Remove(param);
+
+                // find the correct values for the given candidate/donor parameters
+                List<object> EvaluatedRow = new List<object>();
+                Type type;
+                foreach (string name in column_names)
+                {
+                    NameExp = new MRGenericExpression(name);
+                    result = NameExp.Evaluate(Donor, Candidate, fields, ref cands_with_nulls);
+                    type = result.GetType();
+                    EvaluatedRow.Add(result.ToString().Trim(' ') as object);
+                }
+
+                // find where the corresponding row exists in the table
+                DataRow FindRow;
+                object[] RowArray = EvaluatedRow.ToArray();
+                if (RowArray.Length == current_field.Expression.Table.PrimaryKey.Length)
+                {
+                    FindRow = current_field.Expression.Table.Rows.Find(RowArray);
+                }
+                else
+                {
+                    throw new ArgumentException("Could not find row in datatable corresponding to given data - perhaps a problem with the primary keys");
+                }
+
+                string TableResult;
+                if (FindRow != null)
+                {
+                    TableResult = FindRow[param] as string;
+                }
+                else
+                {
+                    throw new ArgumentException("No row in table associated with given data");
+                }
+                ParserExpression.Parameters[param] = TableResult;
+            }
+
+            // evaluate a field that exists in one of the donor/candidate numeric/categorical dictionaries
+            void DirectFieldEval(string param, Field current_field)
+            {
+                if (current_field.EvalType == Field.EvalTypeEnum.cand_categorical)
+                {
+                    ParserExpression.Parameters[param] = Candidate.CategoricalValues[param];
+                    return;
+                }
+                else if (current_field.EvalType == Field.EvalTypeEnum.cand_numeric)
+                {
+                    ParserExpression.Parameters[param] = Candidate.NumericValues[param];
+                    return;
+                }
+                else if (current_field.EvalType == Field.EvalTypeEnum.don_categorical)
+                {
+                    ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
+                    return;
+                }
+                else if (current_field.EvalType == Field.EvalTypeEnum.don_numeric)
+                {
+                    ParserExpression.Parameters[param] = Donor.NumericValues[param];
+                    return;
+                }
+                else
+                {
+                    throw new ArgumentException("Field was not given an evaluation type: " + current_field.FieldName);
+                }
+            }
         }
 
         /// <summary>
@@ -170,7 +242,7 @@ namespace MatchRunEngine
         protected void CheckForCorrectType(bool IsNumeric
                                            , string ExpressionString)
         {
-            object result = evaluate<object>(null, null, null, null, null, true);
+            object result = evaluate<object>(null, null, null, true);
             if (IsNumeric)
             {
                 if (!double.TryParse(Convert.ToString(result), out double n))
@@ -201,7 +273,9 @@ namespace MatchRunEngine
 
             public override void Visit(UnaryExpression expression)
             {
-                expression.Accept(this);
+                //expression.Accept(this);
+                char[] trim = { '(', '[', ']', ')' };
+                Parameters.Add(expression.ToString().Replace("!","").Trim(trim));
             }
 
             public override void Visit(BinaryExpression expression)
@@ -264,30 +338,105 @@ namespace MatchRunEngine
                                         , bool IsBoolean = false
                                         , bool IsGeneric = false)
         {
-            ParserExpression = new Expression(ExpressionString);
-            // check if it follows NCalc expression syntax
-            if (ParserExpression.HasErrors())
+            FieldNames = new HashSet<string>();
+            subexpressions = new HashSet<string>();
+
+            if (File.Exists(ExpressionString))
             {
-                throw new ArgumentException("Invalid syntax in mathematical expression: " + ExpressionString);
+                MakeTable();
             }
 
-            // find the undefined parameters in the NCalc expression
-            LogicalExpression exp = Expression.Compile(ExpressionString, false);
-            ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
-            exp.Accept(visitor);
-            FieldNames = visitor.Parameters;
+            FindFieldNames();
 
             if (!IsGeneric)
             {
                 // make sure the expression is logical for MRBooleanExpression 
                 // or numeric for MRNumericExpression
                 CheckForCorrectType(!IsBoolean, ExpressionString);
+            }
 
-                if (IsBoolean)
+            if (IsBoolean || IsGeneric)
+            {
+                // find the levels associated with the different field names in the expression
+                FindLevels(ExpressionString);
+            }
+
+            void MakeTable()
+            {
+                List<string> tempFileColumns = new List<string>();
+
+                DataTable table = new DataTable();
+                DataColumn column;
+                DataRow row;
+
+                using (GenericParser parser = new GenericParser())
                 {
-                    // find the levels associated with the different field names in the expression
-                    FindLevels(exp);
+                    parser.SetDataSource(ExpressionString);
+                    parser.ColumnDelimiter = ',';
+                    parser.FirstRowHasHeader = true;
+                    List<DataColumn> PrimaryKeys = new List<DataColumn>();
 
+                    // create rows
+                    bool FirstRow = true;
+                    while (parser.Read())
+                    {
+                        if (FirstRow)
+                        {
+                            for (int i = 0; i < parser.ColumnCount; i++)
+                            {
+                                tempFileColumns.Add(parser.GetColumnName(i));
+                                column = new DataColumn();
+                                column.DataType = typeof(string);
+                                column.ColumnName = parser.GetColumnName(i);
+                                column.ReadOnly = true;
+                                if (i != (parser.ColumnCount - 1))
+                                {
+                                    PrimaryKeys.Add(column);
+                                }
+                                table.Columns.Add(column);
+                            }
+
+                            FirstRow = false;
+                        }
+
+                        row = table.NewRow();
+                        foreach (string name in tempFileColumns)
+                        {
+                            row[name] = parser[name];
+                        }
+                        table.Rows.Add(row);
+                    }
+
+                    // use primary keys to find the data in the table later
+                    table.PrimaryKey = PrimaryKeys.ToArray();
+                }
+                Table = table;
+            }
+
+            void FindFieldNames()
+            {
+                if (Table == null)
+                {
+                    ParserExpression = new Expression(ExpressionString);
+                    // check if it follows NCalc expression syntax
+                    if (ParserExpression.HasErrors())
+                    {
+                        throw new ArgumentException("Invalid syntax in mathematical expression: " + ExpressionString);
+                    }
+
+                    // find the undefined parameters in the NCalc expression
+                    LogicalExpression exp = Expression.Compile(ExpressionString, false);
+                    ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
+                    exp.Accept(visitor);
+                    FieldNames = visitor.Parameters;
+                }
+
+                else
+                {
+                    foreach (DataColumn column in Table.Columns)
+                    {
+                        FieldNames.Add(column.ColumnName);
+                    }
                 }
             }
         }
@@ -298,18 +447,61 @@ namespace MatchRunEngine
     /// </summary>
     public class MRGenericExpression : MRExpression
     {
+        public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
+        public Dictionary<string, string> NumericPairs { get; protected set; }
+
         public MRGenericExpression(string ExpressionString)
         {
+            CategoricalPairs = new Dictionary<string, HashSet<string>>();
             DeclareProperties(ExpressionString, false, true);
         }
 
         public object Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
-                               , Dictionary<string, string> DerivedFields = null
-                               , Dictionary<string, DataTable> Tables = null
-                               , List<string> ColumnNames = null)
+                               , HashSet<Field> fields
+                               , ref HashSet<string> cands_with_nulls)
         {
-            return evaluate<object>(Donor, Candidate, DerivedFields, Tables, ColumnNames);
+            return evaluate<object>(Donor, Candidate, fields, ref cands_with_nulls);
+        }
+
+        protected override void FindLevels(string expression)
+        {
+            if (Table != null)
+            {
+                foreach (DataColumn column in Table.Columns)
+                {
+                    foreach (DataRow row in Table.Rows)
+                    {
+                        if (CategoricalPairs.ContainsKey(column.ColumnName))
+                        {
+                            CategoricalPairs[column.ColumnName].Add(row[column] as string);
+                        }
+                        else
+                        {
+                            HashSet<string> level = new HashSet<string>
+                            {
+                                row[column] as string
+                            };
+                            CategoricalPairs.Add(column.ColumnName, level);
+                        }
+                    }
+                }
+                return;
+            }
+            else
+            {
+                Expression saveParserExpression = ParserExpression;
+                ParserExpression = new Expression(expression.ToString());
+                object expResult = evaluate<object>(null, null, null, true);
+                ParserExpression = saveParserExpression;
+
+                if (expResult is bool)
+                {
+                    MRBooleanExpression boolExp = new MRBooleanExpression(expression.ToString());
+                    CategoricalPairs = boolExp.CategoricalPairs;
+                    NumericPairs = boolExp.NumericPairs;
+                }
+            }
         }
     }
 
@@ -334,10 +526,10 @@ namespace MatchRunEngine
 
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
-                             , Dictionary<string, string> DerivedFields = null
-                             , Dictionary<string, DataTable> Tables = null)
+                             , HashSet<Field> fields
+                             , ref HashSet<string> cands_with_nulls)
         {
-            return evaluate<bool>(Donor, Candidate, DerivedFields, Tables);
+            return evaluate<bool>(Donor, Candidate, fields, ref cands_with_nulls);
         }
 
         /// <summary>
@@ -348,34 +540,54 @@ namespace MatchRunEngine
         /// default min/max values being -inf/inf
         /// </summary>
         /// <param name="expression"></param>
-        protected override void FindLevels(LogicalExpression expression)
+        protected override void FindLevels(string ExpressionString)
         {
+            LogicalExpression expression = Expression.Compile(ExpressionString, false);
+
+            string exp_string = expression.ToString();
+            if (!exp_string.Contains(" and ") && !exp_string.Contains(" or ") && (exp_string.Contains('<') || exp_string.Contains('>') || exp_string.Contains('=')))
+            {
+                subexpressions.Add(exp_string);
+            }
+                
             LogicalExpression LeftExp = null;
             LogicalExpression RightExp = null;
             object LeftExpResult = null;
             object RightExpResult = null;
+            string exp_type = null;
 
             List<LogicalExpression> Expressions = CreateList();
-
-            // find all the levels, if any, within each left/right expression and
-            // if there are none, put the field names and levels into the appropriate dictionaries
-            foreach (LogicalExpression exp in Expressions)
+            foreach (LogicalExpression expr in Expressions)
             {
-                Expression saveParserExpression = ParserExpression;
-                ParserExpression = new Expression(exp.ToString());
-                object expResult = evaluate<object>(null, null, null, null, null, true);
-                ParserExpression = saveParserExpression;
-
-                Type expType = exp.GetType();
-                if (expResult is bool)
+                exp_string = expr.ToString();
+                if (!exp_string.Contains(" and ") && !exp_string.Contains(" or ") && (exp_string.Contains('<') || exp_string.Contains('>') || exp_string.Contains('=')))
                 {
-                    // if it's not an identifier or value expressions, then it's got levels inside it
-                    FindLevels(exp);
+                    subexpressions.Add(exp_string);
                 }
-                else
+            }
+
+            if (Expressions != null)
+            {
+                // find all the levels, if any, within each left/right expression and
+                // if there are none, put the field names and levels into the appropriate dictionaries
+                foreach (LogicalExpression exp in Expressions)
                 {
-                    PutInDictionary();
-                    return;
+                    Expression saveParserExpression = ParserExpression;
+                    ParserExpression = new Expression(exp.ToString());
+                    object expResult = evaluate<object>(null, null, null, true);
+                    ParserExpression = saveParserExpression;
+
+                    Type expType = exp.GetType();
+                    if (expResult is bool)
+                    {
+                        // if it's not an identifier or value expressions, then it's got levels inside it
+                        FindLevels(exp.ToString());
+                    }
+                    else
+                    {
+                        PutInDictionary();
+                        return;
+                    }
                 }
             }
 
@@ -386,7 +598,11 @@ namespace MatchRunEngine
                 Type ExpressionType = expression.GetType();
                 // if ExpressionType is an identifier or value expression, then it's just something of
                 // the form "donor_age" or "25", which cannot be turned into a binary expression
-                if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression))
+                if (ExpressionType == typeof(UnaryExpression))
+                {
+                    return null;
+                }
+                else if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression))
                 {
                     LeftExp = ((BinaryExpression)expression).LeftExpression;
                     RightExp = ((BinaryExpression)expression).RightExpression;
@@ -405,17 +621,19 @@ namespace MatchRunEngine
 
                 Expression saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(LeftExp.ToString());
-                LeftExpResult = evaluate<object>(null, null, null, null, null, true);
+                LeftExpResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
 
                 saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(RightExp.ToString());
-                RightExpResult = evaluate<object>(null, null, null, null, null, true);
+                RightExpResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
+
+                exp_type = ((BinaryExpression)expression).Type.ToString();
 
                 // check that if one side is boolean, both sides are
                 // (like "1 < num1 && 2 > num2" as opposed to "1 < num1 < 2")
-                if ((LeftExpResult is bool && !(RightExpResult is bool)) || (!(LeftExpResult is bool) && RightExpResult is bool))
+                if (((LeftExpResult is bool && !(RightExpResult is bool)) || (!(LeftExpResult is bool) && RightExpResult is bool)) && !(exp_type == "And" || exp_type == "Or"))
                 {
                     throw new ArgumentException("Unexpected expression: " + expression.ToString());
                 }
@@ -428,6 +646,10 @@ namespace MatchRunEngine
             // numerical range (as a string) for numeric fields
             void PutInDictionary()
             {
+                if (exp_type == "And" || exp_type == "Or")
+                {
+                    return;
+                }
 
                 bool RightExpIsNumeric = false;
                 bool RightExpIsCategorical = false;
@@ -444,12 +666,12 @@ namespace MatchRunEngine
                     RightExpIsNumeric = true;
                 }
                 // it's a level
-                else 
+                else
                 {
                     RightExpIsCategorical = true;
                 }
 
-                if (RightExpIsNumeric) 
+                if (RightExpIsNumeric)
                 {
                     CreateInterval(LeftExpKey);
                     return;
@@ -554,10 +776,10 @@ namespace MatchRunEngine
 
         public double Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
-                               , Dictionary<string, string> DerivedFields = null
-                               , Dictionary<string, DataTable> Tables = null)
+                               , HashSet<Field> fields
+                               , ref HashSet<string> cands_with_nulls)
         {
-            return evaluate<double>(Donor, Candidate);
+            return evaluate<double>(Donor, Candidate, fields, ref cands_with_nulls);
         }
     }
 }

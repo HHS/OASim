@@ -1,7 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using System.IO;
 using System.Linq;
-using System.Text;
 
 namespace MatchRunEngine
 {
@@ -24,82 +23,6 @@ namespace MatchRunEngine
         }
 
         public PolicyClass() { }
-
-
-        /// <summary>
-        /// Returns the list of required fields and levels given a policy object
-        /// </summary>
-        ///<param name="Policy"></param>
-        public static List<(string, HashSet<string>)> GetRequiredFields(PolicyClass Policy
-                                                                        , List<string> FileColumns)
-        {
-            List<(string, HashSet<string>)> requiredfields = new List<(string, HashSet<string>)>();
-            // parse each Rule in the Policy
-            foreach (var Rule in Policy.RuleList)
-            {
-                // parse the fields in donorfilter
-                foreach (var fieldname in Rule.DonorFilter.FieldNames)
-                {
-                    AddRequiredFields(requiredfields, fieldname, Rule.DonorFilter.CategoricalPairs);
-                }
-                // parse the Tier list
-                foreach (var Tier in Rule.TierList)
-                {
-                    // parse the fields in the candidatefilter
-                    foreach (var fieldname in Tier.CandidateFilter.FieldNames)
-                    {
-                        AddRequiredFields(requiredfields, fieldname, Tier.CandidateFilter.CategoricalPairs);
-                    }
-                    // parse the SortNumber field
-                    foreach (var Sort in Tier.SortFields)
-                    {
-                        // parse the SortNumber numeric fields and add them to the required field list
-                        foreach (var numericfield in Sort.SortNumber.FieldNames)
-                        {
-                            AddRequiredFields(requiredfields, numericfield, Tier.CandidateFilter.CategoricalPairs);
-                        }
-                    }
-                }
-            }
-            // put something in the dictionary for fields from derived field files 
-            // so that they don't get marked as numeric fields later
-            foreach (string name in FileColumns)
-            {
-                Dictionary<string, HashSet<string>> dictionary = new Dictionary<string, HashSet<string>>();
-                HashSet<string> hashset = new HashSet<string>
-                {
-                    "levels"
-                };
-                dictionary[name] = hashset;
-                AddRequiredFields(requiredfields, name, dictionary);
-            }
-            return requiredfields;
-        }
-
-        /// <summary>
-        /// Adds the field and its levels (if its a categorical) to the required field list
-        /// </summary>
-        public static void AddRequiredFields(List<(string, HashSet<string>)> requiredfields
-                                              ,string fieldname 
-                                              ,Dictionary<string
-                                              ,HashSet<string>> categoricalfields)
-        {
-            // if it's a new field, add to required fields
-            if (!requiredfields.Exists(x => (x.Item1.Equals(fieldname))))
-            {
-                requiredfields.Add((fieldname, new HashSet<string>()));
-            }
-            // if it's a categorical field, also add levels
-            if (categoricalfields != null && categoricalfields.ContainsKey(fieldname))
-            {
-                HashSet<string> currentvalues = new HashSet<string>();
-                int fieldindex = requiredfields.FindIndex(x => (x.Item1 == fieldname));
-                if (categoricalfields.TryGetValue(fieldname, out currentvalues))
-                {
-                    requiredfields[fieldindex].Item2.UnionWith(currentvalues.Select(x => x.Trim('\'')));
-                }
-            }
-        }
     }
 
     /// <summary>
