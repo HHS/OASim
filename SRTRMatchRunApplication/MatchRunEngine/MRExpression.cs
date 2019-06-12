@@ -448,7 +448,7 @@ namespace MatchRunEngine
     public class MRGenericExpression : MRExpression
     {
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
-        public Dictionary<string, string> NumericPairs { get; protected set; }
+        public Dictionary<string, Interval> NumericPairs { get; protected set; }
 
         public MRGenericExpression(string ExpressionString)
         {
@@ -508,12 +508,12 @@ namespace MatchRunEngine
     public class MRBooleanExpression : MRExpression
     {
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
-        public Dictionary<string, string> NumericPairs { get; protected set; }
+        public Dictionary<string, Interval> NumericPairs { get; protected set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
             CategoricalPairs = new Dictionary<string, HashSet<string>>();
-            NumericPairs = new Dictionary<string, string>();
+            NumericPairs = new Dictionary<string, Interval>();
             DeclareProperties(ExpressionString, true);
         }
 
@@ -566,18 +566,23 @@ namespace MatchRunEngine
                 }
             }
 
+            Type expType;
+            string expr_string;
+
             if (Expressions != null)
             {
                 // find all the levels, if any, within each left/right expression and
                 // if there are none, put the field names and levels into the appropriate dictionaries
                 foreach (LogicalExpression exp in Expressions)
                 {
+                    expr_string = exp.ToString();
+
                     Expression saveParserExpression = ParserExpression;
                     ParserExpression = new Expression(exp.ToString());
                     object expResult = evaluate<object>(null, null, null, true);
                     ParserExpression = saveParserExpression;
 
-                    Type expType = exp.GetType();
+                    expType = exp.GetType();
                     if (expResult is bool)
                     {
                         // if it's not an identifier or value expressions, then it's got levels inside it
@@ -648,6 +653,10 @@ namespace MatchRunEngine
             {
                 if (exp_type == "And" || exp_type == "Or")
                 {
+                    if (!CategoricalPairs.ContainsKey(expr_string))
+                    {
+                        CategoricalPairs.Add(expr_string, new HashSet<string> { "true" });
+                    }
                     return;
                 }
 
@@ -704,57 +713,66 @@ namespace MatchRunEngine
             // the two of them together in the appropriate dictionary
             void CreateInterval(string LeftExpKey)
             {
-                string[] Range = null;
-                // check if this field name already appeared in an earlier subexpression
-                if (NumericPairs.ContainsKey(LeftExpKey))
-                {
-                    Range = NumericPairs[LeftExpKey].Split(' '); // this will be of the form "( min , max )" split into the form "(min,max)"
-                    for (int i = 0; i < (Range.Length - 1); i++)
-                    {
-                        Range[i] = Range[i] + " "; // keep spaces between characters
-                    }
-                }
-                else
-                {
-                    // if the field name hasn't already appeared, declare the default range values
-                    Range = new[] { "( ", "-inf ", ", ", "inf ", ")" };
-                }
+                Interval interval = new Interval();
 
                 string RightExpString = RightExp.ToString();
                 RightExpString = RightExpString.Replace("[", "");
                 RightExpString = RightExpString.Replace("]", "");
 
+                double right_value;
+                if (!double.TryParse(RightExpString, out right_value))
+                {
+                    throw new ArgumentException("unparsable value in expression: " + expression.ToString());
+                }
+
                 // fill in the range appropriately
                 if (expression.ToString().Contains(">="))
                 {
-                    Range[0] = "[ ";
-                    Range[1] = RightExpString + " ";
+                    interval.LeftType = Interval.EndTypeEnum.closed;
+                    interval.Minimum = right_value;
+                    interval.Maximum = double.PositiveInfinity;
+                    interval.RightType = Interval.EndTypeEnum.open;
                 }
                 else if (expression.ToString().Contains("<="))
                 {
-                    Range[4] = "]";
-                    Range[3] = RightExpString + " ";
+                    interval.RightType = Interval.EndTypeEnum.closed;
+                    interval.Maximum = right_value;
+                    interval.Minimum = double.NegativeInfinity;
+                    interval.LeftType = Interval.EndTypeEnum.open;
                 }
                 else if (expression.ToString().Contains(">"))
                 {
-                    Range[1] = RightExpString + " ";
+                    interval.LeftType = Interval.EndTypeEnum.open;
+                    interval.Minimum = right_value;
+                    interval.Maximum = double.PositiveInfinity;
+                    interval.RightType = Interval.EndTypeEnum.open;
                 }
                 else if (expression.ToString().Contains("<"))
                 {
-                    Range[3] = RightExpString + " ";
+                    interval.RightType = Interval.EndTypeEnum.open;
+                    interval.Maximum = right_value;
+                    interval.Minimum = double.NegativeInfinity;
+                    interval.LeftType = Interval.EndTypeEnum.open;
                 }
                 else
                 {
                     throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
                 }
-                // put the result in the dictionary
+
                 if (NumericPairs.ContainsKey(LeftExpKey))
                 {
-                    NumericPairs[LeftExpKey] = string.Join("", Range);
+                    List<Interval> intervals = new List<Interval>
+                    {
+                        NumericPairs[LeftExpKey]
+                        , interval
+                    };
+
+                    Interval intersection = Interval.Intersect(intervals);
+                    NumericPairs[LeftExpKey] = intersection;
                 }
                 else
                 {
-                    NumericPairs.Add(LeftExpKey, string.Join("", Range));
+                    NumericPairs.Add(LeftExpKey, interval);
                 }
             }
         }

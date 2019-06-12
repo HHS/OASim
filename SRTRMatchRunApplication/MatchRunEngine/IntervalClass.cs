@@ -282,6 +282,7 @@ namespace MatchRunEngine
                 }
                 else
                 {
+                    // check that each subinterval of one interval equals exactly one subinterval from the other interval
                     for (int i = 0; i < SubIntervals.Count; i++)
                     {
                         List<bool> equals = new List<bool>();
@@ -343,6 +344,7 @@ namespace MatchRunEngine
 
             List<Interval> all_intervals = new List<Interval>();
 
+            // create a flat list of all the intervals (both main intervals and subintervals)
             foreach (Interval interval in intervals)
             {
                 if (interval.SubIntervals == null)
@@ -361,6 +363,7 @@ namespace MatchRunEngine
             List<Interval> condensed_list = new List<Interval>();
             List<int> overlapping_indices = new List<int>();
 
+            // check every interval against every other interval to see if they're overlapping/connected
             for (int i = 0; i < all_intervals.Count; i++)
             {
                 if (overlapping_indices.Contains(i))
@@ -467,6 +470,7 @@ namespace MatchRunEngine
 
             List<Interval> all_intervals = new List<Interval>();
 
+            // create a flat list of all the intervals (both main intervals and subintervals)
             foreach (Interval interval in intervals)
             {
                 if (interval.SubIntervals == null)
@@ -488,6 +492,7 @@ namespace MatchRunEngine
                 for (int j = i + 1; j < all_intervals.Count; j++)
                 {
                     second_interval = all_intervals[j];
+                    // if it's disjoint, then the intersection is empty
                     if (first_interval.IsDisjoint(second_interval))
                     {
                         first_interval.Minimum = 0;
@@ -506,17 +511,6 @@ namespace MatchRunEngine
             Interval Intersect_Two_Intervals()
             {
                 Interval my_interval = new Interval();
-
-                bool is_disjoint = first_interval.IsDisjoint(second_interval);
-
-                if (is_disjoint)
-                {
-                    my_interval.Minimum = 0;
-                    my_interval.Maximum = 0;
-                    my_interval.LeftType = EndTypeEnum.open;
-                    my_interval.RightType = EndTypeEnum.open;
-                    return my_interval;
-                }
 
                 double min_maximum = Math.Min(first_interval.Maximum, second_interval.Maximum);
                 double max_minimum = Math.Max(first_interval.Minimum, second_interval.Minimum);
