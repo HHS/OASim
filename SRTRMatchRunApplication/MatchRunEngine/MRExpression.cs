@@ -6,6 +6,7 @@ using System.Linq;
 using System.IO;
 using System.Data;
 using GenericParsing;
+using Serilog;
 
 namespace MatchRunEngine
 {
@@ -104,6 +105,9 @@ namespace MatchRunEngine
                 {
                     DirectFieldEval(param, current_field);
                 }
+                // log the resuls of the evaluation
+                var evalresults = new { cand_id = Candidate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
+                Log.Debug("Eval results are {@evalresults}", evalresults);
             }
 
             // if any parameters are null, set them to appropriate values

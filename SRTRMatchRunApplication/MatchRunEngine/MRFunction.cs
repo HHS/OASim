@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.IO;
+using Serilog;
 
 namespace MatchRunEngine
 {
@@ -85,7 +85,6 @@ namespace MatchRunEngine
             var removed_candidates = new List<MRCandidate>();
             var screened_candidates = new List<DataClasses.CandidateClass>();
             null_cand_ids = new HashSet<string>();
-
             bool screen_passed;
             // remove patients that fail any of the screened fields
             foreach (var candidate in candidates)
@@ -99,6 +98,8 @@ namespace MatchRunEngine
                         // TODO: need number for tier, is -1 right?
                         removed_candidates.Add(new MRCandidate(-2, candidate.id, field.Key, field.Value, "", new List<double>()));
                         screen_passed = false;
+                        var candinfo = new { candidate.id, field.Value };
+                        Log.Information("Candidate screened out {@candinfo}", candinfo);
                         break;
                     }
                 }
@@ -134,6 +135,8 @@ namespace MatchRunEngine
                                 parsed_candidates.Add(new MRCandidate(i, candidate.id, Rule.Name, tierfilter, sortfieldnames, cand_sortfields));
                                 break;
                             }
+                            var candinfo = new { candid = candidate.id, rulename = Rule.Name, rulenum = i };
+                            Log.Information("Candidate does not match filter {@candinfo}", candinfo);
                         }
                     }
                     // sort the candidates by their tier and then their sort fields
