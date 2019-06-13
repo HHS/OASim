@@ -34,6 +34,14 @@ namespace MatchRunConsole
                                           ,string output_file
                                           ,string null_cands_output_file)
         {
+
+            Interval tester_union = new Interval("[5,15)");
+            Interval tester_union2 = new Interval("(16,20]");
+            List<Interval> union_list = new List<Interval> { tester_union, tester_union2 };
+            Interval union_test = Interval.Union(union_list);
+
+            string stop_debug_here = "jjj"; 
+
             try
             {
                 // create the Policy object from the policy_file
