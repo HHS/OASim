@@ -7,7 +7,7 @@ namespace MatchRunEngine
 {
     public class MRFunction
     {
-        private static string delimiter = ",";
+        private static readonly string delimiter = ",";
         /// <summary>
         /// Class to save candidates and their sort information for output
         /// </summary>
