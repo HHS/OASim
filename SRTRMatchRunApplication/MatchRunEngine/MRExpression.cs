@@ -78,10 +78,7 @@ namespace MatchRunEngine
 
                 if (sub_exps.Length > 0)
                 {
-                    var value = (T)expression.Evaluate();
-                    var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = saved_parser_string, result = value };
-                    Log.Debug("Evaluate expression results {@debugresults}", debugresults);
-                    return value;
+                    return (T)expression.Evaluate();
                 }
             }
                             
@@ -537,7 +534,10 @@ namespace MatchRunEngine
                              , HashSet<Field> fields
                              , ref HashSet<string> cands_with_nulls)
         {
-            return evaluate<bool>(Donor, Candidate, fields, ref cands_with_nulls);
+            var result = evaluate<bool>(Donor, Candidate, fields, ref cands_with_nulls);
+            var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+            Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            return result;
         }
 
         /// <summary>
@@ -787,7 +787,10 @@ namespace MatchRunEngine
                                , HashSet<Field> fields
                                , ref HashSet<string> cands_with_nulls)
         {
-            return evaluate<double>(Donor, Candidate, fields, ref cands_with_nulls);
+            var result = evaluate<double>(Donor, Candidate, fields, ref cands_with_nulls);
+            var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+            Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            return result;
         }
     }
 }
