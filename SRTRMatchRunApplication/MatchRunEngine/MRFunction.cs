@@ -92,16 +92,17 @@ namespace MatchRunEngine
                 screen_passed = true;
                 foreach (var field in screened_list)
                 {
+                    var candinfo = new { candidate.id, field.Value };
                     var screened_expression = new MRBooleanExpression(field.Value);
                     if (screened_expression.Evaluate(donor, candidate, FieldList, ref null_cand_ids))
                     {
                         // TODO: need number for tier, is -1 right?
                         removed_candidates.Add(new MRCandidate(-2, candidate.id, field.Key, field.Value, "", new List<double>()));
                         screen_passed = false;
-                        var candinfo = new { candidate.id, field.Value };
                         Log.Information("Candidate screened out {@candinfo}", candinfo);
                         break;
                     }
+                    Log.Information("Candidate passed screen {@candinfo}", candinfo);
                 }
                 // all screened fields passed
                 if (screen_passed)
@@ -112,16 +113,20 @@ namespace MatchRunEngine
 
             foreach (var Rule in policy.RuleList)
             {
+                var doninfo = new { donid = donor.id, filter = Rule.DonorFilter.ParserExpression.ParsedExpression.ToString()};
                 // the donor matches this rule
                 if (Rule.DonorFilter.Evaluate(donor, null, FieldList, ref null_cand_ids))
                 {
+                    Log.Information("Donor matches filter {@doninfo}", doninfo);
                     // go through the candidates and assign them to tiers
                     foreach (var candidate in screened_candidates)
                     {
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
+                            var candinfo = new { candid = candidate.id, rulename = Rule.Name, rulenum = i };
                             if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList, ref null_cand_ids))
                             {
+                                Log.Information("Candidate matches filter {@candinfo}", candinfo);
                                 string tierfilter = Rule.TierList[i].CandidateFilter.ParserExpression.ParsedExpression.ToString();
                                 var cand_sortfields = new List<double>();
                                 string sortfieldnames = "";
@@ -135,7 +140,6 @@ namespace MatchRunEngine
                                 parsed_candidates.Add(new MRCandidate(i, candidate.id, Rule.Name, tierfilter, sortfieldnames, cand_sortfields));
                                 break;
                             }
-                            var candinfo = new { candid = candidate.id, rulename = Rule.Name, rulenum = i };
                             Log.Information("Candidate does not match filter {@candinfo}", candinfo);
                         }
                     }
@@ -143,6 +147,7 @@ namespace MatchRunEngine
                     parsed_candidates.Sort();
                     break;
                 }
+                Log.Information("Donor does not match filter {@doninfo}", doninfo);
             }
             // add the removed patients to the bottom of the sort list
             parsed_candidates.AddRange(removed_candidates);

@@ -60,6 +60,7 @@ namespace MatchRunEngine
             if (subexpressions.Count > 1 && ParserExpression != null && ParserExpression.ParsedExpression != null)
             {
                 parser_string = ParserExpression.ParsedExpression.ToString();
+                var saved_parser_string = parser_string;
 
                 for (int i = 0; i < subexpressions.Count; i++)
                 {
@@ -77,7 +78,10 @@ namespace MatchRunEngine
 
                 if (sub_exps.Length > 0)
                 {
-                    return (T)expression.Evaluate();
+                    var value = (T)expression.Evaluate();
+                    var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = saved_parser_string, result = value };
+                    Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+                    return value;
                 }
             }
                             
@@ -107,7 +111,7 @@ namespace MatchRunEngine
                 }
                 // log the resuls of the evaluation
                 var evalresults = new { cand_id = Candidate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
-                Log.Debug("Eval results are {@evalresults}", evalresults);
+                Log.Debug("Parameter evaluation results {@evalresults}", evalresults);
             }
 
             // if any parameters are null, set them to appropriate values

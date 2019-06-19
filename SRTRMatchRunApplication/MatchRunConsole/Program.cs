@@ -30,6 +30,9 @@ namespace MatchRunConsole
             }
             // runs the matchrun
             CreateMatchRun(args[0], args[1], args[2], args[3], args[4], args[5]);
+
+            // clean up
+            Log.CloseAndFlush();
         }
 
         /// <summary>
@@ -53,7 +56,7 @@ namespace MatchRunConsole
 
             if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
 
-            Log.Information("Logging turned on with level {level} on " + DateTime.Now.Date.ToShortDateString(), level);
+            Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
         }
 
         /// <summary>
@@ -104,7 +107,7 @@ namespace MatchRunConsole
                 // output the sorted candidates to file
                 WriteCandidatesToFile(sorted_candidates, output_file);
                 Console.WriteLine("Matchrun file written to " + output_file);
-                Log.Information("Matchrun finished running");
+                Log.Information("Matchrun finished running on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"));
             }
 
             catch (Exception e)
