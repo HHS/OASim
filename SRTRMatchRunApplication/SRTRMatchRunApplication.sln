@@ -12,7 +12,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunConsole", "MatchRun
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunTests", "MatchRunTests\MatchRunTests.csproj", "{0A3DC292-3DFD-4742-AD15-F189ED7606E8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MatchRunGUI", "MatchRunGUI\MatchRunGUI.csproj", "{C094DB29-6DDA-4E1A-AD47-83909BA593D9}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunGUI", "MatchRunGUI\MatchRunGUI.csproj", "{C094DB29-6DDA-4E1A-AD47-83909BA593D9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MatchRunReader", "MatchRunReader\MatchRunReader.csproj", "{B0574854-D910-40C2-B71D-FCE9E85D3239}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -36,6 +38,10 @@ Global
 		{C094DB29-6DDA-4E1A-AD47-83909BA593D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C094DB29-6DDA-4E1A-AD47-83909BA593D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C094DB29-6DDA-4E1A-AD47-83909BA593D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B0574854-D910-40C2-B71D-FCE9E85D3239}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B0574854-D910-40C2-B71D-FCE9E85D3239}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B0574854-D910-40C2-B71D-FCE9E85D3239}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B0574854-D910-40C2-B71D-FCE9E85D3239}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
