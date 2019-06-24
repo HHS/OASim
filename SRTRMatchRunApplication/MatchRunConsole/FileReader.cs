@@ -417,6 +417,7 @@ namespace MatchRunConsole
             string[] headers = pat_file[0].Replace("\"", "").Split(",");
             var reqfields_and_positions = CreateRequiredFieldsAndPositions(headers, requiredfields);
             int id_position = Array.IndexOf(headers, "ID");
+            List<string> required_field_names = requiredfields.Select(x => x.Item1).ToList();
             // parse the patients
             foreach (string line in pat_file.Skip(1))
             {
@@ -427,7 +428,7 @@ namespace MatchRunConsole
                 foreach (var field in reqfields_and_positions)
                 {
                     string file_value = values[field.Item1].Trim();
-                    ParseField(file_value, field, numericfields, categoricalfields, id);
+                    ParseField(file_value, field, numericfields, categoricalfields, id, required_field_names);
                 }
                 // add it to the patient list
                 patientlist.Add((id, numericfields, categoricalfields));
@@ -468,7 +469,8 @@ namespace MatchRunConsole
                                       , (int, string, HashSet<string>) field
                                       , Dictionary<string, double?> numericfields
                                       , Dictionary<string, string> categoricalfields
-                                      , string id)
+                                      , string id
+                                      , List<string> required_field_names)
         {
             // 0 = numerical, 1 = categorical
             int fieldtype = field.Item3.Count;
@@ -497,7 +499,7 @@ namespace MatchRunConsole
                 }
                 else
                 {
-                    if (!field.Item3.Contains(file_value))
+                    if (!field.Item3.Contains(file_value) && !required_field_names.Contains(field.Item3.ElementAt(0).Trim('[',']')))
                     {
                         throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + field.Item2);
                     }
