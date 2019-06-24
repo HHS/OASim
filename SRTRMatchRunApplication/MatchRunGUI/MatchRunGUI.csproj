@@ -11,5 +11,15 @@
     <Content Update="electron.manifest.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Update="Views\Home\Index.cshtml">
+      <Pack>$(IncludeRazorContentInPack)</Pack>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="wwwroot\images\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MatchRunEngine\MatchRunEngine.csproj" />
+    <ProjectReference Include="..\MatchRunReader\MatchRunReader.csproj" />
   </ItemGroup>
 </Project>
