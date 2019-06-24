@@ -86,6 +86,13 @@ namespace MatchRunEngine
             var screened_candidates = new List<DataClasses.CandidateClass>();
             null_cand_ids = new HashSet<string>();
 
+            Dictionary<string, int> screening_counts = new Dictionary<string, int>();
+            List<string> keys = screened_list.Keys.ToList();
+            foreach(string key in keys)
+            {
+                screening_counts.Add(key, 0);
+            }
+
             bool screen_passed;
             // remove patients that fail any of the screened fields
             foreach (var candidate in candidates)
@@ -96,6 +103,7 @@ namespace MatchRunEngine
                     var screened_expression = new MRBooleanExpression(field.Value);
                     if (screened_expression.Evaluate(donor, candidate, FieldList, ref null_cand_ids))
                     {
+                        screening_counts[field.Key] += 1;
                         // TODO: need number for tier, is -1 right?
                         removed_candidates.Add(new MRCandidate(-2, candidate.id, field.Key, field.Value, "", new List<double>()));
                         screen_passed = false;
@@ -108,6 +116,8 @@ namespace MatchRunEngine
                     screened_candidates.Add(candidate);
                 }
             }
+
+            null_cand_ids = new HashSet<string>();
 
             foreach (var Rule in policy.RuleList)
             {
