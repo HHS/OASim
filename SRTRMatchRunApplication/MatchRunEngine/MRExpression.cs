@@ -677,7 +677,7 @@ namespace MatchRunEngine
                 string rightexptostring = RightExp.ToString().Trim('[',']').Trim();
                 // check if the right side is a number (as opposed to a level)
                 // and check if it's something of the form "don_abo == cand_abo", which should be categorical
-                if (!(RightExpResult is string) && !(FieldNames.Contains(rightexptostring) || (exp_type == "Equal" || exp_type == "NotEqual")))
+                if (!(RightExpResult is string) && !(FieldNames.Contains(rightexptostring) && (exp_type == "Equal" || exp_type == "NotEqual")))
                 {
                     RightExpIsNumeric = true;
                 }

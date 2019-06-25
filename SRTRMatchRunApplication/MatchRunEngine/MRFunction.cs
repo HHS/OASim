@@ -86,10 +86,12 @@ namespace MatchRunEngine
             var screened_candidates = new List<DataClasses.CandidateClass>();
             null_cand_ids = new HashSet<string>();
 
+            //Dictionary<string, List<string>> screening_counts = new Dictionary<string, List<string>>();
             Dictionary<string, int> screening_counts = new Dictionary<string, int>();
             List<string> keys = screened_list.Keys.ToList();
             foreach(string key in keys)
             {
+                //screening_counts.Add(key, new List<string>());
                 screening_counts.Add(key, 0);
             }
 
@@ -103,6 +105,7 @@ namespace MatchRunEngine
                     var screened_expression = new MRBooleanExpression(field.Value);
                     if (screened_expression.Evaluate(donor, candidate, FieldList, ref null_cand_ids))
                     {
+                        //screening_counts[field.Key].Add(candidate.id);
                         screening_counts[field.Key] += 1;
                         // TODO: need number for tier, is -1 right?
                         removed_candidates.Add(new MRCandidate(-2, candidate.id, field.Key, field.Value, "", new List<double>()));
@@ -158,7 +161,7 @@ namespace MatchRunEngine
             {
                 throw new ArgumentException("Error: sorted candidates count doesnt match input candidates count");
             }
-            return parsed_candidates;
+              return parsed_candidates;
         }
 
         /// <summary>
