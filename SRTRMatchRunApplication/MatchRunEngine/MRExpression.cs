@@ -707,7 +707,7 @@ namespace MatchRunEngine
                         CategoricalPairs.Add(LeftExpKey, Level);
                     }
 
-                    if (FieldNames.Contains(rightexptostring) || (exp_type == "Equal" || exp_type == "NotEqual"))
+                    if ((FieldNames.Contains(rightexptostring) || (exp_type == "Equal" || exp_type == "NotEqual")) && !rightexptostring.Contains("'"))
                     {
                         if (CategoricalPairs.ContainsKey(rightexptostring))
                         {
@@ -717,7 +717,7 @@ namespace MatchRunEngine
                         {
                             HashSet<string> Level = new HashSet<string>
                             {
-                            LeftExp.ToString()
+                                LeftExp.ToString()
                             };
                             CategoricalPairs.Add(rightexptostring, Level);
                         }
