@@ -257,6 +257,8 @@ namespace MatchRunEngine
             }
             else
             {
+                // the second condition in the if statement below allows a stand-alone boolean to pass this test
+                // since the stand-alone boolean will evaluate to 1
                 if (!(result is bool) && !((int)result == 1))
                 {
                     throw new ArgumentException("Expected a logical expression and didn't get it: " + ExpressionString);
