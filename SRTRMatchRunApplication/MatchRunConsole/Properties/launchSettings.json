@@ -15,6 +15,10 @@
     "MatchRunConsole - incorrect args": {
       "commandName": "Project",
       "commandLineArgs": "only three arguments"
+    },
+    "MatchRunConsole - policy implementation": {
+      "commandName": "Project",
+      "commandLineArgs": "..\\..\\..\\..\\..\\..\\Policy_Implementation\\LungAllocationPolicy_grouping.yml ..\\..\\..\\..\\..\\..\\Policy_Implementation\\derivedfields.csv ..\\..\\..\\..\\..\\..\\Policy_Implementation\\screenedfields.csv ..\\..\\..\\..\\..\\..\\Policy_Implementation\\mr_cand_data_screenings.csv ..\\..\\..\\..\\..\\..\\Policy_Implementation\\mr_don_data_screenings.csv ..\\..\\..\\..\\..\\..\\Policy_Implementation\\matchrun.csv"
     }
   }
 }
