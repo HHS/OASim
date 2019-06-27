@@ -153,7 +153,12 @@ namespace MatchRunEngine
                     return (T)(object)null;
                 }
             }
-            
+
+            if (typeof(T) == typeof(bool) && !(ParserExpression.Evaluate() is bool))
+            {
+                T result = (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
+                return (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
+            }
             return (T)ParserExpression.Evaluate();
 
             // evaluate a derived field
@@ -257,7 +262,9 @@ namespace MatchRunEngine
             }
             else
             {
-                if (!(result is bool))
+                // the second condition in the if statement below allows a stand-alone boolean to pass this test
+                // since the stand-alone boolean will evaluate to 1
+                if (!(result is bool) && !((int)result == 1))
                 {
                     throw new ArgumentException("Expected a logical expression and didn't get it: " + ExpressionString);
                 }
@@ -565,14 +572,19 @@ namespace MatchRunEngine
             string exp_type = null;
 
             List<LogicalExpression> Expressions = CreateList();
-            foreach (LogicalExpression expr in Expressions)
+            if (Expressions != null)
             {
-                exp_string = expr.ToString();
-                if (!exp_string.Contains(" and ") && !exp_string.Contains(" or ") && (exp_string.Contains('<') || exp_string.Contains('>') || exp_string.Contains('=')))
+                foreach (LogicalExpression expr in Expressions)
                 {
-                    subexpressions.Add(exp_string);
+                    exp_string = expr.ToString();
+                    if (!exp_string.Contains(" and ") && !exp_string.Contains(" or ") && (exp_string.Contains('<') || exp_string.Contains('>') || exp_string.Contains('=')))
+                    {
+                        subexpressions.Add(exp_string);
+                    }
                 }
             }
+            
+            string expr_string = null;
 
             if (Expressions != null)
             {
@@ -580,6 +592,7 @@ namespace MatchRunEngine
                 // if there are none, put the field names and levels into the appropriate dictionaries
                 foreach (LogicalExpression exp in Expressions)
                 {
+                    expr_string = exp.ToString().Trim('[', ']');
                     Expression saveParserExpression = ParserExpression;
                     ParserExpression = new Expression(exp.ToString());
                     object expResult = evaluate<object>(null, null, null, true);
@@ -618,7 +631,9 @@ namespace MatchRunEngine
                 else
                 {
                     // there shouldn't be any lone identifiers or value expressions in an MRBooleanExpression
-                    throw new ArgumentException("Unexpected expression: " + expression.ToString());
+                    //subexpressions.Add(expr_string);
+                    //throw new ArgumentException("Unexpected expression: " + expression.ToString());
+                    return null;
                 }
 
                 Expressions = new List<LogicalExpression>
@@ -637,7 +652,7 @@ namespace MatchRunEngine
                 RightExpResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
 
-                exp_type = ((BinaryExpression)expression).Type.ToString();
+                exp_type = ((BinaryExpression)expression).Type.ToString().Trim();
 
                 // check that if one side is boolean, both sides are
                 // (like "1 < num1 && 2 > num2" as opposed to "1 < num1 < 2")
@@ -656,6 +671,7 @@ namespace MatchRunEngine
             {
                 if (exp_type == "And" || exp_type == "Or")
                 {
+                    subexpressions.Add(expr_string);
                     return;
                 }
 
@@ -668,12 +684,14 @@ namespace MatchRunEngine
                 LeftExpKey = LeftExpKey.Replace("[", "");
                 LeftExpKey = LeftExpKey.Replace("]", "");
 
+                string rightexptostring = RightExp.ToString().Trim('[',']').Trim();
                 // check if the right side is a number (as opposed to a level)
-                if (!(RightExpResult is string))
+                // and check if it's something of the form "don_abo == cand_abo", which should be categorical
+                if (!(RightExpResult is string) && !(FieldNames.Contains(rightexptostring) && (exp_type == "Equal" || exp_type == "NotEqual")))
                 {
                     RightExpIsNumeric = true;
                 }
-                // it's a level
+                // else it's a level
                 else
                 {
                     RightExpIsCategorical = true;
@@ -698,6 +716,23 @@ namespace MatchRunEngine
                         };
                         CategoricalPairs.Add(LeftExpKey, Level);
                     }
+
+                    if ((FieldNames.Contains(rightexptostring) || (exp_type == "Equal" || exp_type == "NotEqual")) && !rightexptostring.Contains("'"))
+                    {
+                        if (CategoricalPairs.ContainsKey(rightexptostring))
+                        {
+                            CategoricalPairs[rightexptostring].Add(LeftExp.ToString());
+                        }
+                        else
+                        {
+                            HashSet<string> Level = new HashSet<string>
+                            {
+                                LeftExp.ToString()
+                            };
+                            CategoricalPairs.Add(rightexptostring, Level);
+                        }
+                    }
+
                     return;
                 }
                 else
