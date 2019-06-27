@@ -5,6 +5,10 @@ using System.Linq;
 using static MatchRunEngine.MRFunction;
 using static MatchRunConsole.FileReader;
 using System.IO;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
+using Microsoft.Extensions.Configuration;
 
 namespace MatchRunConsole
 {
@@ -13,15 +17,46 @@ namespace MatchRunConsole
         static void Main(string[] args)
         {
             // check for the correct number of arguments
-            if (args.Length != 6)
+            if ((args.Length < 6) || (args.Length > 7))
             {
                 Console.WriteLine("Invalid number of arguments");
-                Console.WriteLine("Format: program.exe policy_file derivedfields_file screenedfields_file candidate_file donor_file output_file");
+                Console.WriteLine("Format: program.exe policy_file derivedfields_file screenedfields_file candidate_file donor_file output_file loglevel(optional)");
                 Environment.Exit(0);
             }
-
+            // loglevel provided 
+            else if (args.Length == 7)
+            {
+                SetUpLogger(args[6]);
+            }
             // runs the matchrun
             CreateMatchRun(args[0], args[1], args[2], args[3], args[4], args[5]);
+
+            // clean up
+            Log.CloseAndFlush();
+        }
+
+        /// <summary>
+        /// Turns on and sets up the logger (Serilog)
+        /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
+        /// </summary>
+        public static void SetUpLogger(string level)
+        {
+            if (level == "0") return;
+
+            var config = new ConfigurationBuilder()
+            .AddJsonFile("appsettings.json")
+            .Build();
+
+            var levelSwitch = new LoggingLevelSwitch(LogEventLevel.Information);
+
+            Log.Logger = new LoggerConfiguration()
+            .ReadFrom.Configuration(config)
+            .MinimumLevel.ControlledBy(levelSwitch)
+            .CreateLogger();
+
+            if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
+
+            Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
         }
 
         /// <summary>
@@ -72,6 +107,7 @@ namespace MatchRunConsole
                 // output the sorted candidates to file
                 WriteCandidatesToFile(sorted_candidates, output_file);
                 Console.WriteLine("Matchrun file written to " + output_file);
+                Log.Information("Matchrun finished running on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"));
             }
 
             catch (Exception e)

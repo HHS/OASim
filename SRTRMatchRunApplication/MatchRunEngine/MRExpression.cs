@@ -6,6 +6,7 @@ using System.Linq;
 using System.IO;
 using System.Data;
 using GenericParsing;
+using Serilog;
 
 namespace MatchRunEngine
 {
@@ -59,6 +60,7 @@ namespace MatchRunEngine
             if (subexpressions.Count > 1 && ParserExpression != null && ParserExpression.ParsedExpression != null)
             {
                 parser_string = ParserExpression.ParsedExpression.ToString();
+                var saved_parser_string = parser_string;
 
                 for (int i = 0; i < subexpressions.Count; i++)
                 {
@@ -104,6 +106,9 @@ namespace MatchRunEngine
                 {
                     DirectFieldEval(param, current_field);
                 }
+                // log the resuls of the evaluation
+                var evalresults = new { cand_id = Candidate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
+                Log.Debug("Parameter evaluation results {@evalresults}", evalresults);
             }
 
             // if any parameters are null, set them to appropriate values
@@ -536,7 +541,10 @@ namespace MatchRunEngine
                              , HashSet<Field> fields
                              , ref HashSet<string> cands_with_nulls)
         {
-            return evaluate<bool>(Donor, Candidate, fields, ref cands_with_nulls);
+            var result = evaluate<bool>(Donor, Candidate, fields, ref cands_with_nulls);
+            var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+            Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            return result;
         }
 
         /// <summary>
@@ -814,7 +822,10 @@ namespace MatchRunEngine
                                , HashSet<Field> fields
                                , ref HashSet<string> cands_with_nulls)
         {
-            return evaluate<double>(Donor, Candidate, fields, ref cands_with_nulls);
+            var result = evaluate<double>(Donor, Candidate, fields, ref cands_with_nulls);
+            var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+            Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            return result;
         }
     }
 }
