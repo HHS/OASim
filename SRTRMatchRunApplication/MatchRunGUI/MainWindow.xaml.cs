@@ -1,47 +1,65 @@
-﻿using System;
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
+using Avalonia.Markup.Xaml;
+using Avalonia.Media;
+using MatchRunEngine;
+using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using MatchRunEngine;
-using MatchRunGUI.Models;
-using Microsoft.AspNetCore.Hosting.Internal;
-using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 
-namespace MatchRunGUI.Controllers
+namespace MatchRunGUI
 {
-    public class HomeController : Controller
+    public class MainWindow : Window
     {
-        public IActionResult Index(bool matchran)
+        public MainWindow()
         {
-            HomeViewModel vm = new HomeViewModel();
-            if (matchran)
-            {
-                vm.matchrunrun = true;
-            }
-            else
-            {
-                vm.matchrunrun = false;
-            }
-            return View(vm);
+            InitializeComponent();
+#if DEBUG
+            this.AttachDevTools();
+#endif
         }
 
-        [HttpPost]
-        public ActionResult RunMatchRun()
+        private void InitializeComponent()
+        {          
+            AvaloniaXamlLoader.Load(this);
+            this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            var brush = new LinearGradientBrush();
+            var a = new GradientStop
+            {
+                Color = Color.FromRgb(0, 171, 102),
+                Offset = 0
+            };
+            var b = new GradientStop
+            {
+                Color = Color.FromRgb(0, 111, 102),
+                Offset = 1
+            };
+            brush.GradientStops.Add(a);
+            brush.GradientStops.Add(b);
+            brush.Opacity = 0.5;
+            var go_button = this.FindControl<Button>("runmr_button");
+            go_button.Background = brush;
+
+        }
+
+        public async void RunMatchRun(object sender, RoutedEventArgs e)
         {
+            var InputForm = this.FindControl<UserControl>("Inputs");
+            var policy_file = InputForm.FindControl<TextBox>("policy_button_fill").Text;
+            var derivedfields_file = InputForm.FindControl<TextBox>("derived_button_fill").Text;
+            var screenedfields_file = InputForm.FindControl<TextBox>("screened_button_fill").Text;
+            var candidate_file = InputForm.FindControl<TextBox>("candidate_button_fill").Text;
+            var donor_file = InputForm.FindControl<TextBox>("donor_button_fill").Text;
+            var output_file = InputForm.FindControl<TextBox>("output_button_fill").Text;
+
             try
             {
-                var policy_file = "C:/Users/EShteyn/Documents/Gamgee/Scratch_And_Prototypes/Test_Input_Files/LungAllocationPolicy.yml";
-                var derivedfields_file = "C:/Users/EShteyn/Documents/Gamgee/Scratch_And_Prototypes/Test_Input_Files/derivedfields.csv";
-                var screenedfields_file = "C:/Users/EShteyn/Documents/Gamgee/Scratch_And_Prototypes/Test_Input_Files/screenedfields.csv";
-                var candidate_file = "C:/Users/EShteyn/Documents/Gamgee/Scratch_And_Prototypes/Test_Input_Files/Test_Data/cand_table.csv";
-                var donor_file = "C:/Users/EShteyn/Documents/Gamgee/Scratch_And_Prototypes/Test_Input_Files/Test_Data/don_table_filtered.csv";
-                var output_file = "C:/Users/EShteyn/Documents/Gamgee/Scratch_And_Prototypes/Test_Output_Files/results.csv";
-
-
-
                 // create the Policy object from the policy_file
                 PolicyClass Policy = ReadPolicyFile(policy_file);
                 // read the derived fields file
@@ -80,13 +98,14 @@ namespace MatchRunGUI.Controllers
                 Console.WriteLine("Matchrun file written to " + output_file);
             }
 
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Console.WriteLine(e.Message);
+                Console.WriteLine(ex.Message);
                 Environment.Exit(0);
             }
 
-            return RedirectToAction("Index", "Home", new { matchran = true });
+            var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + output_file;
+            await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok);
         }
     }
 }
