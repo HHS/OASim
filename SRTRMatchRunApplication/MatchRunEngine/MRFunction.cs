@@ -86,10 +86,9 @@ namespace MatchRunEngine
             var screened_candidates = new List<DataClasses.CandidateClass>();
             null_cand_ids = new HashSet<string>();
 
-            //Dictionary<string, List<string>> screening_counts = new Dictionary<string, List<string>>();
             Dictionary<string, int> screening_counts = new Dictionary<string, int>();
-            List<string> keys = screened_list.Keys.ToList();
-            foreach(string key in keys)
+
+            foreach (string key in screened_list.Keys)
             {
                 //screening_counts.Add(key, new List<string>());
                 screening_counts.Add(key, 0);
