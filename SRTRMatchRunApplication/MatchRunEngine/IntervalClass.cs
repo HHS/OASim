@@ -314,7 +314,7 @@ namespace MatchRunEngine
         }
 
         // checks if all intervals in a list are disjoint from one another
-        public static bool IsDisjoint(List<Interval> intervals)
+        public static bool AllAreDisjoint(List<Interval> intervals)
         {
             Interval first_interval = null;
             Interval second_interval = null;
@@ -335,6 +335,13 @@ namespace MatchRunEngine
             }
 
             return true;
+        }
+
+        // checks if any interval in a list is disjoint from another
+        public static bool AnyAreDisjoint(List<Interval> intervals)
+        {
+            Interval empty_interval = new Interval("(0,0)");
+            return Intersect(intervals) == empty_interval;
         }
 
         // checks if an interval is complete 
