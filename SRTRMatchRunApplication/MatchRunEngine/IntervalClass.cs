@@ -211,84 +211,86 @@ namespace MatchRunEngine
         // checks if an interval contains a specific number
         public bool Contains(double x)
         {
-            if (SubIntervals == null)
+            if (x > Minimum && x < Maximum)
             {
-                if (x > Minimum && x < Maximum)
-                {
-                    return true;
-                }
-                else if (x == Minimum && LeftType == EndTypeEnum.closed)
-                {
-                    return true;
-                }
-                else if (x == Maximum && RightType == EndTypeEnum.closed)
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+                return true;
+            }
+            else if (x == Minimum && LeftType == EndTypeEnum.closed)
+            {
+                return true;
+            }
+            else if (x == Maximum && RightType == EndTypeEnum.closed)
+            {
+                return true;
             }
             else
-            {
-                foreach (Interval subinterval in SubIntervals)
-                {
-                    if (subinterval.Contains(x))
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
-        }
-
-        // checks if two intervals equal each other - that is, all their properties equal one another
-        public bool Equals(Interval interval)
-        {
-            if (!(Minimum == interval.Minimum && Maximum == interval.Maximum && LeftType == interval.LeftType && RightType == interval.RightType))
             {
                 return false;
             }
-            else
+        }
+
+        // checks the equality of two intervals
+        public static bool IsEqual(Interval first_interval
+                                  , Interval second_interval)
+        {
+            if (!(first_interval.Minimum == second_interval.Minimum && first_interval.Maximum == second_interval.Maximum && first_interval.LeftType == second_interval.LeftType && first_interval.RightType == second_interval.RightType))
             {
-                if (SubIntervals == null && interval.SubIntervals == null)
+                return false;
+            }
+
+            return true;
+        }
+
+        // checks equality of two lists of intervals 
+        // (checks that both lists contain the same intervals - does not check that all the intervals are the same; that version is in the IsEqual method below this)
+        // this could be used in a situation like bool is_equal = IsEqual(Union(list_of_some_intervals), Union(list_of_other_intervals))
+        public static bool IsEqual(List<Interval> intervals1
+                                  , List<Interval> intervals2)
+        {
+            if (intervals1.Count != intervals2.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < intervals1.Count; i++)
+            {
+                for (int j = 0; j < intervals2.Count; j++)
                 {
-                    return true;
-                }
-                else if ((SubIntervals == null && interval.SubIntervals != null) || (SubIntervals != null && interval.SubIntervals == null))
-                {
-                    return false;
-                }
-                else if (SubIntervals.Count != interval.SubIntervals.Count)
-                {
-                    return false;
-                }
-                else
-                {
-                    // check that each subinterval of one interval equals exactly one subinterval from the other interval
-                    for (int i = 0; i < SubIntervals.Count; i++)
+                    if (IsEqual(intervals1[i],intervals2[j]))
                     {
-                        List<bool> equals = new List<bool>();
-                        for (int j = 0; j < interval.SubIntervals.Count; j++)
-                        {
-                            if (SubIntervals[i].Equals(interval.SubIntervals[j]))
-                            {
-                                equals.Add(true);
-                            }
-                            else
-                            {
-                                equals.Add(false);
-                            }
-                        }
-                        if (!equals.Contains(true))
+                        break;
+                    }
+                    else
+                    {
+                        if (j == intervals2.Count - 1)
                         {
                             return false;
                         }
                     }
                 }
             }
+
+            return true;
+        }
+
+        // checks if two intervals equal each other - that is, all their properties equal one another
+        public static bool IsEqual(List<Interval> intervals)
+        {
+            Interval first_interval = null;
+            Interval second_interval = null;
+
+            // loop through all intervals to check if each one is equal
+            // notice: if intervals.Count = 0 or 1, then it'll just return the default of true
+            for (int i = 1; i < intervals.Count; i++)
+            {
+                first_interval = intervals[i - 1];
+                second_interval = intervals[i];
+                if (!IsEqual(first_interval, second_interval))
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
 
