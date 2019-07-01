@@ -4,19 +4,25 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using MatchRunEngine;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using static MatchRunEngine.MRFunction;
-using static MatchRunReader.FileReader;
+using System.Configuration;
 
 namespace MatchRunGUI
 {
+
     public class InputControl : UserControl
     {
+        public string policy_file { get; set; }
+        public string derived_file { get; set; }
+        public string screened_file { get; set; }
+        public string candidate_file { get; set; }
+        public string donor_file { get; set; }
+        public string output_file { get; set; }
+        public string log_level { get; set; }
+
         public InputControl()
         {
             this.InitializeComponent();
@@ -25,59 +31,116 @@ namespace MatchRunGUI
         private void InitializeComponent()
         {
             AvaloniaXamlLoader.Load(this);
-            var brush = new RadialGradientBrush();
-            var a = new GradientStop
+            ReadSavedInput();
+            SetUpForm();
+            
+        }
+
+        private void ReadSavedInput()
+        {
+            try
             {
-                Color = Color.FromRgb(176, 224, 230),
-                Offset = 0
-            };
-            var b = new GradientStop
+                var appSettings = ConfigurationManager.AppSettings;
+                if (appSettings.Count == 0)
+                {
+                    Console.WriteLine("AppSettings is empty.");
+                }
+                else if (appSettings.Count == 7)
+                {
+                    policy_file = appSettings["policy_button_fill"];
+                    derived_file = appSettings["derived_button_fill"];
+                    screened_file = appSettings["screened_button_fill"];
+                    candidate_file = appSettings["candidate_button_fill"];
+                    donor_file = appSettings["donor_button_fill"];
+                    output_file = appSettings["output_button_fill"];
+                    log_level = appSettings["log_level"];
+                }
+                // wrong count so use blank values
+                else
+                {
+                    policy_file = "";
+                    derived_file = "";
+                    screened_file = "";
+                    candidate_file = "";
+                    donor_file = "";
+                    output_file = "";
+                    log_level = "0";
+                    Console.WriteLine("Not all AppSettings found");
+                }
+            }
+            catch (ConfigurationErrorsException)
             {
-                Color = Color.FromRgb(30, 144, 255),
-                Offset = 1
-            };
-            var c = new GradientStop
+                Console.WriteLine("Error reading app settings");
+            }
+        }
+
+        // TODO: use binding for this instead of finding control
+        private void SetUpForm()
+        {
+            this.FindControl<TextBox>("policy_button_fill").Text = policy_file;
+            this.FindControl<TextBox>("derived_button_fill").Text = derived_file;
+            this.FindControl<TextBox>("screened_button_fill").Text = screened_file;
+            this.FindControl<TextBox>("candidate_button_fill").Text = candidate_file;
+            this.FindControl<TextBox>("donor_button_fill").Text = donor_file;
+            this.FindControl<TextBox>("output_button_fill").Text = output_file;
+            this.FindControl<RadioButton>(log_level).IsChecked = true;
+            SetLogInfo("log_info", log_level);
+        }
+
+        public static void AddUpdateAppSettings(string key, string value)
+        {
+            try
             {
-                Color = Color.FromRgb(65, 105, 225),
-                Offset = 2
-            };
-            brush.GradientOrigin = new RelativePoint(5, 3, RelativeUnit.Relative);
-            brush.GradientStops.Add(a);
-            brush.GradientStops.Add(b);
-            brush.Opacity = 0.5;
-            this.FindControl<Button>("policy_button").Background = brush;
-            this.FindControl<Button>("derived_button").Background = brush;
-            this.FindControl<Button>("screened_button").Background = brush;
-            this.FindControl<Button>("candidate_button").Background = brush;
-            this.FindControl<Button>("donor_button").Background = brush;
-            this.FindControl<Button>("output_button").Background = brush;
+                var configFile = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+                var settings = configFile.AppSettings.Settings;
+                if (settings[key] == null)
+                {
+                    settings.Add(key, value);
+                }
+                else
+                {
+                    settings[key].Value = value;
+                }
+                configFile.Save(ConfigurationSaveMode.Modified);
+                ConfigurationManager.RefreshSection(configFile.AppSettings.SectionInformation.Name);
+            }
+            catch (ConfigurationErrorsException)
+            {
+                Console.WriteLine("Error writing app settings");
+            }
         }
 
         public void OnButtonClick(object sender, RoutedEventArgs e)
         {
             var textbox = this.FindControl<TextBox>((sender as Button).Name + "_fill");
-            var selected_file = GetPath(textbox);
+            GetPath(textbox);
         }
 
         public void OnDirectoryClick(object sender, RoutedEventArgs e)
         {
             var textbox = this.FindControl<TextBox>((sender as Button).Name + "_fill");
-            var selected_directory= GetDirectory(textbox);
+            GetDirectory(textbox);
         }
 
         public void ShowLogInfo(object sender, RoutedEventArgs e)
         {
-            var loglevel = Int32.Parse((sender as RadioButton).Name);
-            var loginfo = this.FindControl<TextBlock>("log_info");
+            var loglevel = sender as RadioButton;
+            AddUpdateAppSettings(loglevel.GroupName, loglevel.Name);
+            SetLogInfo("log_info", loglevel.Name);
+        }
+
+        private void SetLogInfo(string logname, string loglevel)
+        {
+            var loginfo = this.FindControl<TextBlock>(logname);
             switch (loglevel)
             {
-                case 0:
+                case "0":
                     loginfo.Text = "";
                     break;
-                case 1:
+                case "1":
                     loginfo.Text = "Information: patient screening and matching";
                     break;
-                case 2:
+                case "2":
                     loginfo.Text = "Debug: Information and evaluation results";
                     break;
             }
@@ -91,9 +154,10 @@ namespace MatchRunGUI
                 AllowMultiple = false,  
             };
             file_selector.Filters.Add(new FileDialogFilter { Name = "Text Files", Extensions = { "csv", "txt", "yml" } });
-            var file_selected = await file_selector.ShowAsync((Window)this.GetVisualRoot());
-            textbox.Text = Path.GetRelativePath(Directory.GetCurrentDirectory(), file_selected.FirstOrDefault());
-            textbox.SetValue(ToolTip.TipProperty, file_selected.FirstOrDefault().ToString());
+            var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
+            textbox.Text = file_selected;
+            textbox.SetValue(ToolTip.TipProperty, file_selected);
+            AddUpdateAppSettings(textbox.Name, file_selected);
             return textbox.Text;
         }
 
@@ -104,8 +168,9 @@ namespace MatchRunGUI
                 Title = "Select " + textbox.Watermark,               
             };
             var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
-            textbox.Text = Path.GetRelativePath(Directory.GetCurrentDirectory(), folder_selected) + "\\matchrun.csv";
-            textbox.SetValue(ToolTip.TipProperty, folder_selected.FirstOrDefault().ToString());
+            textbox.Text = folder_selected + "\\matchrun.csv";
+            textbox.SetValue(ToolTip.TipProperty, folder_selected);
+            AddUpdateAppSettings(textbox.Name, textbox.Text);
             return textbox.Text;
         }
     }

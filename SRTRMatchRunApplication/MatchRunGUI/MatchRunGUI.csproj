@@ -27,6 +27,7 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="0.8.0" />
     <PackageReference Include="Avalonia.Desktop" Version="0.8.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="InputControl.xaml">
@@ -41,6 +42,14 @@
   <ItemGroup>
     <ProjectReference Include="..\MatchRunEngine\MatchRunEngine.csproj" />
     <ProjectReference Include="..\MatchRunReader\MatchRunReader.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="mscorlib">
+      <HintPath>mscorlib</HintPath>
+    </Reference>
+    <Reference Include="System">
+      <HintPath>System</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Update="MessageBox.xaml.cs">

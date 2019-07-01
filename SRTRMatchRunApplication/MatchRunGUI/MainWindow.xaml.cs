@@ -29,23 +29,6 @@ namespace MatchRunGUI
         {          
             AvaloniaXamlLoader.Load(this);
             this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            var brush = new LinearGradientBrush();
-            var a = new GradientStop
-            {
-                Color = Color.FromRgb(0, 171, 102),
-                Offset = 0
-            };
-            var b = new GradientStop
-            {
-                Color = Color.FromRgb(0, 111, 102),
-                Offset = 1
-            };
-            brush.GradientStops.Add(a);
-            brush.GradientStops.Add(b);
-            brush.Opacity = 0.5;
-            var go_button = this.FindControl<Button>("runmr_button");
-            go_button.Background = brush;
-
         }
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
@@ -101,7 +84,9 @@ namespace MatchRunGUI
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
-                Environment.Exit(0);
+                //Environment.Exit(0);
+                await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok);
+                return;
             }
 
             var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + output_file;
