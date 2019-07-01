@@ -229,11 +229,10 @@ namespace MatchRunEngine
             }
         }
 
-        // checks the equality of two intervals
-        public static bool IsEqual(Interval first_interval
-                                  , Interval second_interval)
+        // checks if two intervals equal each other - that is, all their properties equal one another
+        public bool IsEqual(Interval interval)
         {
-            if (!(first_interval.Minimum == second_interval.Minimum && first_interval.Maximum == second_interval.Maximum && first_interval.LeftType == second_interval.LeftType && first_interval.RightType == second_interval.RightType))
+            if (!(Minimum == interval.Minimum && Maximum == interval.Maximum && LeftType == interval.LeftType && RightType == interval.RightType))
             {
                 return false;
             }
@@ -256,7 +255,7 @@ namespace MatchRunEngine
             {
                 for (int j = 0; j < intervals2.Count; j++)
                 {
-                    if (IsEqual(intervals1[i],intervals2[j]))
+                    if (intervals1[i].IsEqual(intervals2[j]))
                     {
                         break;
                     }
@@ -273,7 +272,7 @@ namespace MatchRunEngine
             return true;
         }
 
-        // checks if two intervals equal each other - that is, all their properties equal one another
+        // checks if all intervals in a list equal one another
         public static bool IsEqual(List<Interval> intervals)
         {
             Interval first_interval = null;
@@ -285,7 +284,7 @@ namespace MatchRunEngine
             {
                 first_interval = intervals[i - 1];
                 second_interval = intervals[i];
-                if (!IsEqual(first_interval, second_interval))
+                if (!first_interval.IsEqual(second_interval))
                 {
                     return false;
                 }
@@ -314,11 +313,35 @@ namespace MatchRunEngine
             return false;
         }
 
+        // checks if all intervals in a list are disjoint from one another
+        public static bool IsDisjoint(List<Interval> intervals)
+        {
+            Interval first_interval = null;
+            Interval second_interval = null;
+
+            // loop through all intervals to check if each one is disjoint with all the others
+            // notice: if intervals.Count = 0 or 1, then it'll just return the default of true
+            first_interval = intervals[0];
+            for (int i = 0; i < intervals.Count; i++)
+            {
+                for (int j = i + 1; j < intervals.Count; j++)
+                {
+                    second_interval = intervals[j];
+                    if (!first_interval.IsDisjoint(second_interval))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
         // checks if an interval is complete 
         // (would likely be used to check if a union or intersection is complete)
         public static bool IsComplete(Interval interval)
         {
-            return interval.Maximum == double.PositiveInfinity && interval.Minimum == double.NegativeInfinity;// && interval.SubIntervals == null;
+            return interval.Maximum == double.PositiveInfinity && interval.Minimum == double.NegativeInfinity;
         }
 
         // finds the union of a list of intervals
