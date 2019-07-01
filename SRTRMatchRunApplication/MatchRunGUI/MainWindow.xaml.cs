@@ -33,6 +33,8 @@ namespace MatchRunGUI
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
         {
+            this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
+
             var InputForm = this.FindControl<UserControl>("Inputs");
             var policy_file = InputForm.FindControl<TextBox>("policy_button_fill").Text;
             var derivedfields_file = InputForm.FindControl<TextBox>("derived_button_fill").Text;
@@ -84,12 +86,14 @@ namespace MatchRunGUI
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
+                this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
                 //Environment.Exit(0);
                 await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok);
                 return;
             }
 
             var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + output_file;
+            this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok);
         }
     }

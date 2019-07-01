@@ -50,12 +50,10 @@ namespace MatchRunGUI
                 buttonPanel.Children.Add(btn);
                 if (def)
                     res = r;
-                var brush = new SolidColorBrush(Color.FromRgb(0, 171, 102));
-                btn.Background = brush;
             }
 
             if (buttons == MessageBoxButtons.Ok || buttons == MessageBoxButtons.OkCancel)
-                AddButton("Ok", MessageBoxResult.Ok, true);
+                AddButton("OK", MessageBoxResult.Ok, true);
             if (buttons == MessageBoxButtons.YesNo || buttons == MessageBoxButtons.YesNoCancel)
             {
                 AddButton("Yes", MessageBoxResult.Yes);

@@ -22,8 +22,23 @@
       </MenuItem>
     </Menu>
     <StackPanel Orientation="Vertical" Spacing="15">
+      <StackPanel.Styles>
+        <Style Selector="Button">
+          <Setter Property="Width" Value="100"/>
+          <Setter Property="Height" Value="50"/>
+          <Setter Property="FontWeight" Value="Bold"/>
+          <Setter Property="Background" Value="{DynamicResource srtr_blue}"/>
+          <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button:pressed /template/ ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource srtr_blue}"/>
+        </Style>
+        <Style Selector="Button:pointerover /template/ ContentPresenter">
+          <Setter Property="Background" Value="#3d91bd"/>
+        </Style>
+      </StackPanel.Styles>
       <views:InputControl Name="Inputs"/>
-      <Button Name="runmr_button" Height="50" Width="100" Background="{DynamicResource srtr_blue}" Foreground="White" FontWeight="Bold" Click="RunMatchRun">GO!</Button>
+      <Button Name="runmr_button" Click="RunMatchRun">GO!</Button>
     </StackPanel>
   </DockPanel>
   </Window>
