@@ -13,7 +13,6 @@ namespace MatchRunEngine
         public double Maximum { get; set; }
         public EndTypeEnum LeftType { get; set; }
         public EndTypeEnum RightType { get; set; }
-        public List<Interval> SubIntervals { get; set; }
 
         // an empty interval is indicated as (0, 0), which are the default values (with SubIntervals = null)
 
@@ -24,26 +23,12 @@ namespace MatchRunEngine
         public Interval(double min
                         , double max
                         , EndTypeEnum left_type
-                        , EndTypeEnum right_type
-                        , List<Interval> sub_intervals = null)
+                        , EndTypeEnum right_type)
         {
             Minimum = min;
             Maximum = max;
             LeftType = left_type;
             RightType = right_type;
-            SubIntervals = sub_intervals;
-        }
-
-        // constructor that creates the whole interval from the subintervals
-        public Interval(List<Interval> sub_intervals)
-        {
-            Interval interval = Union(sub_intervals);
-
-            Minimum = interval.Minimum;
-            Maximum = interval.Maximum;
-            LeftType = interval.LeftType;
-            RightType = interval.RightType;
-            SubIntervals = interval.SubIntervals;
         }
 
         // constructor that takes a string interval, like "(1, 2)", as the argument
