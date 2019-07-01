@@ -344,6 +344,22 @@ namespace MatchRunEngine
             return interval.Maximum == double.PositiveInfinity && interval.Minimum == double.NegativeInfinity;
         }
 
+        // checks if a list of intervals is complete,
+        // which is only the case if the list is a single interval that is itself complete
+        // this version of IsComplete allows one to check the completeness of a union directly by 
+        // bool is_complete = IsComplete(Union(list_of_intervals))
+        public static bool IsComplete(List<Interval> intervals)
+        {
+            if (intervals.Count == 1)
+            {
+                if (IsComplete(intervals[0]))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         // finds the union of a list of intervals
         public static List<Interval> Union(List<Interval> intervals)
         {
