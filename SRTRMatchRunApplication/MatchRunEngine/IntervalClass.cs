@@ -316,77 +316,40 @@ namespace MatchRunEngine
         // (would likely be used to check if a union or intersection is complete)
         public static bool IsComplete(Interval interval)
         {
-            return interval.Maximum == double.PositiveInfinity && interval.Minimum == double.NegativeInfinity && interval.SubIntervals == null;
+            return interval.Maximum == double.PositiveInfinity && interval.Minimum == double.NegativeInfinity;// && interval.SubIntervals == null;
         }
 
         // finds the union of a list of intervals
-        public static Interval Union(List<Interval> intervals)
+        public static List<Interval> Union(List<Interval> intervals)
         {
             Interval new_interval = new Interval();
 
             Interval first_interval = null;
             Interval second_interval = null;
 
-            List<Interval> all_intervals = new List<Interval>();
+            List<Interval> condensed_list = intervals;
 
-            // create a flat list of all the intervals (both main intervals and subintervals)
-            foreach (Interval interval in intervals)
+            int i = 0;
+            while (i < condensed_list.Count)
             {
-                if (interval.SubIntervals == null)
+                first_interval = condensed_list[i];
+                for (int j = i + 1; j < condensed_list.Count; j++)
                 {
-                    all_intervals.Add(interval);
-                }
-                else
-                {
-                    foreach (Interval subinterval in interval.SubIntervals)
-                    {
-                        all_intervals.Add(subinterval);
-                    }
-                }
-            }
-
-            List<Interval> condensed_list = new List<Interval>();
-            List<int> overlapping_indices = new List<int>();
-
-            // check every interval against every other interval to see if they're overlapping/connected
-            for (int i = 0; i < all_intervals.Count; i++)
-            {
-                if (overlapping_indices.Contains(i))
-                {
-                    continue;
-                }
-
-                first_interval = all_intervals[i];
-                for (int j = i + 1; j < all_intervals.Count; j++)
-                {
-                    second_interval = all_intervals[j];
+                    second_interval = condensed_list[j];
                     if (Is_Connected(first_interval, second_interval))
                     {
-                        overlapping_indices.Add(j);
-                        first_interval = Union_Two_Intervals();
+                        Interval union_interval = Union_Two_Intervals();
+                        condensed_list.Remove(first_interval);
+                        condensed_list.Remove(second_interval);
+                        condensed_list.Add(union_interval);
+                        i = -1;
+                        break;
                     }
                 }
-                condensed_list.Add(first_interval);
+                i++;
             }
 
-            if (condensed_list.Count == 1)
-            {
-                new_interval = condensed_list[0];
-            }
-            else
-            {
-                new_interval.SubIntervals = condensed_list;
-
-                condensed_list = condensed_list.OrderBy(x => x.Minimum).ToList();
-                new_interval.Minimum = condensed_list[0].Minimum;
-                new_interval.LeftType = condensed_list[0].LeftType;
-
-                condensed_list = condensed_list.OrderByDescending(x => x.Maximum).ToList();
-                new_interval.Maximum = condensed_list[0].Maximum;
-                new_interval.RightType = condensed_list[0].RightType;
-            }
-
-            return new_interval;
+            return condensed_list;
 
             // checks if two intervals are "connected", meaning that they can be joined together but may not necessarily be not disjoint
             // like, (-inf, 0) U [0, inf) is "connected" but also disjoint
@@ -453,30 +416,12 @@ namespace MatchRunEngine
             Interval first_interval = null;
             Interval second_interval = null;
 
-            List<Interval> all_intervals = new List<Interval>();
-
-            // create a flat list of all the intervals (both main intervals and subintervals)
-            foreach (Interval interval in intervals)
+            first_interval = intervals[0];
+            for (int i = 0; i < intervals.Count; i++)
             {
-                if (interval.SubIntervals == null)
+                for (int j = i + 1; j < intervals.Count; j++)
                 {
-                    all_intervals.Add(interval);
-                }
-                else
-                {
-                    foreach (Interval subinterval in interval.SubIntervals)
-                    {
-                        all_intervals.Add(subinterval);
-                    }
-                }
-            }
-
-            first_interval = all_intervals[0];
-            for (int i = 0; i < all_intervals.Count; i++)
-            {
-                for (int j = i + 1; j < all_intervals.Count; j++)
-                {
-                    second_interval = all_intervals[j];
+                    second_interval = intervals[j];
                     // if it's disjoint, then the intersection is empty
                     if (first_interval.IsDisjoint(second_interval))
                     {
