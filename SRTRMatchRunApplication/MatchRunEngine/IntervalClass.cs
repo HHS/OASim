@@ -275,16 +275,11 @@ namespace MatchRunEngine
         // checks if all intervals in a list equal one another
         public static bool IsEqual(List<Interval> intervals)
         {
-            Interval first_interval = null;
-            Interval second_interval = null;
-
             // loop through all intervals to check if each one is equal
             // notice: if intervals.Count = 0 or 1, then it'll just return the default of true
             for (int i = 1; i < intervals.Count; i++)
             {
-                first_interval = intervals[i - 1];
-                second_interval = intervals[i];
-                if (!first_interval.IsEqual(second_interval))
+                if (!intervals[i - 1].IsEqual(intervals[i]))
                 {
                     return false;
                 }
