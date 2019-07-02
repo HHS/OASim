@@ -321,9 +321,9 @@ namespace MatchRunEngine
 
             // loop through all intervals to check if each one is disjoint with all the others
             // notice: if intervals.Count = 0 or 1, then it'll just return the default of true
-            first_interval = intervals[0];
             for (int i = 0; i < intervals.Count; i++)
             {
+                first_interval = intervals[i];
                 for (int j = i + 1; j < intervals.Count; j++)
                 {
                     second_interval = intervals[j];
@@ -341,7 +341,7 @@ namespace MatchRunEngine
         public static bool AnyAreDisjoint(List<Interval> intervals)
         {
             Interval empty_interval = new Interval("(0,0)");
-            return Intersect(intervals) == empty_interval;
+            return Intersect(intervals).IsEqual(empty_interval);
         }
 
         // checks if an interval is complete 
