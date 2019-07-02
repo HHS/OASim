@@ -2,26 +2,47 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 using System;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Configuration;
+using System.Reactive.Linq;
+using System.IO;
 
 namespace MatchRunGUI
 {
 
     public class InputControl : UserControl
     {
-        public string policy_file { get; set; }
-        public string derived_file { get; set; }
-        public string screened_file { get; set; }
-        public string candidate_file { get; set; }
-        public string donor_file { get; set; }
-        public string output_file { get; set; }
+        public class InputFile
+        {
+            public TextBox textbox { get; set; }
+            public string value { get; set; }
+
+            public InputFile(TextBox textbox, string value)
+            {
+                this.textbox = textbox;
+                this.value = value;
+
+                this.textbox.GetObservable(TextBox.TextProperty).Subscribe(input => UpdateValue(input));
+            }
+
+            private void UpdateValue(string input)
+            {
+                this.value = input;
+                AddUpdateAppSettings(textbox.Name, value);
+            }
+        }
+
+        public InputFile policy_file { get; set; }
+        public InputFile derived_file { get; set; }
+        public InputFile screened_file { get; set; }
+        public InputFile candidate_file { get; set; }
+        public InputFile donor_file { get; set; }
+        public InputFile output_file { get; set; }
         public string log_level { get; set; }
+
 
         public InputControl()
         {
@@ -31,9 +52,8 @@ namespace MatchRunGUI
         private void InitializeComponent()
         {
             AvaloniaXamlLoader.Load(this);
-            ReadSavedInput();
             SetUpForm();
-            
+            ReadSavedInput();
         }
 
         private void ReadSavedInput()
@@ -41,48 +61,33 @@ namespace MatchRunGUI
             try
             {
                 var appSettings = ConfigurationManager.AppSettings;
-                if (appSettings.Count == 0)
-                {
-                    Console.WriteLine("AppSettings is empty.");
-                }
-                else if (appSettings.Count == 7)
-                {
-                    policy_file = appSettings["policy_button_fill"];
-                    derived_file = appSettings["derived_button_fill"];
-                    screened_file = appSettings["screened_button_fill"];
-                    candidate_file = appSettings["candidate_button_fill"];
-                    donor_file = appSettings["donor_button_fill"];
-                    output_file = appSettings["output_button_fill"];
-                    log_level = appSettings["log_level"];
-                }
-                // wrong count so use blank values
-                else
-                {
-                    policy_file = "";
-                    derived_file = "";
-                    screened_file = "";
-                    candidate_file = "";
-                    donor_file = "";
-                    output_file = "";
-                    log_level = "0";
-                    Console.WriteLine("Not all AppSettings found");
-                }
+
+                policy_file.textbox.Text = appSettings["policy_button_fill"];
+                derived_file.textbox.Text = appSettings["derived_button_fill"];
+                screened_file.textbox.Text = appSettings["screened_button_fill"];
+                candidate_file.textbox.Text = appSettings["candidate_button_fill"];
+                donor_file.textbox.Text = appSettings["donor_button_fill"];
+                output_file.textbox.Text = appSettings["output_button_fill"];
+                log_level = appSettings["log_level"];
             }
-            catch (ConfigurationErrorsException)
+            catch (Exception e)
             {
-                Console.WriteLine("Error reading app settings");
+                log_level = "0";
+                Console.WriteLine("Error reading app settings " + e.Message);
             }
         }
 
-        // TODO: use binding for this instead of finding control
         private void SetUpForm()
         {
-            this.FindControl<TextBox>("policy_button_fill").Text = policy_file;
-            this.FindControl<TextBox>("derived_button_fill").Text = derived_file;
-            this.FindControl<TextBox>("screened_button_fill").Text = screened_file;
-            this.FindControl<TextBox>("candidate_button_fill").Text = candidate_file;
-            this.FindControl<TextBox>("donor_button_fill").Text = donor_file;
-            this.FindControl<TextBox>("output_button_fill").Text = output_file;
+
+            policy_file = new InputFile(this.FindControl<TextBox>("policy_button_fill"), "");
+            derived_file = new InputFile(this.FindControl<TextBox>("derived_button_fill"), "");
+            screened_file = new InputFile(this.FindControl<TextBox>("screened_button_fill"), "");
+            candidate_file = new InputFile(this.FindControl<TextBox>("candidate_button_fill"), "");
+            donor_file = new InputFile(this.FindControl<TextBox>("donor_button_fill"), "");
+            output_file = new InputFile(this.FindControl<TextBox>("output_button_fill"), "");
+
+            log_level = "0";
             this.FindControl<RadioButton>(log_level).IsChecked = true;
             SetLogInfo("log_info", log_level);
         }
@@ -157,7 +162,6 @@ namespace MatchRunGUI
             var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
             textbox.Text = file_selected;
             textbox.SetValue(ToolTip.TipProperty, file_selected);
-            AddUpdateAppSettings(textbox.Name, file_selected);
             return textbox.Text;
         }
 
@@ -170,7 +174,6 @@ namespace MatchRunGUI
             var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
             textbox.Text = folder_selected + "\\matchrun.csv";
             textbox.SetValue(ToolTip.TipProperty, folder_selected);
-            AddUpdateAppSettings(textbox.Name, textbox.Text);
             return textbox.Text;
         }
     }
