@@ -2,28 +2,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="250"
+        mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="250"
         x:Class="MatchRunGUI.MessageBox" SizeToContent="WidthAndHeight" CanResize="False"
-        Width="800"
+        Width="500"
         Height="250">
     <StackPanel HorizontalAlignment="Center">
-      <TextBlock HorizontalAlignment="Center" Margin="80" Name="Text"></TextBlock>
+      <TextBlock HorizontalAlignment="Center" Margin="80" TextWrapping="Wrap" Width="400" Name="Text"></TextBlock>
         <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Name="Buttons">
-          <StackPanel.Styles>
-            <Style Selector="Button">
-              <Setter Property="Width" Value="80"/>
-              <Setter Property="Height" Value="40"/>
-              <Setter Property="FontWeight" Value="Bold"/>
-              <Setter Property="Background" Value="{DynamicResource srtr_blue}"/>
-              <Setter Property="Foreground" Value="White"/>
-            </Style>
-            <Style Selector="Button:pressed /template/ ContentPresenter">
-              <Setter Property="Background" Value="{DynamicResource srtr_blue}"/>
-            </Style>
-            <Style Selector="Button:pointerover /template/ ContentPresenter">
-              <Setter Property="Background" Value="#3d91bd"/>
-            </Style>
-          </StackPanel.Styles>
         </StackPanel>
     </StackPanel>
 </Window>

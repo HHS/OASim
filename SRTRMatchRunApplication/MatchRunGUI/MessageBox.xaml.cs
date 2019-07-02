@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace MatchRunGUI
 {
@@ -42,7 +43,8 @@ namespace MatchRunGUI
 
             void AddButton(string caption, MessageBoxResult r, bool def = false)
             {
-                var btn = new Button { Content = caption };
+                var btn = new Button { Content = caption  };
+                btn.Classes.Add("message");
                 btn.Click += (_, __) => {
                     res = r;
                     msgbox.Close();
