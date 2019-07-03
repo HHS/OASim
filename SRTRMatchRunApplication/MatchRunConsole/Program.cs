@@ -70,31 +70,6 @@ namespace MatchRunConsole
                                           ,string output_file)
         {
 
-            Interval blank_interval = new Interval();
-
-            Interval test_interval1 = new Interval("[5,15)");
-            Interval test_interval2 = new Interval("(16,20]");
-            List<Interval> union_list = new List<Interval> { test_interval1, test_interval2 };
-            Interval union_test1 = Interval.Union(union_list);
-
-            Interval test_interval3 = new Interval("(25,30)");
-
-            List<Interval> union_list2 = new List<Interval> { union_test1, test_interval3 };
-
-            Interval union_test2 = Interval.Union(union_list2);
-
-            Interval test_interval4 = new Interval("(18,27)");
-
-            List<Interval> union_list3 = new List<Interval> { union_test2, test_interval4 };
-
-            Interval union_test3 = Interval.Union(union_list3);
-
-            List<Interval> union_list4 = new List<Interval> { test_interval4, union_test2 };
-
-            Interval union_test4 = Interval.Union(union_list4);
-
-            string stop_debug_here = "jjj"; 
-
             try
             {
                 // create the Policy object from the policy_file
