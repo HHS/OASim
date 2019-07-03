@@ -584,10 +584,9 @@ namespace MatchRunEngine
                 }
             }
             
-            string expr_string = null;
+            string sub_exp_string = null;
 
             Type expType;
-            string expr_string;
 
             if (Expressions != null)
             {
@@ -595,7 +594,7 @@ namespace MatchRunEngine
                 // if there are none, put the field names and levels into the appropriate dictionaries
                 foreach (LogicalExpression exp in Expressions)
                 {
-                    expr_string = exp.ToString().Trim('[', ']');
+                    sub_exp_string = exp.ToString().Trim('[', ']');
                     Expression saveParserExpression = ParserExpression;
                     ParserExpression = new Expression(exp.ToString());
                     object expResult = evaluate<object>(null, null, null, true);
@@ -674,9 +673,9 @@ namespace MatchRunEngine
             {
                 if (exp_type == "And" || exp_type == "Or")
                 {
-                    if (!CategoricalPairs.ContainsKey(expr_string))
+                    if (!CategoricalPairs.ContainsKey(sub_exp_string))
                     {
-                        CategoricalPairs.Add(expr_string, new HashSet<string> { "true" });
+                        CategoricalPairs.Add(sub_exp_string, new HashSet<string> { "true" });
                     }
                     return;
                 }
