@@ -34,6 +34,13 @@ namespace MatchRunEngine
             {
                 throw new ArgumentException("cannot make Minimum property greater than Maximum property");
             }
+
+            // if the interval is actually empty - i.e. (5, 5) - then set it to (0, 0)
+            if (IsEmpty())
+            {
+                Minimum = 0;
+                Maximum = 0;
+            }
         }
 
         // constructor that takes a string interval, like "(1, 2)", as the argument
@@ -205,18 +212,26 @@ namespace MatchRunEngine
             }
 
             // check if it's an empty interval, like (5, 5)
-            if (Minimum == Maximum && LeftType == EndTypeEnum.open && RightType == EndTypeEnum.open)
+            if (IsEmpty())
             {
                 Minimum = 0;
                 Maximum = 0;
-                LeftType = EndTypeEnum.open;
-                RightType = EndTypeEnum.open;
             }
+        }
+
+        // checks if an interval is empty
+        public bool IsEmpty()
+        {
+            return (Minimum == Maximum && LeftType == EndTypeEnum.open && RightType == EndTypeEnum.open);
         }
 
         // sort by Minimum, LeftType, Maximum, RightType
         public int CompareTo(Interval other)
         {
+            if (IsEmpty() && other.IsEmpty())
+            {
+                return 0;
+            }
             int sorting_num = Minimum.CompareTo(other.Minimum);
             if (sorting_num == 0)
             {
@@ -236,6 +251,10 @@ namespace MatchRunEngine
         // checks if an interval contains a specific number
         public bool Contains(double x)
         {
+            if (IsEmpty())
+            {
+                return false;
+            }
             if (x > Minimum && x < Maximum)
             {
                 return true;
@@ -257,12 +276,7 @@ namespace MatchRunEngine
         // checks if two intervals equal each other - that is, all their properties equal one another
         public bool IsEqual(Interval interval)
         {
-            if (!(Minimum == interval.Minimum && Maximum == interval.Maximum && LeftType == interval.LeftType && RightType == interval.RightType))
-            {
-                return false;
-            }
-
-            return true;
+            return CompareTo(interval) == 0;
         }
 
         // checks equality of two lists of intervals 
@@ -353,7 +367,7 @@ namespace MatchRunEngine
         // checks if any interval in a list is disjoint from another
         public static bool AnyAreDisjoint(List<Interval> intervals)
         {
-            Interval empty_interval = new Interval("(0,0)");
+            Interval empty_interval = new Interval(EndTypeEnum.open, 0, 0, EndTypeEnum.open);
             return Intersect(intervals)[0].IsEqual(empty_interval);
         }
 
@@ -383,7 +397,14 @@ namespace MatchRunEngine
         // finds the union of a list of intervals
         public static List<Interval> Union(List<Interval> intervals)
         {
-            Interval new_interval = new Interval();
+            // remove any empty intervals since they won't affect the union
+            foreach (Interval interval in intervals)
+            {
+                if (interval.IsEmpty())
+                {
+                    intervals.Remove(interval);
+                }
+            }
 
             Interval first_interval = null;
             Interval second_interval = null;
@@ -474,6 +495,15 @@ namespace MatchRunEngine
         // finds the intersection of a list of intervals
         public static List<Interval> Intersect(List<Interval> intervals)
         {
+            // check if any of the intervals are empty, in which case the whole intersection is empty
+            foreach (Interval interval in intervals)
+            {
+                if (interval.IsEmpty())
+                {
+                    return new List<Interval> { new Interval(EndTypeEnum.open, 0, 0, EndTypeEnum.open) };
+                }
+            }
+
             Interval first_interval = null;
             Interval second_interval = null;
 
@@ -486,11 +516,7 @@ namespace MatchRunEngine
                     // if it's disjoint, then the intersection is empty
                     if (first_interval.IsDisjoint(second_interval))
                     {
-                        first_interval.Minimum = 0;
-                        first_interval.Maximum = 0;
-                        first_interval.LeftType = EndTypeEnum.open;
-                        first_interval.RightType = EndTypeEnum.open;
-                        return new List<Interval> { first_interval };
+                        return new List<Interval> { new Interval(EndTypeEnum.open, 0, 0, EndTypeEnum.open) };
                     }
                     first_interval = Intersect_Two_Intervals();
                 }
