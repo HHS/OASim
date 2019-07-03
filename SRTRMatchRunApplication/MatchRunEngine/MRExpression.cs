@@ -767,7 +767,7 @@ namespace MatchRunEngine
                         , interval
                     };
 
-                    Interval intersection = Interval.Intersect(intervals);
+                    Interval intersection = Interval.Intersect(intervals)[0];
                     NumericPairs[LeftExpKey] = intersection;
                 }
                 else

@@ -5,9 +5,9 @@ using System.Linq;
 
 namespace MatchRunEngine
 {
-    public class Interval
+    public class Interval : IComparable<Interval>
     {
-        public enum EndTypeEnum { open, closed };
+        public enum EndTypeEnum { closed, open };
 
         public double Minimum { get; set; }
         public double Maximum { get; set; }
@@ -20,9 +20,9 @@ namespace MatchRunEngine
         public Interval() { }
 
         // constructor with properties directly specified as arguments
-        public Interval(double min
+        public Interval(EndTypeEnum left_type
+                        , double min
                         , double max
-                        , EndTypeEnum left_type
                         , EndTypeEnum right_type)
         {
             Minimum = min;
@@ -32,6 +32,7 @@ namespace MatchRunEngine
         }
 
         // constructor that takes a string interval, like "(1, 2)", as the argument
+        // we should generally try to use the other constructor, not this one, since this one is so much code and so difficult to test
         public Interval(string interval_string)
         {
             // define the end types (open/closed)
@@ -208,6 +209,25 @@ namespace MatchRunEngine
             }
         }
 
+        // sort by Minimum, LeftType, Maximum, RightType
+        public int CompareTo(Interval other)
+        {
+            int sorting_num = Minimum.CompareTo(other.Minimum);
+            if (sorting_num == 0)
+            {
+                sorting_num = LeftType.CompareTo(other.LeftType);
+                if (sorting_num == 0)
+                {
+                    sorting_num = Maximum.CompareTo(other.Maximum);
+                    if (sorting_num == 0)
+                    {
+                        sorting_num = RightType.CompareTo(other.RightType);
+                    }
+                }
+            }
+            return sorting_num;
+        }
+
         // checks if an interval contains a specific number
         public bool Contains(double x)
         {
@@ -336,7 +356,7 @@ namespace MatchRunEngine
         public static bool AnyAreDisjoint(List<Interval> intervals)
         {
             Interval empty_interval = new Interval("(0,0)");
-            return Intersect(intervals).IsEqual(empty_interval);
+            return Intersect(intervals)[0].IsEqual(empty_interval);
         }
 
         // checks if an interval is complete 
@@ -454,7 +474,7 @@ namespace MatchRunEngine
         }
 
         // finds the intersection of a list of intervals
-        public static Interval Intersect(List<Interval> intervals)
+        public static List<Interval> Intersect(List<Interval> intervals)
         {
             Interval first_interval = null;
             Interval second_interval = null;
@@ -472,13 +492,13 @@ namespace MatchRunEngine
                         first_interval.Maximum = 0;
                         first_interval.LeftType = EndTypeEnum.open;
                         first_interval.RightType = EndTypeEnum.open;
-                        return first_interval;
+                        return new List<Interval> { first_interval };
                     }
                     first_interval = Intersect_Two_Intervals();
                 }
             }
 
-            return first_interval;
+            return new List<Interval> { first_interval };
 
             // finds the intersection of two of the intervals
             Interval Intersect_Two_Intervals()
