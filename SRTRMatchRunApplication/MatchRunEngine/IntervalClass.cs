@@ -373,9 +373,9 @@ namespace MatchRunEngine
 
         // checks if an interval is complete 
         // (would likely be used to check if a union or intersection is complete)
-        public static bool IsComplete(Interval interval)
+        public bool IsComplete()
         {
-            return interval.Maximum == double.PositiveInfinity && interval.Minimum == double.NegativeInfinity;
+            return Maximum == double.PositiveInfinity && Minimum == double.NegativeInfinity;
         }
 
         // checks if a list of intervals is complete,
@@ -386,7 +386,7 @@ namespace MatchRunEngine
         {
             if (intervals.Count == 1)
             {
-                if (IsComplete(intervals[0]))
+                if (intervals[0].IsComplete())
                 {
                     return true;
                 }
@@ -398,12 +398,15 @@ namespace MatchRunEngine
         public static List<Interval> Union(List<Interval> intervals)
         {
             // remove any empty intervals since they won't affect the union
-            foreach (Interval interval in intervals)
+            int n = 0;
+            while (n < intervals.Count)
             {
-                if (interval.IsEmpty())
+                if (intervals[n].IsEmpty())
                 {
-                    intervals.Remove(interval);
+                    intervals.Remove(intervals[n]);
+                    n--;
                 }
+                n++;
             }
 
             Interval first_interval = null;
