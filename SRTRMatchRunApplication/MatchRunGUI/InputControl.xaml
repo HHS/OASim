@@ -21,32 +21,32 @@
       </StackPanel.Styles>
       <StackPanel Classes="inputline">
         <TextBlock Name="policy_label" Classes="input_label">Policy File: </TextBlock>
-        <TextBox Name="policy_button_fill" Classes="input_text"/>
+        <TextBox Name="policy_text" Classes="input_text"/>
         <Button Classes="inputselect" Name="policy_button" Click="OnButtonClick">SELECT</Button>
       </StackPanel>
       <StackPanel Classes="inputline">
         <TextBlock Name="derived_label" Classes="input_label">Derived File: </TextBlock>
-        <TextBox Name="derived_button_fill" Classes="input_text"/>
+        <TextBox Name="derived_text" Classes="input_text"/>
         <Button Classes="inputselect" Name="derived_button" Click="OnButtonClick">SELECT</Button>
       </StackPanel>
       <StackPanel Classes="inputline">
         <TextBlock Name="screened_label" Classes="input_label">Screened File: </TextBlock>
-        <TextBox Name="screened_button_fill" Classes="input_text"/>
+        <TextBox Name="screened_text" Classes="input_text"/>
         <Button Classes="inputselect" Name="screened_button" Click="OnButtonClick">SELECT</Button>
       </StackPanel>
       <StackPanel Classes="inputline">
         <TextBlock Name="candidate_label" Classes="input_label">Candidate File: </TextBlock>
-        <TextBox  Name="candidate_button_fill" Classes="input_text"/>
+        <TextBox  Name="candidate_text" Classes="input_text"/>
         <Button Classes="inputselect" Name="candidate_button" Click="OnButtonClick">SELECT</Button>
       </StackPanel>
       <StackPanel Classes="inputline">
         <TextBlock Name="donor_label" Classes="input_label">Donor File: </TextBlock>
-        <TextBox  Name="donor_button_fill" Classes="input_text"/>
+        <TextBox  Name="donor_text" Classes="input_text"/>
         <Button Classes="inputselect" Name="donor_button" Click="OnButtonClick">SELECT</Button>
       </StackPanel>
       <StackPanel Classes="inputline">
         <TextBlock Name="output_label" Classes="input_label">Output: </TextBlock>
-        <TextBox  Name="output_button_fill"  Classes="input_text" />
+        <TextBox  Name="output_text"  Classes="input_text" />
         <Button Classes="inputselect" Name="output_button" Click="OnDirectoryClick">SELECT</Button>
       </StackPanel>
       <StackPanel Classes="inputline">

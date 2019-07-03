@@ -73,7 +73,7 @@ namespace MatchRunGUI
                 }
                 // output the sorted candidates to file
                 WriteCandidatesToFile(sorted_candidates, inputform.output_file.value);
-                Console.WriteLine("Matchrun file written to " + inputform.output_file);
+                Console.WriteLine("Matchrun file written to " + inputform.output_file.value);
             }
 
             catch (Exception ex)
@@ -85,7 +85,7 @@ namespace MatchRunGUI
                 return;
             }
 
-            var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + inputform.output_file;
+            var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + inputform.output_file.value;
             this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok);
         }

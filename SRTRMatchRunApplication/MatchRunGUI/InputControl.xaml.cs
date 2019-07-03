@@ -25,13 +25,13 @@ namespace MatchRunGUI
                 this.textbox = textbox;
                 this.value = value;
 
-                this.textbox.GetObservable(TextBox.TextProperty).Subscribe(input => UpdateValue(input));
+                this.textbox.GetObservable(TextBox.TextProperty).Skip(1).Subscribe(input => UpdateValue(input));
             }
 
             private void UpdateValue(string input)
             {
                 this.value = input;
-                AddUpdateAppSettings(textbox.Name, value);
+                AddUpdateAppSettings(textbox.Name.Replace("_text",""), value);                
             }
         }
 
@@ -62,17 +62,19 @@ namespace MatchRunGUI
             {
                 var appSettings = ConfigurationManager.AppSettings;
 
-                policy_file.textbox.Text = appSettings["policy_button_fill"];
-                derived_file.textbox.Text = appSettings["derived_button_fill"];
-                screened_file.textbox.Text = appSettings["screened_button_fill"];
-                candidate_file.textbox.Text = appSettings["candidate_button_fill"];
-                donor_file.textbox.Text = appSettings["donor_button_fill"];
-                output_file.textbox.Text = appSettings["output_button_fill"];
+                policy_file.textbox.Text = appSettings["policy"];
+                derived_file.textbox.Text = appSettings["derived"];
+                screened_file.textbox.Text = appSettings["screened"];
+                candidate_file.textbox.Text = appSettings["candidate"];
+                donor_file.textbox.Text = appSettings["donor"];
+                output_file.textbox.Text = appSettings["output"];
                 log_level = appSettings["log_level"];
+
+                this.FindControl<RadioButton>(log_level).IsChecked = true;
+                SetLogInfo("log_info", log_level);
             }
             catch (Exception e)
             {
-                log_level = "0";
                 Console.WriteLine("Error reading app settings " + e.Message);
             }
         }
@@ -80,16 +82,13 @@ namespace MatchRunGUI
         private void SetUpForm()
         {
 
-            policy_file = new InputFile(this.FindControl<TextBox>("policy_button_fill"), "");
-            derived_file = new InputFile(this.FindControl<TextBox>("derived_button_fill"), "");
-            screened_file = new InputFile(this.FindControl<TextBox>("screened_button_fill"), "");
-            candidate_file = new InputFile(this.FindControl<TextBox>("candidate_button_fill"), "");
-            donor_file = new InputFile(this.FindControl<TextBox>("donor_button_fill"), "");
-            output_file = new InputFile(this.FindControl<TextBox>("output_button_fill"), "");
-
+            policy_file = new InputFile(this.FindControl<TextBox>("policy_text"), "");
+            derived_file = new InputFile(this.FindControl<TextBox>("derived_text"), "");
+            screened_file = new InputFile(this.FindControl<TextBox>("screened_text"), "");
+            candidate_file = new InputFile(this.FindControl<TextBox>("candidate_text"), "");
+            donor_file = new InputFile(this.FindControl<TextBox>("donor_text"), "");
+            output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
             log_level = "0";
-            this.FindControl<RadioButton>(log_level).IsChecked = true;
-            SetLogInfo("log_info", log_level);
         }
 
         public static void AddUpdateAppSettings(string key, string value)
@@ -115,15 +114,20 @@ namespace MatchRunGUI
             }
         }
 
+        private static void CheckInputStatus()
+        {
+
+        }
+
         public void OnButtonClick(object sender, RoutedEventArgs e)
         {
-            var textbox = this.FindControl<TextBox>((sender as Button).Name + "_fill");
+            var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("button", "text"));
             GetPath(textbox);
         }
 
         public void OnDirectoryClick(object sender, RoutedEventArgs e)
         {
-            var textbox = this.FindControl<TextBox>((sender as Button).Name + "_fill");
+            var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("button", "text"));
             GetDirectory(textbox);
         }
 
@@ -155,7 +159,7 @@ namespace MatchRunGUI
         {
             OpenFileDialog file_selector = new OpenFileDialog
             {
-                Title = "Select " + textbox.Watermark,
+                Title = "Select " + textbox.Name.Replace("_text", ""),
                 AllowMultiple = false,  
             };
             file_selector.Filters.Add(new FileDialogFilter { Name = "Text Files", Extensions = { "csv", "txt", "yml" } });
@@ -169,7 +173,7 @@ namespace MatchRunGUI
         {
             OpenFolderDialog folder_selector = new OpenFolderDialog
             {
-                Title = "Select " + textbox.Watermark,               
+                Title = "Select " + textbox.Name.Replace("_text", "")             
             };
             var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
             textbox.Text = folder_selected + "\\matchrun.csv";
