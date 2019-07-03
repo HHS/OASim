@@ -29,6 +29,11 @@ namespace MatchRunEngine
             Maximum = max;
             LeftType = left_type;
             RightType = right_type;
+
+            if (Minimum > Maximum)
+            {
+                throw new ArgumentException("cannot make Minimum property greater than Maximum property");
+            }
         }
 
         // constructor that takes a string interval, like "(1, 2)", as the argument
@@ -271,21 +276,14 @@ namespace MatchRunEngine
                 return false;
             }
 
+            intervals1.Sort();
+            intervals2.Sort();
+
             for (int i = 0; i < intervals1.Count; i++)
             {
-                for (int j = 0; j < intervals2.Count; j++)
+                if (!intervals1[i].IsEqual(intervals2[i]))
                 {
-                    if (intervals1[i].IsEqual(intervals2[j]))
-                    {
-                        break;
-                    }
-                    else
-                    {
-                        if (j == intervals2.Count - 1)
-                        {
-                            return false;
-                        }
-                    }
+                    return false;
                 }
             }
 
