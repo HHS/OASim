@@ -6,7 +6,7 @@
     },
     "MatchRunConsole - yaml policy": {
       "commandName": "Project",
-      "commandLineArgs": "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Output_Files\\matchrun.csv 2"
+      "commandLineArgs": "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Output_Files\\matchrun.csv 0"
     },
     "MatchRunConsole - tags policy": {
       "commandName": "Project",
@@ -19,6 +19,14 @@
     "MatchRunConsole - policy implementation": {
       "commandName": "Project",
       "commandLineArgs": "..\\..\\..\\..\\..\\..\\Policy_Implementation\\LungAllocationPolicy_grouping.yml ..\\..\\..\\..\\..\\..\\Policy_Implementation\\derivedfields.csv ..\\..\\..\\..\\..\\..\\Policy_Implementation\\screenedfields.csv ..\\..\\..\\..\\..\\..\\Policy_Implementation\\mr_cand_data_screenings.csv ..\\..\\..\\..\\..\\..\\Policy_Implementation\\mr_don_data_screenings.csv ..\\..\\..\\..\\..\\..\\Policy_Implementation\\matchrun.csv"
+    },
+    "MatchRunConsole - debug 2": {
+      "commandName": "Project",
+      "commandLineArgs": "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Output_Files\\matchrun.csv 2"
+    },
+    "MatchRunConsole - debug 1": {
+      "commandName": "Project",
+      "commandLineArgs": "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Output_Files\\matchrun.csv 1"
     }
   }
 }

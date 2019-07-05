@@ -69,6 +69,7 @@ namespace MatchRunConsole
                                           ,string donor_file
                                           ,string output_file)
         {
+
             try
             {
                 // create the Policy object from the policy_file

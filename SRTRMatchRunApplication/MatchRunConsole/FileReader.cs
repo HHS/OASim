@@ -364,7 +364,7 @@ namespace MatchRunConsole
             string[] file_content = File.ReadAllLines(file_path).Where(x => !x.StartsWith("#")).ToArray();
             foreach (string line in file_content.Skip(1))
             {
-                string[] values = line.Replace("\"", "").Split(",", 2);
+                string[] values = line.Replace("\"", "").Replace(";", ",").Split(new[] { ',' }, 2);
                 created_fields.Add(values[0], values[1]);
             }
             return created_fields;
