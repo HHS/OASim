@@ -31,7 +31,10 @@ namespace MatchRunGUI
             private void UpdateValue(string input)
             {
                 this.value = input;
-                AddUpdateAppSettings(textbox.Name.Replace("_text",""), value);                
+                AddUpdateAppSettings(textbox.Name.Replace("_text",""), value);
+                var run_button = Application.Current.MainWindow?.FindControl<Button>("runmr_button");
+                var inputform = Application.Current.MainWindow?.FindControl<InputControl>("Inputs");
+                CheckMRStatus(inputform, run_button);
             }
         }
 
@@ -54,6 +57,30 @@ namespace MatchRunGUI
             AvaloniaXamlLoader.Load(this);
             SetUpForm();
             ReadSavedInput();
+        }
+
+        public static void CheckMRStatus(InputControl inputform, Button run_button)
+        {
+            if (run_button != null)
+            {
+                bool button_on = true;
+
+                if (inputform.policy_file.value == "")
+                    button_on = false;
+                else if (inputform.derived_file.value == "")
+                    button_on = false;
+                else if (inputform.screened_file.value == "")
+                    button_on = false;
+                else if (inputform.candidate_file.value == "")
+                    button_on = false;
+                else if (inputform.donor_file.value == "")
+                    button_on = false;
+                else if (inputform.output_file.value == "")
+                    button_on = false;
+
+                run_button.IsEnabled = button_on;
+
+            }
         }
 
         private void ReadSavedInput()
@@ -112,11 +139,6 @@ namespace MatchRunGUI
             {
                 Console.WriteLine("Error writing app settings");
             }
-        }
-
-        private static void CheckInputStatus()
-        {
-
         }
 
         public void OnButtonClick(object sender, RoutedEventArgs e)

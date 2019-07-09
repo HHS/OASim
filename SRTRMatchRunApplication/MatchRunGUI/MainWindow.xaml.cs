@@ -29,6 +29,7 @@ namespace MatchRunGUI
         {          
             AvaloniaXamlLoader.Load(this);
             this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            InputControl.CheckMRStatus(this.FindControl<InputControl>("Inputs"), this.FindControl<Button>("runmr_button"));
         }
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)

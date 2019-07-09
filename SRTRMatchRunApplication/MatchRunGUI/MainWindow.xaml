@@ -23,7 +23,7 @@
     </Menu>
     <StackPanel Orientation="Vertical" Spacing="15">
       <views:InputControl Name="Inputs"/>
-      <Button Classes="main" Name="runmr_button" Click="RunMatchRun">GO!</Button>
+      <Button Classes="main" Name="runmr_button" IsEnabled="False" Click="RunMatchRun">GO!</Button>
     </StackPanel>
   </DockPanel>
   </Window>
