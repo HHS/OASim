@@ -21,13 +21,21 @@ namespace MatchRunTests
             this.output = output;
         }
 
+        string policy_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml";
+        string derived_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv";
+        string screened_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv";
+        string cand_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv";
+        string don_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv";
+
+        string bad_policy_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy_grouping.yml";
+
         [Fact]
         public void ValidatePolicyReader()
         {
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml");
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
                 Policy.RuleList.Count.Should().Be(2);
                 Policy.RuleList[0].TierList.Count.Should().Be(36);
             }
@@ -39,8 +47,8 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv");
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv");
+                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
+                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
                 derived_list.Count.Should().Be(7);
                 screened_list.Count.Should().Be(4);
                 derived_list.GetValueOrDefault("numeric_field_1_modified").Should().Be(" don_age * 1.5");
@@ -53,9 +61,9 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml");
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv");
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv");
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
+                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
                 List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
                 RequiredFieldsList.Count.Should().Be(21);
                 var abo_levels = RequiredFieldsList.Find(x => x.Item1 == "abo_compat");
@@ -69,18 +77,18 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml");
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv");
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv");
-                List<string> cand_headers = FileReader.ReturnHeaders("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv");
-                List<string> don_headers = FileReader.ReturnHeaders("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv");
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
+                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
+                List<string> cand_headers = FileReader.ReturnHeaders(cand_data);
+                List<string> don_headers = FileReader.ReturnHeaders(don_data);
                 List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
                 bool valid_field_check = FileReader.ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list, out List<string> missingfields);
 
                 valid_field_check.Should().Be(true);
                 missingfields.Count.Should().Be(0);
 
-                PolicyClass BadPolicy = FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy_grouping.yml");
+                PolicyClass BadPolicy = FileReader.ReadPolicyFile(bad_policy_file);
                 RequiredFieldsList = FileReader.GetRequiredFields(BadPolicy, derived_list, screened_list);
                 bool bad_field_check = FileReader.ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list, out List<string> missingfields2);
 
@@ -96,11 +104,11 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml");
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv");
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv");
-                List<string> cand_headers = FileReader.ReturnHeaders("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv");
-                List<string> don_headers = FileReader.ReturnHeaders("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv");
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
+                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
+                List<string> cand_headers = FileReader.ReturnHeaders(cand_data);
+                List<string> don_headers = FileReader.ReturnHeaders(don_data);
                 List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
                 HashSet<Field> FieldList = FileReader.CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list);
 
@@ -116,13 +124,13 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml");
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv");
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv");
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
+                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
                 List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
 
-                List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv", RequiredFieldsList);
-                List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv", RequiredFieldsList);
+                List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile(cand_data, RequiredFieldsList);
+                List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile(don_data, RequiredFieldsList);
 
                 candidates.Count.Should().Be(1498);
                 candidates[456].CategoricalValues.Count.Should().Be(3);
