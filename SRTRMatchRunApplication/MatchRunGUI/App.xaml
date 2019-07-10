@@ -35,6 +35,10 @@
       <Style Selector="TextBox.input_text">
         <Setter Property="Width" Value="450"/>
         <Setter Property="Height" Value="30"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
+      </Style>
+      <Style Selector="TextBox.input_text:pointerover /template/ Border#border">
+        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue_hover}"/>
       </Style>
     </Application.Styles>
   <Application.Resources>

@@ -141,16 +141,16 @@ namespace MatchRunGUI
             }
         }
 
-        public void OnButtonClick(object sender, RoutedEventArgs e)
+        public async void OnButtonClick(object sender, RoutedEventArgs e)
         {
             var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("button", "text"));
-            GetPath(textbox);
+            await GetPath(textbox);
         }
 
-        public void OnDirectoryClick(object sender, RoutedEventArgs e)
+        public async void OnDirectoryClick(object sender, RoutedEventArgs e)
         {
             var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("button", "text"));
-            GetDirectory(textbox);
+            await GetDirectory(textbox);
         }
 
         public void ShowLogInfo(object sender, RoutedEventArgs e)
