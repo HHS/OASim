@@ -361,10 +361,16 @@ namespace MatchRunReader
         public static Dictionary<string, string> ParseCreatedFields(string file_path)
         {
             var created_fields = new Dictionary<string, string>();
+            var current_directory = Path.GetDirectoryName(file_path);
             string[] file_content = File.ReadAllLines(file_path).Where(x => !x.StartsWith("#")).ToArray();
             foreach (string line in file_content.Skip(1))
             {
                 string[] values = line.Replace("\"", "").Split( new char[] { ',' }, 2);
+                // creates absolute file path from given source and saves it if it exists
+                var created_filepath = Path.GetFullPath(Path.Combine(current_directory, values[1]));
+                if (File.Exists(created_filepath)){
+                    values[1] = created_filepath;
+                }
                 created_fields.Add(values[0], values[1]);
             }
             return created_fields;
