@@ -478,6 +478,9 @@ namespace MatchRunEngine
 
         protected override void FindLevels(string expression)
         {
+            // if creating an MRGenericExpression for table data, like abo_compat,
+            // then pull the data from the table to fill in the levels
+            // - table data will always be treated as categoricals
             if (Table != null)
             {
                 foreach (DataColumn column in Table.Columns)
@@ -502,11 +505,14 @@ namespace MatchRunEngine
             }
             else
             {
+                // if it's not a table, then it'll either be boolean or numeric
                 Expression saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(expression.ToString());
                 object expResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
 
+                // if it's boolean, use MRBooleanExpression to find the levels
+                // (if it's not boolean, there won't be levels to find - i.e., the derived field: "pi, 3.14159"
                 if (expResult is bool)
                 {
                     MRBooleanExpression boolExp = new MRBooleanExpression(expression.ToString());
@@ -564,7 +570,7 @@ namespace MatchRunEngine
             {
                 subexpressions.Add(exp_string);
             }
-                
+            
             LogicalExpression LeftExp = null;
             LogicalExpression RightExp = null;
             object LeftExpResult = null;
@@ -633,8 +639,6 @@ namespace MatchRunEngine
                 else
                 {
                     // there shouldn't be any lone identifiers or value expressions in an MRBooleanExpression
-                    //subexpressions.Add(expr_string);
-                    //throw new ArgumentException("Unexpected expression: " + expression.ToString());
                     return null;
                 }
 
@@ -673,10 +677,6 @@ namespace MatchRunEngine
             {
                 if (exp_type == "And" || exp_type == "Or")
                 {
-                    if (!CategoricalPairs.ContainsKey(sub_exp_string))
-                    {
-                        CategoricalPairs.Add(sub_exp_string, new HashSet<string> { "true" });
-                    }
                     return;
                 }
 
@@ -757,9 +757,12 @@ namespace MatchRunEngine
                 string RightExpString = RightExp.ToString();
                 RightExpString = RightExpString.Replace("[", "");
                 RightExpString = RightExpString.Replace("]", "");
-
+                
+                // check that the right side is either a number or a field name
+                // this will allow expressions like "age < 5" or "cand_age < don_age"
+                // but will throw an error for expressions like "age < 'A'"
                 double right_value;
-                if (!double.TryParse(RightExpString, out right_value))
+                if (!double.TryParse(RightExpString, out right_value) && !FieldNames.Contains(RightExpString))
                 {
                     throw new ArgumentException("unparsable value in expression: " + expression.ToString());
                 }
