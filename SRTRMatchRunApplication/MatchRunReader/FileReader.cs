@@ -6,7 +6,7 @@ using System.Linq;
 using YamlDotNet.Serialization;
 using System.Data;
 
-namespace MatchRunConsole
+namespace MatchRunReader
 {
     public class FileReader
     {
@@ -110,9 +110,9 @@ namespace MatchRunConsole
                     // this line is a tier string (filter and sort)
                     else if ((inrule == true) && (infilter == false) && (intierlist == true))
                     {
-                        string[] fulltierline = line.Split(":");
+                        string[] fulltierline = line.Split(':');
                         string filter = fulltierline[0];
-                        string[] tierfields = fulltierline[1].Split(",");
+                        string[] tierfields = fulltierline[1].Split(',');
                         // get rid of extra spaces (necessary for the unit test YmlVsTxtPolicyObjectComparisonTest)
                         for (int index = 0; index < tierfields.Length; index++)
                         {
@@ -163,7 +163,7 @@ namespace MatchRunConsole
             foreach (string line in File.ReadLines(file_path))
             {
                 if (line.StartsWith("#")) continue;
-                headers = line.Replace("\"", "").Split(",").ToList();
+                headers = line.Replace("\"", "").Split(',').ToList();
                 break;
             }
             return headers;
@@ -361,10 +361,16 @@ namespace MatchRunConsole
         public static Dictionary<string, string> ParseCreatedFields(string file_path)
         {
             var created_fields = new Dictionary<string, string>();
+            var current_directory = Path.GetDirectoryName(file_path);
             string[] file_content = File.ReadAllLines(file_path).Where(x => !x.StartsWith("#")).ToArray();
             foreach (string line in file_content.Skip(1))
             {
-                string[] values = line.Replace("\"", "").Replace(";", ",").Split(new[] { ',' }, 2);
+                string[] values = line.Replace("\"", "").Split( new char[] { ',' }, 2);
+                // creates absolute file path from given source and saves it if it exists
+                var created_filepath = Path.GetFullPath(Path.Combine(current_directory, values[1]));
+                if (File.Exists(created_filepath)){
+                    values[1] = created_filepath;
+                }
                 created_fields.Add(values[0], values[1]);
             }
             return created_fields;
@@ -414,14 +420,14 @@ namespace MatchRunConsole
             // get all non-comment lines
             string[] pat_file = File.ReadAllLines(file_path).Where(x => !x.StartsWith("#")).ToArray();
             // find the positions of the required fields
-            string[] headers = pat_file[0].Replace("\"", "").Split(",");
+            string[] headers = pat_file[0].Replace("\"", "").Split(',');
             var reqfields_and_positions = CreateRequiredFieldsAndPositions(headers, requiredfields);
             int id_position = Array.IndexOf(headers, "ID");
             List<string> required_field_names = requiredfields.Select(x => x.Item1).ToList();
             // parse the patients
             foreach (string line in pat_file.Skip(1))
             {
-                string[] values = line.Replace("\"", "").Split(",");
+                string[] values = line.Replace("\"", "").Split(',');
                 string id = values[id_position];
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();

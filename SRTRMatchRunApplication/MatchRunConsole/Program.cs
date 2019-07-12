@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using MatchRunEngine;
 using System.Linq;
 using static MatchRunEngine.MRFunction;
-using static MatchRunConsole.FileReader;
 using System.IO;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
 using Microsoft.Extensions.Configuration;
+using static MatchRunReader.FileReader;
 
 namespace MatchRunConsole
 {
@@ -69,7 +69,6 @@ namespace MatchRunConsole
                                           ,string donor_file
                                           ,string output_file)
         {
-
             try
             {
                 // create the Policy object from the policy_file
