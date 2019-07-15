@@ -199,7 +199,7 @@ namespace MatchRunGUI
                 Title = "Select " + textbox.Name.Replace("_text", "")             
             };
             var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
-            textbox.Text = folder_selected + "\\matchrun.csv";
+            textbox.Text = Path.Combine(folder_selected, "matchrun.csv");
             textbox.SetValue(ToolTip.TipProperty, folder_selected);
             return textbox.Text;
         }
