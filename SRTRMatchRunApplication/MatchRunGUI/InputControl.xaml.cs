@@ -156,6 +156,7 @@ namespace MatchRunGUI
         public void ShowLogInfo(object sender, RoutedEventArgs e)
         {
             var loglevel = sender as RadioButton;
+            this.log_level = loglevel.Name;
             AddUpdateAppSettings(loglevel.GroupName, loglevel.Name);
             SetLogInfo("log_info", loglevel.Name);
         }
@@ -198,7 +199,7 @@ namespace MatchRunGUI
                 Title = "Select " + textbox.Name.Replace("_text", "")             
             };
             var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
-            textbox.Text = folder_selected + "\\matchrun.csv";
+            textbox.Text = Path.Combine(folder_selected, "matchrun.csv");
             textbox.SetValue(ToolTip.TipProperty, folder_selected);
             return textbox.Text;
         }
