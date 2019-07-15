@@ -156,6 +156,7 @@ namespace MatchRunGUI
         public void ShowLogInfo(object sender, RoutedEventArgs e)
         {
             var loglevel = sender as RadioButton;
+            this.log_level = loglevel.Name;
             AddUpdateAppSettings(loglevel.GroupName, loglevel.Name);
             SetLogInfo("log_info", loglevel.Name);
         }
