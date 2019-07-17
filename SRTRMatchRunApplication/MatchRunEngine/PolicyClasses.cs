@@ -23,6 +23,18 @@ namespace MatchRunEngine
         }
 
         public PolicyClass() { }
+
+        public List<MRBooleanExpression> GetFilters()
+        {
+            List<MRBooleanExpression> filters = new List<MRBooleanExpression>();
+
+            foreach (RuleClass rule in RuleList)
+            {
+                filters.Add(rule.DonorFilter);
+            }
+
+            return filters;
+        }
     }
 
     /// <summary>
@@ -48,6 +60,18 @@ namespace MatchRunEngine
         }
 
         public RuleClass() { }
+
+        public List<MRBooleanExpression> GetFilters()
+        {
+            List<MRBooleanExpression> filters = new List<MRBooleanExpression>();
+
+            foreach (TierClass tier in TierList)
+            {
+                filters.Add(tier.CandidateFilter);
+            }
+
+            return filters;
+        }
     }
 
     /// <summary>
