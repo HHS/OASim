@@ -1,11 +1,14 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Threading;
 using MatchRunEngine;
+using Microsoft.Extensions.Configuration;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -44,6 +47,7 @@ namespace MatchRunGUI
             var inputform = this.FindControl<InputControl>("Inputs");
             WriteToInfoBox("Matchrun started on " + DateTime.Now.ToString());
             WriteToInfoBox(linebreak);
+            SetUpLogger(inputform.log_level);
 
             try
             {
@@ -111,6 +115,31 @@ namespace MatchRunGUI
             var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + inputform.output_file.value;
             this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok);
+        }
+
+
+        /// <summary>
+        /// Turns on and sets up the logger (Serilog)
+        /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
+        /// </summary>
+        public static void SetUpLogger(string level)
+        {
+            if (level == "0") return;
+
+            var config = new ConfigurationBuilder()
+                            .AddJsonFile("appsettings.json")
+                            .Build();
+
+            var levelSwitch = new LoggingLevelSwitch(LogEventLevel.Information);
+
+            Log.Logger = new LoggerConfiguration()
+            .ReadFrom.Configuration(config)
+            .MinimumLevel.ControlledBy(levelSwitch)
+            .CreateLogger();
+
+            if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
+
+            Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
         }
 
         public void WriteToInfoBox(string text)
