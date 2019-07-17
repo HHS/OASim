@@ -56,12 +56,12 @@ namespace MatchRunTests
                 HashSet<Field> FieldList = FileReader.CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list);
                 List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile(cand_data, RequiredFieldsList);
                 List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile(don_data, RequiredFieldsList);
-                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list, out HashSet<string> null_cand_ids);
+                var sorted_candidates = RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list);
 
-                sorted_candidates.FindAll(x => x.tier == 0).Count.Should().Be(286);
-                sorted_candidates.FindAll(x => x.tier == 1).Count.Should().Be(269);
-                sorted_candidates.FindAll(x => x.tier == -2).Count.Should().Be(785);
-                sorted_candidates[0].cand_id.Should().Be("1179289");
+                sorted_candidates.Item1.FindAll(x => x.tier == 0).Count.Should().Be(286);
+                sorted_candidates.Item1.FindAll(x => x.tier == 1).Count.Should().Be(269);
+                sorted_candidates.Item1.FindAll(x => x.tier == -2).Count.Should().Be(785);
+                sorted_candidates.Item1[0].cand_id.Should().Be("1179289");
             }
 
         }

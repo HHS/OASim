@@ -83,18 +83,18 @@ namespace MatchRunTests
                 List<string> cand_headers = FileReader.ReturnHeaders(cand_data);
                 List<string> don_headers = FileReader.ReturnHeaders(don_data);
                 List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
-                bool valid_field_check = FileReader.ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list, out List<string> missingfields);
+                var valid_field_check = FileReader.ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
 
-                valid_field_check.Should().Be(true);
-                missingfields.Count.Should().Be(0);
+                valid_field_check.Item1.Should().Be(true);
+                valid_field_check.Item2.Count.Should().Be(0);
 
                 PolicyClass BadPolicy = FileReader.ReadPolicyFile(bad_policy_file);
                 RequiredFieldsList = FileReader.GetRequiredFields(BadPolicy, derived_list, screened_list);
-                bool bad_field_check = FileReader.ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list, out List<string> missingfields2);
+                var bad_field_check = FileReader.ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
 
-                bad_field_check.Should().Be(false);
-                missingfields2.Count.Should().Be(1);
-                missingfields2[0].Should().Be("cand_group");
+                bad_field_check.Item1.Should().Be(false);
+                valid_field_check.Item2.Count.Should().Be(1);
+                valid_field_check.Item2[0].Should().Be("cand_group");
             }
         }
 
