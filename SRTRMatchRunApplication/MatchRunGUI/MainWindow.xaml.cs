@@ -4,11 +4,13 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
+using Avalonia.Threading;
 using MatchRunEngine;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
@@ -17,6 +19,8 @@ namespace MatchRunGUI
 {
     public class MainWindow : Window
     {
+        readonly string linebreak = new string('-', 100);
+
         public MainWindow()
         {
             InitializeComponent();
@@ -30,56 +34,74 @@ namespace MatchRunGUI
             AvaloniaXamlLoader.Load(this);
             this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             InputControl.CheckMRStatus(this.FindControl<InputControl>("Inputs"), this.FindControl<Button>("runmr_button"));
+            WriteToInfoBox("MatchRun GUI Version 0.1");
+            WriteToInfoBox(linebreak);
         }
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
         {
             this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
             var inputform = this.FindControl<InputControl>("Inputs");
+            WriteToInfoBox("Matchrun started on " + DateTime.Now.ToString());
+            WriteToInfoBox(linebreak);
 
             try
             {
                 // create the Policy object from the policy_file
-                PolicyClass Policy = ReadPolicyFile(inputform.policy_file.value);
+                WriteToInfoBox("Reading policy file...");
+                var Policy = await Task.Run(() => ReadPolicyFile(inputform.policy_file.value));
                 // read the derived fields file
-                Dictionary<string, string> derived_list = ParseCreatedFields(inputform.derived_file.value);
-                Dictionary<string, string> screened_list = ParseCreatedFields(inputform.screened_file.value);
+                WriteToInfoBox("Reading derived fields file...");
+                var derived_list = await Task.Run(() => ParseCreatedFields(inputform.derived_file.value));
+                WriteToInfoBox("Reading screened fields file...");
+                var screened_list = await Task.Run(() => ParseCreatedFields(inputform.screened_file.value));
                 // create the required fields list from the Policy object
-                List<(string, HashSet<string>)> RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list);
+                WriteToInfoBox("Creating list of required fields and levels...");
+                var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derived_list, screened_list));
                 // read the candidate and donor file headers to check if they have all the required fields
-                List<string> cand_headers = ReturnHeaders(inputform.candidate_file.value);
-                List<string> don_headers = ReturnHeaders(inputform.donor_file.value);
-                bool field_check = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list, out List<string> missingfields);
-                if (!field_check)
+                var cand_headers = ReturnHeaders(inputform.candidate_file.value);
+                var don_headers = ReturnHeaders(inputform.donor_file.value);
+                WriteToInfoBox("Validating that all required fields are present in input data...");
+                var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list));
+                if (!validate_result.Item1)
                 {
-                    Console.WriteLine("Error: The following required fields are missing: ");
-                    foreach (var field in missingfields)
+                    WriteToInfoBox("Error: The following required fields are missing: ");
+                    foreach (var field in validate_result.Item2)
                     {
-                        Console.WriteLine(field);
+                        WriteToInfoBox(field);
                     }
                     Environment.Exit(0);
                 }
                 // create the set of Fields from the RequiredFieldsList
-                HashSet<Field> FieldList = CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list);
+                var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list));
                 // create the candidate and donor lists
-                List<DataClasses.CandidateClass> candidates = ParseCandidateFile(inputform.candidate_file.value, RequiredFieldsList);
-                List<DataClasses.DonorClass> donors = ParseDonorFile(inputform.donor_file.value, RequiredFieldsList);
+                WriteToInfoBox("Parsing candidate file...");
+                var candidates = await Task.Run(() => ParseCandidateFile(inputform.candidate_file.value, RequiredFieldsList));
+                WriteToInfoBox("Parsing donor file...");
+                var donors = await Task.Run(() => ParseDonorFile(inputform.donor_file.value, RequiredFieldsList));
                 // run the matchrun to get the sorted list of candidates
-                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list, out HashSet<string> null_cand_ids);
-                // if any candidates couldn't be matched because of null vales, output them to file
-                if (null_cand_ids.Count > 0)
+                WriteToInfoBox("Running matchrun function...");
+                var mr_result = await Task.Run(() => RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list));
+                WriteToInfoBox("Matchrun completed");
+                // if any candidates couldn't be matched because of null values, output them to file
+                if (mr_result.Item2.Count > 0)
                 {
                     var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputform.output_file.value), "null_candidates.csv");
-                    WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                    WriteToInfoBox("Candidates could not be matched due to null values");
+                    await Task.Run(() => WriteNullCandidateIDsToFile(mr_result.Item2.ToList(), null_cands_output_file));
+                    WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                WriteCandidatesToFile(sorted_candidates, inputform.output_file.value);
-                Console.WriteLine("Matchrun file written to " + inputform.output_file.value);
+                await Task.Run(() => WriteCandidatesToFile(mr_result.Item1, inputform.output_file.value));
+                WriteToInfoBox("Matchrun file written to " + inputform.output_file.value);
+                WriteToInfoBox(linebreak);
             }
 
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
+                WriteToInfoBox(ex.Message);
+                WriteToInfoBox(linebreak);
                 this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
                 //Environment.Exit(0);
                 await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok);
@@ -89,6 +111,16 @@ namespace MatchRunGUI
             var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + inputform.output_file.value;
             this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok);
+        }
+
+        public void WriteToInfoBox(string text)
+        {
+            var infobox = this.FindControl<TextBox>("infotext");
+            if (infobox.Text != "")
+            {
+                infobox.Text += Environment.NewLine;
+            }
+            infobox.Text += text;
         }
     }
 }
