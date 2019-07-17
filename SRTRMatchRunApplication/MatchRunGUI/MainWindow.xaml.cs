@@ -97,6 +97,11 @@ namespace MatchRunGUI
                 }
                 // output the sorted candidates to file
                 await Task.Run(() => WriteCandidatesToFile(mr_result.Item1, inputform.output_file.value));
+
+                if (inputform.log_level != "0")
+                {
+                    WriteToInfoBox("Log file written with level " + inputform.log_level);
+                }
                 WriteToInfoBox("Matchrun file written to " + inputform.output_file.value);
                 WriteToInfoBox(linebreak);
             }
