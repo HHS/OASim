@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using YamlDotNet.Serialization;
 using System.Data;
+using System.Threading.Tasks;
 
 namespace MatchRunReader
 {
@@ -135,22 +136,21 @@ namespace MatchRunReader
         /// Checks that the given candidate and donor headers have all the required fields,
         /// and returns a list of missing fields if there are any
         /// </summary>
-        public static bool ValidateFields(List<string> candidate_headers
+        public static Tuple<bool,List<string>> ValidateFields(List<string> candidate_headers
                                           , List<string> donor_headers
                                           , List<(string, HashSet<string>)> requiredfieldslist
-                                          , Dictionary<string, string> derivedfieldlist
-                                          , out List<string> missingfields)
+                                          , Dictionary<string, string> derivedfieldlist)
         {
             // create a list of headers from both cand and donor
             var headerfields = candidate_headers.Concat(donor_headers).ToList();
             var requiredheaderfields = requiredfieldslist.Select(x => x.Item1).Except(derivedfieldlist.Keys).ToList();
-            missingfields = requiredheaderfields.Except(headerfields).ToList();
+            var missingfields = requiredheaderfields.Except(headerfields).ToList();
             // if there is at least one missing field, return false
             if (missingfields.Count > 0)
             {
-                return false;
+                return Tuple.Create(false, missingfields);
             }
-            return true;
+            return Tuple.Create(true, missingfields);
         }
 
         /// <summary>

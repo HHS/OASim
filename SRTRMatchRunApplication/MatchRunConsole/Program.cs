@@ -81,11 +81,11 @@ namespace MatchRunConsole
                 // read the candidate and donor file headers to check if they have all the required fields
                 List<string> cand_headers = ReturnHeaders(candidate_file);
                 List<string> don_headers = ReturnHeaders(donor_file);
-                bool field_check = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list, out List<string> missingfields);
-                if (!field_check)
+                var validate_result = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
+                if (!validate_result.Item1)
                 {
                     Console.WriteLine("Error: The following required fields are missing: ");
-                    foreach (var field in missingfields)
+                    foreach (var field in validate_result.Item2)
                     {
                         Console.WriteLine(field);
                     }
@@ -97,15 +97,15 @@ namespace MatchRunConsole
                 List<DataClasses.CandidateClass> candidates = ParseCandidateFile(candidate_file, RequiredFieldsList);
                 List<DataClasses.DonorClass> donors = ParseDonorFile(donor_file, RequiredFieldsList);
                 // run the matchrun to get the sorted list of candidates
-                List<MRCandidate> sorted_candidates = RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list, out HashSet<string> null_cand_ids);
+                var mr_result = RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list);
                 // if any candidates couldn't be matched because of null vales, output them to file
-                if (null_cand_ids.Count > 0)
+                if (mr_result.Item2.Count > 0)
                 {
                     var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), "null_candidates.csv");
-                    WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                    WriteNullCandidateIDsToFile(mr_result.Item2.ToList(), null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                WriteCandidatesToFile(sorted_candidates, output_file);
+                WriteCandidatesToFile(mr_result.Item1, output_file);
                 Console.WriteLine("Matchrun file written to " + output_file);
                 Log.Information("Matchrun finished running on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"));
             }
