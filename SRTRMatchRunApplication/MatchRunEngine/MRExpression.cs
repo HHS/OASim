@@ -547,6 +547,63 @@ namespace MatchRunEngine
             return result;
         }
 
+        // check if two expressions have the same field names in them
+        // i.e. just the contents of the FieldNames properties are equal
+        public bool IsEqual_WithoutValues(MRBooleanExpression expression)
+        {
+            return FieldNames.SetEquals(expression.FieldNames);
+        }
+
+        // check if all the field names with their values are equal
+        // i.e. all the contents of FieldNames, CategoricalPairs, and NumericPairs are equal
+        public bool IsEqual_WithValues(MRBooleanExpression expression)
+        {
+            if (!IsEqual_WithoutValues(expression))
+            {
+                return false;
+            }
+
+            if (CategoricalPairs.Count != expression.CategoricalPairs.Count)
+            {
+                return false;
+            }
+
+            if (NumericPairs.Count != expression.NumericPairs.Count)
+            {
+                return false;
+            }
+
+            List<string> cat_keys = CategoricalPairs.Keys.ToList();
+
+            foreach (string key in cat_keys)
+            {
+                if (!expression.CategoricalPairs.ContainsKey(key))
+                {
+                    return false;
+                }
+                if (!CategoricalPairs[key].SetEquals(expression.CategoricalPairs[key]))
+                {
+                    return false;
+                }
+            }
+
+            List<string> num_keys = NumericPairs.Keys.ToList();
+
+            foreach (string key in num_keys)
+            {
+                if (!expression.NumericPairs.ContainsKey(key))
+                {
+                    return false;
+                }
+                if (!NumericPairs[key].IsEqual(expression.NumericPairs[key]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         /// <summary>
         /// Finds all the levels associated with the field names in an expression,
         /// creating dictionaries with entries of the form {"field_name","level"} for
