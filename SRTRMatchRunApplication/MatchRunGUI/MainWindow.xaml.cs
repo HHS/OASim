@@ -74,7 +74,9 @@ namespace MatchRunGUI
                     {
                         WriteToInfoBox(field);
                     }
-                    Environment.Exit(0);
+                    WriteToInfoBox(linebreak);
+                    this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
+                    return;
                 }
                 // create the set of Fields from the RequiredFieldsList
                 var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list));
@@ -112,7 +114,6 @@ namespace MatchRunGUI
                 WriteToInfoBox(ex.Message);
                 WriteToInfoBox(linebreak);
                 this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
-                //Environment.Exit(0);
                 await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok);
                 return;
             }
