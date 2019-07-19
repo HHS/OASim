@@ -517,7 +517,7 @@ namespace MatchRunEngine
         }
     }
 
-    public class MRBooleanExpression : MRExpression
+    public class MRBooleanExpression : MRExpression, IEquatable<MRBooleanExpression>
     {
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
@@ -534,6 +534,12 @@ namespace MatchRunEngine
         public static implicit operator MRBooleanExpression(string ExpressionString)
         {
             return new MRBooleanExpression(ExpressionString);
+        }
+
+        public MRBooleanExpression(MRBooleanExpression existing_Expression) {
+            CategoricalPairs = new Dictionary<string, HashSet<string>>(existing_Expression.CategoricalPairs);
+            FieldNames = new HashSet<string>(existing_Expression.FieldNames);
+            NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
         }
 
         public bool Evaluate(DataClasses.DonorClass Donor
@@ -604,6 +610,26 @@ namespace MatchRunEngine
             return true;
         }
 
+        public bool Equals(MRBooleanExpression expression) {
+           return IsEqual_WithValues(expression);
+        }
+
+        public bool SubExpressionEquals(MRBooleanExpression expression, string omited_field_name)
+        {
+            MRBooleanExpression reduced_holder = new MRBooleanExpression(this);
+
+            reduced_holder.NumericPairs.Remove(omited_field_name);
+            reduced_holder.CategoricalPairs.Remove(omited_field_name);
+            reduced_holder.FieldNames.Remove(omited_field_name);
+           
+
+            return reduced_holder.IsEqual_WithValues(expression);
+        }
+
+        public override int GetHashCode()
+        {
+            return 1;
+        }
         /// <summary>
         /// Finds all the levels associated with the field names in an expression,
         /// creating dictionaries with entries of the form {"field_name","level"} for

@@ -9,6 +9,7 @@ using Serilog;
 using Serilog.Core;
 using Serilog.Events;
 using Microsoft.Extensions.Configuration;
+using static MatchRunEngine.ValidationFunctions;
 
 namespace MatchRunConsole
 {
