@@ -11,14 +11,11 @@
         Icon="/Assets/srtr.ico">
   <DockPanel>
     <Menu DockPanel.Dock="Top">
-      <MenuItem Header="_File">
-        <MenuItem Header="_Open"/>
+      <MenuItem Header="File">
+        <MenuItem Header="About" Name="About"/>
+        <MenuItem Header="Clear Form" Name="ClearForm"/>
         <Separator/>
-        <MenuItem Header="_Exit"/>
-      </MenuItem>
-      <MenuItem Header="_Edit">
-        <MenuItem Header="Copy"/>
-        <MenuItem Header="Paste"/>
+        <MenuItem Header="Exit" Name="Exit"/>
       </MenuItem>
     </Menu>
     <StackPanel Orientation="Vertical" Spacing="15">
