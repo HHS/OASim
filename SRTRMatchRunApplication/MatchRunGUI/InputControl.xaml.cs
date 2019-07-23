@@ -118,6 +118,18 @@ namespace MatchRunGUI
             log_level = "0";
         }
 
+        public void ClearForm()
+        {
+            this.FindControl<TextBox>("policy_text").Text = "";
+            this.FindControl<TextBox>("derived_text").Text = "";
+            this.FindControl<TextBox>("screened_text").Text = "";
+            this.FindControl<TextBox>("candidate_text").Text = "";
+            this.FindControl<TextBox>("donor_text").Text = "";
+            this.FindControl<TextBox>("output_text").Text = "";
+            this.FindControl<RadioButton>("0").IsChecked = true;
+            SetLogInfo("log_info", "0");
+        }
+
         public static void AddUpdateAppSettings(string key, string value)
         {
             try

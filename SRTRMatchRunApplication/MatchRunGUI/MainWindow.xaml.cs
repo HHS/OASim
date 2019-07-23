@@ -1,5 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Diagnostics.ViewModels;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.Configuration;
@@ -7,9 +9,13 @@ using Serilog;
 using Serilog.Core;
 using Serilog.Events;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reactive.Linq;
+using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 
@@ -34,7 +40,12 @@ namespace MatchRunGUI
             InputControl.CheckMRStatus(this.FindControl<InputControl>("Inputs"), this.FindControl<Button>("runmr_button"));
             WriteToInfoBox("MatchRun GUI Version 0.1");
             WriteToInfoBox(linebreak);
+
+            this.FindControl<MenuItem>("Exit").GetObservable(MenuItem.ClickEvent).Subscribe(x => ExitMenuItem());
+            this.FindControl<MenuItem>("About").GetObservable(MenuItem.ClickEvent).Subscribe(x => AboutMenuItemAsync());
+            this.FindControl<MenuItem>("ClearForm").GetObservable(MenuItem.ClickEvent).Subscribe(x => ClearFormMenuItem());
         }
+
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
         {
@@ -110,13 +121,13 @@ namespace MatchRunGUI
                 WriteToInfoBox(ex.Message);
                 WriteToInfoBox(linebreak);
                 this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
-                await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok);
+                await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok, 500, 350);
                 return;
             }
             this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
             this.FindControl<Button>("runmr_button").IsEnabled = true;
             var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + inputform.output_file.value;
-            await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok);
+            await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, 500, 350);
         }
 
 
@@ -152,6 +163,26 @@ namespace MatchRunGUI
                 infobox.Text += Environment.NewLine;
             }
             infobox.Text += text;
+        }
+
+        private void ExitMenuItem()
+        {
+            Environment.Exit(0);
+        }
+
+        private async void AboutMenuItemAsync()
+        {
+            var message = "This is the about page" + Environment.NewLine + Environment.NewLine + Environment.NewLine;
+            message += "The simulated allocation models (SAMs) make up a family of computer simulation programs developed by SRTR to simulate allocation of organs and outcomes of candidates on the waiting list and posttransplant.";
+            message += Environment.NewLine + Environment.NewLine;
+            message += "The program family consists of the liver simulated allocation model (LSAM), the thoracic simulated allocation model (TSAM), and the kidney-pancreas simulated allocation model (KPSAM).";
+            await MessageBox.Show(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, 350, 400);
+        }
+
+        private void ClearFormMenuItem()
+        {
+            var inputform = this.FindControl<InputControl>("Inputs");
+            inputform.ClearForm();
         }
     }
 }
