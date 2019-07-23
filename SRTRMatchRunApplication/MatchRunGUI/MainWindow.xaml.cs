@@ -4,9 +4,6 @@ using Avalonia.Diagnostics.ViewModels;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Avalonia.Media;
-using Avalonia.Threading;
-using MatchRunEngine;
 using Microsoft.Extensions.Configuration;
 using Serilog;
 using Serilog.Core;
@@ -52,6 +49,7 @@ namespace MatchRunGUI
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
         {
+            this.FindControl<Button>("runmr_button").IsEnabled = false;
             this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
             var inputform = this.FindControl<InputControl>("Inputs");
             WriteToInfoBox("Matchrun started on " + DateTime.Now.ToString());
@@ -83,7 +81,9 @@ namespace MatchRunGUI
                     {
                         WriteToInfoBox(field);
                     }
-                    Environment.Exit(0);
+                    WriteToInfoBox(linebreak);
+                    this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
+                    return;
                 }
                 // create the set of Fields from the RequiredFieldsList
                 var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list));
@@ -121,13 +121,12 @@ namespace MatchRunGUI
                 WriteToInfoBox(ex.Message);
                 WriteToInfoBox(linebreak);
                 this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
-                //Environment.Exit(0);
                 await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok, 500, 350);
                 return;
             }
-
-            var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + inputform.output_file.value;
             this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
+            this.FindControl<Button>("runmr_button").IsEnabled = true;
+            var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + inputform.output_file.value;
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, 500, 350);
         }
 
