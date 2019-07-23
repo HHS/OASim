@@ -2,18 +2,13 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Avalonia.Media;
-using Avalonia.Threading;
-using MatchRunEngine;
 using Microsoft.Extensions.Configuration;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
@@ -43,6 +38,7 @@ namespace MatchRunGUI
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
         {
+            this.FindControl<Button>("runmr_button").IsEnabled = false;
             this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
             var inputform = this.FindControl<InputControl>("Inputs");
             WriteToInfoBox("Matchrun started on " + DateTime.Now.ToString());
@@ -116,9 +112,9 @@ namespace MatchRunGUI
                 await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok);
                 return;
             }
-
-            var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + inputform.output_file.value;
             this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
+            this.FindControl<Button>("runmr_button").IsEnabled = true;
+            var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + inputform.output_file.value;
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok);
         }
 
