@@ -83,24 +83,66 @@ namespace MatchRunEngine
             return intervals_CAD;
         }
 
-        static public List<MRBooleanExpression> MRExpressionList_ReduceNumericFilters(List<MRBooleanExpression> input_list
-                                                                                     , string field_name = "Numeric")
+
+        static public Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> Validate_Numeric(List<MRBooleanExpression> Rule_validate)
+        {
+
+            List<MRBooleanExpression> categorical_columns_removed = MRExpressionList_ReduceFiltersByType(Rule_validate
+                                                                                                         ,"Categorical");
+
+            List<string> numeric_column_names = GetNumericColumnNames(categorical_columns_removed);
+            
+            Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> numeric_valid = new Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>>();
+
+            foreach (string field_name in numeric_column_names)
+            {
+
+                numeric_valid.Add(field_name
+                                  , Validate_Intervals(Rule_validate
+                                                      , field_name));
+            }
+            return numeric_valid;
+        }
+
+    static public List<MRBooleanExpression> MRExpressionList_ReduceFiltersByType(List<MRBooleanExpression> input_list
+                                                                                     , string field_type = "Numeric")
         {
             //List<MRBooleanExpression> reduced_expression_list = new List<MRBooleanExpression>();
             List<MRBooleanExpression> reduced_expression_list = input_list.Select(expression => new MRBooleanExpression(expression)).ToList();
 
             foreach (MRBooleanExpression expression in reduced_expression_list) {
-                ICollection<string>  NumericKeys = expression.NumericPairs.Keys;
-
-                expression.FieldNames.RemoveWhere(qqq => NumericKeys.Contains(qqq));
-                expression.NumericPairs.Clear();
+                if (field_type.Equals("Numeric"))
+                {
+                    ICollection<string> NumericKeys = expression.NumericPairs.Keys;
+                    expression.FieldNames.RemoveWhere(qqq => NumericKeys.Contains(qqq));
+                    expression.NumericPairs.Clear();
+                }
+                if (field_type.Equals("Categorical"))
+                {
+                    ICollection<string> CategoricalKeys = expression.CategoricalPairs.Keys;
+                    expression.FieldNames.RemoveWhere(qqq => CategoricalKeys.Contains(qqq));
+                    expression.CategoricalPairs.Clear();
+                }
 
             }
             return reduced_expression_list.Distinct().ToList();
         }
 
 
-        static public Dictionary<string, HashSet<string>> GetAllCategoricalFields(List<MRBooleanExpression> input_list
+        static public List<string> GetNumericColumnNames(List<MRBooleanExpression> numeric_reduced)
+        {
+            List<string> numeric_column_names = new List<string>();
+
+            foreach (MRBooleanExpression num_tiers in numeric_reduced)
+            {
+
+                numeric_column_names.AddRange(num_tiers.NumericPairs.Keys);
+            }
+
+            return numeric_column_names.Distinct().ToList();
+        }
+
+    static public Dictionary<string, HashSet<string>> GetAllCategoricalFieldsLevels(List<MRBooleanExpression> input_list
                                                                                   , List<(string, HashSet<string>)> AllFieldsList) {
 
             Dictionary<string, HashSet<string>> CategoricalValues = new Dictionary<string, HashSet<string>>();
@@ -194,5 +236,46 @@ namespace MatchRunEngine
 
             return value_combos;
         }
+
+        static public List<Dictionary<string, HashSet<string>>> GetUncoveredCombos(List<MRBooleanExpression> rule_validation
+                                                                                   , List<(string, HashSet<string>)> RequiredFieldsList)
+        {
+            List<MRBooleanExpression> numeric_columns_removed = MRExpressionList_ReduceFiltersByType(rule_validation
+                                                                                                         , "Numeric");
+
+            Dictionary<string, HashSet<string>> all_cat_fields_levels = GetAllCategoricalFieldsLevels(numeric_columns_removed
+                                                                                                       ,RequiredFieldsList);
+
+            List<Dictionary<string, HashSet<string>>> all_level_combos = FindAllFactorCombos(all_cat_fields_levels);
+
+            List<Dictionary<string, HashSet<string>>> remaining_combos = new List<Dictionary<string, HashSet<string>>>(all_level_combos);
+            List<Dictionary<string, HashSet<string>>> matching_combos = new List<Dictionary<string, HashSet<string>>>();
+            List<MRBooleanExpression> remaining_categorical_tiers = new List<MRBooleanExpression>(numeric_columns_removed);
+
+            foreach (MRBooleanExpression expression in numeric_columns_removed)
+            {
+                remaining_combos.RemoveAll(item => item.Count.Equals(expression.CategoricalPairs.Count) &&
+                                                  item.Keys.All(key => expression.CategoricalPairs.ContainsKey(key)
+                                                                && item[key].SetEquals(expression.CategoricalPairs[key].Distinct().Select(x => x.Trim('\''))
+                                                                ))
+                                           );
+                int match_n = matching_combos.Count;
+
+                matching_combos.AddRange(all_level_combos.Where(item => item.Count.Equals(expression.CategoricalPairs.Count) &&
+                                                              item.Keys.All(key => expression.CategoricalPairs.ContainsKey(key)
+                                                                            && item[key].SetEquals(expression.CategoricalPairs[key].Distinct().Select(x => x.Trim('\''))
+                                                                            ))
+                                                       ));
+                if (!match_n.Equals(matching_combos.Count))
+                {
+
+                    remaining_categorical_tiers.Remove(expression);
+                }
+            }
+            return remaining_combos;
+        }
+
+        
+
     }
 }

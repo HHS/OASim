@@ -9,6 +9,7 @@ using Serilog.Core;
 using Serilog.Events;
 using Microsoft.Extensions.Configuration;
 using static MatchRunReader.FileReader;
+using static MatchRunEngine.ValidationFunctions;
 
 namespace MatchRunConsole
 {
@@ -81,6 +82,12 @@ namespace MatchRunConsole
                 // read the candidate and donor file headers to check if they have all the required fields
                 List<string> cand_headers = ReturnHeaders(candidate_file);
                 List<string> don_headers = ReturnHeaders(donor_file);
+                
+                Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> numerics_valid = Validate_Numeric(Policy.RuleList[0].GetFilters());
+                List<Dictionary<string, HashSet<string>>> categoricals_valid = GetUncoveredCombos(Policy.RuleList[0].GetFilters()
+                                                                                                  ,RequiredFieldsList);
+
+
                 var validate_result = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
                 if (!validate_result.Item1)
                 {
