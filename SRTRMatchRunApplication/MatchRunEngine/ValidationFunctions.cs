@@ -82,5 +82,117 @@ namespace MatchRunEngine
             Dictionary<MRBooleanExpression, Dictionary<string, bool>> intervals_CAD = IsCompleteAndDisjoint(reduced_intervals_tester);
             return intervals_CAD;
         }
+
+        static public List<MRBooleanExpression> MRExpressionList_ReduceNumericFilters(List<MRBooleanExpression> input_list
+                                                                                     , string field_name = "Numeric")
+        {
+            //List<MRBooleanExpression> reduced_expression_list = new List<MRBooleanExpression>();
+            List<MRBooleanExpression> reduced_expression_list = input_list.Select(expression => new MRBooleanExpression(expression)).ToList();
+
+            foreach (MRBooleanExpression expression in reduced_expression_list) {
+                ICollection<string>  NumericKeys = expression.NumericPairs.Keys;
+
+                expression.FieldNames.RemoveWhere(qqq => NumericKeys.Contains(qqq));
+                expression.NumericPairs.Clear();
+
+            }
+            return reduced_expression_list.Distinct().ToList();
+        }
+
+
+        static public Dictionary<string, HashSet<string>> GetAllCategoricalFields(List<MRBooleanExpression> input_list
+                                                                                  , List<(string, HashSet<string>)> AllFieldsList) {
+
+            Dictionary<string, HashSet<string>> CategoricalValues = new Dictionary<string, HashSet<string>>();
+
+            List<string> cat_names = input_list.SelectMany(item => item.CategoricalPairs.Keys).Distinct().ToList();
+
+            CategoricalValues = AllFieldsList.Where(item => cat_names.Any(names => names.Equals(item.Item1))).
+                                               ToDictionary(item =>  item.Item1, item=> item.Item2);
+
+            return CategoricalValues;
+        }
+
+        static public IEnumerable<IEnumerable<T>> CartesianProduct<T>(this IEnumerable<IEnumerable<T>> sequences)
+        {
+            IEnumerable<IEnumerable<T>> emptyProduct = new[] { Enumerable.Empty<T>() };
+            return sequences.Aggregate(
+                emptyProduct,
+                (accumulator, sequence) =>
+                    from accseq in accumulator
+                    from item in sequence
+                    select accseq.Concat(new[] { item })
+                );
+        }
+
+        static public List<Dictionary<string, HashSet<string>>> GetCartesianProduct(Dictionary<string, HashSet<string>> input_dictionary) {
+
+            List<IEnumerable<string>> combo_Tester = input_dictionary.Select(item => item.Value).CartesianProduct().ToList();
+            List<Dictionary<string, HashSet<string>>> output_list = new List<Dictionary<string, HashSet<string>>>();
+
+            foreach (IEnumerable<string> combo in combo_Tester) {
+                int i = 0;
+                Dictionary<string, HashSet<string>> output_dictionary = new Dictionary<string, HashSet<string>>();
+
+                foreach (string key in input_dictionary.Keys) {
+                    HashSet<string> output_hashset = new HashSet<string>();
+
+                    output_hashset.Add(combo.ElementAt(i));
+                    output_dictionary.Add(key, output_hashset);
+                    i++;
+                }
+                output_list.Add(output_dictionary);
+            }
+            return output_list;
+        }
+
+        static public IEnumerable<IEnumerable<T>> GetPowerSet<T>(List<T> list)
+        {
+            return from m in Enumerable.Range(0, 1 << list.Count)
+                   select
+                       from i in Enumerable.Range(0, list.Count)
+                       where (m & (1 << i)) != 0
+                       select list[i];
+        }
+
+
+        static public List<Dictionary<string, HashSet<string>>> findSubPowersets(Dictionary<string, HashSet<string>> fields)
+        {
+            List<string> field_names = fields.Select(item => item.Key).ToList();
+
+            IEnumerable<IEnumerable<string>> power_set_tester = GetPowerSet(field_names);
+
+            
+            List<Dictionary<string, HashSet<string>>> holder_list = new List<Dictionary<string, HashSet<string>>>();
+
+            for (int i = 1; i < power_set_tester.Count(); i++)
+            {
+                Dictionary<string, HashSet<string>> field_holder = new Dictionary<string, HashSet<string>>();
+                var values = power_set_tester.ElementAt(i).Where(item => fields.ContainsKey(item)).Select(item => fields[item]);
+                for (int j = 0; j < values.Count(); j++)
+                {
+                    field_holder.Add(power_set_tester.ElementAt(i).ElementAt(j),
+                        values.ElementAt(j));
+                }
+                holder_list.Add(field_holder);
+            }
+            return holder_list;
+        }
+
+        static public List<Dictionary<string, HashSet<string>>> FindAllFactorCombos(Dictionary<string, HashSet<string>> fields)
+        {
+            List<Dictionary<string, HashSet<string>>> field_combos = findSubPowersets(fields);
+            field_combos = field_combos.OrderBy(item => item.Count()).ToList();
+
+            List<Dictionary<string, HashSet<string>>> value_combos = new List<Dictionary<string, HashSet<string>>>();
+
+            foreach (Dictionary<string, HashSet<string>> field in field_combos)
+            {
+
+                value_combos.AddRange(GetCartesianProduct(field));
+            }
+
+            return value_combos;
+        }
     }
 }
