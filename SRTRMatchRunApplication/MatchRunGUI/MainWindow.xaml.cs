@@ -2,11 +2,13 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
+using MatchRunEngine;
 using Microsoft.Extensions.Configuration;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
@@ -65,21 +67,13 @@ namespace MatchRunGUI
                 // create the required fields list from the Policy object
                 WriteToInfoBox("Creating list of required fields and levels...");
                 var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derived_list, screened_list));
+
                 // read the candidate and donor file headers to check if they have all the required fields
                 var cand_headers = ReturnHeaders(inputpanel.candidate_file.value);
                 var don_headers = ReturnHeaders(inputpanel.donor_file.value);
                 WriteToInfoBox("Validating that all required fields are present in input data...");
-                var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list));
-                if (!validate_result.Item1)
-                {
-                    WriteToInfoBox("Error: The following required fields are missing: ");
-                    foreach (var field in validate_result.Item2)
-                    {
-                        WriteToInfoBox(field);
-                    }
-                    FinishRun();
-                    return;
-                }
+                await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFieldsList, derived_list);
+
                 // create the set of Fields from the RequiredFieldsList
                 var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list));
                 // create the candidate and donor lists
@@ -87,30 +81,21 @@ namespace MatchRunGUI
                 var candidates = await Task.Run(() => ParseCandidateFile(inputpanel.candidate_file.value, RequiredFieldsList));
                 WriteToInfoBox("Parsing donor file...");
                 var donors = await Task.Run(() => ParseDonorFile(inputpanel.donor_file.value, RequiredFieldsList));
+
                 // run the matchrun to get the sorted list of candidates
                 WriteToInfoBox("Running matchrun function...");
-                var mr_result = await Task.Run(() => RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list));
-                WriteToInfoBox("Matchrun completed");
-                // if any candidates couldn't be matched because of null values, output them to file
-                if (mr_result.Item2.Count > 0)
-                {
-                    var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
-                    WriteToInfoBox("Candidates could not be matched due to null values");
-                    await Task.Run(() => WriteNullCandidateIDsToFile(mr_result.Item2.ToList(), null_cands_output_file));
-                    WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
-                }
-                // output the sorted candidates to file
-                await Task.Run(() => WriteCandidatesToFile(mr_result.Item1, inputpanel.output_file.value));
+                await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, screened_list);
 
+                WriteToInfoBox("Matchrun completed");
                 if (inputpanel.log_level != "0")
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
                 }
                 WriteToInfoBox("Matchrun file written to " + inputpanel.output_file.value);
+
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message);
                 WriteToInfoBox(ex.Message);
                 FinishRun();
                 await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok, 500, 350);
@@ -143,6 +128,50 @@ namespace MatchRunGUI
             if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
 
             Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
+        }
+
+        /// <summary>
+        /// Checks that all required fields are present, 
+        /// if not writes the missing fields out and quits matchrun
+        /// </summary>
+        private async Task ValidateReqFieldsAsync(List<string> cand_headers
+                                          , List<string> don_headers
+                                          , List<(string, HashSet<string>)> requiredfieldslist
+                                          , Dictionary<string, string> derivedfieldlist)
+        {
+            var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfieldslist, derivedfieldlist));
+            if (!validate_result.Item1)
+            {
+                var missing_message = "Error: The following required fields are missing: ";
+                foreach (var field in validate_result.Item2)
+                { 
+                    missing_message = missing_message + Environment.NewLine + field;
+                }
+                throw new Exception(missing_message);
+            }
+        }
+
+        /// <summary>
+        /// Runs the matchrun, writes out candidates that couldnt be matched (if any),
+        /// and writes the candidates to file
+        /// </summary>
+        private async Task RunMRFunctionAsync(PolicyClass policy
+                                                      , List<DataClasses.CandidateClass> candidates
+                                                      , DataClasses.DonorClass donor
+                                                      , HashSet<Field> FieldList
+                                                      , Dictionary<string, string> screened_list)
+        {
+            var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list));
+            // if any candidates couldn't be matched because of null values, output them to file
+            if (mr_result.Item2.Count > 0)
+            {
+                var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
+                WriteToInfoBox("Candidates could not be matched due to null values");
+                await Task.Run(() => WriteNullCandidateIDsToFile(mr_result.Item2.ToList(), null_cands_output_file));
+                WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
+            }
+            // output the sorted candidates to file
+            await Task.Run(() => WriteCandidatesToFile(mr_result.Item1, inputpanel.output_file.value));
         }
 
         private void SetupRun()
