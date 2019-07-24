@@ -41,9 +41,11 @@ namespace MatchRunGUI
             };
             msgbox.Width = width;
             msgbox.Height = height;
-            msgbox.FindControl<TextBlock>("Text").Text = text;
-            msgbox.FindControl<TextBlock>("Text").Width = width * 0.8;
-            msgbox.FindControl<TextBlock>("Text").Height = height * 0.8;
+            var msgtext = msgbox.FindControl<TextBlock>("Text");
+            msgtext.Text = text;
+            msgtext.Width = width * 0.8;
+            msgtext.Height = height * 0.8;
+
             var buttonPanel = msgbox.FindControl<StackPanel>("Buttons");
 
             var res = MessageBoxResult.Ok;

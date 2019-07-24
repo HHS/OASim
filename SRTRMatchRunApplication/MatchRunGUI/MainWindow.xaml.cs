@@ -1,9 +1,8 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Diagnostics.ViewModels;
-using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
+using MatchRunEngine;
 using Microsoft.Extensions.Configuration;
 using Serilog;
 using Serilog.Core;
@@ -13,9 +12,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
-using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Input;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 
@@ -24,6 +21,9 @@ namespace MatchRunGUI
     public class MainWindow : Window
     {
         readonly string linebreak = new string('-', 100);
+        InputControl inputpanel;
+        Button runmr_button;
+        TextBox infobox;
 
         public MainWindow()
         {
@@ -36,100 +36,75 @@ namespace MatchRunGUI
         private void InitializeComponent()
         {          
             AvaloniaXamlLoader.Load(this);
-            this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            InputControl.CheckMRStatus(this.FindControl<InputControl>("Inputs"), this.FindControl<Button>("runmr_button"));
-            WriteToInfoBox("MatchRun GUI Version 0.1");
-            WriteToInfoBox(linebreak);
+
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            inputpanel = this.FindControl<InputControl>("Inputs");
+            runmr_button = this.FindControl<Button>("runmr_button");
+            infobox = this.FindControl<TextBox>("infotext");
+            InputControl.CheckMRStatus(inputpanel, runmr_button);
 
             this.FindControl<MenuItem>("Exit").GetObservable(MenuItem.ClickEvent).Subscribe(x => ExitMenuItem());
             this.FindControl<MenuItem>("About").GetObservable(MenuItem.ClickEvent).Subscribe(x => AboutMenuItemAsync());
             this.FindControl<MenuItem>("ClearForm").GetObservable(MenuItem.ClickEvent).Subscribe(x => ClearFormMenuItem());
-        }
 
+            WriteToInfoBox("MatchRun GUI Version 0.1");
+            WriteToInfoBox(linebreak);
+        }
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
         {
-            this.FindControl<Button>("runmr_button").IsEnabled = false;
-            this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
-            var inputform = this.FindControl<InputControl>("Inputs");
-            WriteToInfoBox("Matchrun started on " + DateTime.Now.ToString());
-            WriteToInfoBox(linebreak);
-            SetUpLogger(inputform.log_level);
-
+            SetupRun();
             try
             {
                 // create the Policy object from the policy_file
                 WriteToInfoBox("Reading policy file...");
-                var Policy = await Task.Run(() => ReadPolicyFile(inputform.policy_file.value));
+                var Policy = await Task.Run(() => ReadPolicyFile(inputpanel.policy_file.value));
                 // read the derived fields file
                 WriteToInfoBox("Reading derived fields file...");
-                var derived_list = await Task.Run(() => ParseCreatedFields(inputform.derived_file.value));
+                var derived_list = await Task.Run(() => ParseCreatedFields(inputpanel.derived_file.value));
                 WriteToInfoBox("Reading screened fields file...");
-                var screened_list = await Task.Run(() => ParseCreatedFields(inputform.screened_file.value));
+                var screened_list = await Task.Run(() => ParseCreatedFields(inputpanel.screened_file.value));
                 // create the required fields list from the Policy object
                 WriteToInfoBox("Creating list of required fields and levels...");
                 var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derived_list, screened_list));
+
                 // read the candidate and donor file headers to check if they have all the required fields
-                var cand_headers = ReturnHeaders(inputform.candidate_file.value);
-                var don_headers = ReturnHeaders(inputform.donor_file.value);
+                var cand_headers = ReturnHeaders(inputpanel.candidate_file.value);
+                var don_headers = ReturnHeaders(inputpanel.donor_file.value);
                 WriteToInfoBox("Validating that all required fields are present in input data...");
-                var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list));
-                if (!validate_result.Item1)
-                {
-                    WriteToInfoBox("Error: The following required fields are missing: ");
-                    foreach (var field in validate_result.Item2)
-                    {
-                        WriteToInfoBox(field);
-                    }
-                    WriteToInfoBox(linebreak);
-                    this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
-                    return;
-                }
+                await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFieldsList, derived_list);
+
                 // create the set of Fields from the RequiredFieldsList
                 var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list));
                 // create the candidate and donor lists
                 WriteToInfoBox("Parsing candidate file...");
-                var candidates = await Task.Run(() => ParseCandidateFile(inputform.candidate_file.value, RequiredFieldsList));
+                var candidates = await Task.Run(() => ParseCandidateFile(inputpanel.candidate_file.value, RequiredFieldsList));
                 WriteToInfoBox("Parsing donor file...");
-                var donors = await Task.Run(() => ParseDonorFile(inputform.donor_file.value, RequiredFieldsList));
+                var donors = await Task.Run(() => ParseDonorFile(inputpanel.donor_file.value, RequiredFieldsList));
+
                 // run the matchrun to get the sorted list of candidates
                 WriteToInfoBox("Running matchrun function...");
-                var mr_result = await Task.Run(() => RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list));
+                await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, screened_list);
+
                 WriteToInfoBox("Matchrun completed");
-                // if any candidates couldn't be matched because of null values, output them to file
-                if (mr_result.Item2.Count > 0)
+                if (inputpanel.log_level != "0")
                 {
-                    var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputform.output_file.value), "null_candidates.csv");
-                    WriteToInfoBox("Candidates could not be matched due to null values");
-                    await Task.Run(() => WriteNullCandidateIDsToFile(mr_result.Item2.ToList(), null_cands_output_file));
-                    WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
+                    WriteToInfoBox("Log file written with level " + inputpanel.log_level);
                 }
-                // output the sorted candidates to file
-                await Task.Run(() => WriteCandidatesToFile(mr_result.Item1, inputform.output_file.value));
+                WriteToInfoBox("Matchrun file written to " + inputpanel.output_file.value);
 
-                if (inputform.log_level != "0")
-                {
-                    WriteToInfoBox("Log file written with level " + inputform.log_level);
-                }
-                WriteToInfoBox("Matchrun file written to " + inputform.output_file.value);
-                WriteToInfoBox(linebreak);
             }
-
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message);
                 WriteToInfoBox(ex.Message);
-                WriteToInfoBox(linebreak);
-                this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
+                FinishRun();
                 await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok, 500, 350);
                 return;
             }
-            this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
-            this.FindControl<Button>("runmr_button").IsEnabled = true;
-            var message = "The matchrun has been completed" + System.Environment.NewLine + "Output written to: " + inputform.output_file.value;
+            FinishRun();
+            var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, 500, 350);
         }
-
 
         /// <summary>
         /// Turns on and sets up the logger (Serilog)
@@ -155,14 +130,70 @@ namespace MatchRunGUI
             Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
         }
 
+        /// <summary>
+        /// Checks that all required fields are present, 
+        /// if not writes the missing fields out and quits matchrun
+        /// </summary>
+        private async Task ValidateReqFieldsAsync(List<string> cand_headers
+                                          , List<string> don_headers
+                                          , List<(string, HashSet<string>)> requiredfieldslist
+                                          , Dictionary<string, string> derivedfieldlist)
+        {
+            var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfieldslist, derivedfieldlist));
+            if (!validate_result.Item1)
+            {
+                var missing_message = "Error: The following required fields are missing: ";
+                foreach (var field in validate_result.Item2)
+                { 
+                    missing_message = missing_message + Environment.NewLine + field;
+                }
+                throw new Exception(missing_message);
+            }
+        }
+
+        /// <summary>
+        /// Runs the matchrun, writes out candidates that couldnt be matched (if any),
+        /// and writes the candidates to file
+        /// </summary>
+        private async Task RunMRFunctionAsync(PolicyClass policy
+                                                      , List<DataClasses.CandidateClass> candidates
+                                                      , DataClasses.DonorClass donor
+                                                      , HashSet<Field> FieldList
+                                                      , Dictionary<string, string> screened_list)
+        {
+            var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list));
+            // if any candidates couldn't be matched because of null values, output them to file
+            if (mr_result.Item2.Count > 0)
+            {
+                var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
+                WriteToInfoBox("Candidates could not be matched due to null values");
+                await Task.Run(() => WriteNullCandidateIDsToFile(mr_result.Item2.ToList(), null_cands_output_file));
+                WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
+            }
+            // output the sorted candidates to file
+            await Task.Run(() => WriteCandidatesToFile(mr_result.Item1, inputpanel.output_file.value));
+        }
+
+        private void SetupRun()
+        {
+            this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
+            runmr_button.IsEnabled = false;
+            SetUpLogger(inputpanel.log_level);
+            WriteToInfoBox("Matchrun started on " + DateTime.Now.ToString());
+            WriteToInfoBox(linebreak);
+        }
+        
+        private void FinishRun()
+        {
+            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
+            runmr_button.IsEnabled = true;
+            WriteToInfoBox(linebreak);
+        }
+
         public void WriteToInfoBox(string text)
         {
-            var infobox = this.FindControl<TextBox>("infotext");
-            if (infobox.Text != "")
-            {
-                infobox.Text += Environment.NewLine;
-            }
             infobox.Text += text;
+            infobox.Text += Environment.NewLine;
         }
 
         private void ExitMenuItem()
@@ -181,8 +212,7 @@ namespace MatchRunGUI
 
         private void ClearFormMenuItem()
         {
-            var inputform = this.FindControl<InputControl>("Inputs");
-            inputform.ClearForm();
+            inputpanel.ClearForm();
         }
     }
 }
