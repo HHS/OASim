@@ -6,6 +6,8 @@ using MatchRunConsole;
 using System.IO;
 using System.Collections.Generic;
 using FluentAssertions;
+using MatchRunReader;
+using System.Linq;
 
 namespace MatchRunTests
 {
@@ -19,68 +21,124 @@ namespace MatchRunTests
             this.output = output;
         }
 
+        string policy_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml";
+        string derived_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv";
+        string screened_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv";
+        string cand_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv";
+        string don_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv";
+
+        string bad_policy_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy_grouping.yml";
+
         [Fact]
-        public void ValidateHeaderCheck()
+        public void ValidatePolicyReader()
         {
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadYamlFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
-                List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
-                string candidate_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_good.csv";
-                string donor_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\donor_data_good.csv";
-                bool header_check = FileReader.ValidateHeaders(candidate_file, donor_file, RequiredFieldsList, out List<string> missingfields);
-
-                header_check.Should().BeTrue();
-                missingfields.Count.Should().Be(0);
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                Policy.RuleList.Count.Should().Be(2);
+                Policy.RuleList[0].TierList.Count.Should().Be(36);
             }
-
         }
 
         [Fact]
-        public void ValidateHeaderFail()
+        public void ValidateCreatedFields()
         {
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadYamlFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
-                List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
-                string candidate_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_bad.csv";
-                string donor_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\donor_data_good.csv";
-                bool header_check = FileReader.ValidateHeaders(candidate_file, donor_file, RequiredFieldsList, out List<string> missingfields);
-
-                header_check.Should().BeFalse();
-                missingfields.Count.Should().Be(1);
-                missingfields[0].Should().Be("numeric_field_3");
+                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
+                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
+                derived_list.Count.Should().Be(7);
+                screened_list.Count.Should().Be(4);
+                derived_list.GetValueOrDefault("numeric_field_1_modified").Should().Be(" don_age * 1.5");
             }
-
         }
 
         [Fact]
-        public void ValidateCandidateAndDonorValues()
+        public void ValidateRequiredFields()
         {
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadYamlFile("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml");
-                List<(string, HashSet<string>)> RequiredFieldsList = PolicyClass.GetRequiredFields(Policy);
-                string candidate_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_good.csv";
-                string donor_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\donor_data_good.csv";
-
-                List<DataClasses.CandidateClass> candidates = (List<DataClasses.CandidateClass>)FileReader.ParsePatientFile(candidate_file
-                                                                                                                            ,RequiredFieldsList
-                                                                                                                            ,FieldClasses.DataSource_EnumValues.candidate);
-                List<DataClasses.DonorClass> donors = (List<DataClasses.DonorClass>)FileReader.ParsePatientFile(donor_file
-                                                                                                                ,RequiredFieldsList
-                                                                                                                ,FieldClasses.DataSource_EnumValues.donor);
-                candidates.Count.Should().Be(100);
-                donors.Count.Should().Be(50);
-
-                candidates[10].id.Should().Be("C811");
-                candidates[10].NumericValues.Count.Should().Be(3);
-
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
+                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
+                List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
+                RequiredFieldsList.Count.Should().Be(21);
+                var abo_levels = RequiredFieldsList.Find(x => x.Item1 == "abo_compat");
+                abo_levels.Item2.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
             }
+        }
 
+        [Fact]
+        public void ValidateValidateFields()
+        {
+            using (StringWriter sw = new StringWriter())
+            {
+                Console.SetOut(sw);
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
+                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
+                List<string> cand_headers = FileReader.ReturnHeaders(cand_data);
+                List<string> don_headers = FileReader.ReturnHeaders(don_data);
+                List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
+                var valid_field_check = FileReader.ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
+
+                valid_field_check.Item1.Should().Be(true);
+                valid_field_check.Item2.Count.Should().Be(0);
+
+                PolicyClass BadPolicy = FileReader.ReadPolicyFile(bad_policy_file);
+                RequiredFieldsList = FileReader.GetRequiredFields(BadPolicy, derived_list, screened_list);
+                var bad_field_check = FileReader.ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
+
+                bad_field_check.Item1.Should().Be(false);
+                valid_field_check.Item2.Count.Should().Be(1);
+                valid_field_check.Item2[0].Should().Be("cand_group");
+            }
+        }
+
+        [Fact]
+        public void ValidateCreateFields()
+        {
+            using (StringWriter sw = new StringWriter())
+            {
+                Console.SetOut(sw);
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
+                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
+                List<string> cand_headers = FileReader.ReturnHeaders(cand_data);
+                List<string> don_headers = FileReader.ReturnHeaders(don_data);
+                List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
+                HashSet<Field> FieldList = FileReader.CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list);
+
+                FieldList.Count.Should().Be(21);
+                List<Field> testlist = FieldList.ToList();
+                testlist[2].FieldName.Should().Be("cand_age");
+            }
+        }
+
+        [Fact]
+        public void ValidateParsePatients()
+        {
+            using (StringWriter sw = new StringWriter())
+            {
+                Console.SetOut(sw);
+                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
+                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
+                List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
+
+                List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile(cand_data, RequiredFieldsList);
+                List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile(don_data, RequiredFieldsList);
+
+                candidates.Count.Should().Be(1498);
+                candidates[456].CategoricalValues.Count.Should().Be(3);
+                candidates[762].NumericValues.Count.Should().Be(9);
+                donors.Count.Should().Be(265);
+                donors[102].CategoricalValues.Count.Should().Be(1);
+                donors[30].NumericValues.Count.Should().Be(3);
+            }
         }
     }
 }

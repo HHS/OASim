@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio 15
-VisualStudioVersion = 15.0.28307.136
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.28803.352
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunEngine", "MatchRunEngine\MatchRunEngine.csproj", "{EC422C6C-C070-42E9-B583-2DE8C2B5BCB3}"
 EndProject
@@ -11,6 +11,14 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunConsole", "MatchRun
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunTests", "MatchRunTests\MatchRunTests.csproj", "{0A3DC292-3DFD-4742-AD15-F189ED7606E8}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunReader", "MatchRunReader\MatchRunReader.csproj", "{B0574854-D910-40C2-B71D-FCE9E85D3239}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MatchRunGUI", "MatchRunGUI\MatchRunGUI.csproj", "{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
+	ProjectSection(ProjectDependencies) = postProject
+		{B0574854-D910-40C2-B71D-FCE9E85D3239} = {B0574854-D910-40C2-B71D-FCE9E85D3239}
+		{EC422C6C-C070-42E9-B583-2DE8C2B5BCB3} = {EC422C6C-C070-42E9-B583-2DE8C2B5BCB3}
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -30,6 +38,14 @@ Global
 		{0A3DC292-3DFD-4742-AD15-F189ED7606E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0A3DC292-3DFD-4742-AD15-F189ED7606E8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0A3DC292-3DFD-4742-AD15-F189ED7606E8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B0574854-D910-40C2-B71D-FCE9E85D3239}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B0574854-D910-40C2-B71D-FCE9E85D3239}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B0574854-D910-40C2-B71D-FCE9E85D3239}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B0574854-D910-40C2-B71D-FCE9E85D3239}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
