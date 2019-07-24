@@ -18,6 +18,7 @@ namespace FieldExperiments
                 .Build();
 
             var fields = deserializer.Deserialize<object>(input);
+            input.Close();
             foreach (var field in (IEnumerable)fields)
             {
                 if (field is ExpressionField ef)
