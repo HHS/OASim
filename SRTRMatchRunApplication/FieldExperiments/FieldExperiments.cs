@@ -17,9 +17,9 @@ namespace FieldExperiments
                 .WithTagMapping("!lookup", typeof(LookupField))
                 .Build();
 
-            var fields = deserializer.Deserialize<object>(input);
+            var fields = deserializer.Deserialize<List<object>>(input);
             input.Close();
-            foreach (var field in (IEnumerable)fields)
+            foreach (var field in fields)
             {
                 if (field is ExpressionField ef)
                     Console.WriteLine($"Name: {ef.Name}, Expression: {ef.Expression}");
