@@ -50,6 +50,15 @@ namespace FieldExperiments
                     message: "Unknown field type",
                     paramName: nameof(table));
             }
+
+            // example of parsing derived field descriptors into a single class with nulls
+            string derived_notags_path = "../../../../../../Scratch_And_Prototypes/Test_Input_Files/derivedfields-notags.yml";
+            var notags_input = new StreamReader(derived_notags_path);
+            var deserializer = new Deserializer();
+            List<NotagsDescriptor> fields_notags = deserializer.Deserialize<List<NotagsDescriptor>>(notags_input);
+            notags_input.Close();
+            Console.WriteLine("\nI parsed these notags field descriptors:\n-----");
+            foreach (NotagsDescriptor nd in fields_notags) Console.WriteLine(nd);
         }
     }
 
@@ -82,5 +91,14 @@ namespace FieldExperiments
     {
         public string Name { get; set; }
         public string Path { get; set; }
+    }
+
+    public class NotagsDescriptor
+    {
+        public string Name { get; set; }
+        public string Expression { get; set; }
+        public string Table { get; set; }
+        public string Column { get; set; }
+        public override string ToString() => $"name={Name}, expression={Expression}, table={Table}, Column={Column}";
     }
 }
