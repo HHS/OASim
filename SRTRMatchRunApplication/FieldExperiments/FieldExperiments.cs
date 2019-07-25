@@ -59,6 +59,17 @@ namespace FieldExperiments
             notags_input.Close();
             Console.WriteLine("\nI parsed these notags field descriptors:\n-----");
             foreach (NotagsDescriptor nd in fields_notags) Console.WriteLine(nd);
+
+            // test using a concrete parent class
+            // THIS DOES NOT WORK AS WRITTEN
+            /*
+            string derived_concrete_path = "../../../../../../Scratch_And_Prototypes/Test_Input_Files/derivedfields-notags.yml";
+            var concrete_input = new StreamReader(derived_concrete_path);
+            List<ConcreteDescriptor> fields_concrete = deserializer.Deserialize<List<ConcreteDescriptor>>(concrete_input);
+            concrete_input.Close();
+            Console.WriteLine("\nI parsed these concrete field descriptors:\n-----");
+            foreach (ConcreteDescriptor cd in fields_concrete) Console.WriteLine(cd);
+            */
         }
     }
 
@@ -100,5 +111,21 @@ namespace FieldExperiments
         public string Table { get; set; }
         public string Column { get; set; }
         public override string ToString() => $"name={Name}, expression={Expression}, table={Table}, Column={Column}";
+    }
+
+    public class ConcreteDescriptor
+    {
+        public string Name { get; set; }
+    }
+
+    public class ConcreteExpressionDescriptor : ConcreteDescriptor
+    {
+        public string Expression { get; set; }
+    }
+
+    public class ConcreteLookupDescriptor : ConcreteDescriptor
+    {
+        public string Table { get; set; }
+        public string Column { get; set; }
     }
 }
