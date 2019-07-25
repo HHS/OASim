@@ -1,0 +1,60 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="650" d:DesignHeight="450"
+             Width="650"
+             Height="440"
+             x:Class="MatchRunGUI.InputControl">
+    <Border
+        BorderBrush="{DynamicResource srtr_blue}"
+        BorderThickness="1"
+        Padding="5">
+    <StackPanel Orientation="Vertical" Margin="10" Spacing="10">
+      <StackPanel.Styles>
+        <Style Selector="StackPanel.inputline">
+          <Setter Property="Margin" Value="5"/>
+          <Setter Property="Spacing" Value="10"/>
+          <Setter Property="Orientation" Value="Horizontal"/>
+        </Style> 
+      </StackPanel.Styles>
+      <StackPanel Classes="inputline">
+        <TextBlock Name="policy_label" Classes="input_label">Policy File: </TextBlock>
+        <TextBox Name="policy_text" Classes="input_text"/>
+        <Button Classes="inputselect" Name="policy_button" Click="OnButtonClick">SELECT</Button>
+      </StackPanel>
+      <StackPanel Classes="inputline">
+        <TextBlock Name="derived_label" Classes="input_label">Derived File: </TextBlock>
+        <TextBox Name="derived_text" Classes="input_text"/>
+        <Button Classes="inputselect" Name="derived_button" Click="OnButtonClick">SELECT</Button>
+      </StackPanel>
+      <StackPanel Classes="inputline">
+        <TextBlock Name="screened_label" Classes="input_label">Screened File: </TextBlock>
+        <TextBox Name="screened_text" Classes="input_text"/>
+        <Button Classes="inputselect" Name="screened_button" Click="OnButtonClick">SELECT</Button>
+      </StackPanel>
+      <StackPanel Classes="inputline">
+        <TextBlock Name="candidate_label" Classes="input_label">Candidate File: </TextBlock>
+        <TextBox  Name="candidate_text" Classes="input_text"/>
+        <Button Classes="inputselect" Name="candidate_button" Click="OnButtonClick">SELECT</Button>
+      </StackPanel>
+      <StackPanel Classes="inputline">
+        <TextBlock Name="donor_label" Classes="input_label">Donor File: </TextBlock>
+        <TextBox  Name="donor_text" Classes="input_text"/>
+        <Button Classes="inputselect" Name="donor_button" Click="OnButtonClick">SELECT</Button>
+      </StackPanel>
+      <StackPanel Classes="inputline">
+        <TextBlock Name="output_label" Classes="input_label">Output: </TextBlock>
+        <TextBox  Name="output_text"  Classes="input_text" />
+        <Button Classes="inputselect" Name="output_button" Click="OnDirectoryClick">SELECT</Button>
+      </StackPanel>
+      <StackPanel Classes="inputline">
+        <TextBlock Name="log_label"  Classes="input_label">Log Level: </TextBlock>
+        <RadioButton GroupName="log_level" Name="0" IsChecked="True" Click="ShowLogInfo" >Off</RadioButton>
+        <RadioButton GroupName="log_level" Name="1" IsChecked="False" Click="ShowLogInfo" >Info</RadioButton>
+        <RadioButton GroupName="log_level" Name="2" IsChecked="False" Click="ShowLogInfo" >Debug</RadioButton>
+      </StackPanel>
+      <TextBlock Name="log_info"  Margin="5 -20" FontSize="10" HorizontalAlignment="Left" Width="500" Height="150"></TextBlock>
+    </StackPanel>
+  </Border>
+</UserControl>

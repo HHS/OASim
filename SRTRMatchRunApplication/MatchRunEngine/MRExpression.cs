@@ -478,6 +478,9 @@ namespace MatchRunEngine
 
         protected override void FindLevels(string expression)
         {
+            // if creating an MRGenericExpression for table data, like abo_compat,
+            // then pull the data from the table to fill in the levels
+            // - table data will always be treated as categoricals
             if (Table != null)
             {
                 foreach (DataColumn column in Table.Columns)
@@ -502,11 +505,14 @@ namespace MatchRunEngine
             }
             else
             {
+                // if it's not a table, then it'll either be boolean or numeric
                 Expression saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(expression.ToString());
                 object expResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
 
+                // if it's boolean, use MRBooleanExpression to find the levels
+                // (if it's not boolean, there won't be levels to find - i.e., the derived field: "pi, 3.14159"
                 if (expResult is bool)
                 {
                     MRBooleanExpression boolExp = new MRBooleanExpression(expression.ToString());
@@ -517,7 +523,7 @@ namespace MatchRunEngine
         }
     }
 
-    public class MRBooleanExpression : MRExpression
+    public class MRBooleanExpression : MRExpression, IEquatable<MRBooleanExpression>
     {
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
@@ -536,6 +542,12 @@ namespace MatchRunEngine
         public static implicit operator MRBooleanExpression(string ExpressionString)
         {
             return new MRBooleanExpression(ExpressionString);
+        }
+
+        public MRBooleanExpression(MRBooleanExpression existing_Expression) {
+            CategoricalPairs = new Dictionary<string, HashSet<string>>(existing_Expression.CategoricalPairs);
+            FieldNames = new HashSet<string>(existing_Expression.FieldNames);
+            NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
         }
 
         public bool Evaluate(DataClasses.DonorClass Donor
@@ -606,6 +618,26 @@ namespace MatchRunEngine
             return true;
         }
 
+        public bool Equals(MRBooleanExpression expression) {
+           return IsEqual_WithValues(expression);
+        }
+
+        public bool SubExpressionEquals(MRBooleanExpression expression, string omited_field_name)
+        {
+            MRBooleanExpression reduced_holder = new MRBooleanExpression(this);
+
+            reduced_holder.NumericPairs.Remove(omited_field_name);
+            reduced_holder.CategoricalPairs.Remove(omited_field_name);
+            reduced_holder.FieldNames.Remove(omited_field_name);
+           
+
+            return reduced_holder.IsEqual_WithValues(expression);
+        }
+
+        public override int GetHashCode()
+        {
+            return 1;
+        }
         /// <summary>
         /// Finds all the levels associated with the field names in an expression,
         /// creating dictionaries with entries of the form {"field_name","level"} for
@@ -623,7 +655,7 @@ namespace MatchRunEngine
             {
                 subexpressions.Add(exp_string);
             }
-                
+            
             LogicalExpression LeftExp = null;
             LogicalExpression RightExp = null;
             object LeftExpResult = null;
@@ -730,10 +762,6 @@ namespace MatchRunEngine
             {
                 if (exp_type == "And" || exp_type == "Or")
                 {
-                    if (!CategoricalPairs.ContainsKey(sub_exp_string))
-                    {
-                        CategoricalPairs.Add(sub_exp_string, new HashSet<string> { "true" });
-                    }
                     return;
                 }
 
@@ -814,9 +842,12 @@ namespace MatchRunEngine
                 string RightExpString = RightExp.ToString();
                 RightExpString = RightExpString.Replace("[", "");
                 RightExpString = RightExpString.Replace("]", "");
-
+                
+                // check that the right side is either a number or a field name
+                // this will allow expressions like "age < 5" or "cand_age < don_age"
+                // but will throw an error for expressions like "age < 'A'"
                 double right_value;
-                if (!double.TryParse(RightExpString, out right_value))
+                if (!double.TryParse(RightExpString, out right_value) && !FieldNames.Contains(RightExpString))
                 {
                     throw new ArgumentException("unparsable value in expression: " + expression.ToString());
                 }
