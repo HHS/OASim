@@ -11,7 +11,7 @@ namespace FieldExperiments
         static void Main(string[] args)
         {
             // example of parsing the derived fields file
-            string derived_path = "../../../../../../Scratch_And_Prototypes/Test_Input_Files/derivedfields-tags.yml";
+            string derived_path = "../../../../../../Scratch_And_Prototypes/Test_Input_Files/derivedfields.yml";
             var derived_input = new StreamReader(derived_path);
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
@@ -33,7 +33,7 @@ namespace FieldExperiments
             }
 
             // example of parsing the tables file
-            string tables_path = "../../../../../../Scratch_And_Prototypes/Test_Input_Files/tables-tags.yml";
+            string tables_path = "../../../../../../Scratch_And_Prototypes/Test_Input_Files/tables.yml";
             var tables_input = new StreamReader(tables_path);
             var tables_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!file", typeof(FileTableDescriptor))
@@ -51,25 +51,6 @@ namespace FieldExperiments
                     paramName: nameof(table));
             }
 
-            // example of parsing derived field descriptors into a single class with nulls
-            string derived_notags_path = "../../../../../../Scratch_And_Prototypes/Test_Input_Files/derivedfields-notags.yml";
-            var notags_input = new StreamReader(derived_notags_path);
-            var deserializer = new Deserializer();
-            List<NotagsDescriptor> fields_notags = deserializer.Deserialize<List<NotagsDescriptor>>(notags_input);
-            notags_input.Close();
-            Console.WriteLine("\nI parsed these notags field descriptors:\n-----");
-            foreach (NotagsDescriptor nd in fields_notags) Console.WriteLine(nd);
-
-            // test using a concrete parent class
-            // THIS DOES NOT WORK AS WRITTEN
-            /*
-            string derived_concrete_path = "../../../../../../Scratch_And_Prototypes/Test_Input_Files/derivedfields-notags.yml";
-            var concrete_input = new StreamReader(derived_concrete_path);
-            List<ConcreteDescriptor> fields_concrete = deserializer.Deserialize<List<ConcreteDescriptor>>(concrete_input);
-            concrete_input.Close();
-            Console.WriteLine("\nI parsed these concrete field descriptors:\n-----");
-            foreach (ConcreteDescriptor cd in fields_concrete) Console.WriteLine(cd);
-            */
         }
     }
 
@@ -102,30 +83,5 @@ namespace FieldExperiments
     {
         public string Name { get; set; }
         public string Path { get; set; }
-    }
-
-    public class NotagsDescriptor
-    {
-        public string Name { get; set; }
-        public string Expression { get; set; }
-        public string Table { get; set; }
-        public string Column { get; set; }
-        public override string ToString() => $"name={Name}, expression={Expression}, table={Table}, Column={Column}";
-    }
-
-    public class ConcreteDescriptor
-    {
-        public string Name { get; set; }
-    }
-
-    public class ConcreteExpressionDescriptor : ConcreteDescriptor
-    {
-        public string Expression { get; set; }
-    }
-
-    public class ConcreteLookupDescriptor : ConcreteDescriptor
-    {
-        public string Table { get; set; }
-        public string Column { get; set; }
     }
 }
