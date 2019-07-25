@@ -74,6 +74,13 @@ namespace MatchRunConsole
             {
                 // create the Policy object from the policy_file
                 PolicyClass Policy = ReadPolicyFile(policy_file);
+                foreach (MRBooleanExpression exp in Policy.RuleList[0].GetFilters())
+                {
+                    string saved_expression = "";
+                    HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
+                    MRBooleanExpression.CallOrSplitter(exp, ref saved_expression, ref expressions);
+                }
+
                 // read the derived fields file
                 Dictionary<string, string> derived_list = ParseCreatedFields(derivedfields_file);
                 Dictionary<string, string> screened_list = ParseCreatedFields(screenedfields_file);

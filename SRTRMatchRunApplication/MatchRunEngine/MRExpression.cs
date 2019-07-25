@@ -521,11 +521,13 @@ namespace MatchRunEngine
     {
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
+        public HashSet<MRBooleanExpression> ExpressionsSplitByOrs { get; protected set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
             CategoricalPairs = new Dictionary<string, HashSet<string>>();
             NumericPairs = new Dictionary<string, Interval>();
+            ExpressionsSplitByOrs = new HashSet<MRBooleanExpression>();
             DeclareProperties(ExpressionString, true);
         }
 
@@ -690,8 +692,6 @@ namespace MatchRunEngine
                 else
                 {
                     // there shouldn't be any lone identifiers or value expressions in an MRBooleanExpression
-                    //subexpressions.Add(expr_string);
-                    //throw new ArgumentException("Unexpected expression: " + expression.ToString());
                     return null;
                 }
 
@@ -871,6 +871,212 @@ namespace MatchRunEngine
                     NumericPairs.Add(LeftExpKey, interval);
                 }
             }
+        }
+
+        public static void CallOrSplitter(MRBooleanExpression expression
+                                          , ref string saved_expression
+                                          , ref HashSet<MRBooleanExpression> expressions
+                                          , int? length = null)
+        {
+            HashSet<MRBooleanExpression> new_expressions = new HashSet<MRBooleanExpression>();
+
+            if (expressions.Count == 0)
+            {
+                string my_string = null;
+                OrSplitter(expression, ref saved_expression, ref expressions, ref my_string);
+            }
+            else
+            {
+                HashSet<MRBooleanExpression> old_expressions = expressions;
+                new_expressions = new HashSet<MRBooleanExpression>();
+                int i = 0;
+                while (i < old_expressions.Count)
+                {
+                    expressions = new HashSet<MRBooleanExpression>();
+                    MRBooleanExpression exp = old_expressions.ElementAt(i);
+                    if (!exp.ParserExpression.ParsedExpression.ToString().Contains(" or "))
+                    {
+                        new_expressions.Add(exp);
+                        i++;
+                        continue;
+                    }
+                    saved_expression = "";
+                    string my_string = null;
+                    OrSplitter(exp, ref saved_expression, ref expressions, ref my_string);
+                    new_expressions.UnionWith(expressions);
+                    i++;
+                }
+
+                expressions = new_expressions;
+
+                if (length == expressions.Count)
+                {
+                    expression.ExpressionsSplitByOrs = expressions;
+                    return;
+                }
+            }
+
+            CallOrSplitter(expression, ref saved_expression, ref expressions, expressions.Count);
+        }
+
+        protected static void OrSplitter(MRBooleanExpression expression
+                                        , ref string saved_expression
+                                        , ref HashSet<MRBooleanExpression> expressions
+                                        , ref string old_mathematical_type)
+        {
+            Expression ParserExpression = expression.ParserExpression;
+            LogicalExpression log_exp = Expression.Compile(ParserExpression.ParsedExpression.ToString(), false);
+
+            if (!HasSubExpressions(log_exp))
+            {
+                expressions.Add(new MRBooleanExpression(log_exp.ToString()));
+                return;
+            }
+
+            if (!log_exp.ToString().ToLower().Contains(" or ") && (old_mathematical_type == null || old_mathematical_type == "or"))
+            {
+                string mr_exp_string = null;
+                if (saved_expression == "")
+                {
+                    mr_exp_string = log_exp.ToString();
+                }
+                else
+                {
+                    mr_exp_string = "(" + log_exp.ToString() + ")" + " and " + saved_expression;
+                }
+                expressions.Add(new MRBooleanExpression(mr_exp_string));
+                return;
+            }
+
+            LogicalExpression left_exp = ((BinaryExpression)ParserExpression.ParsedExpression).LeftExpression;
+            LogicalExpression right_exp = ((BinaryExpression)ParserExpression.ParsedExpression).RightExpression;
+
+            string left_exp_string = left_exp.ToString();
+            string right_exp_string = right_exp.ToString();
+
+            MRBooleanExpression left_exp_mrexpression = new MRBooleanExpression(left_exp_string);
+            MRBooleanExpression right_exp_mrexpression = new MRBooleanExpression(right_exp_string);
+
+            string mathematical_type = ((BinaryExpression)ParserExpression.ParsedExpression).Type.ToString().Trim().ToLower();
+
+            bool already_added_left = false;
+            bool already_added_right = false;
+
+            if (mathematical_type == "or" && old_mathematical_type == null && (!HasSubExpressions(left_exp) || !HasSubExpressions(right_exp)))
+            {
+                if (!HasSubExpressions(left_exp))
+                {
+                    already_added_left = true;
+                    expressions.Add(left_exp_mrexpression);
+                }
+                else
+                {
+                    already_added_right = true;
+                    expressions.Add(right_exp_mrexpression);
+                }
+            }
+
+            if (HasSubExpressions(left_exp))
+            {
+                string old_saved_expression = saved_expression;
+                if (mathematical_type == "and")
+                {
+                    if (saved_expression == "")
+                    {
+                        saved_expression = "(" + right_exp_string + ")";
+                    }
+                    else
+                    {
+                        saved_expression = "(" + right_exp_string + ")" + " and " + saved_expression;
+                    }
+                }
+                old_mathematical_type = mathematical_type;
+                OrSplitter(left_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+                if (mathematical_type == "and" && left_exp_string.Contains(" or "))
+                {
+                    return;
+                }
+                if (mathematical_type == "and")
+                {
+                    saved_expression = old_saved_expression;
+                }
+            }
+
+            if (HasSubExpressions(right_exp))
+            {
+                if (mathematical_type == "and")
+                {
+                    if (saved_expression == "")
+                    {
+                        saved_expression = "(" + left_exp_string + ")";
+                    }
+                    else
+                    {
+                        saved_expression = "(" + left_exp_string + ")" + " and " + saved_expression;
+                    }
+                }
+                old_mathematical_type = mathematical_type;
+                OrSplitter(right_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+            }
+
+            if (mathematical_type == "or")
+            {
+                if (!HasSubExpressions(left_exp) && !already_added_left)
+                {
+                    string mr_exp_string = null;
+                    if (saved_expression == "")
+                    {
+                        mr_exp_string = "(" + left_exp_string + ")";
+                    }
+                    else
+                    {
+                        mr_exp_string = "(" + left_exp_string + ")" + " and " + saved_expression;
+                    }
+                    left_exp_mrexpression = new MRBooleanExpression(mr_exp_string);
+                    expressions.Add(left_exp_mrexpression);
+                }
+
+                if (!HasSubExpressions(right_exp) && !already_added_right)
+                {
+                    string mr_exp_string = null;
+                    if (saved_expression == "")
+                    {
+                        mr_exp_string = "(" + right_exp_string + ")";
+                    }
+                    else
+                    {
+                        mr_exp_string = "(" + right_exp_string + ")" + " and " + saved_expression;
+                    }
+
+                    right_exp_mrexpression = new MRBooleanExpression(mr_exp_string);
+                    expressions.Add(right_exp_mrexpression);
+                }
+
+                if (old_mathematical_type == "and")
+                {
+                    saved_expression = "";
+                }
+            }
+
+            return;
+
+            bool HasSubExpressions(LogicalExpression exp)
+            {
+                Type expression_type = exp.GetType();
+                if (expression_type == typeof(UnaryExpression) || expression_type == typeof(Identifier) || expression_type == typeof(ValueExpression))
+                {
+                    return false;
+                }
+
+                MRBooleanExpression new_exp = new MRBooleanExpression(exp.ToString());
+                string math_type = ((BinaryExpression)new_exp.ParserExpression.ParsedExpression).Type.ToString().Trim().ToLower();
+                if (math_type != "or" && math_type != "and")
+                {
+                    return false;
+                }
+                return true;
+            }
+
         }
     }
 
