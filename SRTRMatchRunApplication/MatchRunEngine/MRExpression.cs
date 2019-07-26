@@ -527,12 +527,14 @@ namespace MatchRunEngine
     {
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
+        public HashSet<string> BoolFieldNames { get; protected set; }
         private HashSet<MRBooleanExpression> ExpressionsSplitByOrs { get; set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
             CategoricalPairs = new Dictionary<string, HashSet<string>>();
             NumericPairs = new Dictionary<string, Interval>();
+            BoolFieldNames = new HashSet<string>();
             ExpressionsSplitByOrs = new HashSet<MRBooleanExpression>();
             DeclareProperties(ExpressionString, true);
         }
@@ -762,6 +764,7 @@ namespace MatchRunEngine
             {
                 if (exp_type == "And" || exp_type == "Or")
                 {
+                    BoolFieldNames.Add(sub_exp_string);
                     return;
                 }
 
