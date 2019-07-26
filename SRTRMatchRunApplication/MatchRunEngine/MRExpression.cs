@@ -527,7 +527,7 @@ namespace MatchRunEngine
     {
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
-        public HashSet<MRBooleanExpression> ExpressionsSplitByOrs { get; protected set; }
+        public HashSet<MRBooleanExpression> ExpressionsSplitByOrs { get; set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
@@ -942,7 +942,6 @@ namespace MatchRunEngine
 
                 if (length == expressions.Count)
                 {
-                    expression.ExpressionsSplitByOrs = expressions;
                     return;
                 }
             }
@@ -993,9 +992,9 @@ namespace MatchRunEngine
             bool already_added_left = false;
             bool already_added_right = false;
 
-            if (mathematical_type == "or" && old_mathematical_type == null && (!HasSubExpressions(left_exp) || !HasSubExpressions(right_exp)))
+            if (mathematical_type == "or" && old_mathematical_type == null && (!left_exp_string.Contains(" and ") || !right_exp_string.Contains(" and ")))
             {
-                if (!HasSubExpressions(left_exp))
+                if (!left_exp_string.Contains(" and "))
                 {
                     already_added_left = true;
                     expressions.Add(left_exp_mrexpression);
@@ -1007,9 +1006,10 @@ namespace MatchRunEngine
                 }
             }
 
-            if (HasSubExpressions(left_exp))
+            string old_saved_expression = saved_expression;
+
+            if (HasSubExpressions(left_exp) && !already_added_left)
             {
-                string old_saved_expression = saved_expression;
                 if (mathematical_type == "and")
                 {
                     if (saved_expression == "")
@@ -1033,7 +1033,7 @@ namespace MatchRunEngine
                 }
             }
 
-            if (HasSubExpressions(right_exp))
+            if (HasSubExpressions(right_exp) && !already_added_right)
             {
                 if (mathematical_type == "and")
                 {
@@ -1048,6 +1048,10 @@ namespace MatchRunEngine
                 }
                 old_mathematical_type = mathematical_type;
                 OrSplitter(right_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+                if (mathematical_type == "and")
+                {
+                    saved_expression = old_saved_expression;
+                }
             }
 
             if (mathematical_type == "or")
@@ -1085,7 +1089,7 @@ namespace MatchRunEngine
 
                 if (old_mathematical_type == "and")
                 {
-                    saved_expression = "";
+                    saved_expression = old_saved_expression;
                 }
             }
 
