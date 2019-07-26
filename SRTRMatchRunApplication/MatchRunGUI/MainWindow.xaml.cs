@@ -16,8 +16,10 @@ using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
+using static MatchRunEngine.DescriptorClass;
 
 namespace MatchRunGUI
 {
@@ -63,12 +65,14 @@ namespace MatchRunGUI
                 var Policy = await Task.Run(() => ReadPolicyFile(inputform.policy_file.value));
                 // read the derived fields file
                 WriteToInfoBox("Reading derived fields file...");
-                var derived_list = await Task.Run(() => ParseCreatedFields(inputform.derived_file.value));
+                var derived_list = await Task.Run(() => DeseralizeDerivedInput(inputform.derived_file.value));
                 WriteToInfoBox("Reading screened fields file...");
-                var screened_list = await Task.Run(() => ParseCreatedFields(inputform.screened_file.value));
+                var screened_list = await Task.Run(() => DeseralizeScreenedInput(inputform.screened_file.value));
+                WriteToInfoBox("Reading tables file...");
+                var tables_list = await Task.Run(() => DeseralizeTableInput(inputform.tables_file.value));
                 // create the required fields list from the Policy object
                 WriteToInfoBox("Creating list of required fields and levels...");
-                var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derived_list, screened_list));
+                var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derived_list, screened_list, tables_list));
                 // read the candidate and donor file headers to check if they have all the required fields
                 var cand_headers = ReturnHeaders(inputform.candidate_file.value);
                 var don_headers = ReturnHeaders(inputform.donor_file.value);
@@ -86,7 +90,7 @@ namespace MatchRunGUI
                     return;
                 }
                 // create the set of Fields from the RequiredFieldsList
-                var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list));
+                var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list, tables_list));
                 // create the candidate and donor lists
                 WriteToInfoBox("Parsing candidate file...");
                 var candidates = await Task.Run(() => ParseCandidateFile(inputform.candidate_file.value, RequiredFieldsList));
@@ -94,7 +98,7 @@ namespace MatchRunGUI
                 var donors = await Task.Run(() => ParseDonorFile(inputform.donor_file.value, RequiredFieldsList));
                 // run the matchrun to get the sorted list of candidates
                 WriteToInfoBox("Running matchrun function...");
-                var mr_result = await Task.Run(() => RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list));
+                var mr_result = await Task.Run(() => RunMRFunction(Policy, candidates, donors[0], FieldList, derived_list, tables_list));
                 WriteToInfoBox("Matchrun completed");
                 // if any candidates couldn't be matched because of null values, output them to file
                 if (mr_result.Item2.Count > 0)
