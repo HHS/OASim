@@ -308,54 +308,48 @@ namespace MatchRunReader
         public static HashSet<Field> CreateFields(List<(string, HashSet<string>)> requiredfields
                                                                       , List<string> cand_headers
                                                                       , List<string> don_headers
-                                                                      , Dictionary<string, string> derived_list)
+                                                                      , List<IDerivedFieldDescriptor> derived_list)
         {
             var Fields = new HashSet<Field>();
-            var fieldtype = new Field.EvalTypeEnum();
-            MRGenericExpression derived_exp = null;
             foreach (var req_field in requiredfields)
             {
                 // check if it is a derived field
-                if (derived_list.TryGetValue(req_field.Item1, out string expression))
+                var field = derived_list.Find(x => x.Name == req_field.Item1);
+                if (field != null)
                 {
-                    derived_exp = new MRGenericExpression(expression);
-                    // table field
-                    if (derived_exp.Table != null)
+                    if (field.GetType().Equals(typeof(ExpressionFieldDescriptor)))
                     {
-                        fieldtype = Field.EvalTypeEnum.table;
+                        var expression = (field as ExpressionFieldDescriptor).Expression;
+                        var derived_exp = new MRGenericExpression(expression);
+                        Fields.Add(new ExpressionField(field.Name, derived_exp));
                     }
-                    // derived field
-                    else
+                    else if (field.GetType().Equals(typeof(LookupFieldDescriptor)))
                     {
-                        fieldtype = Field.EvalTypeEnum.derived;
+                        var fieldoftype = (field as LookupFieldDescriptor);
+                        Fields.Add(new LookupField(fieldoftype.Name, fieldoftype.Column, fieldoftype.Table));
                     }
                 }
                 // candidate categorical field
                 else if (cand_headers.Contains(req_field.Item1) && req_field.Item2.Count > 0)
                 {
-                    fieldtype = Field.EvalTypeEnum.cand_categorical;
+                    Fields.Add(new InputField(req_field.Item1, InputField.InputType.cand_categorical));
                 }
                 // candidate numerical field
                 else if (cand_headers.Contains(req_field.Item1) && req_field.Item2.Count == 0)
                 {
-                    fieldtype = Field.EvalTypeEnum.cand_numeric;
+                    Fields.Add(new InputField(req_field.Item1, InputField.InputType.cand_numeric));
                 }
                 // donor categorical field
                 else if (don_headers.Contains(req_field.Item1) && req_field.Item2.Count > 0)
                 {
-                    fieldtype = Field.EvalTypeEnum.don_categorical;
+                    Fields.Add(new InputField(req_field.Item1, InputField.InputType.don_categorical));
                 }
                 // donor numerical field
                 else if (don_headers.Contains(req_field.Item1) && req_field.Item2.Count == 0)
                 {
-                    fieldtype = Field.EvalTypeEnum.don_numeric;
+                    Fields.Add(new InputField(req_field.Item1, InputField.InputType.don_numeric));
                 }
-                // add it to the Field list with selected type and expression
-                Fields.Add(new Field(req_field.Item1, fieldtype, derived_exp));
-                // reset expression for non-derived fields
-                derived_exp = null;
             }
-
             return Fields;
         }
 

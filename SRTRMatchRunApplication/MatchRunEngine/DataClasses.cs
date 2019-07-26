@@ -1,25 +1,55 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Text;
 
 namespace MatchRunEngine
 {
-    public class Field
+    public interface Field
     {
-        public enum EvalTypeEnum { cand_numeric, cand_categorical, don_numeric, don_categorical, derived, table };
+        string Name { get; }
+    }
 
-        public string FieldName { get; set; }
-        public EvalTypeEnum? EvalType { get; set; }
-        public MRGenericExpression Expression { get; set; }
-
-        public Field(string name
-                    , EvalTypeEnum? type = null
-                    , MRGenericExpression exp = null)
+    public class InputField : Field
+    {
+        public enum InputType { cand_numeric, cand_categorical, don_numeric, don_categorical };
+        public InputType Type { get; set; }
+        public string Name { get; set; }
+        public InputField(string name, InputType type)
         {
-            FieldName = name;
-            EvalType = type;
-            Expression = exp;
+            Name = name;
+            Type = type;
         }
+    }
+
+    public class ExpressionField : Field
+    {
+        public string Name { get; set; }
+        public MRGenericExpression Expression { get; set; }
+        public ExpressionField(string name, MRGenericExpression expression)
+        {
+            Name = name;
+            Expression = expression;
+        }
+    }
+
+    public class LookupField : Field
+    {
+        public string Name { get; set; }
+        public string Column { get; set; }
+        public string TableName { get; set; }
+        public LookupField(string name, string column, string table)
+        {
+            Name = name;
+            Column = column;
+            TableName = table;
+        }
+    }
+
+    public class Table
+    {
+        public string Name { get; set; }
+        public DataTable Values { get; set; }
     }
 
     public class DataClasses

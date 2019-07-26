@@ -90,7 +90,7 @@ namespace MatchRunGUI
                     return;
                 }
                 // create the set of Fields from the RequiredFieldsList
-                var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list, tables_list));
+                var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list));
                 // create the candidate and donor lists
                 WriteToInfoBox("Parsing candidate file...");
                 var candidates = await Task.Run(() => ParseCandidateFile(inputform.candidate_file.value, RequiredFieldsList));
