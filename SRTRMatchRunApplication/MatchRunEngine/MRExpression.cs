@@ -527,7 +527,7 @@ namespace MatchRunEngine
     {
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
-        public HashSet<MRBooleanExpression> ExpressionsSplitByOrs { get; set; }
+        private HashSet<MRBooleanExpression> ExpressionsSplitByOrs { get; set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
@@ -904,6 +904,21 @@ namespace MatchRunEngine
             }
         }
 
+        public HashSet<MRBooleanExpression> GetExpressionsSplitByOrs()
+        {
+            if (ExpressionsSplitByOrs?.Count == 0)
+            {
+                string saved_expression = "";
+                HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
+                CallOrSplitter(this, ref saved_expression, ref expressions);
+                return ExpressionsSplitByOrs;
+            }
+            else
+            {
+                return ExpressionsSplitByOrs;
+            }
+        }
+
         public static void CallOrSplitter(MRBooleanExpression expression
                                           , ref string saved_expression
                                           , ref HashSet<MRBooleanExpression> expressions
@@ -942,6 +957,7 @@ namespace MatchRunEngine
 
                 if (length == expressions.Count)
                 {
+                    expression.ExpressionsSplitByOrs = expressions;
                     return;
                 }
             }
