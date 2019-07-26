@@ -41,6 +41,7 @@ namespace MatchRunGUI
         public InputFile policy_file { get; set; }
         public InputFile derived_file { get; set; }
         public InputFile screened_file { get; set; }
+        public InputFile tables_file { get; set; }
         public InputFile candidate_file { get; set; }
         public InputFile donor_file { get; set; }
         public InputFile output_file { get; set; }
@@ -71,6 +72,8 @@ namespace MatchRunGUI
                     button_on = false;
                 else if (inputform.screened_file.value == "")
                     button_on = false;
+                else if (inputform.tables_file.value == "")
+                    button_on = false;
                 else if (inputform.candidate_file.value == "")
                     button_on = false;
                 else if (inputform.donor_file.value == "")
@@ -92,6 +95,7 @@ namespace MatchRunGUI
                 policy_file.textbox.Text = appSettings["policy"];
                 derived_file.textbox.Text = appSettings["derived"];
                 screened_file.textbox.Text = appSettings["screened"];
+                tables_file.textbox.Text = appSettings["tables"];
                 candidate_file.textbox.Text = appSettings["candidate"];
                 donor_file.textbox.Text = appSettings["donor"];
                 output_file.textbox.Text = appSettings["output"];
@@ -112,6 +116,7 @@ namespace MatchRunGUI
             policy_file = new InputFile(this.FindControl<TextBox>("policy_text"), "");
             derived_file = new InputFile(this.FindControl<TextBox>("derived_text"), "");
             screened_file = new InputFile(this.FindControl<TextBox>("screened_text"), "");
+            tables_file = new InputFile(this.FindControl<TextBox>("tables_text"), "");
             candidate_file = new InputFile(this.FindControl<TextBox>("candidate_text"), "");
             donor_file = new InputFile(this.FindControl<TextBox>("donor_text"), "");
             output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
@@ -120,12 +125,13 @@ namespace MatchRunGUI
 
         public void ClearForm()
         {
-            this.FindControl<TextBox>("policy_text").Text = "";
-            this.FindControl<TextBox>("derived_text").Text = "";
-            this.FindControl<TextBox>("screened_text").Text = "";
-            this.FindControl<TextBox>("candidate_text").Text = "";
-            this.FindControl<TextBox>("donor_text").Text = "";
-            this.FindControl<TextBox>("output_text").Text = "";
+            policy_file.textbox.Text = "";
+            derived_file.textbox.Text = "";
+            screened_file.textbox.Text = "";
+            tables_file.textbox.Text = "";
+            candidate_file.textbox.Text = "";
+            donor_file.textbox.Text = "";
+            output_file.textbox.Text = "";
             this.FindControl<RadioButton>("0").IsChecked = true;
             SetLogInfo("log_info", "0");
         }

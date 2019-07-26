@@ -2,9 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="650" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="650" d:DesignHeight="500"
              Width="650"
-             Height="440"
+             Height="500"
              x:Class="MatchRunGUI.InputControl">
     <Border
         BorderBrush="{DynamicResource srtr_blue}"
@@ -32,6 +32,11 @@
         <TextBlock Name="screened_label" Classes="input_label">Screened File: </TextBlock>
         <TextBox Name="screened_text" Classes="input_text"/>
         <Button Classes="inputselect" Name="screened_button" Click="OnButtonClick">SELECT</Button>
+      </StackPanel>
+      <StackPanel Classes="inputline">
+        <TextBlock Name="tables_label" Classes="input_label">Tables File: </TextBlock>
+        <TextBox Name="tables_text" Classes="input_text"/>
+        <Button Classes="inputselect" Name="tables_button" Click="OnButtonClick">SELECT</Button>
       </StackPanel>
       <StackPanel Classes="inputline">
         <TextBlock Name="candidate_label" Classes="input_label">Candidate File: </TextBlock>
