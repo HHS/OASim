@@ -578,6 +578,11 @@ namespace MatchRunEngine
             {
                 return false;
             }
+            
+            if (!BoolFieldNames.SetEquals(expression.BoolFieldNames))
+            {
+                return false;
+            }
 
             if (CategoricalPairs.Count != expression.CategoricalPairs.Count)
             {
