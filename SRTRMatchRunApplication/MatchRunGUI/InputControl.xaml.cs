@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Configuration;
 using System.Reactive.Linq;
 using System.IO;
+using System.Collections.Generic;
 
 namespace MatchRunGUI
 {
@@ -198,12 +199,19 @@ namespace MatchRunGUI
 
         public async Task<string> GetPath(TextBox textbox)
         {
+            var selectedtextbox = textbox.Name.Replace("_text", "");
             OpenFileDialog file_selector = new OpenFileDialog
             {
-                Title = "Select " + textbox.Name.Replace("_text", ""),
+                Title = "Select " + selectedtextbox,
                 AllowMultiple = false,  
             };
-            file_selector.Filters.Add(new FileDialogFilter { Name = "Text Files", Extensions = { "csv", "txt", "yml" } });
+            // set file select to yml unless its cand or donor data
+            var file_extensions = new List<string> { "yml" };
+            if (new[] {"candidate", "donor"}.Contains(selectedtextbox))
+            {
+                file_extensions = new List<string { "csv", "txt" };
+            }
+            file_selector.Filters.Add(new FileDialogFilter { Name = "Text Files", Extensions = file_extensions });
             var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
             textbox.Text = file_selected;
             textbox.SetValue(ToolTip.TipProperty, file_selected);
