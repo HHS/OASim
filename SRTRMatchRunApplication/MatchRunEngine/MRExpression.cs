@@ -636,10 +636,6 @@ namespace MatchRunEngine
             return reduced_holder.IsEqual_WithValues(expression);
         }
 
-        public override int GetHashCode()
-        {
-            return 1;
-        }
         /// <summary>
         /// Finds all the levels associated with the field names in an expression,
         /// creating dictionaries with entries of the form {"field_name","level"} for
