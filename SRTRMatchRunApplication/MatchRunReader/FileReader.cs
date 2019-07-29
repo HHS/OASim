@@ -260,7 +260,8 @@ namespace MatchRunReader
                         var tablename = (field as LookupFieldDescriptor).Table;
                         var path = (tables_list.Find(x => x.Name == tablename) as FileTableDescriptor).Path;
                         FieldNames = ReturnHeaders(path);
-                        var table = new MRGenericExpression(path).Table;
+                        var table = Table.CreateTable(path);
+
                         foreach (var table_field in FieldNames)
                         {
                             var distinctrow = table.AsEnumerable().Select(row => row.Field<string>(table_field)).Distinct();
@@ -305,12 +306,12 @@ namespace MatchRunReader
         /// <summary>
         /// Creates a list of Fields for all the fields required to run the policy
         /// </summary>
-        public static HashSet<Field> CreateFields(List<(string, HashSet<string>)> requiredfields
+        public static Dictionary<string, Field> CreateFields(List<(string, HashSet<string>)> requiredfields
                                                                       , List<string> cand_headers
                                                                       , List<string> don_headers
                                                                       , List<IDerivedFieldDescriptor> derived_list)
         {
-            var Fields = new HashSet<Field>();
+            var Fields = new Dictionary<string, Field>();
             foreach (var req_field in requiredfields)
             {
                 // check if it is a derived field
@@ -321,38 +322,66 @@ namespace MatchRunReader
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
                         var derived_exp = new MRGenericExpression(expression);
-                        Fields.Add(new ExpressionField(field.Name, derived_exp));
+                        Fields.Add(field.Name, new ExpressionField(field.Name, derived_exp));
                     }
                     else if (field.GetType().Equals(typeof(LookupFieldDescriptor)))
                     {
                         var fieldoftype = (field as LookupFieldDescriptor);
-                        Fields.Add(new LookupField(fieldoftype.Name, fieldoftype.Column, fieldoftype.Table));
+                        Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, fieldoftype.Table));
                     }
                 }
-                // candidate categorical field
-                else if (cand_headers.Contains(req_field.Item1) && req_field.Item2.Count > 0)
+                else
                 {
-                    Fields.Add(new InputField(req_field.Item1, InputField.InputType.cand_categorical));
-                }
-                // candidate numerical field
-                else if (cand_headers.Contains(req_field.Item1) && req_field.Item2.Count == 0)
-                {
-                    Fields.Add(new InputField(req_field.Item1, InputField.InputType.cand_numeric));
-                }
-                // donor categorical field
-                else if (don_headers.Contains(req_field.Item1) && req_field.Item2.Count > 0)
-                {
-                    Fields.Add(new InputField(req_field.Item1, InputField.InputType.don_categorical));
-                }
-                // donor numerical field
-                else if (don_headers.Contains(req_field.Item1) && req_field.Item2.Count == 0)
-                {
-                    Fields.Add(new InputField(req_field.Item1, InputField.InputType.don_numeric));
+                    InputField.InputType type;
+                    // candidate categorical
+                    if (cand_headers.Contains(req_field.Item1) && req_field.Item2.Count > 0)
+                        type = InputField.InputType.cand_categorical;
+                    // candidate numeric
+                    else if (cand_headers.Contains(req_field.Item1) && req_field.Item2.Count == 0)
+                        type = InputField.InputType.cand_numeric;
+                    // donor categorical
+                    else if (don_headers.Contains(req_field.Item1) && req_field.Item2.Count > 0)
+                        type = InputField.InputType.don_categorical;
+                    // donor numeric
+                    else if (don_headers.Contains(req_field.Item1) && req_field.Item2.Count == 0)
+                        type = InputField.InputType.don_numeric;
+                    else
+                        throw new Exception("Invalid type of required input field" + req_field.Item1);
+
+                    Fields.Add(field.Name, new InputField(req_field.Item1, type));
                 }
             }
             return Fields;
         }
 
+        public static Dictionary<string, ExpressionField> CreateScreenedFields(List<ExpressionFieldDescriptor> screened_descriptors)
+        {
+            var ScreenedFields = new Dictionary<string, ExpressionField>();
+            foreach (var screen in screened_descriptors)
+            {
+                var expression = screen.Expression;
+                var derived_exp = new MRGenericExpression(expression);
+                ScreenedFields.Add(screen.Name, new ExpressionField(screen.Name, derived_exp));
+            }
+            return ScreenedFields;
+        }
+
+        /// <summary>
+        /// Creates a list of Tables that are used for fields in the policy
+        /// </summary>
+        public static Dictionary<string, Table> CreateTables(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list)
+        {
+            var Tables = new Dictionary<string, Table>();
+            var tables_names = derived_list.OfType<LookupField>().Select(x => x.TableName).Distinct();
+            var tables_used = tables_list.Where(x => tables_names.Contains(x.Name));
+            foreach (FileTableDescriptor table_desc in tables_used)
+            {
+                var tablevalues = Table.CreateTable(table_desc.Path);
+                var newtable = new Table(table_desc.Name, tablevalues);
+                Tables.Add(table_desc.Name, newtable);
+            }
+            return Tables;
+        }
 
         /// <summary>
         /// Creates a dictionary of field names and sources from given created fields file

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GenericParsing;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Text;
@@ -50,6 +51,64 @@ namespace MatchRunEngine
     {
         public string Name { get; set; }
         public DataTable Values { get; set; }
+
+        public Table(string name, DataTable values)
+        {
+            Name = name;
+            Values = values;
+        }
+
+        public static DataTable CreateTable(string table_location)
+        {
+            List<string> tempFileColumns = new List<string>();
+
+            DataTable table = new DataTable();
+            DataColumn column;
+            DataRow row;
+
+            using (GenericParser parser = new GenericParser())
+            {
+                parser.SetDataSource(table_location);
+                parser.ColumnDelimiter = ',';
+                parser.FirstRowHasHeader = true;
+                List<DataColumn> PrimaryKeys = new List<DataColumn>();
+
+                // create rows
+                bool FirstRow = true;
+                while (parser.Read())
+                {
+                    if (FirstRow)
+                    {
+                        for (int i = 0; i < parser.ColumnCount; i++)
+                        {
+                            tempFileColumns.Add(parser.GetColumnName(i));
+                            column = new DataColumn();
+                            column.DataType = typeof(string);
+                            column.ColumnName = parser.GetColumnName(i);
+                            column.ReadOnly = true;
+                            if (i != (parser.ColumnCount - 1))
+                            {
+                                PrimaryKeys.Add(column);
+                            }
+                            table.Columns.Add(column);
+                        }
+
+                        FirstRow = false;
+                    }
+
+                    row = table.NewRow();
+                    foreach (string name in tempFileColumns)
+                    {
+                        row[name] = parser[name];
+                    }
+                    table.Rows.Add(row);
+                }
+
+                // use primary keys to find the data in the table later
+                table.PrimaryKey = PrimaryKeys.ToArray();
+            }
+            return table;
+        }
     }
 
     public class DataClasses
