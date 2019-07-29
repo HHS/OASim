@@ -206,12 +206,12 @@ namespace MatchRunGUI
                 AllowMultiple = false,  
             };
             // set file select to yml unless its cand or donor data
-            var file_extensions = new List<string> { "yml" };
+            var dialog_filter = new FileDialogFilter { Name = "Policy Input", Extensions = { "yml" } };
             if (new[] {"candidate", "donor"}.Contains(selectedtextbox))
             {
-                file_extensions = new List<string { "csv", "txt" };
+                dialog_filter = new FileDialogFilter { Name = "Input Data", Extensions = { "csv", "txt" } };
             }
-            file_selector.Filters.Add(new FileDialogFilter { Name = "Text Files", Extensions = file_extensions });
+            file_selector.Filters.Add(dialog_filter);
             var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
             textbox.Text = file_selected;
             textbox.SetValue(ToolTip.TipProperty, file_selected);
