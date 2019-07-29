@@ -1066,7 +1066,7 @@ namespace MatchRunEngine
                 {
                     return;
                 }
-                if (mathematical_type == "and")
+                if (mathematical_type == "and" || old_mathematical_type == "and")
                 {
                     saved_expression = old_saved_expression;
                 }
@@ -1087,7 +1087,7 @@ namespace MatchRunEngine
                 }
                 old_mathematical_type = mathematical_type;
                 OrSplitter(right_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
-                if (mathematical_type == "and")
+                if (mathematical_type == "and" || old_mathematical_type == "and")
                 {
                     saved_expression = old_saved_expression;
                 }
