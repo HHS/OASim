@@ -625,8 +625,19 @@ namespace MatchRunEngine
             return true;
         }
 
-        public bool Equals(MRBooleanExpression expression) {
+        public bool Equals(MRBooleanExpression expression)
+        {
            return IsEqual_WithValues(expression);
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj.GetType() != GetType())
+            {
+                return false;
+            }
+
+            return Equals(obj as MRBooleanExpression);
         }
 
         public bool SubExpressionEquals(MRBooleanExpression expression, string omited_field_name)
