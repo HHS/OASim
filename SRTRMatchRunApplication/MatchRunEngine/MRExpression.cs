@@ -1022,11 +1022,15 @@ namespace MatchRunEngine
                 {
                     already_added_left = true;
                     expressions.Add(left_exp_mrexpression);
+                    OrSplitter(right_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+                    return;
                 }
                 else
                 {
                     already_added_right = true;
                     expressions.Add(right_exp_mrexpression);
+                    OrSplitter(left_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+                    return;
                 }
             }
 
@@ -1106,9 +1110,13 @@ namespace MatchRunEngine
                     {
                         mr_exp_string = "(" + right_exp_string + ")" + " and " + saved_expression;
                     }
-
                     right_exp_mrexpression = new MRBooleanExpression(mr_exp_string);
                     expressions.Add(right_exp_mrexpression);
+                    if (old_mathematical_type != "or")
+                    {
+                        saved_expression = "";
+                        return;
+                    }
                 }
 
                 if (old_mathematical_type == "and")
