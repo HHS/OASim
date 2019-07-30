@@ -34,22 +34,26 @@ namespace MatchRunTests
             string PolicyName = "Test Policy, that uses this name";
 
             string RuleName1 = "Older Donors";
-            string DonorFilter1 = "donor_numeric_1 > 1000";
+            string DonorFilter1 = "numeric_field_1_modified > 1000";
             string RuleName2 = "Younger Donors";
-            string DonorFilter2 = "donor_numeric_1 <= 1000";
+            string DonorFilter2 = "numeric_field_1_modified <= 1000";
 
-            string CandidateFilter11 = "category_field_1 == 'A' && numeric_field_1 > 25";
-            string CandidateFilter12 = "category_field_1 == 'A' && numeric_field_1 <= 25";
-            string CandidateFilter13 = "category_field_1 == 'B'";
+            string CandidateFilter11 = "cand_bloodtype == 'A' && numeric_field_1 > 25";
+            string CandidateFilter12 = "cand_bloodtype == 'A' && numeric_field_1 <= 25";
+            string CandidateFilter13 = "cand_bloodtype == 'B'";
+            string CandidateFilter14 = "cand_bloodtype == 'AB'";
+            string CandidateFilter15 = "cand_bloodtype == 'O'";
 
-            string CandidateFilter21 = "category_field_1 == 'B' && numeric_field_1 > 25";
-            string CandidateFilter22 = "category_field_1 == 'B' && numeric_field_1 <= 25";
-            string CandidateFilter23 = "category_field_1 == 'A'";
+            string CandidateFilter21 = "cand_bloodtype == 'B' && abo_compat == 'X'";
+            string CandidateFilter22 = "cand_bloodtype == 'B' && abo_compat != 'X'";
+            string CandidateFilter23 = "cand_bloodtype == 'A' && other_category == 'Z'";
+            string CandidateFilter24 = "cand_bloodtype == 'A' && other_category != 'Z'";
+            string CandidateFilter25 = "cand_bloodtype == 'AB' && don_cand_num_1_difference < 1000";
+            string CandidateFilter26 = "cand_bloodtype == 'AB' && don_cand_num_1_difference >= 1000";
+            string CandidateFilter27 = "cand_bloodtype == 'O'";
 
             string SortNumber1 = "numeric_field_2";
             string SortNumber2 = "numeric_field_3";
-
-            //FieldClasses.DataSource_EnumValues Source = FieldClasses.DataSource_EnumValues.candidate;
 
             ManualPolicy = new PolicyClass(PolicyName,PolicyRules);
 
@@ -59,22 +63,34 @@ namespace MatchRunTests
             ManualPolicy.RuleList[0].TierList.Add(new TierClass(CandidateFilter11, Fields));
             ManualPolicy.RuleList[0].TierList.Add(new TierClass(CandidateFilter12, Fields));
             ManualPolicy.RuleList[0].TierList.Add(new TierClass(CandidateFilter13, Fields));
+            ManualPolicy.RuleList[0].TierList.Add(new TierClass(CandidateFilter14, Fields));
+            ManualPolicy.RuleList[0].TierList.Add(new TierClass(CandidateFilter15, Fields));
 
             ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter21, Fields));
             ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter22, Fields));
             ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter23, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter24, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter25, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter26, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter27, Fields));
 
             ManualPolicy.RuleList[0].TierList[0].SortFields.Add(new SortClass(SortNumber1));
             ManualPolicy.RuleList[0].TierList[0].SortFields.Add(new SortClass(SortNumber2));
             ManualPolicy.RuleList[0].TierList[1].SortFields.Add(new SortClass(SortNumber1));
             ManualPolicy.RuleList[0].TierList[1].SortFields.Add(new SortClass(SortNumber2));
             ManualPolicy.RuleList[0].TierList[2].SortFields.Add(new SortClass(SortNumber2));
+            ManualPolicy.RuleList[0].TierList[3].SortFields.Add(new SortClass(SortNumber2));
+            ManualPolicy.RuleList[0].TierList[4].SortFields.Add(new SortClass(SortNumber2));
 
             ManualPolicy.RuleList[1].TierList[0].SortFields.Add(new SortClass(SortNumber1));
             ManualPolicy.RuleList[1].TierList[0].SortFields.Add(new SortClass(SortNumber2));
             ManualPolicy.RuleList[1].TierList[1].SortFields.Add(new SortClass(SortNumber1));
             ManualPolicy.RuleList[1].TierList[1].SortFields.Add(new SortClass(SortNumber2));
             ManualPolicy.RuleList[1].TierList[2].SortFields.Add(new SortClass(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[3].SortFields.Add(new SortClass(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[4].SortFields.Add(new SortClass(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[5].SortFields.Add(new SortClass(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[6].SortFields.Add(new SortClass(SortNumber2));
 
             PolicyClass DeserializedPolicy = FileReader.ReadYamlFile(FilePath);
 
