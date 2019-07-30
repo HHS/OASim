@@ -260,7 +260,8 @@ namespace MatchRunReader
                         var tablename = (field as LookupFieldDescriptor).Table;
                         var path = (tables_list.Find(x => x.Name == tablename) as FileTableDescriptor).Path;
                         FieldNames = ReturnHeaders(path);
-                        var table = Table.CreateTable(path);
+                        var columnname = (field as LookupFieldDescriptor).Column;
+                        var table = Table.CreateTable(path, columnname);
 
                         foreach (var table_field in FieldNames)
                         {

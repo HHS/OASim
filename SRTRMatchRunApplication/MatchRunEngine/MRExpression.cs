@@ -26,11 +26,10 @@ namespace MatchRunEngine
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
                                 , Dictionary<string, Field> Fields
-                                , Dictionary<string, Table> Tables
                                 , bool CheckForCorrectType = false)
         {
             HashSet<string> CandsWithNulls = new HashSet<string>();
-            return evaluate<T>(Donor, Candidate, Fields, Tables, ref CandsWithNulls, CheckForCorrectType);
+            return evaluate<T>(Donor, Candidate, Fields, ref CandsWithNulls, CheckForCorrectType);
         }
 
         /// <summary>
@@ -46,7 +45,6 @@ namespace MatchRunEngine
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
                                 , Dictionary<string, Field> Fields
-                                , Dictionary<string, Table> Tables
                                 , ref HashSet<string> CandsWithNulls
                                 , bool CheckForCorrectType = false)
         {            
@@ -74,7 +72,7 @@ namespace MatchRunEngine
                 for (int i = 0; i < sub_exps.Length; i++)
                 {
                     MRBooleanExpression sub_exp = new MRBooleanExpression(SubExpressions.ElementAt(i));
-                    expression.Parameters[sub_exps[i]] = sub_exp.Evaluate(Donor, Candidate, Fields, Tables, ref CandsWithNulls);
+                    expression.Parameters[sub_exps[i]] = sub_exp.Evaluate(Donor, Candidate, Fields, ref CandsWithNulls);
                 }
 
                 if (sub_exps.Length > 0)
@@ -157,7 +155,7 @@ namespace MatchRunEngine
             }
             if (has_boolean_param)
             {
-                object my_result = evaluate<object>(null, null, null, null, true);
+                object my_result = evaluate<object>(null, null, null, true);
                 if (double.TryParse(Convert.ToString(my_result), out double n))
                 {
                     return (T)(object)null;
@@ -174,7 +172,7 @@ namespace MatchRunEngine
             // evaluate a derived field
             void ExpressionFieldEval(string param, ExpressionField my_field, ref HashSet<string> cands_with_nulls)
             {
-                object Result = my_field.Expression.Evaluate(Donor, Candidate, Fields, Tables, ref cands_with_nulls);
+                object Result = my_field.Expression.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
                 ParserExpression.Parameters[param] = Result;
             }
 
@@ -184,12 +182,7 @@ namespace MatchRunEngine
                 MRGenericExpression NameExp;
                 object result;
 
-                if (!Tables.ContainsKey(my_field.TableName))
-                {
-                    throw new Exception("Table not defined: " + my_field.TableName);
-                }
-
-                DataTable my_table = Tables[my_field.TableName].Values;
+                DataTable my_table = my_field.Table.Values;
 
                 column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
                 column_names.Remove(param);
@@ -200,7 +193,7 @@ namespace MatchRunEngine
                 foreach (string name in column_names)
                 {
                     NameExp = new MRGenericExpression(name);
-                    result = NameExp.Evaluate(Donor, Candidate, Fields, Tables, ref cands_with_nulls);
+                    result = NameExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
                     type = result.GetType();
                     EvaluatedRow.Add(result.ToString().Trim(' ') as object);
                 }
@@ -269,7 +262,7 @@ namespace MatchRunEngine
         protected void CheckForCorrectType(bool IsNumeric
                                            , string ExpressionString)
         {
-            object result = evaluate<object>(null, null, null, null, true);
+            object result = evaluate<object>(null, null, null, true);
             if (IsNumeric)
             {
                 if (!double.TryParse(Convert.ToString(result), out double n))
@@ -420,17 +413,16 @@ namespace MatchRunEngine
         public object Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
                                , Dictionary<string, Field> Fields
-                               , Dictionary<string, Table> Tables
                                , ref HashSet<string> CandsWithNulls)
         {
-            return evaluate<object>(Donor, Candidate, Fields, Tables, ref CandsWithNulls);
+            return evaluate<object>(Donor, Candidate, Fields, ref CandsWithNulls);
         }
 
         protected override void FindLevels(string expression)
         {
             Expression saveParserExpression = ParserExpression;
             ParserExpression = new Expression(expression.ToString());
-            object expResult = evaluate<object>(null, null, null, null, true);
+            object expResult = evaluate<object>(null, null, null, true);
             ParserExpression = saveParserExpression;
 
             // if it's boolean, use MRBooleanExpression to find the levels
@@ -466,10 +458,9 @@ namespace MatchRunEngine
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
                              , Dictionary<string, Field> Fields
-                             , Dictionary<string, Table> Tables
                              , ref HashSet<string> CandsWithNulls)
         {
-            var result = evaluate<bool>(Donor, Candidate, Fields, Tables, ref CandsWithNulls);
+            var result = evaluate<bool>(Donor, Candidate, Fields, ref CandsWithNulls);
             var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
             Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             return result;
@@ -525,7 +516,7 @@ namespace MatchRunEngine
                     sub_exp_string = exp.ToString().Trim('[', ']');
                     Expression saveParserExpression = ParserExpression;
                     ParserExpression = new Expression(exp.ToString());
-                    object expResult = evaluate<object>(null, null, null, null, true);
+                    object expResult = evaluate<object>(null, null, null, true);
                     ParserExpression = saveParserExpression;
 
                     expType = exp.GetType();
@@ -572,12 +563,12 @@ namespace MatchRunEngine
 
                 Expression saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(LeftExp.ToString());
-                LeftExpResult = evaluate<object>(null, null, null, null, true);
+                LeftExpResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
 
                 saveParserExpression = ParserExpression;
                 ParserExpression = new Expression(RightExp.ToString());
-                RightExpResult = evaluate<object>(null, null, null, null, true);
+                RightExpResult = evaluate<object>(null, null, null, true);
                 ParserExpression = saveParserExpression;
 
                 exp_type = ((BinaryExpression)expression).Type.ToString().Trim();
@@ -759,10 +750,9 @@ namespace MatchRunEngine
         public double Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
                                , Dictionary<string, Field> Fields
-                               , Dictionary<string, Table> Tables
                                , ref HashSet<string> CandsWithNulls)
         {
-            var result = evaluate<double>(Donor, Candidate, Fields, Tables, ref CandsWithNulls);
+            var result = evaluate<double>(Donor, Candidate, Fields, ref CandsWithNulls);
             var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
             Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             return result;
