@@ -348,8 +348,9 @@ namespace MatchRunReader
                     else
                         throw new Exception("Invalid type of required input field" + req_field.Item1);
 
-                    Fields.Add(field.Name, new InputField(req_field.Item1, type));
+                    Fields.Add(req_field.Item1, new InputField(req_field.Item1, type));
                 }
+                
             }
             return Fields;
         }
@@ -372,7 +373,7 @@ namespace MatchRunReader
         public static Dictionary<string, Table> CreateTables(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list)
         {
             var Tables = new Dictionary<string, Table>();
-            var tables_names = derived_list.OfType<LookupField>().Select(x => x.TableName).Distinct();
+            var tables_names = derived_list.OfType<LookupFieldDescriptor>().Select(x => x.Table).Distinct();
             var tables_used = tables_list.Where(x => tables_names.Contains(x.Name));
             foreach (FileTableDescriptor table_desc in tables_used)
             {
