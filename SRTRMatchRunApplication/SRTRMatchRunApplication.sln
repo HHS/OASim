@@ -20,8 +20,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunGUI", "MatchRunGUI\
 		{EC422C6C-C070-42E9-B583-2DE8C2B5BCB3} = {EC422C6C-C070-42E9-B583-2DE8C2B5BCB3}
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FieldExperiments", "FieldExperiments\FieldExperiments.csproj", "{892ABAD8-6C6D-4579-ABEB-19489AB294C7}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -48,10 +46,6 @@ Global
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|Any CPU.Build.0 = Release|Any CPU
-		{892ABAD8-6C6D-4579-ABEB-19489AB294C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{892ABAD8-6C6D-4579-ABEB-19489AB294C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{892ABAD8-6C6D-4579-ABEB-19489AB294C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{892ABAD8-6C6D-4579-ABEB-19489AB294C7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
