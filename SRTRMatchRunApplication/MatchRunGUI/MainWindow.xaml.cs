@@ -90,9 +90,8 @@ namespace MatchRunGUI
                     return;
                 }
                 // create the set of Fields and Tables from the RequiredFieldsList
-                var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derivedfile_list));
+                var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derivedfile_list, tablesfile_list));
                 var ScreeenList = await Task.Run(() => CreateScreenedFields(screenedfile_list));
-                var TableList = await Task.Run(() => CreateTables(derivedfile_list, tablesfile_list));
                 // create the candidate and donor lists
                 WriteToInfoBox("Parsing candidate file...");
                 var candidates = await Task.Run(() => ParseCandidateFile(inputform.candidate_file.value, RequiredFieldsList));
@@ -100,7 +99,7 @@ namespace MatchRunGUI
                 var donors = await Task.Run(() => ParseDonorFile(inputform.donor_file.value, RequiredFieldsList));
                 // run the matchrun to get the sorted list of candidates
                 WriteToInfoBox("Running matchrun function...");
-                var mr_result = await Task.Run(() => RunMRFunction(Policy, candidates, donors[0], FieldList, TableList, ScreeenList));
+                var mr_result = await Task.Run(() => RunMRFunction(Policy, candidates, donors[0], FieldList, ScreeenList));
                 WriteToInfoBox("Matchrun completed");
                 // if any candidates couldn't be matched because of null values, output them to file
                 if (mr_result.Item2.Count > 0)

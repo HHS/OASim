@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Text;
 
 namespace MatchRunEngine
@@ -38,12 +39,12 @@ namespace MatchRunEngine
     {
         public string Name { get; set; }
         public string Column { get; set; }
-        public string TableName { get; set; }
-        public LookupField(string name, string column, string table)
+        public Table Table { get; set; }
+        public LookupField(string name, string column, Table table)
         {
             Name = name;
             Column = column;
-            TableName = table;
+            Table = table;
         }
     }
 
@@ -52,13 +53,13 @@ namespace MatchRunEngine
         public string Name { get; set; }
         public DataTable Values { get; set; }
 
-        public Table(string name, DataTable values)
+        public Table(string name, string path, string column)
         {
             Name = name;
-            Values = values;
+            Values = CreateTable(path, column);
         }
 
-        public static DataTable CreateTable(string table_location)
+        public static DataTable CreateTable(string table_location, string lookup)
         {
             List<string> tempFileColumns = new List<string>();
 
@@ -71,7 +72,6 @@ namespace MatchRunEngine
                 parser.SetDataSource(table_location);
                 parser.ColumnDelimiter = ',';
                 parser.FirstRowHasHeader = true;
-                List<DataColumn> PrimaryKeys = new List<DataColumn>();
 
                 // create rows
                 bool FirstRow = true;
@@ -86,10 +86,6 @@ namespace MatchRunEngine
                             column.DataType = typeof(string);
                             column.ColumnName = parser.GetColumnName(i);
                             column.ReadOnly = true;
-                            if (i != (parser.ColumnCount - 1))
-                            {
-                                PrimaryKeys.Add(column);
-                            }
                             table.Columns.Add(column);
                         }
 
@@ -105,7 +101,8 @@ namespace MatchRunEngine
                 }
 
                 // use primary keys to find the data in the table later
-                table.PrimaryKey = PrimaryKeys.ToArray();
+                var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray<DataColumn>();
+                table.PrimaryKey = keys;
             }
             return table;
         }

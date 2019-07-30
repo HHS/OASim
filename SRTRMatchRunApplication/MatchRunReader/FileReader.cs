@@ -309,7 +309,8 @@ namespace MatchRunReader
         public static Dictionary<string, Field> CreateFields(List<(string, HashSet<string>)> requiredfields
                                                                       , List<string> cand_headers
                                                                       , List<string> don_headers
-                                                                      , List<IDerivedFieldDescriptor> derived_list)
+                                                                      , List<IDerivedFieldDescriptor> derived_list
+                                                                      , List<ITableDescriptor> table_list)
         {
             var Fields = new Dictionary<string, Field>();
             foreach (var req_field in requiredfields)
@@ -327,7 +328,9 @@ namespace MatchRunReader
                     else if (field.GetType().Equals(typeof(LookupFieldDescriptor)))
                     {
                         var fieldoftype = (field as LookupFieldDescriptor);
-                        Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, fieldoftype.Table));
+                        var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table) as FileTableDescriptor;
+                        var lookuptable = new Table(tabledesc.Name, tabledesc.Path, fieldoftype.Column);
+                        Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, lookuptable));
                     }
                 }
                 else
@@ -365,23 +368,6 @@ namespace MatchRunReader
                 ScreenedFields.Add(screen.Name, new ExpressionField(screen.Name, derived_exp));
             }
             return ScreenedFields;
-        }
-
-        /// <summary>
-        /// Creates a list of Tables that are used for fields in the policy
-        /// </summary>
-        public static Dictionary<string, Table> CreateTables(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list)
-        {
-            var Tables = new Dictionary<string, Table>();
-            var tables_names = derived_list.OfType<LookupFieldDescriptor>().Select(x => x.Table).Distinct();
-            var tables_used = tables_list.Where(x => tables_names.Contains(x.Name));
-            foreach (FileTableDescriptor table_desc in tables_used)
-            {
-                var tablevalues = Table.CreateTable(table_desc.Path);
-                var newtable = new Table(table_desc.Name, tablevalues);
-                Tables.Add(table_desc.Name, newtable);
-            }
-            return Tables;
         }
 
         /// <summary>

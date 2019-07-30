@@ -78,7 +78,6 @@ namespace MatchRunEngine
                                                       , List<DataClasses.CandidateClass> candidates
                                                       , DataClasses.DonorClass donor
                                                       , Dictionary<string, Field> FieldList
-                                                      , Dictionary<string, Table> TableList
                                                       , Dictionary<string, ExpressionField> screened_list)
         {
             var parsed_candidates = new List<MRCandidate>();
