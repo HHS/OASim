@@ -528,18 +528,32 @@ namespace MatchRunEngine
     /// </summary>
     public class MRBooleanExpression : MRExpression, IEquatable<MRBooleanExpression>
     {
+        public enum NegationEnum { negated, not_negated };
+
+        public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
-        public HashSet<string> BoolFieldNames { get; protected set; }
         private HashSet<MRBooleanExpression> ExpressionsSplitByOrs { get; set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
+            BooleanPairs = new Dictionary<string, NegationEnum>();
             CategoricalPairs = new Dictionary<string, HashSet<string>>();
             NumericPairs = new Dictionary<string, Interval>();
-            BoolFieldNames = new HashSet<string>();
             ExpressionsSplitByOrs = new HashSet<MRBooleanExpression>();
             DeclareProperties(ExpressionString, true);
+
+            // negated stand-alone booleans are found in the ParameterExtractionVisitor class,
+            // which doesn't have access to MRExpression properties, so the negated booleans are
+            // found by taking all the field names that don't show up in the keys of any of the
+            // dictionaries at the end of the DeclareProperties call and putting them in BooleanPairs
+            List<string> all_keys = BooleanPairs.Keys.Concat(CategoricalPairs.Keys.Concat(NumericPairs.Keys)).ToList();
+            List<string> field_names_not_covered = FieldNames.Except(all_keys).ToList();
+
+            foreach (string name in field_names_not_covered)
+            {
+                BooleanPairs.Add(name, NegationEnum.negated);
+            }
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
@@ -591,9 +605,9 @@ namespace MatchRunEngine
             {
                 return false;
             }
-            
-            // checks that the contents of BoolFieldNames are equal
-            if (!BoolFieldNames.SetEquals(expression.BoolFieldNames))
+
+            // checks that the two BooleanPairs have the same length
+            if (BooleanPairs.Count != expression.BooleanPairs.Count)
             {
                 return false;
             }
@@ -608,6 +622,22 @@ namespace MatchRunEngine
             if (NumericPairs.Count != expression.NumericPairs.Count)
             {
                 return false;
+            }
+
+            List<string> bool_keys = BooleanPairs.Keys.ToList();
+
+            // checks that the two BooleanPairs have the same keys
+            // with the same values
+            foreach (string key in bool_keys)
+            {
+                if (!expression.BooleanPairs.ContainsKey(key))
+                {
+                    return false;
+                }
+                if (!BooleanPairs[key].Equals(expression.CategoricalPairs[key]))
+                {
+                    return false;
+                }
             }
 
             List<string> cat_keys = CategoricalPairs.Keys.ToList();
@@ -801,7 +831,8 @@ namespace MatchRunEngine
             {
                 if (exp_type == "And" || exp_type == "Or")
                 {
-                    BoolFieldNames.Add(sub_exp_string);
+                    if (!BooleanPairs.ContainsKey(sub_exp_string))
+                        BooleanPairs.Add(sub_exp_string, NegationEnum.not_negated);
                     return;
                 }
 
