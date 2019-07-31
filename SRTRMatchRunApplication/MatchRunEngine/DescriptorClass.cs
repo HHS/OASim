@@ -54,6 +54,7 @@ namespace MatchRunEngine
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
                 .WithTagMapping("!lookup", typeof(LookupFieldDescriptor))
+                .WithTagMapping("!hlacheck", typeof(HLACheckFieldDescriptor))
                 .Build();
             var fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
             derived_input.Close();
@@ -65,7 +66,6 @@ namespace MatchRunEngine
             var derived_input = new StreamReader(input);
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
-                .WithTagMapping("!hlacheck", typeof(HLACheckField))
                 .Build();
             var fields = derived_deserializer.Deserialize<List<ExpressionFieldDescriptor>>(derived_input);
             derived_input.Close();

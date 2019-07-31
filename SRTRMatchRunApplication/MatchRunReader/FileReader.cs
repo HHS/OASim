@@ -334,6 +334,17 @@ namespace MatchRunReader
                         var lookuptable = new Table(tabledesc.Name, tabledesc.Path, fieldoftype.Column);
                         Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, lookuptable));
                     }
+                    else if (field.GetType().Equals(typeof(HLACheckFieldDescriptor)))
+                    {
+                        var fieldoftype = field as HLACheckFieldDescriptor;
+                        var tabledesc1 = table_list.Find(x => x.Name == fieldoftype.Table1) as FileTableDescriptor;
+                        var table1 = new Table(tabledesc1.Name, tabledesc1.Path);
+                        var tabledesc2 = table_list.Find(x => x.Name == fieldoftype.Table2) as FileTableDescriptor;
+                        var table2 = new Table(tabledesc2.Name, tabledesc2.Path);
+                        var tabledesc3 = table_list.Find(x => x.Name == fieldoftype.Table3) as FileTableDescriptor;
+                        var table3 = new Table(tabledesc3.Name, tabledesc3.Path);
+                        Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, table1.Values, table2.Values, table3.Values));
+                    }
                 }
                 else
                 {

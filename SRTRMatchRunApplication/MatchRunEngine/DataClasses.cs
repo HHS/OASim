@@ -51,26 +51,31 @@ namespace MatchRunEngine
     public class HLACheckField : Field
     {
         public string Name { get; set; }
-        public IEnumerable<object> ResultOfJoin { get; set; }
+        public List<(string cand_id, string don_id)> ResultOfJoin { get; set; }
 
         public HLACheckField(string name
                              , DataTable datatable1
-                             , DataTable datatable2
-                             , DataTable datatable3)
+                             , DataTable datatable3
+                             , DataTable datatable2)
         {
             Name = name;
-            IEnumerable<object> ResultOfJoin = from table1 in datatable1.AsEnumerable()
+            IEnumerable<(string, string)> results = from table1 in datatable1.AsEnumerable()
                                                join table2 in datatable2.AsEnumerable()
                                                on new { A = (string)table1["cand_locus"], B = (string)table1["antigen"] }
                                                equals new { A = (string)table2["cand_locus"], B = (string)table2["antigen"] }
                                                join table3 in datatable3.AsEnumerable()
                                                on new { A = (string)table2["don_locus"], B = (string)table2["don_hla"] }
                                                equals new { A = (string)table3["don_locus"], B = (string)table3["don_hla"] }
-                                               select new
-                                               {
-                                                   cand_id = (string)table1["cand_id"]
-                                                   , don_id = (string)table3["don_id"]
-                                               };
+                                               select ((string)table1["cand_id"], (string)table3["don_id"]);
+
+            if (results == null || results.ToList().Count == 0)
+            {
+                ResultOfJoin = new List<(string, string)>();
+            }
+            else
+            {
+                ResultOfJoin = results.ToList();
+            }
         }
     }
 
@@ -79,7 +84,7 @@ namespace MatchRunEngine
         public string Name { get; set; }
         public DataTable Values { get; set; }
 
-        public Table(string name, string path, string column)
+        public Table(string name, string path, string column = null)
         {
             Name = name;
             Values = CreateTable(path, column);
