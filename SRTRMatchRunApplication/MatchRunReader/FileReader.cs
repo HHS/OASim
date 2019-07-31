@@ -23,6 +23,7 @@ namespace MatchRunReader
             var input = new StreamReader(policy_path);
             var deserializer = new Deserializer();
             var Policy = deserializer.Deserialize<PolicyClass>(input);
+            input.Close();
             return Policy;
         }
 
