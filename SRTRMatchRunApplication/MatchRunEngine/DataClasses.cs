@@ -1,24 +1,110 @@
-﻿using System;
+﻿using GenericParsing;
+using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Linq;
 using System.Text;
 
 namespace MatchRunEngine
 {
-    public class Field
+    public interface Field
     {
-        public enum EvalTypeEnum { cand_numeric, cand_categorical, don_numeric, don_categorical, derived, table };
+        string Name { get; }
+    }
 
-        public string FieldName { get; set; }
-        public EvalTypeEnum? EvalType { get; set; }
-        public MRGenericExpression Expression { get; set; }
-
-        public Field(string name
-                    , EvalTypeEnum? type = null
-                    , MRGenericExpression exp = null)
+    public class InputField : Field
+    {
+        public enum InputType { cand_numeric, cand_categorical, don_numeric, don_categorical };
+        public InputType Type { get; set; }
+        public string Name { get; set; }
+        public InputField(string name, InputType type)
         {
-            FieldName = name;
-            EvalType = type;
-            Expression = exp;
+            Name = name;
+            Type = type;
+        }
+    }
+
+    public class ExpressionField : Field
+    {
+        public string Name { get; set; }
+        public MRGenericExpression Expression { get; set; }
+        public ExpressionField(string name, MRGenericExpression expression)
+        {
+            Name = name;
+            Expression = expression;
+        }
+    }
+
+    public class LookupField : Field
+    {
+        public string Name { get; set; }
+        public string Column { get; set; }
+        public Table Table { get; set; }
+        public LookupField(string name, string column, Table table)
+        {
+            Name = name;
+            Column = column;
+            Table = table;
+        }
+    }
+
+    public class Table
+    {
+        public string Name { get; set; }
+        public DataTable Values { get; set; }
+
+        public Table(string name, string path, string column)
+        {
+            Name = name;
+            Values = CreateTable(path, column);
+        }
+
+        public static DataTable CreateTable(string table_location, string lookup)
+        {
+            List<string> tempFileColumns = new List<string>();
+
+            DataTable table = new DataTable();
+            DataColumn column;
+            DataRow row;
+
+            using (GenericParser parser = new GenericParser())
+            {
+                parser.SetDataSource(table_location);
+                parser.ColumnDelimiter = ',';
+                parser.FirstRowHasHeader = true;
+
+                // create rows
+                bool FirstRow = true;
+                while (parser.Read())
+                {
+                    if (FirstRow)
+                    {
+                        for (int i = 0; i < parser.ColumnCount; i++)
+                        {
+                            tempFileColumns.Add(parser.GetColumnName(i));
+                            column = new DataColumn();
+                            column.DataType = typeof(string);
+                            column.ColumnName = parser.GetColumnName(i);
+                            column.ReadOnly = true;
+                            table.Columns.Add(column);
+                        }
+
+                        FirstRow = false;
+                    }
+
+                    row = table.NewRow();
+                    foreach (string name in tempFileColumns)
+                    {
+                        row[name] = parser[name];
+                    }
+                    table.Rows.Add(row);
+                }
+
+                // use primary keys to find the data in the table later
+                var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray<DataColumn>();
+                table.PrimaryKey = keys;
+            }
+            return table;
         }
     }
 
