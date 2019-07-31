@@ -2,7 +2,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using MatchRunEngine;
 using Microsoft.Extensions.Configuration;
 using Serilog;
 using Serilog.Core;
@@ -13,8 +12,11 @@ using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using System.Windows.Input;
+using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
+using static MatchRunEngine.DescriptorClass;
 
 namespace MatchRunGUI
 {
@@ -61,21 +63,23 @@ namespace MatchRunGUI
                 var Policy = await Task.Run(() => ReadPolicyFile(inputpanel.policy_file.value));
                 // read the derived fields file
                 WriteToInfoBox("Reading derived fields file...");
-                var derived_list = await Task.Run(() => ParseCreatedFields(inputpanel.derived_file.value));
+                var derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
                 WriteToInfoBox("Reading screened fields file...");
-                var screened_list = await Task.Run(() => ParseCreatedFields(inputpanel.screened_file.value));
+                var screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
+                WriteToInfoBox("Reading tables file...");
+                var tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 // create the required fields list from the Policy object
                 WriteToInfoBox("Creating list of required fields and levels...");
-                var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derived_list, screened_list));
-
+                var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list));
                 // read the candidate and donor file headers to check if they have all the required fields
                 var cand_headers = ReturnHeaders(inputpanel.candidate_file.value);
                 var don_headers = ReturnHeaders(inputpanel.donor_file.value);
                 WriteToInfoBox("Validating that all required fields are present in input data...");
-                await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFieldsList, derived_list);
+                await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFieldsList, derivedfile_list);
 
-                // create the set of Fields from the RequiredFieldsList
-                var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list));
+                // create the set of Fields and Tables from the RequiredFieldsList
+                var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derivedfile_list, tablesfile_list));
+                var ScreeenList = await Task.Run(() => CreateScreenedFields(screenedfile_list));
                 // create the candidate and donor lists
                 WriteToInfoBox("Parsing candidate file...");
                 var candidates = await Task.Run(() => ParseCandidateFile(inputpanel.candidate_file.value, RequiredFieldsList));
@@ -84,7 +88,7 @@ namespace MatchRunGUI
 
                 // run the matchrun to get the sorted list of candidates
                 WriteToInfoBox("Running matchrun function...");
-                await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, screened_list);
+                await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
 
                 WriteToInfoBox("Matchrun completed");
                 if (inputpanel.log_level != "0")
@@ -137,7 +141,7 @@ namespace MatchRunGUI
         private async Task ValidateReqFieldsAsync(List<string> cand_headers
                                           , List<string> don_headers
                                           , List<(string, HashSet<string>)> requiredfieldslist
-                                          , Dictionary<string, string> derivedfieldlist)
+                                          , List<IDerivedFieldDescriptor> derivedfieldlist)
         {
             var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfieldslist, derivedfieldlist));
             if (!validate_result.Item1)
@@ -158,8 +162,8 @@ namespace MatchRunGUI
         private async Task RunMRFunctionAsync(PolicyClass policy
                                                       , List<DataClasses.CandidateClass> candidates
                                                       , DataClasses.DonorClass donor
-                                                      , HashSet<Field> FieldList
-                                                      , Dictionary<string, string> screened_list)
+                                                      , Dictionary<string,Field> FieldList
+                                                      , Dictionary<string,ExpressionField> screened_list)
         {
             var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list));
             // if any candidates couldn't be matched because of null values, output them to file
