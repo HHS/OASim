@@ -1,8 +1,7 @@
 {
   "profiles": {
     "MatchRunGUI": {
-      "commandName": "Project",
-      "commandLineArgs": "-p ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml -f ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv -s ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv -c ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv --donor ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv -o output ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Output_Files\\matchrun.csv -l 0"
+      "commandName": "Project"
     }
   }
 }

@@ -71,6 +71,7 @@ namespace MatchRunGUI
                 // create the required fields list from the Policy object
                 WriteToInfoBox("Creating list of required fields and levels...");
                 var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list));
+
                 // read the candidate and donor file headers to check if they have all the required fields
                 var cand_headers = ReturnHeaders(inputpanel.candidate_file.value);
                 var don_headers = ReturnHeaders(inputpanel.donor_file.value);
