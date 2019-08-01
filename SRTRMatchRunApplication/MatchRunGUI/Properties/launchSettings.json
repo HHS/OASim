@@ -2,6 +2,14 @@
   "profiles": {
     "MatchRunGUI": {
       "commandName": "Project"
+    },
+    "test input files": {
+      "commandName": "Project",
+      "commandLineArgs": "-p ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Test_Input_Files\\\\LungAllocationPolicy.yml -f ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Test_Input_Files\\\\derivedfields.yml -t ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Test_Input_Files\\\\tables.yml -s ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Test_Input_Files\\\\screenedfields.yml -c ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Test_Input_Files\\\\Test_Data\\\\cand_table.csv --donor ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Test_Input_Files\\\\Test_Data\\\\don_table_filtered.csv -o ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Test_Output_Files\\\\matchrun.csv -l 0"
+    },
+    "lung policy implementation": {
+      "commandName": "Project",
+      "commandLineArgs": "-p ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\LungAllocationPolicy_grouping.yml -f ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\derivedfields.yml -t ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\tables.yml -s ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\screenedfields.yml -c ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\mr_cand_data_screenings.csv --donor ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\mr_don_data_screenings.csv -o ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\output\\\\matchrun.csv -l 0"
     }
   }
 }
