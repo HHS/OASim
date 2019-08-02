@@ -175,7 +175,9 @@ namespace MatchRunReader
         ///<param name="Policy"></param>
         public static List<(string, HashSet<string>)> GetRequiredFields(PolicyClass Policy
                                                                         , Dictionary<string, string> derived_list
-                                                                        , Dictionary<string, string> screened_list)
+                                                                        , Dictionary<string, string> screened_list
+                                                                        , bool include_screened_values = true
+                                                                        , bool include_derived_values = true)
         {
             var requiredfields = new List<(string, HashSet<string>)>();
             // parse each Rule in the Policy
@@ -206,16 +208,22 @@ namespace MatchRunReader
                 }
             }
             // add all the fields and levels used in screened fields to required fields
-            foreach (var field in screened_list)
+            if (include_screened_values)
             {
-                var screened_expression = new MRGenericExpression(field.Value);
-                foreach (var inner_field in screened_expression.FieldNames)
+                foreach (var field in screened_list)
                 {
-                    AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
+                    var screened_expression = new MRGenericExpression(field.Value);
+                    foreach (var inner_field in screened_expression.FieldNames)
+                    {
+                        AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
+                    }
                 }
             }
             // add all the fields and levels used in derived fields to required fields
-            AddDerivedRequiredFields(derived_list, requiredfields);
+            if (include_derived_values)
+            {
+                AddDerivedRequiredFields(derived_list, requiredfields);
+            }
 
             return requiredfields;
         }

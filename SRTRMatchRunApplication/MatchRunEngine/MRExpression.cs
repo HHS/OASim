@@ -549,6 +549,7 @@ namespace MatchRunEngine
         public MRBooleanExpression(MRBooleanExpression existing_Expression) {
             CategoricalPairs = new Dictionary<string, HashSet<string>>(existing_Expression.CategoricalPairs);
             FieldNames = new HashSet<string>(existing_Expression.FieldNames);
+            BoolFieldNames = new HashSet<string>(existing_Expression.BoolFieldNames);
             NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
         }
 
@@ -629,12 +630,18 @@ namespace MatchRunEngine
            return IsEqual_WithValues(expression);
         }
 
+        public override int GetHashCode()
+        {
+            return 1;
+        }
+
         public bool SubExpressionEquals(MRBooleanExpression expression, string omited_field_name)
         {
             MRBooleanExpression reduced_holder = new MRBooleanExpression(this);
 
             reduced_holder.NumericPairs.Remove(omited_field_name);
             reduced_holder.CategoricalPairs.Remove(omited_field_name);
+            reduced_holder.BoolFieldNames.Remove(omited_field_name);
             reduced_holder.FieldNames.Remove(omited_field_name);
            
 

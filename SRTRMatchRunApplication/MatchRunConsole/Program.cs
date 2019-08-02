@@ -86,15 +86,40 @@ namespace MatchRunConsole
                 Dictionary<string, string> screened_list = ParseCreatedFields(screenedfields_file);
                 // create the required fields list from the Policy object
                 List<(string, HashSet<string>)> RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list);
+
+                List<(string, HashSet<string>)> PolicyRequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, false, false);
                 // read the candidate and donor file headers to check if they have all the required fields
                 List<string> cand_headers = ReturnHeaders(candidate_file);
                 List<string> don_headers = ReturnHeaders(donor_file);
-                
-                Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> numerics_valid = Validate_Numeric(Policy.RuleList[0].GetFilters());
-                List<Dictionary<string, HashSet<string>>> categoricals_valid = GetUncoveredCombos(Policy.RuleList[0].GetFilters()
-                                                                                                  ,RequiredFieldsList);
+
+                List<MRBooleanExpression> filter_extract_test = Policy.RuleList[0].GetFilters();
+                List<MRBooleanExpression> extract_sub_expressions = new List<MRBooleanExpression>();
+
+                foreach (MRBooleanExpression filter in filter_extract_test) {
+             
+                    extract_sub_expressions.AddRange(filter.GetExpressionsSplitByOrs());
+             
+                }
+             
+                Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> numerics_valid = Validate_Numeric(extract_sub_expressions);
+            
+                foreach (string num_var in numerics_valid.Keys) {
+            
+                    foreach (MRBooleanExpression expression in numerics_valid[num_var].Keys) {
+
+                        extract_sub_expressions.RemoveAll(item => item.CategoricalPairs.Count.Equals(expression.CategoricalPairs.Count) &&
+                                                                  item.CategoricalPairs.Keys.All(key => expression.CategoricalPairs.ContainsKey(key) &&
+                                                                                                        item.CategoricalPairs[key].SetEquals(expression.CategoricalPairs[key])));   
+                                                                  
+            
+                    }
+                }
 
 
+                List<Dictionary<string, HashSet<string>>> categoricals_valid = GetUncoveredCombos(extract_sub_expressions
+                                                                                                  , PolicyRequiredFieldsList);
+             
+             
                 var validate_result = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
                 if (!validate_result.Item1)
                 {
