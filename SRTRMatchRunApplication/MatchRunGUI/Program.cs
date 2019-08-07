@@ -14,6 +14,10 @@ namespace MatchRunGUI
             if (args.Length > 0)
             {
                 CommandLine.RunCommandLine(args);
+#if DEBUG
+                Console.WriteLine("Press any key to exit...");
+                Console.ReadLine();
+#endif
             }
             else
             {
