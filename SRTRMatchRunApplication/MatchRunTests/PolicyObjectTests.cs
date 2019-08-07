@@ -1,7 +1,6 @@
 ﻿using System;
 using Xunit;
 using Xunit.Abstractions;
-using MatchRunConsole;
 using MatchRunEngine;
 using System.IO;
 using System.Collections.Generic;
@@ -9,6 +8,7 @@ using System.Text;
 using System.Reflection;
 using System.Linq;
 using FluentAssertions;
+using static MatchRunReader.FileReader;
 
 namespace MatchRunTests
 {
@@ -92,7 +92,7 @@ namespace MatchRunTests
             ManualPolicy.RuleList[1].TierList[5].SortFields.Add(new SortClass(SortNumber2));
             ManualPolicy.RuleList[1].TierList[6].SortFields.Add(new SortClass(SortNumber2));
 
-            PolicyClass DeserializedPolicy = FileReader.ReadYamlFile(FilePath);
+            PolicyClass DeserializedPolicy = ReadYamlFile(FilePath);
 
             DeserializedPolicy.Should().BeEquivalentTo(ManualPolicy);
         }
@@ -103,8 +103,8 @@ namespace MatchRunTests
             string YmlFile = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml";
             string TxtFile = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Policy_File_TAGS.txt";
 
-            PolicyClass YmlPolicy = FileReader.ReadYamlFile(YmlFile);
-            PolicyClass TxtPolicy = FileReader.ReadPolicyFile(TxtFile);
+            PolicyClass YmlPolicy = ReadYamlFile(YmlFile);
+            PolicyClass TxtPolicy = ReadPolicyFile(TxtFile);
 
             YmlPolicy.Should().BeEquivalentTo(TxtPolicy);
         }

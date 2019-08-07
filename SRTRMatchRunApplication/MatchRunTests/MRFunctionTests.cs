@@ -1,5 +1,4 @@
 ﻿using FluentAssertions;
-using MatchRunConsole;
 using MatchRunEngine;
 using MatchRunReader;
 using System;
@@ -9,6 +8,8 @@ using System.Text;
 using Xunit;
 using Xunit.Abstractions;
 using static MatchRunEngine.MRFunction;
+using static MatchRunReader.FileReader;
+using static MatchRunEngine.DescriptorClass;
 
 namespace MatchRunTests
 {
@@ -23,10 +24,11 @@ namespace MatchRunTests
         }
 
         string policy_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml";
-        string derived_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv";
-        string screened_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv";
+        string derived_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.yml";
+        string screened_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.yml";
         string cand_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv";
         string don_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv";
+        string tables_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\tables.yml";
 
         [Fact]
         public void MRCandidateTest()
@@ -47,21 +49,26 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
-                List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
-                List<string> cand_headers = FileReader.ReturnHeaders(cand_data);
-                List<string> don_headers = FileReader.ReturnHeaders(don_data);
-                HashSet<Field> FieldList = FileReader.CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list);
-                List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile(cand_data, RequiredFieldsList);
-                List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile(don_data, RequiredFieldsList);
-                var sorted_candidates = RunMRFunction(Policy, candidates, donors[0], FieldList, screened_list);
+                var Policy = ReadPolicyFile(policy_file);
+                var derived_list = DeseralizeDerivedInput(derived_file);
+                var screened_list = DeseralizeScreenedInput(screened_file);
+                var tables_list = DeseralizeTableInput(tables_file);
+                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
+                var cand_headers = ReturnHeaders(cand_data);
+                var don_headers = ReturnHeaders(don_data);
+                var FieldList = CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list, tables_list);
+                var ScreeenList = CreateScreenedFields(screened_list);
+                var candidates = ParseCandidateFile(cand_data, RequiredFieldsList);
+                var donors = ParseDonorFile(don_data, RequiredFieldsList);
+                var sorted_candidates = RunMRFunction(Policy, candidates, donors[0], FieldList, ScreeenList);
 
-                sorted_candidates.Item1.FindAll(x => x.tier == 0).Count.Should().Be(286);
-                sorted_candidates.Item1.FindAll(x => x.tier == 1).Count.Should().Be(269);
-                sorted_candidates.Item1.FindAll(x => x.tier == -2).Count.Should().Be(785);
-                sorted_candidates.Item1[0].cand_id.Should().Be("1179289");
+                sorted_candidates.parsed_candidates.FindAll(x => x.tier == 24).Count.Should().Be(9);
+                sorted_candidates.parsed_candidates.FindAll(x => x.tier == 30).Count.Should().Be(349);
+                sorted_candidates.parsed_candidates.FindAll(x => x.tier == -2).Count.Should().Be(785);
+                sorted_candidates.parsed_candidates[0].cand_id.Should().Be("1157646");
+                sorted_candidates.parsed_candidates[50].rulename.Should().Be("Older Donors");
+                sorted_candidates.parsed_candidates[312].sortfieldstring.Should().Be("[cand_LAS],[cand_active_waiting_time],[cand_LAS_update_time],[cand_LAS_exception_time]");
+                sorted_candidates.null_cand_ids.Should().BeEmpty();
             }
 
         }

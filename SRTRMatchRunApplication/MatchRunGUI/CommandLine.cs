@@ -12,7 +12,7 @@ using System.Linq;
 
 namespace MatchRunGUI
 {
-    class CommandLine
+    public class CommandLine
     {
         public class Options
         {
@@ -58,7 +58,7 @@ namespace MatchRunGUI
                 var tablesfile_list = DeseralizeTableInput(options.tables_file);
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
-                var RequiredFieldsList =  GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
+                var RequiredFieldsList = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
 
                 // read the candidate and donor file headers to check if they have all the required fields
                 var cand_headers = ReturnHeaders(options.candidate_file);
