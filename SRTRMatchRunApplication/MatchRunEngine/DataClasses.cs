@@ -51,26 +51,105 @@ namespace MatchRunEngine
     public class HLACheckField : Field
     {
         public string Name { get; set; }
-        public List<(string cand_id, string don_id)> ResultOfJoin { get; set; }
+        public List<(string cand_id, string don_id, string, string, string, string)> ResultOfJoin { get; set; }
 
         public HLACheckField(string name
                              , DataTable datatable1
-                             , DataTable datatable3
-                             , DataTable datatable2)
+                             , DataTable datatable2
+                             , DataTable datatable3)
         {
             Name = name;
-            IEnumerable<(string, string)> results = from table1 in datatable1.AsEnumerable()
-                                               join table2 in datatable2.AsEnumerable()
-                                               on new { A = (string)table1["cand_locus"], B = (string)table1["antigen"] }
-                                               equals new { A = (string)table2["cand_locus"], B = (string)table2["antigen"] }
-                                               join table3 in datatable3.AsEnumerable()
-                                               on new { A = (string)table2["don_locus"], B = (string)table2["don_hla"] }
-                                               equals new { A = (string)table3["don_locus"], B = (string)table3["don_hla"] }
-                                               select ((string)table1["cand_id"], (string)table3["don_id"]);
 
+            DataTable cand_table = null;
+            DataTable equiv_table = null;
+            DataTable don_table = null;
+
+            List<string> cand_columns = new List<string>();
+            List<string> don_columns = new List<string>();
+            List<string> equiv_columns = new List<string>();
+
+            // keep track of the cand_id and don_id how they were written in the file
+            // so that those columns can be called with the correct amount of white space
+            string cand_id_with_white_space = null;
+            string don_id_with_white_space = null;
+
+            List<DataTable> datatables = new List<DataTable>
+            {
+                datatable1
+                , datatable2
+                , datatable3
+            };
+
+            // find and assign the cand table
+            foreach (DataTable table in datatables)
+            {
+                if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains("cand_id"))
+                {
+                    cand_table = table;
+                    cand_columns = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList();
+                    cand_id_with_white_space = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList().Single(x => x.Contains("cand_id"));
+                    datatables.Remove(table);
+                    break;
+                }
+            }
+
+            // find and assign the donor table
+            foreach (DataTable table in datatables)
+            {
+                if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains("don_id"))
+                {
+                    don_table = table;
+                    don_columns = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList();
+                    don_id_with_white_space = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList().Single(x => x.Contains("don_id"));
+                    datatables.Remove(table);
+                    break;
+                }
+            }
+
+            if (cand_table == null || don_table == null)
+            {
+                throw new Exception("candidate id must be specified in the HLA tables as 'cand_id' and donor id must be specified in the HLA tables as 'don_id'");
+            }
+
+            // the equivalency table is whatever table is left over
+            equiv_table = datatables[0];
+            equiv_columns = datatables[0].Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList();
+
+            // find common column names to join on
+            List<string> common_between_cand_and_equiv = cand_columns.Intersect(equiv_columns).Select(x => x.Trim()).ToList();
+            List<string> common_between_equiv_and_don = equiv_columns.Intersect(don_columns).Select(x => x.Trim()).ToList();
+
+            if (common_between_cand_and_equiv.Count != 2 || common_between_equiv_and_don.Count != 2)
+            {
+                throw new Exception("improper column names for HLA tables");
+            }
+
+            IEnumerable<(string, string, string, string, string, string)> results = from c_table in cand_table.AsEnumerable()
+                                               join e_table in equiv_table.AsEnumerable()
+                                               on new {
+                                                   A = c_table[common_between_cand_and_equiv[0]].ToString().Trim(),
+                                                   B = c_table[common_between_cand_and_equiv[1]].ToString().Trim() }
+                                               equals new {
+                                                   A = e_table[common_between_cand_and_equiv[0]].ToString().Trim(),
+                                                   B = e_table[common_between_cand_and_equiv[1]].ToString().Trim() }
+                                               join d_table in don_table.AsEnumerable()
+                                               on new {
+                                                   A = e_table[common_between_equiv_and_don[0]].ToString().Trim(),
+                                                   B = e_table[common_between_equiv_and_don[1]].ToString().Trim() }
+                                               equals new {
+                                                   A = d_table[common_between_equiv_and_don[0]].ToString().Trim(),
+                                                   B = d_table[common_between_equiv_and_don[1]].ToString().Trim() }
+                                               select (c_table[cand_id_with_white_space].ToString().Trim()
+                                               , d_table[don_id_with_white_space].ToString().Trim()
+                                               , c_table[common_between_cand_and_equiv[0]].ToString().Trim()
+                                               , c_table[common_between_cand_and_equiv[1]].ToString().Trim()
+                                               , e_table[common_between_equiv_and_don[0]].ToString().Trim()
+                                               , e_table[common_between_equiv_and_don[1]].ToString().Trim());
+
+            // assign the results to the field object
             if (results == null || results.ToList().Count == 0)
             {
-                ResultOfJoin = new List<(string, string)>();
+                ResultOfJoin = new List<(string, string, string, string, string, string)>();
             }
             else
             {
