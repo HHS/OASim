@@ -450,7 +450,11 @@ namespace MatchRunReader
             // find the positions of the required fields
             string[] headers = pat_file[0].Replace("\"", "").Split(',');
             var reqfields_and_positions = CreateRequiredFieldsAndPositions(headers, requiredfields);
-            int id_position = Array.IndexOf(headers, "ID");
+            int id_position = Array.IndexOf(headers, "cand_id");
+            if (id_position == -1)
+                id_position = Array.IndexOf(headers, "don_id");
+            if (id_position == -1)
+                throw new Exception("candidate id must be specified in the input data as 'cand_id' and donor id must be specified in the input data as 'don_id'");
             List<string> required_field_names = requiredfields.Select(x => x.Item1).ToList();
             // parse the patients
             foreach (string line in pat_file.Skip(1))
@@ -478,7 +482,9 @@ namespace MatchRunReader
         {
             var reqfields_and_positions = new List<(int, string, HashSet<string>)>();
             // if the id is not found (TODO: add checking for organs too)
-            int id = Array.IndexOf(values, "ID");
+            int id = Array.IndexOf(values, "cand_id");
+            if (id == -1)
+                id = Array.IndexOf(values, "don_id");
             if (id == -1)
             {
                 throw new ArgumentException("Error: ID column not found in candidate file");
