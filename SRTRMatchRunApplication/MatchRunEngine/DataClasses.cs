@@ -68,11 +68,6 @@ namespace MatchRunEngine
             List<string> don_columns = new List<string>();
             List<string> equiv_columns = new List<string>();
 
-            // keep track of the cand_id and don_id how they were written in the file
-            // so that those columns can be called with the correct amount of white space
-            string cand_id_with_white_space = null;
-            string don_id_with_white_space = null;
-
             List<DataTable> datatables = new List<DataTable>
             {
                 datatable1
@@ -86,8 +81,6 @@ namespace MatchRunEngine
                 if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains("cand_id"))
                 {
                     cand_table = table;
-                    cand_columns = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList();
-                    cand_id_with_white_space = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList().Single(x => x.Contains("cand_id"));
                     datatables.Remove(table);
                     break;
                 }
@@ -99,31 +92,38 @@ namespace MatchRunEngine
                 if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains("don_id"))
                 {
                     don_table = table;
-                    don_columns = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList();
-                    don_id_with_white_space = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList().Single(x => x.Contains("don_id"));
                     datatables.Remove(table);
                     break;
                 }
             }
 
             if (cand_table == null || don_table == null)
-            {
                 throw new Exception("candidate id must be specified in the HLA tables as 'cand_id' and donor id must be specified in the HLA tables as 'don_id'");
-            }
 
             // the equivalency table is whatever table is left over
             equiv_table = datatables[0];
-            equiv_columns = datatables[0].Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList();
+
+            foreach (DataColumn column in cand_table.Columns)
+                column.ColumnName = column.ColumnName.Trim();
+
+            foreach (DataColumn column in don_table.Columns)
+                column.ColumnName = column.ColumnName.Trim();
+
+            foreach (DataColumn column in equiv_table.Columns)
+                column.ColumnName = column.ColumnName.Trim();
+
+            cand_columns = cand_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+            don_columns = don_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+            equiv_columns = equiv_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
 
             // find common column names to join on
-            List<string> common_between_cand_and_equiv = cand_columns.Intersect(equiv_columns).Select(x => x.Trim()).ToList();
-            List<string> common_between_equiv_and_don = equiv_columns.Intersect(don_columns).Select(x => x.Trim()).ToList();
+            List<string> common_between_cand_and_equiv = cand_columns.Select(x => x.Trim()).Intersect(equiv_columns.Select(x => x.Trim())).ToList();
+            List<string> common_between_equiv_and_don = equiv_columns.Select(x => x.Trim()).Intersect(don_columns.Select(x => x.Trim())).ToList();
 
             if (common_between_cand_and_equiv.Count != 2 || common_between_equiv_and_don.Count != 2)
-            {
                 throw new Exception("improper column names for HLA tables");
-            }
 
+            // do the join
             IEnumerable<(string, string, string, string, string, string)> results = from c_table in cand_table.AsEnumerable()
                                                join e_table in equiv_table.AsEnumerable()
                                                on new {
@@ -139,8 +139,8 @@ namespace MatchRunEngine
                                                equals new {
                                                    A = d_table[common_between_equiv_and_don[0]].ToString().Trim(),
                                                    B = d_table[common_between_equiv_and_don[1]].ToString().Trim() }
-                                               select (c_table[cand_id_with_white_space].ToString().Trim()
-                                               , d_table[don_id_with_white_space].ToString().Trim()
+                                               select (c_table["cand_id"].ToString().Trim()
+                                               , d_table["don_id"].ToString().Trim()
                                                , c_table[common_between_cand_and_equiv[0]].ToString().Trim()
                                                , c_table[common_between_cand_and_equiv[1]].ToString().Trim()
                                                , e_table[common_between_equiv_and_don[0]].ToString().Trim()
@@ -148,13 +148,9 @@ namespace MatchRunEngine
 
             // assign the results to the field object
             if (results == null || results.ToList().Count == 0)
-            {
                 ResultOfJoin = new List<(string, string, string, string, string, string)>();
-            }
             else
-            {
                 ResultOfJoin = results.ToList();
-            }
         }
     }
 
