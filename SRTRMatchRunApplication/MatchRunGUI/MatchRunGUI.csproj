@@ -6,6 +6,7 @@
     <StartupObject>MatchRunGUI.Program</StartupObject>
     <AssemblyVersion>1.1.0.0</AssemblyVersion>
     <FileVersion>1.1.0.0</FileVersion>
+    <Version>1.1.0</Version>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|netcoreapp2.1|AnyCPU'">
     <OutputPath></OutputPath>
@@ -30,10 +31,6 @@
     <None Remove="MessageBox.xaml" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="NSubsys" Version="1.0.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-    </PackageReference>
     <PackageReference Include="Avalonia" Version="0.8.1" />
     <PackageReference Include="Avalonia.Desktop" Version="0.8.1" />
     <PackageReference Include="CommandLineParser" Version="2.5.0" />
