@@ -78,7 +78,7 @@ namespace MatchRunEngine
             return numeric_column_names.Distinct().ToList();
         }
 
-        static public Dictionary<string, HashSet<string>> GetAllCategoricalFieldsLevels(List<MRBooleanExpression> input_list
+        static public Dictionary<string, HashSet<string>> GetAllCatBoolFieldsLevels(List<MRBooleanExpression> input_list
                                                                                         ,List<(string, HashSet<string>)> AllFieldsList)
         {
 
@@ -142,7 +142,7 @@ namespace MatchRunEngine
 
         //Interval specific
 
-        static public Dictionary<MRBooleanExpression, List<Interval>> CollectIntervalPerExpression(List<MRBooleanExpression> reduced_list
+        static public Dictionary<MRBooleanExpression, List<Interval>> CollectIntervalsPerCategoricalCombo(List<MRBooleanExpression> reduced_list
                                                                                                    ,List<MRBooleanExpression> full_list
                                                                                                    ,string interval_name) {
             Dictionary<MRBooleanExpression, List<Interval>> intervals_per_expression = new Dictionary<MRBooleanExpression, List<Interval>>();
@@ -183,27 +183,12 @@ namespace MatchRunEngine
             List<MRBooleanExpression> interval_tiers = MRExpressionList_SelectFiltersWithName(Allocation_List
                                                                                               ,interval_name);
 
-            //List<MRBooleanExpression> interval_tiers = Allocation_List.Where(expression => expression.FieldNames.Contains(interval_name)).
-            //                                                                     Select(expression => new MRBooleanExpression(expression)).ToList();
-
             List<MRBooleanExpression> category_only_tiers = MRExpressionList_ReduceFiltersByName(interval_tiers
                                                                                                  ,interval_name);
 
-            //List<MRBooleanExpression> category_only_tiers = Allocation_List.Select(expression => new MRBooleanExpression(expression)).ToList();
-            //
-            //category_only_tiers.ForEach(expression =>
-            //{
-            //    expression.NumericPairs.Remove(interval_name);
-            //    expression.CategoricalPairs.Remove(interval_name);
-            //    expression.BoolFieldNames.Remove(interval_name);
-            //    expression.FieldNames.Remove(interval_name);
-            //});
-            //category_only_tiers = category_only_tiers.Distinct().ToList();
-
-
-            Dictionary<MRBooleanExpression, List<Interval>> all_intervals_per_expression = CollectIntervalPerExpression(category_only_tiers
-                                                                                                                    ,interval_tiers
-                                                                                                                    ,interval_name);
+            Dictionary<MRBooleanExpression, List<Interval>> all_intervals_per_expression = CollectIntervalsPerCategoricalCombo(category_only_tiers
+                                                                                                                               ,interval_tiers
+                                                                                                                               ,interval_name);
 
             Dictionary<MRBooleanExpression, Dictionary<string, bool>> intervals_CAD = IsCompleteAndDisjoint(all_intervals_per_expression);
 
@@ -222,9 +207,6 @@ namespace MatchRunEngine
         static public Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> Validate_Numeric(List<MRBooleanExpression> Rule_validate)
         {
 
-            //List<MRBooleanExpression> categorical_columns_removed = MRExpressionList_ReduceFiltersByType(Rule_validate
-            //                                                                                             ,"Categorical");
-            //
             List<string> numeric_column_names = MRExpressionList_GetNumericColumnNames(Rule_validate);
             
             Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> numeric_valid = new Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>>();
@@ -351,7 +333,7 @@ namespace MatchRunEngine
 
                 result_set.RemoveAll(item => item.Count >= initial_tier.Count &&
                                             initial_tier.Keys.All(init => item.ContainsKey(init) &&
-                                                                  item[init].SetEquals(initial_tier[init].ToList().Select(x => x.Trim('\'')))));
+                                                                  item[init].SetEquals(initial_tier[init])));
             }
             return result_set.Distinct().ToList();
         }
@@ -367,7 +349,7 @@ namespace MatchRunEngine
 
                 result_set.AddRange(remaining.Where(item => item.Count >= initial_tier.Count &&
                                             initial_tier.Keys.All(init => item.ContainsKey(init) &&
-                                                                  item[init].SetEquals(initial_tier[init].ToList().Select(x => x.Trim('\''))))));
+                                                                  item[init].SetEquals(initial_tier[init]))));
 
             }
             return result_set.Distinct().ToList();
@@ -398,8 +380,8 @@ namespace MatchRunEngine
             List<MRBooleanExpression> category_only_tiers = MRExpressionList_ReduceFiltersByType(rule_for_validation
                                                                                                  , "Numeric");
 
-            Dictionary<string, HashSet<string>> all_cat_field_levels_present = GetAllCategoricalFieldsLevels(category_only_tiers
-                                                                                                      , RequiredFieldsList);
+            Dictionary<string, HashSet<string>> all_cat_field_levels_present = GetAllCatBoolFieldsLevels(category_only_tiers
+                                                                                                         , RequiredFieldsList);
 
             List<Dictionary<string, HashSet<string>>> all_level_combos = FindAllFactorCombos(all_cat_field_levels_present);
 
@@ -407,52 +389,10 @@ namespace MatchRunEngine
 
             List<Dictionary<string, HashSet<string>>> category_only_list = CategoricalPairsToList(category_only_tiers);
 
-            List<Dictionary<string, HashSet<string>>> multi_allocated = new List<Dictionary<string, HashSet<string>>>();
-
-            foreach (Dictionary<string, HashSet<string>> initial_cat_pair in category_only_list)
-            {
-
-                multi_allocated.AddRange(category_only_list.Where(dict => dict.Count > initial_cat_pair.Count &&
-                                                              initial_cat_pair.Keys.All(init => dict.ContainsKey(init) &&
-                                                                                            dict[init].SetEquals(initial_cat_pair[init]))));
-            }
-            multi_allocated = multi_allocated.Distinct().ToList();
-
-
-
-            List<Dictionary<string, HashSet<string>>> remaining_combos = new List<Dictionary<string, HashSet<string>>>(all_level_combos);
-            List<Dictionary<string, HashSet<string>>> matching_combos = new List<Dictionary<string, HashSet<string>>>();
-
-            List<MRBooleanExpression> remaining_categorical_tiers = new List<MRBooleanExpression>(category_only_tiers);
-
-
-
-          //  foreach (Dictionary<string, HashSet<string>> expression in category_only_list)
-          //  {
-          //
-          //     remaining_combos.RemoveAll(item => item.Count.Equals(expression.Count) &&
-          //                                        item.Keys.All(key => expression.ContainsKey(key)
-          //                                                      && item[key].SetEquals(expression[key].Distinct().Select(x => x.Trim('\''))
-          //                                                      ))
-          //                                 );
-          //      
-          //      int match_n = matching_combos.Count;
-          //
-          //      matching_combos.AddRange(all_level_combos.Where(item => item.Count.Equals(expression.Count) &&
-          //                                                    item.Keys.All(key => expression.ContainsKey(key)
-          //                                                                  && item[key].SetEquals(expression[key].Distinct().Select(x => x.Trim('\''))
-          //                                                                  ))
-          //                                             ));
-          //    //  if (!match_n.Equals(matching_combos.Count))
-          //    //  {
-          //    //      remaining_categorical_tiers.Remove(expression);
-          //    //  }
-          //  }
-
-            List<Dictionary<string, HashSet<string>>> un_allocated = Compare_Two_Sub_Tiers_up(category_only_list, remaining_combos);
-            List<Dictionary<string, HashSet<string>>> removed_combos = Compare_Two_Sub_Tiers_keep(category_only_list, remaining_combos);
+            List<Dictionary<string, HashSet<string>>> multi_allocated = Compare_Sub_Tiers(category_only_list);
+            List<Dictionary<string, HashSet<string>>> un_allocated = Compare_Two_Sub_Tiers_up(category_only_list, all_level_combos);
+            List<Dictionary<string, HashSet<string>>> removed_combos = Compare_Two_Sub_Tiers_keep(category_only_list, all_level_combos);
             un_allocated = Compare_Two_Sub_Tiers_down(removed_combos, un_allocated);
-            //un_allocated = Compare_Two_Sub_Tiers_up(category_only_list, un_allocated);
 
             Dictionary<string, List<Dictionary<string, HashSet<string>>>> results = new Dictionary<string, List<Dictionary<string, HashSet<string>>>>
             {

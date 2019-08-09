@@ -96,11 +96,20 @@ namespace MatchRunConsole
                 List<MRBooleanExpression> long_expression_list_OR = new List<MRBooleanExpression>();
 
                 foreach (MRBooleanExpression filter in Policy.RuleList[0].GetFilters()) {
-
                     long_expression_list_OR.AddRange(filter.GetExpressionsSplitByOrs());
-             
                 }
-             
+
+                foreach (MRBooleanExpression filter in long_expression_list_OR) {
+
+                    List<string> keys = new List<string>(filter.CategoricalPairs.Keys);
+                    foreach (string key in keys) {
+
+                        filter.CategoricalPairs[key] = filter.CategoricalPairs[key].ToList().Select(x => x.Trim('\'')).ToHashSet();
+
+                    }
+
+                }
+                
                 Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> numerics_valid = Validate_Numeric(long_expression_list_OR);
             
                 Dictionary<string, List <Dictionary<string, HashSet<string>>>> categoricals_valid = Validate_Categorical(long_expression_list_OR
