@@ -566,7 +566,7 @@ namespace MatchRunEngine
         public MRBooleanExpression(MRBooleanExpression existing_Expression) {
             CategoricalPairs = new Dictionary<string, HashSet<string>>(existing_Expression.CategoricalPairs);
             FieldNames = new HashSet<string>(existing_Expression.FieldNames);
-            BoolFieldNames = new HashSet<string>(existing_Expression.BoolFieldNames);
+            BooleanPairs = new Dictionary<string, NegationEnum>(existing_Expression.BooleanPairs);
             NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
         }
 
@@ -635,7 +635,7 @@ namespace MatchRunEngine
                 {
                     return false;
                 }
-                if (!BooleanPairs[key].Equals(expression.CategoricalPairs[key]))
+                if (!BooleanPairs[key].Equals(expression.BooleanPairs[key]))
                 {
                     return false;
                 }
@@ -702,7 +702,7 @@ namespace MatchRunEngine
 
             reduced_holder.NumericPairs.Remove(omited_field_name);
             reduced_holder.CategoricalPairs.Remove(omited_field_name);
-            reduced_holder.BoolFieldNames.Remove(omited_field_name);
+            reduced_holder.BooleanPairs.Remove(omited_field_name);
             reduced_holder.FieldNames.Remove(omited_field_name);
            
 

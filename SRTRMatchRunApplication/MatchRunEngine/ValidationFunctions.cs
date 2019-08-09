@@ -27,7 +27,7 @@ namespace MatchRunEngine
             {
                 expression.NumericPairs.Remove(field_name);
                 expression.CategoricalPairs.Remove(field_name);
-                expression.BoolFieldNames.Remove(field_name);
+                expression.BooleanPairs.Remove(field_name);
                 expression.FieldNames.Remove(field_name);
             });
             reduced_expression_list = reduced_expression_list.Distinct().ToList();
@@ -57,9 +57,9 @@ namespace MatchRunEngine
                 }
                 if (field_type.Equals("Boolean"))
                 {
-                    ICollection<string> BooleanNames = expression.BoolFieldNames;
+                    ICollection<string> BooleanNames = expression.BooleanPairs.Keys;
                     expression.FieldNames.RemoveWhere(qqq => BooleanNames.Contains(qqq));
-                    expression.BoolFieldNames.Clear();
+                    expression.BooleanPairs.Clear();
                 }
             }
             return reduced_expression_list.Distinct().ToList();
@@ -87,17 +87,17 @@ namespace MatchRunEngine
             List<string> cat_names = input_list.SelectMany(item => item.CategoricalPairs.Keys).
                                                 Distinct().ToList();
 
-            List<string> bool_names = input_list.SelectMany(item => item.BoolFieldNames).
-                                                 Distinct().ToList();
-
             CategoricalValues = AllFieldsList.Where(item => cat_names.Any(names => names.Equals(item.Item1))).
                                                ToDictionary(item => item.Item1, item => item.Item2);
 
+            List<string> bool_names = input_list.SelectMany(item => item.BooleanPairs.Keys).
+                                                 Distinct().ToList();
+
             foreach (string logical_name in bool_names)
             {
-
+            
                 CategoricalValues[logical_name] = new HashSet<string> { "true" , "false" };
-
+            
             };
 
             return CategoricalValues;
@@ -110,9 +110,9 @@ namespace MatchRunEngine
 
             foreach (MRBooleanExpression expression in expressions)
             {
-                if (expression.BoolFieldNames.Count > 0)
+                if (expression.BooleanPairs.Count > 0)
                 {
-                    foreach (string bool_name in expression.BoolFieldNames.ToList())
+                    foreach (string bool_name in expression.BooleanPairs.Keys.ToList())
                     {
                         if (Add_Value)
                         {
@@ -122,7 +122,7 @@ namespace MatchRunEngine
                         {
                             expression.CategoricalPairs.Remove(bool_name);
                         }
-                        expression.BoolFieldNames.Clear();
+                        expression.BooleanPairs.Clear();
                     }
                 }
             }
