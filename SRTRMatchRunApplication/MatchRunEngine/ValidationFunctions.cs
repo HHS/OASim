@@ -167,8 +167,8 @@ namespace MatchRunEngine
 
                 Dictionary<string, bool> CD_bool_dictionary = new Dictionary<string, bool>();
 
-                CD_bool_dictionary.Add("Complete", Interval.IsComplete(Interval.Union(collected_intervals[expression])));
                 CD_bool_dictionary.Add("Disjoint", Interval.AllAreDisjoint(collected_intervals[expression]));
+                CD_bool_dictionary.Add("Complete", Interval.IsComplete(Interval.Union(collected_intervals[expression])));
 
                 CD_Dictionary.Add(expression
                                   ,CD_bool_dictionary);
