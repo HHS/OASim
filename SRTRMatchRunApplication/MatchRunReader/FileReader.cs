@@ -315,6 +315,16 @@ namespace MatchRunReader
                                                                       , List<ITableDescriptor> table_list)
         {
             var Fields = new Dictionary<string, Field>();
+            // check that each required field is unique
+            var AllFields = derived_list.Select(x => x.Name).Concat(cand_headers).Concat(don_headers);
+            var repeatfields = AllFields.GroupBy(x => x).Where(x => x.Count() > 1).SelectMany(x => x);
+            var reqduplicates = requiredfields.Select(x => x.field).Intersect(repeatfields).ToList();
+            if (reqduplicates.Count > 0)
+            {
+                var issue = Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, reqduplicates);
+                throw new Exception("Error: duplicate required fields found: " + issue);
+            }
+
             foreach (var req_field in requiredfields)
             {
                 // check if it is a derived field
