@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MatchRunEngine\MatchRunEngine.csproj" />
+    <ProjectReference Include="..\MatchRunGUI\MatchRunGUI.csproj" />
   </ItemGroup>
 
 </Project>
