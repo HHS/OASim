@@ -19,13 +19,11 @@ namespace MatchRunTests
         [Fact]
         public void EvaluateMethodBoolTest()
         {
-            HashSet<Field> fields = new HashSet<Field>
-            {
-                new Field("param1", Field.EvalTypeEnum.don_categorical)
-                , new Field("param2", Field.EvalTypeEnum.don_numeric)
-                , new Field("param3", Field.EvalTypeEnum.cand_categorical)
-                , new Field("param4", Field.EvalTypeEnum.cand_numeric)
-            };
+            var Fields = new Dictionary<string, Field>();
+            Fields.Add("param1", new InputField("param1", InputField.InputType.don_categorical));
+            Fields.Add("param2", new InputField("param2", InputField.InputType.don_numeric));
+            Fields.Add("param3", new InputField("param3", InputField.InputType.cand_categorical));
+            Fields.Add("param4", new InputField("param4", InputField.InputType.cand_numeric));
 
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string>
             {
@@ -51,7 +49,7 @@ namespace MatchRunTests
             MRBooleanExpression BoolExp = new MRBooleanExpression("param2 > 15 && param1 == 'A' && param4 < 100 && param3 == 'B'");
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
-            bool result = BoolExp.Evaluate(Donor, Candidate, fields, ref cands_with_nulls);
+            bool result = BoolExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
 
             Assert.False(result);
         }
@@ -59,13 +57,11 @@ namespace MatchRunTests
         [Fact]
         public void EvaluateMethodNumericTest()
         {
-            HashSet<Field> fields = new HashSet<Field>
-            {
-                new Field("param1", Field.EvalTypeEnum.don_numeric)
-                , new Field("param2", Field.EvalTypeEnum.don_numeric)
-                , new Field("param3", Field.EvalTypeEnum.cand_numeric)
-                , new Field("param4", Field.EvalTypeEnum.cand_numeric)
-            };
+            var Fields = new Dictionary<string, Field>();
+            Fields.Add("param1", new InputField("param1", InputField.InputType.don_numeric));
+            Fields.Add("param2", new InputField("param2", InputField.InputType.don_numeric));
+            Fields.Add("param3", new InputField("param3", InputField.InputType.cand_numeric));
+            Fields.Add("param4", new InputField("param4", InputField.InputType.cand_numeric));
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?>
             {
@@ -85,7 +81,7 @@ namespace MatchRunTests
             MRNumericExpression BoolExp = new MRNumericExpression("param1 + 15 - param2 * 1 + param3 / 1 - param4 + 1");
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
-            double result = BoolExp.Evaluate(Donor, Candidate, fields, ref cands_with_nulls);
+            double result = BoolExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
 
             Assert.Equal(5,result);
         }

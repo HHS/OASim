@@ -137,22 +137,22 @@ namespace MatchRunReader
         /// Checks that the given candidate and donor headers have all the required fields,
         /// and returns a list of missing fields if there are any
         /// </summary>
-        public static Tuple<bool,List<string>> ValidateFields(List<string> candidate_headers
+        public static (bool valid,List<string> missingfields) ValidateFields(List<string> candidate_headers
                                           , List<string> donor_headers
-                                          , List<(string, HashSet<string>)> requiredfieldslist
+                                          , List<(string field, HashSet<string> levels)> requiredfieldslist
                                           , List<IDerivedFieldDescriptor> derivedfieldlist)
         {
             // create a list of headers from both cand and donor
             var headerfields = candidate_headers.Concat(donor_headers).ToList();
             var derivednames = derivedfieldlist.Select(x => x.Name);
-            var requiredheaderfields = requiredfieldslist.Select(x => x.Item1).Except(derivednames).ToList();
+            var requiredheaderfields = requiredfieldslist.Select(x => x.field).Except(derivednames).ToList();
             var missingfields = requiredheaderfields.Except(headerfields).ToList();
             // if there is at least one missing field, return false
             if (missingfields.Count > 0)
             {
-                return Tuple.Create(false, missingfields);
+                return ValueTuple.Create(false, missingfields);
             }
-            return Tuple.Create(true, missingfields);
+            return ValueTuple.Create(true, missingfields);
         }
 
         /// <summary>
@@ -175,12 +175,12 @@ namespace MatchRunReader
         /// Returns the list of required fields and levels given a policy object
         /// </summary>
         ///<param name="Policy"></param>
-        public static List<(string, HashSet<string>)> GetRequiredFields(PolicyClass Policy
+        public static List<(string field, HashSet<string> levels)> GetRequiredFields(PolicyClass Policy
                                                                         , List<IDerivedFieldDescriptor> derived_list
                                                                         , List<ExpressionFieldDescriptor> screened_list
                                                                         , List<ITableDescriptor> tables_list)
         {
-            var requiredfields = new List<(string, HashSet<string>)>();
+            var requiredfields = new List<(string field, HashSet<string> levels)>();
             // parse each Rule in the Policy
             foreach (var Rule in Policy.RuleList)
             {
@@ -228,14 +228,14 @@ namespace MatchRunReader
         /// </summary>
         public static void AddDerivedRequiredFields(List<IDerivedFieldDescriptor> derived_list
                                                     , List<ITableDescriptor> tables_list
-                                                    , List<(string, HashSet<string>)> requiredfields)
+                                                    , List<(string field, HashSet<string> levels)> requiredfields)
         {
             List<string> FieldNames = null;
             List<string> innerleftover = new List<string>();
             List<string> cleared_fields = new List<string>();
             var table_dictionary = new Dictionary<string, HashSet<string>>();
             // parse required derived fields to get all the fields they require
-            var remainder = derived_list.Where(x => requiredfields.Select(y => y.Item1)
+            var remainder = derived_list.Where(x => requiredfields.Select(y => y.field)
                                                                                 .Contains(x.Name))
                                                                                 .Select(x => x.Name).ToList();
 
@@ -284,23 +284,23 @@ namespace MatchRunReader
         /// <summary>
         /// Adds the field and its levels (if its a categorical) to the required field list
         /// </summary>
-        public static void AddRequiredFields(List<(string, HashSet<string>)> requiredfields
+        public static void AddRequiredFields(List<(string field, HashSet<string> levels)> requiredfields
                                               , string fieldname
                                               , Dictionary<string
                                               , HashSet<string>> categoricalfields)
         {
             // if it's a new field, add to required fields
-            if (!requiredfields.Exists(x => (x.Item1.Equals(fieldname))))
+            if (!requiredfields.Exists(x => (x.field.Equals(fieldname))))
             {
                 requiredfields.Add((fieldname, new HashSet<string>()));
             }
             // if it's a categorical field, also add levels
             if (categoricalfields != null && categoricalfields.ContainsKey(fieldname))
             {
-                int fieldindex = requiredfields.FindIndex(x => (x.Item1 == fieldname));
+                int fieldindex = requiredfields.FindIndex(x => (x.field == fieldname));
                 if (categoricalfields.TryGetValue(fieldname, out var currentvalues))
                 {
-                    requiredfields[fieldindex].Item2.UnionWith(currentvalues.Select(x => x.Trim('\'')));
+                    requiredfields[fieldindex].levels.UnionWith(currentvalues.Select(x => x.Trim('\'')));
                 }
             }
         }
@@ -308,17 +308,27 @@ namespace MatchRunReader
         /// <summary>
         /// Creates a list of Fields for all the fields required to run the policy
         /// </summary>
-        public static Dictionary<string, Field> CreateFields(List<(string, HashSet<string>)> requiredfields
+        public static Dictionary<string, Field> CreateFields(List<(string field, HashSet<string> levels)> requiredfields
                                                                       , List<string> cand_headers
                                                                       , List<string> don_headers
                                                                       , List<IDerivedFieldDescriptor> derived_list
                                                                       , List<ITableDescriptor> table_list)
         {
             var Fields = new Dictionary<string, Field>();
+            // check that each required field is unique
+            var AllFields = derived_list.Select(x => x.Name).Concat(cand_headers).Concat(don_headers);
+            var repeatfields = AllFields.GroupBy(x => x).Where(x => x.Count() > 1).SelectMany(x => x);
+            var reqduplicates = requiredfields.Select(x => x.field).Intersect(repeatfields).ToList();
+            if (reqduplicates.Count > 0)
+            {
+                var issue = Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, reqduplicates);
+                throw new Exception("Error: duplicate required fields found: " + issue);
+            }
+
             foreach (var req_field in requiredfields)
             {
                 // check if it is a derived field
-                var field = derived_list.Find(x => x.Name == req_field.Item1);
+                var field = derived_list.Find(x => x.Name == req_field.field);
                 if (field != null)
                 {
                     if (field.GetType().Equals(typeof(ExpressionFieldDescriptor)))
@@ -362,21 +372,21 @@ namespace MatchRunReader
                 {
                     InputField.InputType type;
                     // candidate categorical
-                    if (cand_headers.Contains(req_field.Item1) && req_field.Item2.Count > 0)
+                    if (cand_headers.Contains(req_field.field) && req_field.levels.Count > 0)
                         type = InputField.InputType.cand_categorical;
                     // candidate numeric
-                    else if (cand_headers.Contains(req_field.Item1) && req_field.Item2.Count == 0)
+                    else if (cand_headers.Contains(req_field.field) && req_field.levels.Count == 0)
                         type = InputField.InputType.cand_numeric;
                     // donor categorical
-                    else if (don_headers.Contains(req_field.Item1) && req_field.Item2.Count > 0)
+                    else if (don_headers.Contains(req_field.field) && req_field.levels.Count > 0)
                         type = InputField.InputType.don_categorical;
                     // donor numeric
-                    else if (don_headers.Contains(req_field.Item1) && req_field.Item2.Count == 0)
+                    else if (don_headers.Contains(req_field.field) && req_field.levels.Count == 0)
                         type = InputField.InputType.don_numeric;
                     else
-                        throw new Exception("Invalid type of required input field" + req_field.Item1);
+                        throw new Exception("Invalid type of required input field" + req_field.field);
 
-                    Fields.Add(req_field.Item1, new InputField(req_field.Item1, type));
+                    Fields.Add(req_field.field, new InputField(req_field.field, type));
                 }
                 
             }
@@ -427,7 +437,7 @@ namespace MatchRunReader
             var candidatevalues = ReadPatientFields(file_path, requiredfields);
             foreach (var cand_line in candidatevalues)
             {
-                var candidate = new DataClasses.CandidateClass(cand_line.Item1, new string[2] { "organ_1", "organ_2" }, cand_line.Item2, cand_line.Item3);
+                var candidate = new DataClasses.CandidateClass(cand_line.id, new string[2] { "organ_1", "organ_2" }, cand_line.num_values, cand_line.cat_values);
                 candidatelist.Add(candidate);
             }
             return candidatelist;
@@ -444,7 +454,7 @@ namespace MatchRunReader
             var donorvalues = ReadPatientFields(file_path, requiredfields);
             foreach (var don_line in donorvalues)
             {
-                var donor = new DataClasses.DonorClass(don_line.Item1, "organ_1", don_line.Item2, don_line.Item3);
+                var donor = new DataClasses.DonorClass(don_line.id, "organ_1", don_line.num_values, don_line.cat_values);
                 donorlist.Add(donor);
             }
             return donorlist;
@@ -453,8 +463,8 @@ namespace MatchRunReader
         /// <summary>
         /// Creates a tuple of the patient id, numeric values and categorical values 
         /// </summary>
-        public static List<(string, Dictionary<string, double?>, Dictionary<string, string>)> ReadPatientFields(string file_path
-                                                                                                                , List<(string, HashSet<string>)> requiredfields)
+        public static List<(string id, Dictionary<string, double?> num_values, Dictionary<string, string> cat_values)> ReadPatientFields(string file_path
+                                                                                                         , List<(string field, HashSet<string> levels)> requiredfields)
         {
             var patientlist = new List<(string, Dictionary<string, double?>, Dictionary<string, string>)>();
             // get all non-comment lines
@@ -477,7 +487,7 @@ namespace MatchRunReader
                 var categoricalfields = new Dictionary<string, string>();
                 foreach (var field in reqfields_and_positions)
                 {
-                    string file_value = values[field.Item1].Trim();
+                    string file_value = values[field.index].Trim();
                     ParseField(file_value, field, numericfields, categoricalfields, id, required_field_names);
                 }
                 // add it to the patient list
@@ -489,8 +499,8 @@ namespace MatchRunReader
         /// <summary>
         /// Creates a a list of the required fields and their column indices 
         /// </summary>
-        public static List<(int, string, HashSet<string>)> CreateRequiredFieldsAndPositions(string[] values
-                                                                                    ,List<(string, HashSet<string>)> requiredfields)
+        public static List<(int index, string field, HashSet<string> levels)> CreateRequiredFieldsAndPositions(string[] values
+                                                                                    ,List<(string field, HashSet<string> levels)> requiredfields)
         {
             var reqfields_and_positions = new List<(int, string, HashSet<string>)>();
             // if the id is not found (TODO: add checking for organs too)
@@ -503,11 +513,11 @@ namespace MatchRunReader
             }
             // TODO: get a list of indeces of multiple organs needed
             // get only required fields for the file by intersecting its headers with the full requiredfields list and saving its position
-            foreach (string field in requiredfields.Select(x => x.Item1))
+            foreach (string field in requiredfields.Select(x => x.field))
             {
                 if (values.Contains(field))
                 {
-                    var field_levels = requiredfields.Find(x => x.Item1 == field).Item2;
+                    var field_levels = requiredfields.Find(x => x.field == field).levels;
                     reqfields_and_positions.Add((Array.IndexOf(values, field), field, field_levels));
                 }
             }
@@ -518,24 +528,24 @@ namespace MatchRunReader
         /// Verifies that the field value is correct and adds it to the dictionary 
         /// </summary>
         public static void ParseField(string file_value
-                                      , (int, string, HashSet<string>) field
+                                      , (int index, string fieldname, HashSet<string> levels) field
                                       , Dictionary<string, double?> numericfields
                                       , Dictionary<string, string> categoricalfields
                                       , string id
                                       , List<string> required_field_names)
         {
             // 0 = numerical, 1 = categorical
-            int fieldtype = field.Item3.Count;
+            int fieldtype = field.levels.Count;
             // check for null value
             if (file_value == "NULL")
             {
                 if (fieldtype == 0)
                 {
-                    numericfields.Add(field.Item2, null);
+                    numericfields.Add(field.fieldname, null);
                 }
                 else
                 {
-                    categoricalfields.Add(field.Item2, null);
+                    categoricalfields.Add(field.fieldname, null);
                 }
             }
             else
@@ -545,17 +555,17 @@ namespace MatchRunReader
                     // try parsing the value as a double and exit with an error message if it fails
                     if (!double.TryParse(file_value, out double numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
                     {
-                        throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + field.Item2);
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + field.fieldname);
                     }
-                    numericfields.Add(field.Item2, numeric_value);
+                    numericfields.Add(field.fieldname, numeric_value);
                 }
                 else
                 {
-                    if (!field.Item3.Contains(file_value) && !required_field_names.Contains(field.Item3.ElementAt(0).Trim('[',']')))
+                    if (!field.levels.Contains(file_value) && !required_field_names.Contains(field.levels.ElementAt(0).Trim('[',']')))
                     {
-                        throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + field.Item2);
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + field.fieldname);
                     }
-                    categoricalfields.Add(field.Item2, file_value);
+                    categoricalfields.Add(field.fieldname, file_value);
                 }
             }
         }

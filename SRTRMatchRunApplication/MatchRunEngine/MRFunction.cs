@@ -74,11 +74,11 @@ namespace MatchRunEngine
         /// <summary>
         /// Returns a sorted list of candidates based on the donor and policy
         /// </summary>
-        public static Tuple<List<MRCandidate>, HashSet<string>> RunMRFunction(PolicyClass policy
-                                                      , List<DataClasses.CandidateClass> candidates
-                                                      , DataClasses.DonorClass donor
-                                                      , Dictionary<string, Field> FieldList
-                                                      , Dictionary<string, ExpressionField> screened_list)
+        public static (List<MRCandidate> parsed_candidates, HashSet<string> null_cand_ids) RunMRFunction(PolicyClass policy
+                                                                                                        , List<DataClasses.CandidateClass> candidates
+                                                                                                        , DataClasses.DonorClass donor
+                                                                                                        , Dictionary<string, Field> FieldList
+                                                                                                        , Dictionary<string, ExpressionField> screened_list)
         {
             var parsed_candidates = new List<MRCandidate>();
             var removed_candidates = new List<MRCandidate>();
@@ -169,7 +169,7 @@ namespace MatchRunEngine
             {
                 throw new ArgumentException("Error: sorted candidates count doesnt match input candidates count");
             }
-              return Tuple.Create(parsed_candidates, null_cand_ids);
+            return ValueTuple.Create(parsed_candidates, null_cand_ids);
         }
 
         /// <summary>

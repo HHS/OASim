@@ -49,7 +49,9 @@ namespace MatchRunGUI
             this.FindControl<MenuItem>("About").GetObservable(MenuItem.ClickEvent).Subscribe(x => AboutMenuItemAsync());
             this.FindControl<MenuItem>("ClearForm").GetObservable(MenuItem.ClickEvent).Subscribe(x => ClearFormMenuItem());
 
-            WriteToInfoBox("MatchRun GUI Version 0.1");
+            string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
+            WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion}");
             WriteToInfoBox(linebreak);
         }
 
@@ -71,6 +73,7 @@ namespace MatchRunGUI
                 // create the required fields list from the Policy object
                 WriteToInfoBox("Creating list of required fields and levels...");
                 var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list));
+
                 // read the candidate and donor file headers to check if they have all the required fields
                 var cand_headers = ReturnHeaders(inputpanel.candidate_file.value);
                 var don_headers = ReturnHeaders(inputpanel.donor_file.value);
@@ -144,10 +147,10 @@ namespace MatchRunGUI
                                           , List<IDerivedFieldDescriptor> derivedfieldlist)
         {
             var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfieldslist, derivedfieldlist));
-            if (!validate_result.Item1)
+            if (!validate_result.valid)
             {
                 var missing_message = "Error: The following required fields are missing: ";
-                foreach (var field in validate_result.Item2)
+                foreach (var field in validate_result.missingfields)
                 { 
                     missing_message = missing_message + Environment.NewLine + field;
                 }
@@ -167,15 +170,15 @@ namespace MatchRunGUI
         {
             var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list));
             // if any candidates couldn't be matched because of null values, output them to file
-            if (mr_result.Item2.Count > 0)
+            if (mr_result.null_cand_ids.Count > 0)
             {
                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
                 WriteToInfoBox("Candidates could not be matched due to null values");
-                await Task.Run(() => WriteNullCandidateIDsToFile(mr_result.Item2.ToList(), null_cands_output_file));
+                await Task.Run(() => WriteNullCandidateIDsToFile(mr_result.null_cand_ids.ToList(), null_cands_output_file));
                 WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
             }
             // output the sorted candidates to file
-            await Task.Run(() => WriteCandidatesToFile(mr_result.Item1, inputpanel.output_file.value));
+            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, inputpanel.output_file.value));
         }
 
         private void SetupRun()
