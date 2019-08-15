@@ -108,10 +108,15 @@ namespace MatchRunEngine
                     ExpressionField my_field = current_field as ExpressionField;
                     ExpressionFieldEval(param, my_field, ref CandsWithNulls);
                 }
-                else
+                else if (current_field.GetType().Equals(typeof(LookupField)))
                 {
                     LookupField my_field = current_field as LookupField;
                     LookupFieldEval(param, my_field, ref CandsWithNulls);
+                }
+                else
+                {
+                    HLACheckField my_field = current_field as HLACheckField;
+                    HLACheckFieldEval(param, my_field);
                 }
 
                 // log the resuls of the evaluation
@@ -249,6 +254,12 @@ namespace MatchRunEngine
                 {
                     throw new ArgumentException("Field was not given an evaluation type: " + my_field.Name);
                 }
+            }
+
+            void HLACheckFieldEval(string param, HLACheckField my_field)
+            {
+                List<(string, string, string, string, string, string)> my_list = my_field.ResultOfJoin.Where(x => x.cand_id == Candidate?.id && x.don_id == Donor?.id).ToList();
+                ParserExpression.Parameters[param] = my_list.Count;
             }
         }
 

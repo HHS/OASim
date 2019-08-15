@@ -26,6 +26,15 @@ namespace MatchRunEngine
         public override string ToString() => $"name={Name}, table={Table}, column={Column}";
     }
 
+    public class HLACheckFieldDescriptor : IDerivedFieldDescriptor
+    {
+        public string Name { get; set; }
+        public string Table1 { get; set; }
+        public string Table2 { get; set; }
+        public string Table3 { get; set; }
+        public override string ToString() => $"name={Name}";
+    }
+
     public interface ITableDescriptor
     {
         string Name { get; }
@@ -45,6 +54,7 @@ namespace MatchRunEngine
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
                 .WithTagMapping("!lookup", typeof(LookupFieldDescriptor))
+                .WithTagMapping("!hlacheck", typeof(HLACheckFieldDescriptor))
                 .Build();
             var fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
             derived_input.Close();

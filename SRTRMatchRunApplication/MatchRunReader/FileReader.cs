@@ -344,6 +344,29 @@ namespace MatchRunReader
                         var lookuptable = new Table(tabledesc.Name, tabledesc.Path, fieldoftype.Column);
                         Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, lookuptable));
                     }
+                    else if (field.GetType().Equals(typeof(HLACheckFieldDescriptor)))
+                    {
+                        var fieldoftype = field as HLACheckFieldDescriptor;
+                        var tabledesc1 = table_list.Find(x => x.Name == fieldoftype.Table1) as FileTableDescriptor;
+                        if (tabledesc1 == null)
+                        {
+                            throw new Exception("table not defined: " + fieldoftype.Table1);
+                        }
+                        var table1 = new Table(tabledesc1.Name, tabledesc1.Path);
+                        var tabledesc2 = table_list.Find(x => x.Name == fieldoftype.Table2) as FileTableDescriptor;
+                        if (tabledesc2 == null)
+                        {
+                            throw new Exception("table not defined: " + fieldoftype.Table2);
+                        }
+                        var table2 = new Table(tabledesc2.Name, tabledesc2.Path);
+                        var tabledesc3 = table_list.Find(x => x.Name == fieldoftype.Table3) as FileTableDescriptor;
+                        if (tabledesc3 == null)
+                        {
+                            throw new Exception("table not defined: " + fieldoftype.Table3);
+                        }
+                        var table3 = new Table(tabledesc3.Name, tabledesc3.Path);
+                        Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, table1.Values, table2.Values, table3.Values));
+                    }
                 }
                 else
                 {
@@ -449,8 +472,12 @@ namespace MatchRunReader
             // find the positions of the required fields
             string[] headers = pat_file[0].Replace("\"", "").Split(',');
             var reqfields_and_positions = CreateRequiredFieldsAndPositions(headers, requiredfields);
-            int id_position = Array.IndexOf(headers, "ID");
-            List<string> required_field_names = requiredfields.Select(x => x.field).ToList();
+            int id_position = Array.IndexOf(headers, "cand_id");
+            if (id_position == -1)
+                id_position = Array.IndexOf(headers, "don_id");
+            if (id_position == -1)
+                throw new Exception("candidate id must be specified in the input data as 'cand_id' and donor id must be specified in the input data as 'don_id'");
+            List<string> required_field_names = requiredfields.Select(x => x.Item1).ToList();
             // parse the patients
             foreach (string line in pat_file.Skip(1))
             {
@@ -477,7 +504,9 @@ namespace MatchRunReader
         {
             var reqfields_and_positions = new List<(int, string, HashSet<string>)>();
             // if the id is not found (TODO: add checking for organs too)
-            int id = Array.IndexOf(values, "ID");
+            int id = Array.IndexOf(values, "cand_id");
+            if (id == -1)
+                id = Array.IndexOf(values, "don_id");
             if (id == -1)
             {
                 throw new ArgumentException("Error: ID column not found in candidate file");
