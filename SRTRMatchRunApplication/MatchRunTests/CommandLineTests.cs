@@ -16,7 +16,7 @@ namespace MatchRunTests
     {
         // An Xunit-specific way of getting output to the console when tests are run
         private readonly ITestOutputHelper output;
-        string correctstring = "-p ..\\..\\..\\..\\..\\..\\Scratch_And_Protoatypes\\Test_Input_Files\\LungAllocationPolicy.yml -f ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.yml -s ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.yml -t ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\tables.yml -c ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv --donor ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv -o ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Output_Files\\matchrun.csv -l 0";
+        string correctstring = "-p ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml -f ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.yml -s ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.yml -t ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\tables.yml -c ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv --donor ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv -o ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Output_Files\\matchrun.csv -l 0";
         string badstring = "testing -f test";
         Options options;
 
