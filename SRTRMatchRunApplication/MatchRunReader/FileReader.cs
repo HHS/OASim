@@ -338,10 +338,22 @@ namespace MatchRunReader
                     {
                         var fieldoftype = field as HLACheckFieldDescriptor;
                         var tabledesc1 = table_list.Find(x => x.Name == fieldoftype.Table1) as FileTableDescriptor;
+                        if (tabledesc1 == null)
+                        {
+                            throw new Exception("table not defined: " + fieldoftype.Table1);
+                        }
                         var table1 = new Table(tabledesc1.Name, tabledesc1.Path);
                         var tabledesc2 = table_list.Find(x => x.Name == fieldoftype.Table2) as FileTableDescriptor;
+                        if (tabledesc2 == null)
+                        {
+                            throw new Exception("table not defined: " + fieldoftype.Table2);
+                        }
                         var table2 = new Table(tabledesc2.Name, tabledesc2.Path);
                         var tabledesc3 = table_list.Find(x => x.Name == fieldoftype.Table3) as FileTableDescriptor;
+                        if (tabledesc3 == null)
+                        {
+                            throw new Exception("table not defined: " + fieldoftype.Table3);
+                        }
                         var table3 = new Table(tabledesc3.Name, tabledesc3.Path);
                         Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, table1.Values, table2.Values, table3.Values));
                     }

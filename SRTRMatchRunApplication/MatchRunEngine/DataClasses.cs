@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Text;
+using System.IO;
 
 namespace MatchRunEngine
 {
@@ -175,6 +176,11 @@ namespace MatchRunEngine
 
             using (GenericParser parser = new GenericParser())
             {
+                if (!File.Exists(table_location))
+                {
+                    throw new Exception("file does not exist: " + table_location);
+                }
+
                 parser.SetDataSource(table_location);
                 parser.ColumnDelimiter = ',';
                 parser.FirstRowHasHeader = true;
