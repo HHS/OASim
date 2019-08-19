@@ -19,43 +19,37 @@ namespace MatchRunTests
         [Fact]
         public void EvaluateMethodBoolTest()
         {
-            string param1 = "param1";
-            string param2 = "param2";
-            string param3 = "param3";
-            string param4 = "param4";
-            
-            FieldClasses.DataSource_EnumValues DonorSource = FieldClasses.DataSource_EnumValues.donor;
-            FieldClasses.NumericField DonorNumField = new FieldClasses.NumericField(param1, DonorSource);
-            FieldClasses.CategoricalField DonorCatField = new FieldClasses.CategoricalField(param2, DonorSource);
+            var Fields = new Dictionary<string, Field>();
+            Fields.Add("param1", new InputField("param1", InputField.InputType.don_categorical));
+            Fields.Add("param2", new InputField("param2", InputField.InputType.don_numeric));
+            Fields.Add("param3", new InputField("param3", InputField.InputType.cand_categorical));
+            Fields.Add("param4", new InputField("param4", InputField.InputType.cand_numeric));
 
-            FieldClasses.DataSource_EnumValues CandSource = FieldClasses.DataSource_EnumValues.candidate;
-            FieldClasses.NumericField CandNumField = new FieldClasses.NumericField(param3, CandSource);
-            FieldClasses.CategoricalField CandCatField = new FieldClasses.CategoricalField(param4, CandSource);
+            Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string>
+            {
+                { "param1", "A" }
+            };
+            Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?>
+            {
+                { "param2", 10 }
+            };
+            DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organ", don_num_dictionary, don_cat_dictionary);
 
-            Dictionary<FieldClasses.NumericField, double> DonorNumDictionary = new Dictionary<FieldClasses.NumericField, double>
+            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string>
             {
-                { DonorNumField , 10 }
+                { "param3", "B" }
             };
-            Dictionary<FieldClasses.CategoricalField, string> DonorCatDictionary = new Dictionary<FieldClasses.CategoricalField, string>
+            Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?>
             {
-                { DonorCatField, "A" }
-            };
-            DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organType", DonorNumDictionary, DonorCatDictionary);
-
-            Dictionary<FieldClasses.NumericField, double> CandNumDictionary = new Dictionary<FieldClasses.NumericField, double>
-            {
-                { CandNumField , 10 }
-            };
-            Dictionary<FieldClasses.CategoricalField, string> CandCatDictionary = new Dictionary<FieldClasses.CategoricalField, string>
-            {
-                { CandCatField, "A" }
+                { "param4", 4 }
             };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, CandNumDictionary, CandCatDictionary);
+            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, cand_cat_dictionary);
 
-            MRBooleanExpression BoolExp = new MRBooleanExpression("param1 > 15 && param2 == 'A' && param3 < 100 && param4 == 'B'");
-            
-            bool result = BoolExp.Evaluate(Donor, Candidate);
+            MRBooleanExpression BoolExp = new MRBooleanExpression("param2 > 15 && param1 == 'A' && param4 < 100 && param3 == 'B'");
+
+            HashSet<string> cands_with_nulls = new HashSet<string>();
+            bool result = BoolExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
 
             Assert.False(result);
         }
@@ -63,37 +57,31 @@ namespace MatchRunTests
         [Fact]
         public void EvaluateMethodNumericTest()
         {
-            string param1 = "param1";
-            string param2 = "param2";
-            string param3 = "param3";
-            string param4 = "param4";
+            var Fields = new Dictionary<string, Field>();
+            Fields.Add("param1", new InputField("param1", InputField.InputType.don_numeric));
+            Fields.Add("param2", new InputField("param2", InputField.InputType.don_numeric));
+            Fields.Add("param3", new InputField("param3", InputField.InputType.cand_numeric));
+            Fields.Add("param4", new InputField("param4", InputField.InputType.cand_numeric));
 
-            FieldClasses.DataSource_EnumValues DonorSource = FieldClasses.DataSource_EnumValues.donor;
-            FieldClasses.NumericField DonorNumField1 = new FieldClasses.NumericField(param1, DonorSource);
-            FieldClasses.NumericField DonorNumField2 = new FieldClasses.NumericField(param2, DonorSource);
-
-            FieldClasses.DataSource_EnumValues CandSource = FieldClasses.DataSource_EnumValues.candidate;
-            FieldClasses.NumericField CandNumField1 = new FieldClasses.NumericField(param3, CandSource);
-            FieldClasses.NumericField CandNumField2 = new FieldClasses.NumericField(param4, CandSource);
-
-            Dictionary<FieldClasses.NumericField, double> DonorNumDictionary = new Dictionary<FieldClasses.NumericField, double>
+            Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?>
             {
-                { DonorNumField1 , 10 }
-                , { DonorNumField2, 20 }
+                { "param1" , 10 }
+                , { "param2" , 20 }
             };
-            DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organType", DonorNumDictionary, null);
+            DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organType", don_num_dictionary, null);
 
-            Dictionary<FieldClasses.NumericField, double> CandNumDictionary = new Dictionary<FieldClasses.NumericField, double>
+            Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?>
             {
-                { CandNumField1 , 1 }
-                , { CandNumField2, 2 }
+                { "param3" , 1 }
+                , { "param4" , 2 }
             };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, CandNumDictionary, null);
+            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, null);
 
             MRNumericExpression BoolExp = new MRNumericExpression("param1 + 15 - param2 * 1 + param3 / 1 - param4 + 1");
 
-            double result = BoolExp.Evaluate(Donor, Candidate);
+            HashSet<string> cands_with_nulls = new HashSet<string>();
+            double result = BoolExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
 
             Assert.Equal(5,result);
         }
@@ -138,10 +126,13 @@ namespace MatchRunTests
             string ExpressionString = "age > 5 && height < 12 && height >= 2";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
-            Dictionary<string, string> NumericPairs = new Dictionary<string, string>
+            Interval age_interval = new Interval(Interval.EndTypeEnum.open, 5, double.PositiveInfinity, Interval.EndTypeEnum.open);
+            Interval hgt_interval = new Interval(Interval.EndTypeEnum.closed, 2, 12, Interval.EndTypeEnum.open);
+
+            Dictionary<string, Interval> NumericPairs = new Dictionary<string, Interval>
             {
-                { "age", "( 5 , inf )" }
-                , { "height", "[ 2 , 12 )"}
+                { "age", age_interval }
+                , { "height", hgt_interval}
             };
 
             NumericPairs.Should().BeEquivalentTo(Expression.NumericPairs);

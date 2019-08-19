@@ -1,0 +1,97 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using YamlDotNet.Serialization;
+
+namespace MatchRunEngine
+{
+    public interface IDerivedFieldDescriptor
+    {
+        string Name { get; }
+    }
+
+    public class ExpressionFieldDescriptor : IDerivedFieldDescriptor
+    {
+        public string Name { get; set; }
+        public string Expression { get; set; }
+        public override string ToString() => $"name={Name}, expr={Expression}";
+    }
+
+    public class LookupFieldDescriptor : IDerivedFieldDescriptor
+    {
+        public string Name { get; set; }
+        public string Table { get; set; }
+        public string Column { get; set; }
+        public override string ToString() => $"name={Name}, table={Table}, column={Column}";
+    }
+
+    public class HLACheckFieldDescriptor : IDerivedFieldDescriptor
+    {
+        public string Name { get; set; }
+        public string Table1 { get; set; }
+        public string Table2 { get; set; }
+        public string Table3 { get; set; }
+        public override string ToString() => $"name={Name}";
+    }
+
+    public interface ITableDescriptor
+    {
+        string Name { get; }
+    }
+
+    public class FileTableDescriptor : ITableDescriptor
+    {
+        public string Name { get; set; }
+        public string Path { get; set; }
+    }
+
+    public class DescriptorClass
+    {
+        public static List<IDerivedFieldDescriptor> DeseralizeDerivedInput(string input)
+        {
+            var derived_input = new StreamReader(input);
+            var derived_deserializer = new DeserializerBuilder()
+                .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
+                .WithTagMapping("!lookup", typeof(LookupFieldDescriptor))
+                .WithTagMapping("!hlacheck", typeof(HLACheckFieldDescriptor))
+                .Build();
+            var fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
+            derived_input.Close();
+            return fields;
+        }
+
+        public static List<ExpressionFieldDescriptor> DeseralizeScreenedInput(string input)
+        {
+            var derived_input = new StreamReader(input);
+            var derived_deserializer = new DeserializerBuilder()
+                .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
+                .Build();
+            var fields = derived_deserializer.Deserialize<List<ExpressionFieldDescriptor>>(derived_input);
+            derived_input.Close();
+            return fields;
+        }
+
+        public static List<ITableDescriptor> DeseralizeTableInput(string input)
+        {
+            var derived_input = new StreamReader(input);
+            var derived_deserializer = new DeserializerBuilder()
+                .WithTagMapping("!file", typeof(FileTableDescriptor))
+                .Build();
+
+            var fields = derived_deserializer.Deserialize<List<ITableDescriptor>>(derived_input);
+            derived_input.Close();
+            // check if any table is using a relative path and convert it to full
+            var current_directory = Path.GetDirectoryName(input);
+            foreach (FileTableDescriptor field in fields)
+            {
+                var created_filepath = Path.GetFullPath(Path.Combine(current_directory, field.Path));
+                if (File.Exists(created_filepath))
+                {
+                    field.Path = created_filepath;
+                }
+            }
+            return fields;
+        }
+    }
+}

@@ -2,12 +2,11 @@
 using Xunit;
 using Xunit.Abstractions;
 using MatchRunEngine;
-using MatchRunConsole;
 using System.IO;
-using System.Collections.Generic;
 using FluentAssertions;
 using MatchRunReader;
-using System.Linq;
+using static MatchRunReader.FileReader;
+using static MatchRunEngine.DescriptorClass;
 
 namespace MatchRunTests
 {
@@ -22,12 +21,13 @@ namespace MatchRunTests
         }
 
         string policy_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml";
-        string derived_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.csv";
-        string screened_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.csv";
+        string derived_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.yml";
+        string screened_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.yml";
+        string tables_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\tables.yml";
         string cand_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv";
         string don_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv";
 
-        string bad_policy_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy_grouping.yml";
+        string bad_cand_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\candidate_data_bad.csv";
 
         [Fact]
         public void ValidatePolicyReader()
@@ -47,11 +47,13 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
-                derived_list.Count.Should().Be(7);
+                var derived_list = DeseralizeDerivedInput(derived_file);
+                var screened_list = DeseralizeScreenedInput(screened_file);
+                var tables_list = DeseralizeTableInput(tables_file);
+                derived_list.Count.Should().Be(15);
                 screened_list.Count.Should().Be(4);
-                derived_list.GetValueOrDefault("numeric_field_1_modified").Should().Be(" don_age * 1.5");
+                tables_list.Count.Should().Be(1);
+                derived_list[2].Name.Should().Be("numeric_field_1_modified");
             }
         }
 
@@ -61,13 +63,14 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
-                List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
-                RequiredFieldsList.Count.Should().Be(21);
-                var abo_levels = RequiredFieldsList.Find(x => x.Item1 == "abo_compat");
-                abo_levels.Item2.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
+                var Policy = ReadPolicyFile(policy_file);
+                var derived_list = DeseralizeDerivedInput(derived_file);
+                var screened_list = DeseralizeScreenedInput(screened_file);
+                var tables_list = DeseralizeTableInput(tables_file);
+                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
+                RequiredFieldsList.Count.Should().Be(28);
+                var (field, levels) = RequiredFieldsList.Find(x => x.field == "abo_compat");
+                levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
             }
         }
 
@@ -77,24 +80,24 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
-                List<string> cand_headers = FileReader.ReturnHeaders(cand_data);
-                List<string> don_headers = FileReader.ReturnHeaders(don_data);
-                List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
-                var valid_field_check = FileReader.ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
+                var Policy = ReadPolicyFile(policy_file);
+                var derived_list = DeseralizeDerivedInput(derived_file);
+                var screened_list = DeseralizeScreenedInput(screened_file);
+                var tables_list = DeseralizeTableInput(tables_file);
+                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
+                var cand_headers = ReturnHeaders(cand_data);
+                var don_headers = ReturnHeaders(don_data);
+                var valid_field_check = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
 
-                valid_field_check.Item1.Should().Be(true);
-                valid_field_check.Item2.Count.Should().Be(0);
+                valid_field_check.valid.Should().Be(true);
+                valid_field_check.missingfields.Count.Should().Be(0);
 
-                PolicyClass BadPolicy = FileReader.ReadPolicyFile(bad_policy_file);
-                RequiredFieldsList = FileReader.GetRequiredFields(BadPolicy, derived_list, screened_list);
-                var bad_field_check = FileReader.ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
+                var bad_candheader = ReturnHeaders(bad_cand_file);
+                var bad_field_check = ValidateFields(bad_candheader, don_headers, RequiredFieldsList, derived_list);
 
-                bad_field_check.Item1.Should().Be(false);
-                valid_field_check.Item2.Count.Should().Be(1);
-                valid_field_check.Item2[0].Should().Be("cand_group");
+                bad_field_check.valid.Should().Be(false);
+                bad_field_check.missingfields.Count.Should().Be(12);
+                bad_field_check.missingfields[0].Should().Be("cand_age");
             }
         }
 
@@ -104,17 +107,17 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
-                List<string> cand_headers = FileReader.ReturnHeaders(cand_data);
-                List<string> don_headers = FileReader.ReturnHeaders(don_data);
-                List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
-                HashSet<Field> FieldList = FileReader.CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list);
+                var Policy = ReadPolicyFile(policy_file);
+                var derived_list = DeseralizeDerivedInput(derived_file);
+                var screened_list = DeseralizeScreenedInput(screened_file);
+                var tables_list = DeseralizeTableInput(tables_file);
+                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
+                var cand_headers = ReturnHeaders(cand_data);
+                var don_headers = ReturnHeaders(don_data);
+                var FieldList = CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list, tables_list);
 
-                FieldList.Count.Should().Be(21);
-                List<Field> testlist = FieldList.ToList();
-                testlist[2].FieldName.Should().Be("cand_age");
+                FieldList.Count.Should().Be(28);
+                FieldList.Should().ContainKey("cand_age");
             }
         }
 
@@ -124,13 +127,14 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
-                Dictionary<string, string> derived_list = FileReader.ParseCreatedFields(derived_file);
-                Dictionary<string, string> screened_list = FileReader.ParseCreatedFields(screened_file);
-                List<(string, HashSet<string>)> RequiredFieldsList = FileReader.GetRequiredFields(Policy, derived_list, screened_list);
+                var Policy = ReadPolicyFile(policy_file);
+                var derived_list = DeseralizeDerivedInput(derived_file);
+                var screened_list = DeseralizeScreenedInput(screened_file);
+                var tables_list = DeseralizeTableInput(tables_file);
+                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
 
-                List<DataClasses.CandidateClass> candidates = FileReader.ParseCandidateFile(cand_data, RequiredFieldsList);
-                List<DataClasses.DonorClass> donors = FileReader.ParseDonorFile(don_data, RequiredFieldsList);
+                var candidates = ParseCandidateFile(cand_data, RequiredFieldsList);
+                var donors = ParseDonorFile(don_data, RequiredFieldsList);
 
                 candidates.Count.Should().Be(1498);
                 candidates[456].CategoricalValues.Count.Should().Be(3);

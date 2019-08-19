@@ -74,11 +74,11 @@ namespace MatchRunEngine
         /// <summary>
         /// Returns a sorted list of candidates based on the donor and policy
         /// </summary>
-        public static Tuple<List<MRCandidate>, HashSet<string>> RunMRFunction(PolicyClass policy
-                                                      , List<DataClasses.CandidateClass> candidates
-                                                      , DataClasses.DonorClass donor
-                                                      , HashSet<Field> FieldList
-                                                      , Dictionary<string, string> screened_list)
+        public static (List<MRCandidate> parsed_candidates, HashSet<string> null_cand_ids) RunMRFunction(PolicyClass policy
+                                                                                                        , List<DataClasses.CandidateClass> candidates
+                                                                                                        , DataClasses.DonorClass donor
+                                                                                                        , Dictionary<string, Field> FieldList
+                                                                                                        , Dictionary<string, ExpressionField> screened_list)
         {
             var parsed_candidates = new List<MRCandidate>();
             var removed_candidates = new List<MRCandidate>();
@@ -98,16 +98,17 @@ namespace MatchRunEngine
             foreach (var candidate in candidates)
             {
                 screen_passed = true;
-                foreach (var field in screened_list)
+                foreach (var field in screened_list.Values)
                 {
-                    var candinfo = new { candidate.id, field.Value };
-                    var screened_expression = new MRBooleanExpression(field.Value);
-                    if (screened_expression.Evaluate(donor, candidate, FieldList, ref null_cand_ids))
+                    var candinfo = new { candidate.id, field.Name };
+                    //var screened_expression = new MRBooleanExpression(field.Value);
+                    if (Convert.ToBoolean(field.Expression.Evaluate(donor, candidate, FieldList, ref null_cand_ids)))
                     {
                         //screening_counts[field.Key].Add(candidate.id);
-                        screening_counts[field.Key] += 1;
+                        screening_counts[field.Name] += 1;
                         // TODO: need number for tier, is -1 right?
-                        removed_candidates.Add(new MRCandidate(-2, candidate.id, field.Key, field.Value, "", new List<double>()));
+                        var expression_string = field.Expression.ParserExpression.ParsedExpression.ToString();
+                        removed_candidates.Add(new MRCandidate(-2, candidate.id, field.Name, expression_string, "", new List<double>()));
                         screen_passed = false;
                         Log.Information("Candidate screened out {@candinfo}", candinfo);
                         break;
@@ -168,7 +169,7 @@ namespace MatchRunEngine
             {
                 throw new ArgumentException("Error: sorted candidates count doesnt match input candidates count");
             }
-              return Tuple.Create(parsed_candidates, null_cand_ids);
+            return ValueTuple.Create(parsed_candidates, null_cand_ids);
         }
 
         /// <summary>
