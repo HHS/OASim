@@ -181,43 +181,11 @@ namespace MatchRunReader
                                                                         , List<ITableDescriptor> tables_list)
         {
             var requiredfields = new List<(string field, HashSet<string> levels)>();
-            // parse each Rule in the Policy
-            foreach (var Rule in Policy.RuleList)
-            {
-                // parse the fields in donorfilter
-                foreach (var fieldname in Rule.DonorFilter.FieldNames)
-                {
-                    AddRequiredFields(requiredfields, fieldname, Rule.DonorFilter.CategoricalPairs);
-                }
-                // parse the Tier list
-                foreach (var Tier in Rule.TierList)
-                {
-                    // parse the fields in the candidatefilter
-                    foreach (var fieldname in Tier.CandidateFilter.FieldNames)
-                    {
-                        AddRequiredFields(requiredfields, fieldname, Tier.CandidateFilter.CategoricalPairs);
-                    }
-                    // parse the SortNumber field
-                    foreach (var Sort in Tier.SortFields)
-                    {
-                        // parse the SortNumber numeric fields and add them to the required field list
-                        foreach (var numericfield in Sort.SortNumber.FieldNames)
-                        {
-                            AddRequiredFields(requiredfields, numericfield, Tier.CandidateFilter.CategoricalPairs);
-                        }
-                    }
-                }
-            }
-            // add all the fields and levels used in screened fields to required fields
-			foreach (var field in screened_list)
-			{
-                var screened_expression = new MRGenericExpression(field.Expression);
-                foreach (var inner_field in screened_expression.FieldNames)
-                {
-                    AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
-                }
-            }
-            // add all the fields and levels used in derived fields to required fields
+            // add all the fields and levels used in the Policy file
+            AddPolicyRequiredFields(Policy, requiredfields);
+            // add all the fields and levels used in screened fields
+            AddScreenedRequiredFields(screened_list, requiredfields);
+            // add all the fields and levels used in derived fields
             AddDerivedRequiredFields(derived_list, tables_list, requiredfields);
 
             return requiredfields;
@@ -278,6 +246,55 @@ namespace MatchRunReader
                 }
                 remainder = remainder.Except(cleared_fields).ToList();
                 cleared_fields.Clear();
+            }
+        }
+
+        /// <summary>
+        /// Adds all the fields in the screened file that are required to run the policy
+        /// </summary>
+        public static void AddScreenedRequiredFields(List<ExpressionFieldDescriptor> screened_list, List<(string field, HashSet<string> levels)> requiredfields)
+        {
+            foreach (var field in screened_list)
+            {
+                var screened_expression = new MRGenericExpression(field.Expression);
+                foreach (var inner_field in screened_expression.FieldNames)
+                {
+                    AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Adds all the fields in the policy file that are required to run the policy
+        /// </summary>
+        public static void AddPolicyRequiredFields(PolicyClass Policy, List<(string field, HashSet<string> levels)> requiredfields)
+        {
+            // parse each Rule in the Policy
+            foreach (var Rule in Policy.RuleList)
+            {
+                // parse the fields in donorfilter
+                foreach (var fieldname in Rule.DonorFilter.FieldNames)
+                {
+                    AddRequiredFields(requiredfields, fieldname, Rule.DonorFilter.CategoricalPairs);
+                }
+                // parse the Tier list
+                foreach (var Tier in Rule.TierList)
+                {
+                    // parse the fields in the candidatefilter
+                    foreach (var fieldname in Tier.CandidateFilter.FieldNames)
+                    {
+                        AddRequiredFields(requiredfields, fieldname, Tier.CandidateFilter.CategoricalPairs);
+                    }
+                    // parse the SortNumber field
+                    foreach (var Sort in Tier.SortFields)
+                    {
+                        // parse the SortNumber numeric fields and add them to the required field list
+                        foreach (var numericfield in Sort.SortNumber.FieldNames)
+                        {
+                            AddRequiredFields(requiredfields, numericfield, Tier.CandidateFilter.CategoricalPairs);
+                        }
+                    }
+                }
             }
         }
 
