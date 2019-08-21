@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Linq;
-using MatchRunEngine;
 
 namespace MatchRunEngine
 {
@@ -9,7 +9,7 @@ namespace MatchRunEngine
     {
 
         //Select/Filter/General object moving
-
+        
         public static List<MRBooleanExpression> MRExpressionList_SelectFiltersWithName(List<MRBooleanExpression> input_list
                                                                                      ,string field_name)
         {
@@ -202,26 +202,7 @@ namespace MatchRunEngine
 
             return intervals_CAD;
         }
-
-
-        static public Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> Validate_Numeric(List<MRBooleanExpression> Rule_validate)
-        {
-
-            List<string> numeric_column_names = MRExpressionList_GetNumericColumnNames(Rule_validate);
             
-            Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> numeric_valid = new Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>>();
-
-            foreach (string field_name in numeric_column_names)
-            {
-
-                numeric_valid.Add(field_name
-                                  ,Validate_Intervals(Rule_validate
-                                                      ,field_name));
-            }
-            return numeric_valid;
-        }
-
-    
         //Categorical specific
 
             //Combinations
@@ -371,7 +352,22 @@ namespace MatchRunEngine
             return result_set.Distinct().ToList();
         }
 
-       
+        static public Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> Validate_Numeric(List<MRBooleanExpression> Rule_validate)
+        {
+
+            List<string> numeric_column_names = MRExpressionList_GetNumericColumnNames(Rule_validate);
+
+            Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> numeric_valid = new Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>>();
+
+            foreach (string field_name in numeric_column_names)
+            {
+
+                numeric_valid.Add(field_name
+                                  , Validate_Intervals(Rule_validate
+                                                      , field_name));
+            }
+            return numeric_valid;
+        }
 
         //
         static public Dictionary<string, List<Dictionary<string, HashSet<string>>>> Validate_Categorical(List<MRBooleanExpression> rule_for_validation
@@ -403,5 +399,82 @@ namespace MatchRunEngine
 
             return results;
         }
+
+        public class Validation_Results
+        {
+
+            public Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> Numeric_Results { get; set; }
+            public Dictionary<string, List<Dictionary<string, HashSet<string>>>> Categorical_Results { get; set; }
+
+        }
+
+        static public Validation_Results Validate_Ruleset(List<MRBooleanExpression> Long_Rule_Set
+                                                          ,List<(string, HashSet<string>)> Required_Field_List) {
+
+            
+
+            var results = new Validation_Results();
+
+            results.Numeric_Results = Validate_Numeric(Long_Rule_Set);
+            results.Categorical_Results = Validate_Categorical(Long_Rule_Set
+                                                               , Required_Field_List);
+
+            return results;
+        }
+
+        static public Dictionary<string, Validation_Results> Validate_Policy_File(PolicyClass Entire_Policy
+                                                                                  , List<(string, HashSet<string>)> Required_Field_List) {
+
+            
+            Dictionary<string, Validation_Results> results_list = new Dictionary<string, Validation_Results>();
+
+            List<MRBooleanExpression> donor_filters = new List<MRBooleanExpression>();
+
+            foreach (RuleClass single_donor_filter in Entire_Policy.RuleList) {
+                donor_filters.AddRange(single_donor_filter.DonorFilter.GetExpressionsSplitByOrs());
+            }
+
+            results_list.Add("Donor Filters"
+                             ,Validate_Ruleset(donor_filters
+                                               , Required_Field_List));
+
+            //List<MRBooleanExpression> long_expression_list_OR = new List<MRBooleanExpression>();
+
+            foreach (RuleClass rule_class in Entire_Policy.RuleList) {
+
+                List<MRBooleanExpression> long_expression_list_OR = new List<MRBooleanExpression>();
+
+                foreach (TierClass tier_class in rule_class.TierList)
+                {
+                    long_expression_list_OR.AddRange(tier_class.CandidateFilter.GetExpressionsSplitByOrs());
+                }
+
+                foreach (MRBooleanExpression filter in long_expression_list_OR)
+                {
+
+                    List<string> keys = new List<string>(filter.CategoricalPairs.Keys);
+                    foreach (string key in keys)
+                    {
+                        HashSet<string> hashholder = new HashSet<string>();
+
+                        foreach (string hashvalue in filter.CategoricalPairs[key]) {
+                            hashholder.Add(hashvalue.Trim('\''));
+
+                        }
+                        filter.CategoricalPairs[key] = hashholder;
+                        //filter.CategoricalPairs[key] = filter.CategoricalPairs[key].Select(x => x.Trim('\''));
+                    }
+                }
+
+                results_list.Add(rule_class.Name
+                                 , Validate_Ruleset(long_expression_list_OR
+                                                    , Required_Field_List));
+            }
+
+            return results_list;
+
+        }
+
+
     }
 }

@@ -6,6 +6,7 @@ using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunGUI.MainWindow;
+using static MatchRunEngine.ValidationFunctions;
 using MatchRunGUI;
 using System.IO;
 using System.Linq;
