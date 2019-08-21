@@ -25,7 +25,7 @@ namespace MatchRunEngine
 
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
-                                , Dictionary<string, Field> Fields
+                                , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
             HashSet<string> CandsWithNulls = new HashSet<string>();
@@ -44,7 +44,7 @@ namespace MatchRunEngine
         /// and returns a double when called by an MRNumericExpression object </returns>
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
-                                , Dictionary<string, Field> Fields
+                                , Dictionary<string, IField> Fields
                                 , ref HashSet<string> CandsWithNulls
                                 , bool CheckForCorrectType = false)
         {            
@@ -96,7 +96,7 @@ namespace MatchRunEngine
                     throw new Exception("Field not defined: " + param);
                 }
 
-                Field current_field = Fields[param];
+                IField current_field = Fields[param];
 
                 if (current_field.GetType().Equals(typeof(InputField)))
                 {
@@ -423,7 +423,7 @@ namespace MatchRunEngine
 
         public object Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
-                               , Dictionary<string, Field> Fields
+                               , Dictionary<string, IField> Fields
                                , ref HashSet<string> CandsWithNulls)
         {
             return evaluate<object>(Donor, Candidate, Fields, ref CandsWithNulls);
@@ -468,7 +468,7 @@ namespace MatchRunEngine
 
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
-                             , Dictionary<string, Field> Fields
+                             , Dictionary<string, IField> Fields
                              , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<bool>(Donor, Candidate, Fields, ref CandsWithNulls);
@@ -760,7 +760,7 @@ namespace MatchRunEngine
 
         public double Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
-                               , Dictionary<string, Field> Fields
+                               , Dictionary<string, IField> Fields
                                , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<double>(Donor, Candidate, Fields, ref CandsWithNulls);

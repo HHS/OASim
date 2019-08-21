@@ -245,7 +245,7 @@ namespace MatchRunReader
                 {
                     var field = derived_list.Find(x => x.Name == fieldname);
                     // Expression field
-                    if (field.GetType().Equals(typeof(ExpressionFieldDescriptor)))
+                    if (field is ExpressionFieldDescriptor)
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
                         var req_expression = new MRGenericExpression(expression);
@@ -256,21 +256,27 @@ namespace MatchRunReader
                         }
                     }
                     // Column field
-                    else if (field.GetType().Equals(typeof(LookupFieldDescriptor)))
+                    else if (field is LookupFieldDescriptor)
                     {
                         var tablename = (field as LookupFieldDescriptor).Table;
-                        var path = (tables_list.Find(x => x.Name == tablename) as FileTableDescriptor).Path;
-                        FieldNames = ReturnHeaders(path);
+                        var tabledesc = tables_list.Find(x => x.Name == tablename);
                         var columnname = (field as LookupFieldDescriptor).Column;
-                        var table = Table.CreateTable(path, columnname);
-
+                        Table table = Table.BuildTableFromDescriptor(tabledesc, columnname);
+                        FieldNames = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+                        IEnumerable<string> distinctrow = null;
                         foreach (var table_field in FieldNames)
                         {
-                            var distinctrow = table.AsEnumerable().Select(row => row.Field<string>(table_field)).Distinct();
-                            var table_levels = new HashSet<string>(distinctrow);
-                            table_dictionary.Add(table_field, table_levels);
+                            var columnindex = table.Values.Columns.IndexOf(table_field);
+                            var columntype = table.Values.Columns[columnindex].DataType;
+                            if (columntype == typeof(string))
+                            {
+                                distinctrow = table.Values.AsEnumerable().Select(row => row.Field<string>(table_field)).Distinct();
+                                var table_levels = new HashSet<string>(distinctrow);
+                                table_dictionary.Add(table_field, table_levels);
+                            }
                             AddRequiredFields(requiredfields, table_field, table_dictionary);
                         }
+                        table = null;
                     }
                     innerleftover = FieldNames.Intersect(derived_list.Select(x => x.Name)).ToList();
                     remainder = remainder.Concat(innerleftover).ToList();
@@ -308,13 +314,13 @@ namespace MatchRunReader
         /// <summary>
         /// Creates a list of Fields for all the fields required to run the policy
         /// </summary>
-        public static Dictionary<string, Field> CreateFields(List<(string field, HashSet<string> levels)> requiredfields
+        public static Dictionary<string, IField> CreateFields(List<(string field, HashSet<string> levels)> requiredfields
                                                                       , List<string> cand_headers
                                                                       , List<string> don_headers
                                                                       , List<IDerivedFieldDescriptor> derived_list
                                                                       , List<ITableDescriptor> table_list)
         {
-            var Fields = new Dictionary<string, Field>();
+            var Fields = new Dictionary<string, IField>();
             // check that each required field is unique
             var AllFields = derived_list.Select(x => x.Name).Concat(cand_headers).Concat(don_headers);
             var repeatfields = AllFields.GroupBy(x => x).Where(x => x.Count() > 1).SelectMany(x => x);
@@ -331,40 +337,40 @@ namespace MatchRunReader
                 var field = derived_list.Find(x => x.Name == req_field.field);
                 if (field != null)
                 {
-                    if (field.GetType().Equals(typeof(ExpressionFieldDescriptor)))
+                    if (field is ExpressionFieldDescriptor)
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
                         var derived_exp = new MRGenericExpression(expression);
                         Fields.Add(field.Name, new ExpressionField(field.Name, derived_exp));
                     }
-                    else if (field.GetType().Equals(typeof(LookupFieldDescriptor)))
+                    else if (field is LookupFieldDescriptor)
                     {
                         var fieldoftype = (field as LookupFieldDescriptor);
-                        var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table) as FileTableDescriptor;
-                        var lookuptable = new Table(tabledesc.Name, tabledesc.Path, fieldoftype.Column);
+                        var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table) as ITableDescriptor;
+                        var lookuptable = Table.BuildTableFromDescriptor(tabledesc, fieldoftype.Column);
                         Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, lookuptable));
                     }
-                    else if (field.GetType().Equals(typeof(HLACheckFieldDescriptor)))
+                    else if (field is HLACheckFieldDescriptor)
                     {
                         var fieldoftype = field as HLACheckFieldDescriptor;
-                        var tabledesc1 = table_list.Find(x => x.Name == fieldoftype.Table1) as FileTableDescriptor;
+                        var tabledesc1 = table_list.Find(x => x.Name == fieldoftype.Table1) as ITableDescriptor;
                         if (tabledesc1 == null)
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table1);
                         }
-                        var table1 = new Table(tabledesc1.Name, tabledesc1.Path);
-                        var tabledesc2 = table_list.Find(x => x.Name == fieldoftype.Table2) as FileTableDescriptor;
+                        var table1 = Table.BuildTableFromDescriptor(tabledesc1, null);
+                        var tabledesc2 = table_list.Find(x => x.Name == fieldoftype.Table2) as ITableDescriptor;
                         if (tabledesc2 == null)
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table2);
                         }
-                        var table2 = new Table(tabledesc2.Name, tabledesc2.Path);
-                        var tabledesc3 = table_list.Find(x => x.Name == fieldoftype.Table3) as FileTableDescriptor;
+                        var table2 = Table.BuildTableFromDescriptor(tabledesc2, null);
+                        var tabledesc3 = table_list.Find(x => x.Name == fieldoftype.Table3) as ITableDescriptor;
                         if (tabledesc3 == null)
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table3);
                         }
-                        var table3 = new Table(tabledesc3.Name, tabledesc3.Path);
+                        var table3 = Table.BuildTableFromDescriptor(tabledesc3, null);
                         Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, table1.Values, table2.Values, table3.Values));
                     }
                 }

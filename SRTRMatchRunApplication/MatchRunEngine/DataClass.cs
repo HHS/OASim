@@ -1,0 +1,48 @@
+﻿using System.Collections.Generic;
+
+namespace MatchRunEngine
+{
+    public class DataClasses
+    {
+        public class DonorClass
+        {
+            public string id { get; set; }
+            public string organType { get; set; }
+            public Dictionary<string, double?> NumericValues { get; set; }
+            public Dictionary<string, string> CategoricalValues { get; set; }
+
+            public DonorClass(string id
+                              , string organType
+                              , Dictionary<string, double?> NumericValues
+                              , Dictionary<string, string> CategoricalValues)
+            {
+                this.id = id;
+                this.organType = organType;
+                this.NumericValues = NumericValues;
+                this.CategoricalValues = CategoricalValues;
+            }
+
+        }
+
+        public class CandidateClass
+        {
+            public string id { get; set; }
+            public List<string> organsNeeded = new List<string>();
+            public Dictionary<string, double?> NumericValues { get; set; }
+            public Dictionary<string, string> CategoricalValues { get; set; }
+
+            public CandidateClass(string id
+                                  , string[] organsNeeded
+                                  , Dictionary<string, double?> NumericValues
+                                  , Dictionary<string, string> CategoricalValues)
+            {
+                this.id = id;
+                this.organsNeeded.AddRange(organsNeeded);
+                this.NumericValues = NumericValues;
+                this.CategoricalValues = CategoricalValues;
+            }
+
+        }
+
+    }
+}

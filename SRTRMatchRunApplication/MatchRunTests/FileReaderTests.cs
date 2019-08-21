@@ -50,9 +50,9 @@ namespace MatchRunTests
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                derived_list.Count.Should().Be(15);
+                derived_list.Count.Should().Be(16);
                 screened_list.Count.Should().Be(4);
-                tables_list.Count.Should().Be(1);
+                tables_list.Count.Should().Be(2);
                 derived_list[2].Name.Should().Be("numeric_field_1_modified");
             }
         }

@@ -19,7 +19,7 @@ namespace MatchRunTests
         [Fact]
         public void EvaluateMethodBoolTest()
         {
-            var Fields = new Dictionary<string, Field>();
+            var Fields = new Dictionary<string, IField>();
             Fields.Add("param1", new InputField("param1", InputField.InputType.don_categorical));
             Fields.Add("param2", new InputField("param2", InputField.InputType.don_numeric));
             Fields.Add("param3", new InputField("param3", InputField.InputType.cand_categorical));
@@ -57,7 +57,7 @@ namespace MatchRunTests
         [Fact]
         public void EvaluateMethodNumericTest()
         {
-            var Fields = new Dictionary<string, Field>();
+            var Fields = new Dictionary<string, IField>();
             Fields.Add("param1", new InputField("param1", InputField.InputType.don_numeric));
             Fields.Add("param2", new InputField("param2", InputField.InputType.don_numeric));
             Fields.Add("param3", new InputField("param3", InputField.InputType.cand_numeric));

@@ -165,7 +165,7 @@ namespace MatchRunGUI
         private async Task RunMRFunctionAsync(PolicyClass policy
                                                       , List<DataClasses.CandidateClass> candidates
                                                       , DataClasses.DonorClass donor
-                                                      , Dictionary<string,Field> FieldList
+                                                      , Dictionary<string,IField> FieldList
                                                       , Dictionary<string,ExpressionField> screened_list)
         {
             var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list));
