@@ -292,14 +292,21 @@ namespace MatchRunReader
             return uniquefields;
         }
 
+        private static readonly Dictionary<string, Table> loaded_tables = new Dictionary<string, Table>(); 
+
         public static List<string> AddTableFields(ITableDescriptor tabledesc
                                           , List<(string field, HashSet<string> levels)> requiredfields
                                           , string column = null)
         {
+            var FieldNames = new List<string>();
             var table_dictionary = new Dictionary<string, HashSet<string>>();
-            Table table = Table.BuildTableFromDescriptor(tabledesc, column);
-            var FieldNames = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
             IEnumerable<string> distinctrow = null;
+            if (!loaded_tables.TryGetValue(tabledesc.Name, out Table table))
+            {
+                table = Table.BuildTableFromDescriptor(tabledesc, column);
+                loaded_tables.Add(table.Name, table);
+            }
+            FieldNames = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
             foreach (var table_field in FieldNames)
             {
                 var columnindex = table.Values.Columns.IndexOf(table_field);
@@ -312,8 +319,6 @@ namespace MatchRunReader
                 }
                 AddRequiredFields(requiredfields, table_field, table_dictionary);
             }
-            table = null;
-
             return FieldNames;
         }
 
@@ -376,8 +381,8 @@ namespace MatchRunReader
                     {
                         var fieldoftype = (field as LookupFieldDescriptor);
                         var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table) as ITableDescriptor;
-                        var lookuptable = Table.BuildTableFromDescriptor(tabledesc, fieldoftype.Column);
-                        Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, lookuptable));
+                        loaded_tables.TryGetValue(tabledesc.Name, out Table saved_table);
+                        Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, saved_table));
                     }
                     else if (field is HLACheckFieldDescriptor)
                     {
@@ -387,19 +392,19 @@ namespace MatchRunReader
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table1);
                         }
-                        var table1 = Table.BuildTableFromDescriptor(tabledesc1, null);
+                        loaded_tables.TryGetValue(tabledesc1.Name, out Table table1);
                         var tabledesc2 = table_list.Find(x => x.Name == fieldoftype.Table2) as ITableDescriptor;
                         if (tabledesc2 == null)
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table2);
                         }
-                        var table2 = Table.BuildTableFromDescriptor(tabledesc2, null);
+                        loaded_tables.TryGetValue(tabledesc2.Name, out Table table2);
                         var tabledesc3 = table_list.Find(x => x.Name == fieldoftype.Table3) as ITableDescriptor;
                         if (tabledesc3 == null)
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table3);
                         }
-                        var table3 = Table.BuildTableFromDescriptor(tabledesc3, null);
+                        loaded_tables.TryGetValue(tabledesc3.Name, out Table table3);
                         Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, table1.Values, table2.Values, table3.Values));
                     }
                 }
