@@ -42,6 +42,28 @@ namespace MatchRunEngine
             return table;
         }
 
+        // use for cand/header files once theyre either csvs or dbtables
+        public static List<string> ReturnTableColumns(ITableDescriptor tabledesc)
+        {
+            var columns = new List<string>();
+            if (tabledesc is FileTableDescriptor)
+            {
+                var filetable = tabledesc as FileTableDescriptor;
+                var headerstring = File.ReadLines(filetable.Path).Where(x => !x.StartsWith("#")).First();
+                columns = headerstring.Replace("\"", "").Split(',').ToList();
+            }
+            else if (tabledesc is DbTableDescriptor)
+            {
+                var dbtable = tabledesc as DbTableDescriptor;
+                var query_conn = GetQueryConnection(dbtable.DsnPath);
+                var query_result = GetQueryResult(query_conn, dbtable.QueryPath);
+                columns = query_result.GetSchemaTable().Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+                query_conn.Close();
+                query_result.Close();
+            }
+            return columns;
+        }
+
         // create a table from a flat file
         public static DataTable CreateTable(string table_location, string lookup)
         {
@@ -100,21 +122,33 @@ namespace MatchRunEngine
         public static DataTable CreateTable(string dsn_location, string query_path, string lookup)
         {
             var table = new DataTable();
-            var query = File.ReadAllText(query_path).ToString();
+            var query_conn = GetQueryConnection(dsn_location);
+            var query_result = GetQueryResult(query_conn, query_path);
+            table.Load(query_result);
+            query_conn.Close();
+            query_result.Close();
+            // use primary keys to find the data in the table later
+            var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray();
+            table.PrimaryKey = keys;
+            return table;
+        }
+
+        private static OdbcConnection GetQueryConnection(string dsn_location)
+        {
             var conn = new OdbcConnection
             {
                 ConnectionString = @"FILEDSN=" + dsn_location
             };
             conn.Open();
+            return conn;
+        }
+
+        private static OdbcDataReader GetQueryResult(OdbcConnection conn, string query_path)
+        {
+            var query = File.ReadAllText(query_path).ToString();
             var command = new OdbcCommand(query, conn);
             var result = command.ExecuteReader();
-            table.Load(result);
-            conn.Close();
-            result.Close();
-            // use primary keys to find the data in the table later
-            var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray();
-            table.PrimaryKey = keys;
-            return table;
+            return result;
         }
     }
 }

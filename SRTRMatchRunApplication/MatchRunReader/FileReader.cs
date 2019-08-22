@@ -160,14 +160,8 @@ namespace MatchRunReader
         /// </summary>
         public static List<string> ReturnHeaders(string file_path)
         {
-            List<string> headers = null;
-            // get first non-comment line in the file
-            foreach (string line in File.ReadLines(file_path))
-            {
-                if (line.StartsWith("#")) continue;
-                headers = line.Replace("\"", "").Split(',').ToList();
-                break;
-            }
+            var headerstring = File.ReadLines(file_path).Where(x => !x.StartsWith("#")).First();
+            var headers = headerstring.Replace("\"", "").Split(',').ToList();
             return headers;
         }
 
@@ -483,7 +477,7 @@ namespace MatchRunReader
                 id_position = Array.IndexOf(headers, "don_id");
             if (id_position == -1)
                 throw new Exception("candidate id must be specified in the input data as 'cand_id' and donor id must be specified in the input data as 'don_id'");
-            List<string> required_field_names = requiredfields.Select(x => x.Item1).ToList();
+            List<string> required_field_names = requiredfields.Select(x => x.field).ToList();
             // parse the patients
             foreach (string line in pat_file.Skip(1))
             {
