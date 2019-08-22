@@ -252,25 +252,14 @@ namespace MatchRunReader
                     // Column field
                     else if (field is LookupFieldDescriptor)
                     {
-                        var tablename = (field as LookupFieldDescriptor).Table;
-                        var tabledesc = tables_list.Find(x => x.Name == tablename);
+                        var tabledesc = tables_list.Find(x => x.Name == (field as LookupFieldDescriptor).Table);
                         var columnname = (field as LookupFieldDescriptor).Column;
-                        Table table = Table.BuildTableFromDescriptor(tabledesc, columnname);
-                        FieldNames = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
-                        IEnumerable<string> distinctrow = null;
-                        foreach (var table_field in FieldNames)
-                        {
-                            var columnindex = table.Values.Columns.IndexOf(table_field);
-                            var columntype = table.Values.Columns[columnindex].DataType;
-                            if (columntype == typeof(string))
-                            {
-                                distinctrow = table.Values.AsEnumerable().Select(row => row.Field<string>(table_field)).Distinct();
-                                var table_levels = new HashSet<string>(distinctrow);
-                                table_dictionary.Add(table_field, table_levels);
-                            }
-                            AddRequiredFields(requiredfields, table_field, table_dictionary);
-                        }
-                        table = null;
+                        FieldNames = AddTableFields(tabledesc, requiredfields, columnname);
+                    }
+                    // HLA field
+                    else if (field is HLACheckFieldDescriptor)
+                    {
+                        FieldNames = AddHLATables(field as HLACheckFieldDescriptor, tables_list, requiredfields);
                     }
                     innerleftover = FieldNames.Intersect(derived_list.Select(x => x.Name)).ToList();
                     remainder = remainder.Concat(innerleftover).ToList();
@@ -281,13 +270,59 @@ namespace MatchRunReader
             }
         }
 
+        public static List<string> AddHLATables(HLACheckFieldDescriptor hlafield
+                                        , List<ITableDescriptor> tables_list
+                                        , List<(string field, HashSet<string> levels)> requiredfields)
+        {
+            List<string> FieldNames = null;
+
+            var tabledesc = tables_list.Find(x => x.Name == hlafield.Table1);
+            FieldNames = AddTableFields(tabledesc, requiredfields);
+
+            tabledesc = tables_list.Find(x => x.Name == hlafield.Table2);
+            FieldNames.AddRange(AddTableFields(tabledesc, requiredfields));
+            
+            tabledesc = tables_list.Find(x => x.Name == hlafield.Table3);
+            FieldNames.AddRange(AddTableFields(tabledesc, requiredfields));
+
+            var uniquefields = FieldNames.GroupBy(x => x).Where(x => x.Count() == 1).Select(x => x.First()).ToList();
+            FieldNames = FieldNames.Except(uniquefields).ToList();
+            requiredfields.RemoveAll(x => FieldNames.Contains(x.field));
+
+            return uniquefields;
+        }
+
+        public static List<string> AddTableFields(ITableDescriptor tabledesc
+                                          , List<(string field, HashSet<string> levels)> requiredfields
+                                          , string column = null)
+        {
+            var table_dictionary = new Dictionary<string, HashSet<string>>();
+            Table table = Table.BuildTableFromDescriptor(tabledesc, column);
+            var FieldNames = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+            IEnumerable<string> distinctrow = null;
+            foreach (var table_field in FieldNames)
+            {
+                var columnindex = table.Values.Columns.IndexOf(table_field);
+                var columntype = table.Values.Columns[columnindex].DataType;
+                if (columntype == typeof(string))
+                {
+                    distinctrow = table.Values.AsEnumerable().Select(row => row.Field<string>(table_field)).Distinct();
+                    var table_levels = new HashSet<string>(distinctrow);
+                    table_dictionary.Add(table_field, table_levels);
+                }
+                AddRequiredFields(requiredfields, table_field, table_dictionary);
+            }
+            table = null;
+
+            return FieldNames;
+        }
+
         /// <summary>
         /// Adds the field and its levels (if its a categorical) to the required field list
         /// </summary>
         public static void AddRequiredFields(List<(string field, HashSet<string> levels)> requiredfields
                                               , string fieldname
-                                              , Dictionary<string
-                                              , HashSet<string>> categoricalfields)
+                                              , Dictionary<string, HashSet<string>> categoricalfields)
         {
             // if it's a new field, add to required fields
             if (!requiredfields.Exists(x => (x.field.Equals(fieldname))))

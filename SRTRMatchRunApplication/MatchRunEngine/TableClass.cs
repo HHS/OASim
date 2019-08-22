@@ -147,6 +147,7 @@ namespace MatchRunEngine
         {
             var query = File.ReadAllText(query_path).ToString();
             var command = new OdbcCommand(query, conn);
+            command.CommandTimeout = 120;
             var result = command.ExecuteReader();
             return result;
         }
