@@ -42,12 +42,29 @@ namespace MatchRunEngine
 
     public class FileTableDescriptor : ITableDescriptor
     {
+        public FileTableDescriptor(string name, string path)
+        {
+            Name = name;
+            Path = path;
+        }
+
+        public FileTableDescriptor() { }
+
         public string Name { get; set; }
         public string Path { get; set; }
     }
 
     public class DbTableDescriptor : ITableDescriptor
     {
+        public DbTableDescriptor(string name, string dsnpath, string querypath)
+        {
+            Name = name;
+            DsnPath = dsnpath;
+            QueryPath = querypath;
+        }
+
+        public DbTableDescriptor() { }
+
         public string Name { get; set; }
         public string DsnPath { get; set; }
         public string QueryPath { get; set; }
