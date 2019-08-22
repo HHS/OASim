@@ -34,140 +34,140 @@ if object_id('tempdb.dbo.#don_dp2') is not null drop table #don_dp2
 
 select don_id
 , 'A' as don_locus
-, a1 as don_antigen
+, a1 as don_hla
 into #don_a1
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'A' as don_locus
-, a2 as don_antigen
+, a2 as don_hla
 into #don_a2
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'B' as don_locus
-, b1 as don_antigen
+, b1 as don_hla
 into #don_b1
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'B' as don_locus
-, b2 as don_antigen
+, b2 as don_hla
 into #don_b2
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'C' as don_locus
-, C1 as don_antigen
+, C1 as don_hla
 into #don_c1
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'C' as don_locus
-, C2 as don_antigen
+, C2 as don_hla
 into #don_c2
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'BW4' as don_locus
-, BW4 as don_antigen
+, BW4 as don_hla
 into #don_bw4
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'BW6' as don_locus
-, BW6 as don_antigen
+, BW6 as don_hla
 into #don_bw6
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DR' as don_locus
-, dr1 as don_antigen
+, dr1 as don_hla
 into #don_dr1
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DR' as don_locus
-, dr2 as don_antigen
+, dr2 as don_hla
 into #don_dr2
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DR51' as don_locus
-, DR51 as don_antigen
+, DR51 as don_hla
 into #don_dr51_1
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DR51' as don_locus
-, dr51_2 as don_antigen
+, dr51_2 as don_hla
 into #don_dr51_2
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DR52' as don_locus
-, DR52 as don_antigen
+, DR52 as don_hla
 into #don_dr52_1
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DR52' as don_locus
-, dr52_2 as don_antigen
+, dr52_2 as don_hla
 into #don_dr52_2
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DR53' as don_locus
-, DR53 as don_antigen
+, DR53 as don_hla
 into #don_dr53_1
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DR53' as don_locus
-, dr53_2 as don_antigen
+, dr53_2 as don_hla
 into #don_dr53_2
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DP' as don_locus
-, DP1 as don_antigen
+, DP1 as don_hla
 into #don_dp1
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DP' as don_locus
-, DP2 as don_antigen
+, DP2 as don_hla
 into #don_dp2
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DQ' as don_locus
-, DQ1 as don_antigen
+, DQ1 as don_hla
 into #don_dq1
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
 
 select don_id
 , 'DQ' as don_locus
-, DQ2 as don_antigen
+, DQ2 as don_hla
 into #don_dq2
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
