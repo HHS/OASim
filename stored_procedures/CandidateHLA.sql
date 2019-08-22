@@ -36,9 +36,9 @@ and wl_org = @wl_org
 
 
 
-select wlreg_audit_id
+select wlreg_audit_id as cand_id
 , locus as cand_locus
-, antigen as cand_antigen
+, antigen as antigen
 from Gamgee1903.dbo.wlreg_audit_antigens
 where wlreg_audit_id in 
 	(select wlreg_audit_id
