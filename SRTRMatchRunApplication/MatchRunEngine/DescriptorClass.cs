@@ -123,6 +123,18 @@ namespace MatchRunEngine
             return fields;
         }
 
+        public static ITableDescriptor ReturnTableDescriptor(string name, string path, string dsn = null)
+        {
+            if (dsn == null)
+            {
+                return new FileTableDescriptor(name, path);
+            }
+            else
+            {
+                return new DbTableDescriptor(name, dsn, path);
+            }
+        }
+
         private static string ReturnFullPath(string path, string current_directory)
         {
             var created_filepath = Path.GetFullPath(Path.Combine(current_directory, path));

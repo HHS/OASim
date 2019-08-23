@@ -6,6 +6,7 @@ using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunGUI.MainWindow;
+using static MatchRunEngine.Table;
 using MatchRunGUI;
 using System.IO;
 using System.Linq;
@@ -61,8 +62,10 @@ namespace MatchRunGUI
                 var RequiredFieldsList = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
 
                 // read the candidate and donor file headers to check if they have all the required fields
-                var cand_headers = ReturnHeaders(options.candidate_file);
-                var don_headers = ReturnHeaders(options.donor_file);
+                var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", options.candidate_file));
+                var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", options.donor_file));
+                var cand_headers = ReturnTableColumns(cand_table);
+                var don_headers = ReturnTableColumns(don_table);
                 Console.WriteLine("Validating that all required fields are present in input data...");
                 var validate_result = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derivedfile_list);
                 if (!validate_result.valid)

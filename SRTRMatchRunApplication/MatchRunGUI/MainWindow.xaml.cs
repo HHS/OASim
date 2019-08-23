@@ -17,6 +17,7 @@ using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.Table;
 
 namespace MatchRunGUI
 {
@@ -75,8 +76,10 @@ namespace MatchRunGUI
                 var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list));
 
                 // read the candidate and donor file headers to check if they have all the required fields
-                var cand_headers = ReturnHeaders(inputpanel.candidate_file.value);
-                var don_headers = ReturnHeaders(inputpanel.donor_file.value);
+                var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", inputpanel.candidate_file.value));
+                var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", inputpanel.donor_file.value));
+                var cand_headers = ReturnTableColumns(cand_table);
+                var don_headers = ReturnTableColumns(don_table);
                 WriteToInfoBox("Validating that all required fields are present in input data...");
                 await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFieldsList, derivedfile_list);
 

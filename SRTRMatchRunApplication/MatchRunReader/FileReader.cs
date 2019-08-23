@@ -50,16 +50,6 @@ namespace MatchRunReader
         }
 
         /// <summary>
-        /// Returns a stringlist of the headers (first non-comment line) from given file
-        /// </summary>
-        public static List<string> ReturnHeaders(string file_path)
-        {
-            var headerstring = File.ReadLines(file_path).Where(x => !x.StartsWith("#")).First();
-            var headers = headerstring.Replace("\"", "").Split(',').ToList();
-            return headers;
-        }
-
-        /// <summary>
         /// Returns the list of required fields and levels given a policy object
         /// </summary>
         ///<param name="Policy"></param>
