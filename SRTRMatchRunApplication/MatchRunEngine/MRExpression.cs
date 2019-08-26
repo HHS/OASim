@@ -513,10 +513,6 @@ namespace MatchRunEngine
                     }
                 }
             }
-            
-            string sub_exp_string = null;
-
-            Type expType;
 
             if (Expressions != null)
             {
@@ -524,13 +520,11 @@ namespace MatchRunEngine
                 // if there are none, put the field names and levels into the appropriate dictionaries
                 foreach (LogicalExpression exp in Expressions)
                 {
-                    sub_exp_string = exp.ToString().Trim('[', ']');
                     Expression saveParserExpression = ParserExpression;
                     ParserExpression = new Expression(exp.ToString());
                     object expResult = evaluate<object>(null, null, null, true);
                     ParserExpression = saveParserExpression;
 
-                    expType = exp.GetType();
                     if (expResult is bool)
                     {
                         // if it's not an identifier or value expressions, then it's got levels inside it
@@ -539,7 +533,6 @@ namespace MatchRunEngine
                     else
                     {
                         PutInDictionary();
-                        return;
                     }
                 }
             }
