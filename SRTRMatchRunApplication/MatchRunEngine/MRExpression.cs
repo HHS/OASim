@@ -163,7 +163,8 @@ namespace MatchRunEngine
                 object my_result = evaluate<object>(null, null, null, true);
                 if (double.TryParse(Convert.ToString(my_result), out double n))
                 {
-                    return (T)(object)null;
+                    if (n != 1) // to do: update this when boolean stuff is all implemented
+                        return (T)(object)null;
                 }
             }
 
@@ -449,14 +450,31 @@ namespace MatchRunEngine
 
     public class MRBooleanExpression : MRExpression
     {
+        public enum NegationEnum { negated, not_negated }
+        public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
+            BooleanPairs = new Dictionary<string, NegationEnum>();
             CategoricalPairs = new Dictionary<string, HashSet<string>>();
             NumericPairs = new Dictionary<string, Interval>();
             DeclareProperties(ExpressionString, true);
+
+            // negated stand-alone booleans are found in the ParameterExtractionVisitor class,
+            // which doesn't have access to MRExpression properties, so the negated booleans are
+            // found by taking all the field names that don't show up in the keys of any of the
+            // dictionaries at the end of the DeclareProperties call and putting them in BooleanPairs
+            List<string> all_keys = BooleanPairs.Keys.Concat(CategoricalPairs.Keys.Concat(NumericPairs.Keys)).ToList();
+            List<string> field_names_not_covered = FieldNames.Except(all_keys).ToList();
+
+            foreach (string name in field_names_not_covered)
+            {
+                BooleanPairs.Add(name, NegationEnum.negated);
+            }
+
+            SubExpressions.UnionWith(BooleanPairs.Keys);
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
@@ -513,6 +531,8 @@ namespace MatchRunEngine
                     }
                 }
             }
+            
+            string sub_exp_string = null;
 
             if (Expressions != null)
             {
@@ -520,6 +540,7 @@ namespace MatchRunEngine
                 // if there are none, put the field names and levels into the appropriate dictionaries
                 foreach (LogicalExpression exp in Expressions)
                 {
+                    sub_exp_string = exp.ToString().Trim('[', ']');
                     Expression saveParserExpression = ParserExpression;
                     ParserExpression = new Expression(exp.ToString());
                     object expResult = evaluate<object>(null, null, null, true);
@@ -594,6 +615,8 @@ namespace MatchRunEngine
             {
                 if (exp_type == "And" || exp_type == "Or")
                 {
+                    if (!BooleanPairs.ContainsKey(sub_exp_string))
+                        BooleanPairs.Add(sub_exp_string, NegationEnum.not_negated);
                     return;
                 }
 
