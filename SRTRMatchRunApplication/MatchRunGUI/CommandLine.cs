@@ -59,7 +59,7 @@ namespace MatchRunGUI
                 var tablesfile_list = DeseralizeTableInput(options.tables_file);
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
-                var RequiredFieldsList = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
+                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
 
                 // read the candidate and donor file headers to check if they have all the required fields
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", options.candidate_file));
@@ -67,7 +67,7 @@ namespace MatchRunGUI
                 var cand_headers = ReturnTableColumns(cand_table);
                 var don_headers = ReturnTableColumns(don_table);
                 Console.WriteLine("Validating that all required fields are present in input data...");
-                var validate_result = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derivedfile_list);
+                var validate_result = ValidateFields(cand_headers, don_headers, RequiredFields, derivedfile_list);
                 if (!validate_result.valid)
                 {
                     var missing_message = "Error: The following required fields are missing: ";
@@ -79,13 +79,13 @@ namespace MatchRunGUI
                 }
 
                 // create the set of Fields and Tables from the RequiredFieldsList
-                var FieldList = CreateFields(RequiredFieldsList, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+                var FieldList = CreateFields(RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
                 var ScreeenList = CreateScreenedFields(screenedfile_list);
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
-                var candidates = ParseCandidateFile(options.candidate_file, RequiredFieldsList);
+                var candidates = ParseCandidateFile(options.candidate_file, RequiredFields);
                 Console.WriteLine("Parsing donor file...");
-                var donors = ParseDonorFile(options.donor_file, RequiredFieldsList);
+                var donors = ParseDonorFile(options.donor_file, RequiredFields);
 
                 // run the matchrun to get the sorted list of candidates
                 Console.WriteLine("Running matchrun function...");

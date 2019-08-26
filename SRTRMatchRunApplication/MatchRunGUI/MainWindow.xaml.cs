@@ -73,7 +73,7 @@ namespace MatchRunGUI
                 var tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 // create the required fields list from the Policy object
                 WriteToInfoBox("Creating list of required fields and levels...");
-                var RequiredFieldsList = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list));
+                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list));
 
                 // read the candidate and donor file headers to check if they have all the required fields
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", inputpanel.candidate_file.value));
@@ -81,16 +81,16 @@ namespace MatchRunGUI
                 var cand_headers = ReturnTableColumns(cand_table);
                 var don_headers = ReturnTableColumns(don_table);
                 WriteToInfoBox("Validating that all required fields are present in input data...");
-                await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFieldsList, derivedfile_list);
+                await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFields, derivedfile_list);
 
                 // create the set of Fields and Tables from the RequiredFieldsList
-                var FieldList = await Task.Run(() => CreateFields(RequiredFieldsList, cand_headers, don_headers, derivedfile_list, tablesfile_list));
+                var FieldList = await Task.Run(() => CreateFields(RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
                 var ScreeenList = await Task.Run(() => CreateScreenedFields(screenedfile_list));
                 // create the candidate and donor lists
                 WriteToInfoBox("Parsing candidate file...");
-                var candidates = await Task.Run(() => ParseCandidateFile(inputpanel.candidate_file.value, RequiredFieldsList));
+                var candidates = await Task.Run(() => ParseCandidateFile(inputpanel.candidate_file.value, RequiredFields));
                 WriteToInfoBox("Parsing donor file...");
-                var donors = await Task.Run(() => ParseDonorFile(inputpanel.donor_file.value, RequiredFieldsList));
+                var donors = await Task.Run(() => ParseDonorFile(inputpanel.donor_file.value, RequiredFields));
 
                 // run the matchrun to get the sorted list of candidates
                 WriteToInfoBox("Running matchrun function...");
@@ -146,10 +146,10 @@ namespace MatchRunGUI
         /// </summary>
         private async Task ValidateReqFieldsAsync(List<string> cand_headers
                                           , List<string> don_headers
-                                          , List<(string, HashSet<string>)> requiredfieldslist
+                                          , Dictionary<string, HashSet<string>> requiredfields
                                           , List<IDerivedFieldDescriptor> derivedfieldlist)
         {
-            var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfieldslist, derivedfieldlist));
+            var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfields, derivedfieldlist));
             if (!validate_result.valid)
             {
                 var missing_message = "Error: The following required fields are missing: ";

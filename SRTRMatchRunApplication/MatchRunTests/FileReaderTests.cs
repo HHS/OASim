@@ -70,7 +70,7 @@ namespace MatchRunTests
                 var tables_list = DeseralizeTableInput(tables_file);
                 var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
                 RequiredFieldsList.Count.Should().Be(28);
-                var (field, levels) = RequiredFieldsList.Find(x => x.field == "abo_compat");
+                var levels = RequiredFieldsList["abo_compat"];
                 levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
             }
         }
