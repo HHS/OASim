@@ -61,8 +61,8 @@ namespace MatchRunTests
                 var don_headers = ReturnTableColumns(don_table);
                 var FieldList = CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list, tables_list);
                 var ScreeenList = CreateScreenedFields(screened_list);
-                var candidates = ParseCandidateFile(cand_data, RequiredFieldsList);
-                var donors = ParseDonorFile(don_data, RequiredFieldsList);
+                var candidates = ParseCandidateTable(cand_table, RequiredFieldsList);
+                var donors = ParseDonorTable(don_table, RequiredFieldsList);
                 var sorted_candidates = RunMRFunction(Policy, candidates, donors[0], FieldList, ScreeenList);
 
                 sorted_candidates.parsed_candidates.FindAll(x => x.tier == 0).Count.Should().Be(112);

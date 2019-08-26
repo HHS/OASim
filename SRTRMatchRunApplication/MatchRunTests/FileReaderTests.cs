@@ -139,8 +139,10 @@ namespace MatchRunTests
                 var tables_list = DeseralizeTableInput(tables_file);
                 var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
 
-                var candidates = ParseCandidateFile(cand_data, RequiredFieldsList);
-                var donors = ParseDonorFile(don_data, RequiredFieldsList);
+                var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
+                var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
+                var candidates = ParseCandidateTable(cand_table, RequiredFieldsList);
+                var donors = ParseDonorTable(don_table, RequiredFieldsList);
 
                 candidates.Count.Should().Be(1498);
                 candidates[456].CategoricalValues.Count.Should().Be(3);

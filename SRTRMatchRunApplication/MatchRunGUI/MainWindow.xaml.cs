@@ -88,9 +88,9 @@ namespace MatchRunGUI
                 var ScreeenList = await Task.Run(() => CreateScreenedFields(screenedfile_list));
                 // create the candidate and donor lists
                 WriteToInfoBox("Parsing candidate file...");
-                var candidates = await Task.Run(() => ParseCandidateFile(inputpanel.candidate_file.value, RequiredFields));
+                var candidates = await Task.Run(() => ParseCandidateTable(cand_table, RequiredFields));
                 WriteToInfoBox("Parsing donor file...");
-                var donors = await Task.Run(() => ParseDonorFile(inputpanel.donor_file.value, RequiredFields));
+                var donors = await Task.Run(() => ParseDonorTable(don_table, RequiredFields));
 
                 // run the matchrun to get the sorted list of candidates
                 WriteToInfoBox("Running matchrun function...");

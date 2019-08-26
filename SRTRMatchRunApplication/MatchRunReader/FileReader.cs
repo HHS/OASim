@@ -11,6 +11,10 @@ namespace MatchRunReader
 {
     public class FileReader
     {
+        private static readonly string donid = "don_id";
+        private static readonly string candid = "cand_id";
+        private static readonly Dictionary<string, Table> loaded_tables = new Dictionary<string, Table>();
+
         /// <summary>
         /// Reads in the policy file, in .yml format, 
         /// and creates a PolicyClass object directly
@@ -179,8 +183,6 @@ namespace MatchRunReader
             return uniquefields;
         }
 
-        private static readonly Dictionary<string, Table> loaded_tables = new Dictionary<string, Table>(); 
-
         public static List<string> AddTableFields(ITableDescriptor tabledesc
                                           , Dictionary<string, HashSet<string>> requiredfields
                                           , string column = null)
@@ -332,35 +334,14 @@ namespace MatchRunReader
         }
 
         /// <summary>
-        /// Creates a dictionary of field names and sources from given created fields file
-        /// </summary>
-        public static Dictionary<string, string> ParseCreatedFields(string file_path)
-        {
-            var created_fields = new Dictionary<string, string>();
-            var current_directory = Path.GetDirectoryName(file_path);
-            string[] file_content = File.ReadAllLines(file_path).Where(x => !x.StartsWith("#")).ToArray();
-            foreach (string line in file_content.Skip(1))
-            {
-                string[] values = line.Replace("\"", "").Split( new char[] { ',' }, 2);
-                // creates absolute file path from given source and saves it if it exists
-                var created_filepath = Path.GetFullPath(Path.Combine(current_directory, values[1]));
-                if (File.Exists(created_filepath)){
-                    values[1] = created_filepath;
-                }
-                created_fields.Add(values[0], values[1]);
-            }
-            return created_fields;
-        }
-
-        /// <summary>
         /// Creates a list of candidate objects with required fields from given input file
         /// </summary>
-        public static List<DataClasses.CandidateClass> ParseCandidateFile(string file_path
+        public static List<DataClasses.CandidateClass> ParseCandidateTable(Table table
                                                                           , Dictionary<string, HashSet<string>> requiredfields)
         {
             var candidatelist = new List<DataClasses.CandidateClass>();
             // create a tuple of the patient id, numerical values and categorical values
-            var candidatevalues = ReadPatientFields(file_path, requiredfields);
+            var candidatevalues = ReadPatientFields(candid, table, requiredfields);
             foreach (var cand_line in candidatevalues)
             {
                 var candidate = new DataClasses.CandidateClass(cand_line.id, new string[2] { "organ_1", "organ_2" }, cand_line.num_values, cand_line.cat_values);
@@ -372,12 +353,12 @@ namespace MatchRunReader
         /// <summary>
         /// Creates a list of donor objects with required fields from given input file
         /// </summary>
-        public static List<DataClasses.DonorClass> ParseDonorFile(string file_path
+        public static List<DataClasses.DonorClass> ParseDonorTable(Table table
                                                            , Dictionary<string, HashSet<string>> requiredfields)
         {
             var donorlist = new List<DataClasses.DonorClass>();
             // create a tuple of the patient id, numerical values and categorical values
-            var donorvalues = ReadPatientFields(file_path, requiredfields);
+            var donorvalues = ReadPatientFields(donid, table, requiredfields);
             foreach (var don_line in donorvalues)
             {
                 var donor = new DataClasses.DonorClass(don_line.id, "organ_1", don_line.num_values, don_line.cat_values);
@@ -387,100 +368,77 @@ namespace MatchRunReader
         }
 
         /// <summary>
-        /// Creates a tuple of the patient id, numeric values and categorical values 
+        /// Returns a DataTable with only the required columns and the index as the primary key
         /// </summary>
-        public static List<(string id, Dictionary<string, double?> num_values, Dictionary<string, string> cat_values)> ReadPatientFields(string file_path
-                                                                                                         , Dictionary<string, HashSet<string>> requiredfields)
+        public static DataTable CreateRequiredDataTable(string index, Table table, Dictionary<string, HashSet<string>> requiredfields)
         {
-            var patientlist = new List<(string, Dictionary<string, double?>, Dictionary<string, string>)>();
-            // get all non-comment lines
-            string[] pat_file = File.ReadAllLines(file_path).Where(x => !x.StartsWith("#")).ToArray();
-            // find the positions of the required fields
-            string[] headers = pat_file[0].Replace("\"", "").Split(',');
-            var reqfields_and_positions = CreateRequiredFieldsAndPositions(headers, requiredfields);
-            int id_position = Array.IndexOf(headers, "cand_id");
-            if (id_position == -1)
-                id_position = Array.IndexOf(headers, "don_id");
-            if (id_position == -1)
-                throw new Exception("candidate id must be specified in the input data as 'cand_id' and donor id must be specified in the input data as 'don_id'");
-            List<string> required_field_names = requiredfields.Select(x => x.Key).ToList();
-            // parse the patients
-            foreach (string line in pat_file.Skip(1))
+            var reqid = new Dictionary<string, HashSet<string>>(requiredfields);
+            if (!reqid.ContainsKey(index))
             {
-                string[] values = line.Replace("\"", "").Split(',');
-                string id = values[id_position];
-                var numericfields = new Dictionary<string, double?>();
-                var categoricalfields = new Dictionary<string, string>();
-                foreach (var field in reqfields_and_positions)
-                {
-                    string file_value = values[field.index].Trim();
-                    ParseField(file_value, field, numericfields, categoricalfields, id, required_field_names);
-                }
-                // add it to the patient list
-                patientlist.Add((id, numericfields, categoricalfields));
+                reqid.Add(index, new HashSet<string>());
             }
-            return patientlist;
-        }
-
-        // return datatable with just the required columns
-        public static DataTable CreateRequiredDataTable(Table table, List<(string field, HashSet<string> levels)> requiredfields)
-        {
             var headers = Table.ReturnTableColumns(table);
-            //var removecolumns = requiredfields.
-            return new DataTable();
+            var removecolumns = headers.Except(reqid.Select(x => x.Key));
+            foreach (var col in removecolumns)
+            {
+                table.Values.Columns.Remove(col);
+            }
+            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[index] };
+            return table.Values;
         }
-
 
         /// <summary>
-        /// Creates a a list of the required fields and their column indices 
+        /// Creates a tuple of the patient id, numeric values and categorical values 
         /// </summary>
-        public static List<(int index, string field, HashSet<string> levels)> CreateRequiredFieldsAndPositions(string[] values
-                                                                                    , Dictionary<string, HashSet<string>> requiredfields)
+        public static List<(string id, Dictionary<string, double?> num_values, Dictionary<string, string> cat_values)> ReadPatientFields(string index, Table table
+                                                                                                                                    , Dictionary<string, HashSet<string>> requiredfields)
         {
-            var reqfields_and_positions = new List<(int, string, HashSet<string>)>();
-            // if the id is not found (TODO: add checking for organs too)
-            int id = Array.IndexOf(values, "cand_id");
-            if (id == -1)
-                id = Array.IndexOf(values, "don_id");
-            if (id == -1)
+            if (!table.Values.Columns.Contains(index))
             {
-                throw new ArgumentException("Error: ID column not found in candidate file");
+                throw new Exception("candidate id must be specified in the input data as 'cand_id' and donor id must be specified in the input data as 'don_id'");
             }
-            // TODO: get a list of indeces of multiple organs needed
-            // get only required fields for the file by intersecting its headers with the full requiredfields list and saving its position
-            foreach (string field in requiredfields.Select(x => x.Key))
+            var patientlist = new List<(string, Dictionary<string, double?>, Dictionary<string, string>)>();
+            var reqtable = CreateRequiredDataTable(index, table, requiredfields);
+            foreach (DataRow row in reqtable.Rows)
             {
-                if (values.Contains(field))
+                var numericfields = new Dictionary<string, double?>();
+                var categoricalfields = new Dictionary<string, string>();
+                var patid = row.Field<string>(index).Trim();
+                foreach (DataColumn col in reqtable.Columns)
                 {
-                    var field_levels = requiredfields[field];
-                    reqfields_and_positions.Add((Array.IndexOf(values, field), field, field_levels));
+                    if (col.ColumnName == index) continue;
+                    var value = row.Field<string>(col.ToString()).Trim();
+                    ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, patid);
                 }
+                patientlist.Add((patid, numericfields, categoricalfields));
             }
-            return reqfields_and_positions;
+
+            return patientlist;
         }
 
         /// <summary>
         /// Verifies that the field value is correct and adds it to the dictionary 
         /// </summary>
         public static void ParseField(string file_value
-                                      , (int index, string fieldname, HashSet<string> levels) field
+                                      , string fieldname
+                                      , Dictionary<string, HashSet<string>> requiredfields
                                       , Dictionary<string, double?> numericfields
                                       , Dictionary<string, string> categoricalfields
-                                      , string id
-                                      , List<string> required_field_names)
+                                      , string id)
         {
+            var field = requiredfields[fieldname];
             // 0 = numerical, 1 = categorical
-            int fieldtype = field.levels.Count;
+            int fieldtype = field.Count;
             // check for null value
             if (file_value == "NULL")
             {
                 if (fieldtype == 0)
                 {
-                    numericfields.Add(field.fieldname, null);
+                    numericfields.Add(fieldname, null);
                 }
                 else
                 {
-                    categoricalfields.Add(field.fieldname, null);
+                    categoricalfields.Add(fieldname, null);
                 }
             }
             else
@@ -490,17 +448,17 @@ namespace MatchRunReader
                     // try parsing the value as a double and exit with an error message if it fails
                     if (!double.TryParse(file_value, out double numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
                     {
-                        throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + field.fieldname);
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + fieldname);
                     }
-                    numericfields.Add(field.fieldname, numeric_value);
+                    numericfields.Add(fieldname, numeric_value);
                 }
                 else
                 {
-                    if (!field.levels.Contains(file_value) && !required_field_names.Contains(field.levels.ElementAt(0).Trim('[',']')))
+                    if (!field.Contains(file_value) && !requiredfields.ContainsKey(field.ElementAt(0).Trim('[',']')))
                     {
-                        throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + field.fieldname);
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + fieldname);
                     }
-                    categoricalfields.Add(field.fieldname, file_value);
+                    categoricalfields.Add(fieldname, file_value);
                 }
             }
         }

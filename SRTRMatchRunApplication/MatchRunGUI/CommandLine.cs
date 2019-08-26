@@ -83,9 +83,9 @@ namespace MatchRunGUI
                 var ScreeenList = CreateScreenedFields(screenedfile_list);
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
-                var candidates = ParseCandidateFile(options.candidate_file, RequiredFields);
+                var candidates = ParseCandidateTable(cand_table, RequiredFields);
                 Console.WriteLine("Parsing donor file...");
-                var donors = ParseDonorFile(options.donor_file, RequiredFields);
+                var donors = ParseDonorTable(don_table, RequiredFields);
 
                 // run the matchrun to get the sorted list of candidates
                 Console.WriteLine("Running matchrun function...");
