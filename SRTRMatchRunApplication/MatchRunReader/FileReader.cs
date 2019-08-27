@@ -336,15 +336,23 @@ namespace MatchRunReader
         /// <summary>
         /// Creates a list of candidate objects with required fields from given input file
         /// </summary>
-        public static List<DataClasses.CandidateClass> ParseCandidateTable(Table table
-                                                                          , Dictionary<string, HashSet<string>> requiredfields)
+        public static List<DataClasses.CandidateClass> ParseCandidateTable(Table table, Dictionary<string, HashSet<string>> requiredfields)
         {
             var candidatelist = new List<DataClasses.CandidateClass>();
-            // create a tuple of the patient id, numerical values and categorical values
-            var candidatevalues = ReadPatientFields(candid, table, requiredfields);
-            foreach (var cand_line in candidatevalues)
+            if (!table.Values.Columns.Contains(candid))
             {
-                var candidate = new DataClasses.CandidateClass(cand_line.id, new string[2] { "organ_1", "organ_2" }, cand_line.num_values, cand_line.cat_values);
+                throw new Exception("candidate id must be specified in the input data as 'cand_id'");
+            }
+            var reqtable = CreateRequiredDataTable(candid, table, requiredfields);
+            foreach (DataRow row in reqtable.Rows)
+            {
+                var numericfields = new Dictionary<string, double?>();
+                var categoricalfields = new Dictionary<string, string>();
+                var rowindex = reqtable.Rows.IndexOf(row);
+                var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
+
+                ParsePatientRow(candid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields);
+                var candidate = new DataClasses.CandidateClass(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields);
                 candidatelist.Add(candidate);
             }
             return candidatelist;
@@ -353,18 +361,50 @@ namespace MatchRunReader
         /// <summary>
         /// Creates a list of donor objects with required fields from given input file
         /// </summary>
-        public static List<DataClasses.DonorClass> ParseDonorTable(Table table
-                                                           , Dictionary<string, HashSet<string>> requiredfields)
+        public static List<DataClasses.DonorClass> ParseDonorTable(Table table, Dictionary<string, HashSet<string>> requiredfields)
         {
             var donorlist = new List<DataClasses.DonorClass>();
-            // create a tuple of the patient id, numerical values and categorical values
-            var donorvalues = ReadPatientFields(donid, table, requiredfields);
-            foreach (var don_line in donorvalues)
+            if (!table.Values.Columns.Contains(donid))
             {
-                var donor = new DataClasses.DonorClass(don_line.id, "organ_1", don_line.num_values, don_line.cat_values);
+                throw new Exception("donor id must be specified in the input data as 'don_id'");
+            }
+            var reqtable = CreateRequiredDataTable(donid, table, requiredfields);
+            foreach (DataRow row in reqtable.Rows)
+            {
+                var numericfields = new Dictionary<string, double?>();
+                var categoricalfields = new Dictionary<string, string>();
+                var rowindex = reqtable.Rows.IndexOf(row);
+                var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
+
+                ParsePatientRow(donid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields);
+                var donor = new DataClasses.DonorClass(patid, "organ_1", numericfields, categoricalfields);
                 donorlist.Add(donor);
             }
             return donorlist;
+        }
+
+        /// <summary>
+        /// Parses a given row and fills in numeric and required field dictionaries
+        /// </summary>
+        private static void ParsePatientRow(string idcol
+                                            , string patid
+                                            , DataTable table
+                                            , int rowindex
+                                            , Dictionary<string, HashSet<string>> requiredfields
+                                            , Dictionary<string, double?> numericfields
+                                            , Dictionary<string, string> categoricalfields)
+        {
+            foreach (DataColumn col in table.Columns)
+            {
+                if (col.ColumnName == idcol) continue;
+                var origval = table.Rows[rowindex][col.ColumnName];
+                var value = origval.ToString().Trim();
+                if (value == "") value = "NULL";
+                // convert bools to numericals for now 
+                if (value == "True") value = "1";
+                else if (value == "False") value = "0";
+                ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, patid);
+            }
         }
 
         /// <summary>
@@ -385,35 +425,6 @@ namespace MatchRunReader
             }
             table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[index] };
             return table.Values;
-        }
-
-        /// <summary>
-        /// Creates a tuple of the patient id, numeric values and categorical values 
-        /// </summary>
-        public static List<(string id, Dictionary<string, double?> num_values, Dictionary<string, string> cat_values)> ReadPatientFields(string index, Table table
-                                                                                                                                    , Dictionary<string, HashSet<string>> requiredfields)
-        {
-            if (!table.Values.Columns.Contains(index))
-            {
-                throw new Exception("candidate id must be specified in the input data as 'cand_id' and donor id must be specified in the input data as 'don_id'");
-            }
-            var patientlist = new List<(string, Dictionary<string, double?>, Dictionary<string, string>)>();
-            var reqtable = CreateRequiredDataTable(index, table, requiredfields);
-            foreach (DataRow row in reqtable.Rows)
-            {
-                var numericfields = new Dictionary<string, double?>();
-                var categoricalfields = new Dictionary<string, string>();
-                var patid = row.Field<string>(index).Trim();
-                foreach (DataColumn col in reqtable.Columns)
-                {
-                    if (col.ColumnName == index) continue;
-                    var value = row.Field<string>(col.ToString()).Trim();
-                    ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, patid);
-                }
-                patientlist.Add((patid, numericfields, categoricalfields));
-            }
-
-            return patientlist;
         }
 
         /// <summary>

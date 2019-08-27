@@ -76,8 +76,13 @@ namespace MatchRunGUI
                 var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list));
 
                 // read the candidate and donor file headers to check if they have all the required fields
-                var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", inputpanel.candidate_file.value));
-                var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", inputpanel.donor_file.value));
+                var dsn = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\gamgee1903.dsn";
+                var cand_query = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\cand_file_query.sql";
+                var don_query = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\don_file_query.sql";
+                var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_query, dsn));
+                var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_query, dsn));
+                //var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", inputpanel.candidate_file.value));
+                //var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", inputpanel.donor_file.value));
                 var cand_headers = ReturnTableColumns(cand_table);
                 var don_headers = ReturnTableColumns(don_table);
                 WriteToInfoBox("Validating that all required fields are present in input data...");
