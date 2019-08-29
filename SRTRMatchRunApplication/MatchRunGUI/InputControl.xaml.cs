@@ -32,7 +32,12 @@ namespace MatchRunGUI
 
             private void UpdateValue(string input)
             {
-                this.value = input;
+                value = input;
+                if (value == "")
+                    textbox.SetValue(ToolTip.TipProperty, null);
+                else
+                    textbox.SetValue(ToolTip.TipProperty, value);
+
                 AddUpdateAppSettings(textbox.Name.Replace("_text", ""), value);
                 var run_button = Application.Current.MainWindow?.FindControl<Button>("runmr_button");
                 var inputform = Application.Current.MainWindow?.FindControl<InputControl>("Inputs");
@@ -315,7 +320,6 @@ namespace MatchRunGUI
             file_selector.Filters.Add(dialog_filter);
             var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
             textbox.Text = file_selected;
-            textbox.SetValue(ToolTip.TipProperty, file_selected);
             return textbox.Text;
         }
 
@@ -327,7 +331,6 @@ namespace MatchRunGUI
             };
             var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
             textbox.Text = Path.Combine(folder_selected, "matchrun.csv");
-            textbox.SetValue(ToolTip.TipProperty, folder_selected);
             return textbox.Text;
         }
     }
