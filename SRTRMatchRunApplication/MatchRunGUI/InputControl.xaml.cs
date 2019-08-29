@@ -303,7 +303,7 @@ namespace MatchRunGUI
             }
         }
 
-        public async Task<string> GetPath(TextBox textbox)
+        private async Task<string> GetPath(TextBox textbox)
         {
             var selectedtextbox = textbox.Name.Replace("_text", "");
             OpenFileDialog file_selector = new OpenFileDialog
@@ -311,19 +311,40 @@ namespace MatchRunGUI
                 Title = "Select " + selectedtextbox,
                 AllowMultiple = false,  
             };
-            // set file select to yml unless its cand or donor data
-            var dialog_filter = new FileDialogFilter { Name = "Policy Input", Extensions = { "yml" } };
-            if (new[] {"candidate", "donor"}.Contains(selectedtextbox))
-            {
-                dialog_filter = new FileDialogFilter { Name = "Input Data", Extensions = { "csv", "txt", "sql", "dsn" } };
-            }
-            file_selector.Filters.Add(dialog_filter);
+            file_selector.Filters.Add(ReturnDialogFilter(selectedtextbox));
             var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
             textbox.Text = file_selected;
             return textbox.Text;
         }
 
-        public async Task<string> GetDirectory(TextBox textbox)
+        private FileDialogFilter ReturnDialogFilter(string textbox)
+        {
+            var filter = new FileDialogFilter();
+            if (textbox.Contains("dsn"))
+            {
+                filter.Name = "DSN File";
+                filter.Extensions.Add("dsn");
+            }
+            else if (textbox.Contains("query"))
+            {
+                filter.Name = "SQL Query";
+                filter.Extensions.Add("sql");
+            }
+            else if (new[] { "candidate", "donor" }.Contains(textbox))
+            {
+                filter.Name = "Input Data";
+                filter.Extensions.AddRange(new[] { "csv", "txt" });
+            }
+            else
+            {
+                filter.Name = "Policy Input";
+                filter.Extensions.Add("yml");
+            }
+
+            return filter;
+        }
+
+        private async Task<string> GetDirectory(TextBox textbox)
         {
             OpenFolderDialog folder_selector = new OpenFolderDialog
             {
