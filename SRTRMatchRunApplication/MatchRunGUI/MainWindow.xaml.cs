@@ -24,8 +24,8 @@ namespace MatchRunGUI
     public class MainWindow : Window
     {
         readonly string linebreak = new string('-', 100);
-        InputControl inputpanel;
-        Button runmr_button;
+        public static InputControl inputpanel;
+        public static Button runmr_button;
         TextBox infobox;
 
         public MainWindow()
@@ -41,10 +41,10 @@ namespace MatchRunGUI
             AvaloniaXamlLoader.Load(this);
 
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            inputpanel = this.FindControl<InputControl>("Inputs");
             runmr_button = this.FindControl<Button>("runmr_button");
             infobox = this.FindControl<TextBox>("infotext");
-            InputControl.CheckMRStatus(inputpanel, runmr_button);
+            inputpanel = this.FindControl<InputControl>("Inputs");
+            inputpanel.SetUpInputControl();
 
             this.FindControl<MenuItem>("Exit").GetObservable(MenuItem.ClickEvent).Subscribe(x => ExitMenuItem());
             this.FindControl<MenuItem>("About").GetObservable(MenuItem.ClickEvent).Subscribe(x => AboutMenuItemAsync());
