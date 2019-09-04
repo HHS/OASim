@@ -77,9 +77,9 @@ namespace MatchRunGUI
 
                 // read the candidate and donor file headers to check if they have all the required fields
                 WriteToInfoBox("Creating candidate table...");
-                var cand_table = BuildTableFromDescriptor(inputpanel.candidate_table);
+                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table));
                 WriteToInfoBox("Creating donor table...");
-                var don_table = BuildTableFromDescriptor(inputpanel.donor_table);
+                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table));
                 var cand_headers = ReturnTableColumns(cand_table);
                 var don_headers = ReturnTableColumns(don_table);
                 WriteToInfoBox("Validating that all required fields are present in input data...");
