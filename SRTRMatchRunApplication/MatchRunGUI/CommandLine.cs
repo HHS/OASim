@@ -69,11 +69,16 @@ namespace MatchRunGUI
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
                 var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
+                foreach (var msg in query_info)
+                    Console.WriteLine(msg);
+                query_info.Clear();
 
                 // read the candidate and donor file headers to check if they have all the required fields
                 Console.WriteLine("Creating candidate table...");
                 var cand_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("candidate", options.candidate.ToArray()));
+                Console.WriteLine(query_info[0]);
                 Console.WriteLine("Creating donor table...");
+                Console.WriteLine(query_info[1]);
                 var don_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("donor", options.donor.ToArray()));
                 var cand_headers = ReturnTableColumns(cand_table);
                 var don_headers = ReturnTableColumns(don_table);

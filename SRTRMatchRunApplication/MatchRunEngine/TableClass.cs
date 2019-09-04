@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Odbc;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
@@ -12,6 +13,8 @@ namespace MatchRunEngine
     {
         public string Name { get; set; }
         public DataTable Values { get; set; }
+
+        public static List<string> query_info = new List<string>();
 
         public Table(string name, string path, string column = null)
         {
@@ -51,6 +54,9 @@ namespace MatchRunEngine
         // create a table from a flat file
         public static DataTable CreateTable(string table_location, string lookup)
         {
+            var stopwatch = new Stopwatch();
+            stopwatch.Start();
+
             List<string> tempFileColumns = new List<string>();
 
             DataTable table = new DataTable();
@@ -93,24 +99,34 @@ namespace MatchRunEngine
                         row[name] = parser[name];
                     }
                     table.Rows.Add(row);
-               }
-
-                // use primary keys to find the data in the table later if lookup is given
-                if (lookup != null)
-                {
-                    var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray();
-                    table.PrimaryKey = keys;
                 }
             }
+            stopwatch.Stop();
+
+            // use primary keys to find the data in the table later if lookup is given
+            if (lookup != null)
+            {
+                var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray();
+                table.PrimaryKey = keys;
+            }
+
+            var runtime = Math.Round(stopwatch.Elapsed.TotalSeconds, 4).ToString();
+            var message = string.Format("   File {0} parsed in {1} seconds, {2} rows read in", Path.GetFileName(table_location), runtime, table.Rows.Count);
+            query_info.Add(message);
+
             return table;
         }
 
         // create a table from a query and dsn connection
         public static DataTable CreateTable(string dsn_location, string query_path, string lookup)
         {
+            var stopwatch = new Stopwatch();
+            stopwatch.Start();
+
             var table = new DataTable();
             var query_conn = GetQueryConnection(dsn_location);
             var query_result = GetQueryResult(query_conn, query_path);
+            stopwatch.Stop();
             table.Load(query_result);
             query_conn.Close();
             query_result.Close();
@@ -120,6 +136,10 @@ namespace MatchRunEngine
                 var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray();
                 table.PrimaryKey = keys;
             }
+            var runtime = Math.Round(stopwatch.Elapsed.TotalSeconds, 4).ToString();
+            var message = string.Format("   Query {0} executed in {1} seconds, {2} rows read in", Path.GetFileName(query_path), runtime, table.Rows.Count);
+            query_info.Add(message);
+
             return table;
         }
 

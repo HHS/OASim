@@ -74,12 +74,17 @@ namespace MatchRunGUI
                 // create the required fields list from the Policy object
                 WriteToInfoBox("Creating list of required fields and levels...");
                 var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list));
+                foreach (var msg in query_info)
+                    WriteToInfoBox(msg);
+                query_info.Clear();
 
                 // read the candidate and donor file headers to check if they have all the required fields
                 WriteToInfoBox("Creating candidate table...");
                 var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table));
+                WriteToInfoBox(query_info[0]);
                 WriteToInfoBox("Creating donor table...");
                 var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table));
+                WriteToInfoBox(query_info[1]);
                 var cand_headers = ReturnTableColumns(cand_table);
                 var don_headers = ReturnTableColumns(don_table);
                 WriteToInfoBox("Validating that all required fields are present in input data...");
@@ -200,6 +205,7 @@ namespace MatchRunGUI
         {
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
             runmr_button.IsEnabled = true;
+            query_info.Clear();
             WriteToInfoBox(linebreak);
         }
 
