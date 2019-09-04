@@ -133,8 +133,8 @@ namespace MatchRunGUI
             }
             else if (args.Length == 2)
             {
-                var query = Array.Find(args, x => x.Contains("sql"));
-                var dsn = Array.Find(args, x => x.Contains("dsn"));
+                var query = Array.Find(args, x => x.Contains(".sql"));
+                var dsn = Array.Find(args, x => x.Contains(".dsn"));
                 return ReturnTableDescriptor(type, query, dsn);
             }
             else
