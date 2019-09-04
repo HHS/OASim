@@ -604,11 +604,6 @@ namespace MatchRunEngine
         {
            return IsEqual_WithValues(expression);
         }
-		
-		public override int GetHashCode()
-        {
-            return 1;
-        }
 
         public override bool Equals(object obj)
         {
@@ -618,6 +613,61 @@ namespace MatchRunEngine
             }
 
             return Equals(obj as MRBooleanExpression);
+        }
+
+        // returns hashcode for an MRBooleanExpression object - 
+        // ignores original order in list/dictionary properties, just as the Equals method ignores it
+        public override int GetHashCode()
+        {
+            return HashCodeForHashSet(FieldNames) ^ HashCodeForBoolDictionary(BooleanPairs) ^ HashCodeForCatDictionary(CategoricalPairs) ^ HashCodeForNumDictionary(NumericPairs);
+
+            int HashCodeForHashSet(HashSet<string> my_strings)
+            {
+                int hash = 17;
+                List<string> list_strings = my_strings.ToList();
+                list_strings.Sort();
+                foreach (string my_string in list_strings)
+                {
+                    hash = hash * 31 + my_string.GetHashCode();
+                }
+                return hash;
+            }
+
+            int HashCodeForBoolDictionary(Dictionary<string, NegationEnum> bool_pairs)
+            {
+                int hash = 17;
+                List<string> keys = bool_pairs.Keys.ToList();
+                keys.Sort();
+                foreach (string key in keys)
+                {
+                    hash = hash * 31 + key.GetHashCode() + bool_pairs[key].GetHashCode();
+                }
+                return hash;
+            }
+
+            int HashCodeForCatDictionary(Dictionary<string, HashSet<string>> cat_pairs)
+            {
+                int hash = 17;
+                List<string> keys = cat_pairs.Keys.ToList();
+                keys.Sort();
+                foreach (string key in keys)
+                {
+                    hash = hash * 31 + key.GetHashCode() + HashCodeForHashSet(cat_pairs[key]);
+                }
+                return hash;
+            }
+
+            int HashCodeForNumDictionary(Dictionary<string, Interval> num_pairs)
+            {
+                int hash = 17;
+                List<string> keys = num_pairs.Keys.ToList();
+                keys.Sort();
+                foreach (string key in keys)
+                {
+                    hash = hash * 31 + key.GetHashCode() + num_pairs[key].GetHashCode();
+                }
+                return hash;
+            }
         }
 
         public bool SubExpressionEquals(MRBooleanExpression expression, string omited_field_name)

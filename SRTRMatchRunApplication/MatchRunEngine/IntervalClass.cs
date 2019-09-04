@@ -273,12 +273,6 @@ namespace MatchRunEngine
             }
         }
 
-        // checks if two intervals equal each other - that is, all their properties equal one another
-        public bool IsEqual(Interval interval)
-        {
-            return CompareTo(interval) == 0;
-        }
-
         // checks equality of two lists of intervals 
         // (checks that both lists contain the same intervals - does not check that all the intervals are the same; that version is in the IsEqual method below this)
         // this could be used in a situation like bool is_equal = IsEqual(Union(list_of_some_intervals), Union(list_of_other_intervals))
@@ -318,6 +312,32 @@ namespace MatchRunEngine
             }
 
             return true;
+        }
+
+        // checks if two intervals equal each other - that is, all their properties equal one another
+        public bool IsEqual(Interval interval)
+        {
+            return CompareTo(interval) == 0;
+        }
+
+        public bool Equals(Interval interval)
+        {
+            return IsEqual(interval);
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj.GetType() != GetType())
+            {
+                return false;
+            }
+
+            return Equals(obj as Interval);
+        }
+
+        public override int GetHashCode()
+        {
+            return Minimum.GetHashCode() ^ Maximum.GetHashCode() ^ Tuple.Create((int)LeftType, (int)RightType).GetHashCode();
         }
 
         // checks if two intervals are disjoint
