@@ -125,7 +125,7 @@ namespace MatchRunGUI
             Console.WriteLine(message);
         }
 
-        private static MatchRunEngine.ITableDescriptor CreateDescriptorFromArgs(string type, string[] args)
+        public static MatchRunEngine.ITableDescriptor CreateDescriptorFromArgs(string type, string[] args)
         {
             if (args.Length == 1)
             {
