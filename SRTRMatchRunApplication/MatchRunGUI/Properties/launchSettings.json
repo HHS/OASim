@@ -9,7 +9,7 @@
     },
     "lung policy implementation": {
       "commandName": "Project",
-      "commandLineArgs": "-p ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\LungAllocationPolicy_grouping.yml -f ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\derivedfields.yml -t ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\tables.yml -s ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\screenedfields.yml -c ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\mr_cand_data_screenings.csv --donor ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\mr_don_data_screenings.csv -o ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\output\\\\matchrun.csv -l 0"
+      "commandLineArgs": "--policy ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\LungAllocationPolicy_grouping.yml --derived ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\derivedfields.yml --tables ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\tables.yml --screened ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\screenedfields.yml --candidate ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\mr_cand_data_screenings.csv --donor ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\mr_don_data_screenings.csv --output ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\output\\\\matchrun.csv"
     }
   }
 }

@@ -78,8 +78,8 @@ namespace MatchRunGUI
                 var cand_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("candidate", options.candidate.ToArray()));
                 Console.WriteLine(query_info[0]);
                 Console.WriteLine("Creating donor table...");
-                Console.WriteLine(query_info[1]);
                 var don_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("donor", options.donor.ToArray()));
+                Console.WriteLine(query_info[1]);
                 var cand_headers = ReturnTableColumns(cand_table);
                 var don_headers = ReturnTableColumns(don_table);
                 Console.WriteLine("Validating that all required fields are present in input data...");
