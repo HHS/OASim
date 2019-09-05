@@ -41,6 +41,7 @@ namespace MatchRunGUI
         {          
             AvaloniaXamlLoader.Load(this);
 
+            CanResize = false;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
@@ -122,12 +123,12 @@ namespace MatchRunGUI
             {
                 WriteToInfoBox(ex.Message);
                 FinishRun();
-                await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok, 500, 350);
+                await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Error, 500, 350);
                 return;
             }
             FinishRun();
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
-            await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, 500, 350);
+            await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Result, 500, 350);
         }
 
         /// <summary>
@@ -237,7 +238,7 @@ namespace MatchRunGUI
             message += "The simulated allocation models (SAMs) make up a family of computer simulation programs developed by SRTR to simulate allocation of organs and outcomes of candidates on the waiting list and posttransplant.";
             message += Environment.NewLine + Environment.NewLine;
             message += "The program family consists of the liver simulated allocation model (LSAM), the thoracic simulated allocation model (TSAM), and the kidney-pancreas simulated allocation model (KPSAM).";
-            await MessageBox.Show(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, 350, 400);
+            await MessageBox.Show(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
         }
 
         private void ClearFormMenuItem()

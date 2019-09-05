@@ -14,7 +14,14 @@
         </Style>
         <Style Selector="Button:pointerover /template/ ContentPresenter">
           <Setter Property="Background" Value="{DynamicResource srtr_blue_hover}"/>
+          <Setter Property="Cursor" Value="Arrow"/>
         </Style>
+      <Style Selector="Menu:pointerover">
+        <Setter Property="Cursor" Value="Arrow"/>  
+      </Style>
+      <Style Selector="MenuItem:pointerover">
+        <Setter Property="Cursor" Value="Arrow"/>
+      </Style>
       <Style Selector="Button.gobutton">
         <Setter Property="Width" Value="100"/>
         <Setter Property="Height" Value="50"/>
