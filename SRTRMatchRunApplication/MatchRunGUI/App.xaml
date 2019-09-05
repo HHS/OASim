@@ -15,11 +15,24 @@
         <Style Selector="Button:pointerover /template/ ContentPresenter">
           <Setter Property="Background" Value="{DynamicResource srtr_blue_hover}"/>
         </Style>
-      <Style Selector="Button.main">
+      <Style Selector="Button.gobutton">
         <Setter Property="Width" Value="100"/>
         <Setter Property="Height" Value="50"/>
         <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="Margin" Value="0 0 25 0"/>
+        <Setter Property="Margin" Value="0 10 15 0"/>
+      </Style>
+      <Style Selector="Button.stopbutton">
+        <Setter Property="Width" Value="100"/>
+        <Setter Property="Height" Value="50"/>
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="Margin" Value="0 10 15 0"/>
+        <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
+      </Style>
+      <Style Selector="Button.stopbutton:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
+      </Style>
+      <Style Selector="Button.stopbutton:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource srtr_red_hover}"/>
       </Style>
       <Style Selector="Button.inputselect">
         <Setter Property="Width" Value="70"/>
@@ -79,5 +92,7 @@
   <Application.Resources>
     <SolidColorBrush x:Key="srtr_blue">#00a0cc</SolidColorBrush>
     <SolidColorBrush x:Key="srtr_blue_hover">#3d91bd</SolidColorBrush>
+    <SolidColorBrush x:Key="srtr_red">#e45d2c</SolidColorBrush>
+    <SolidColorBrush x:Key="srtr_red_hover">#ee9c48</SolidColorBrush>
   </Application.Resources>
 </Application>

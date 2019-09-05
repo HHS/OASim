@@ -26,6 +26,7 @@ namespace MatchRunGUI
         readonly string linebreak = new string('-', 100);
         public static InputControl inputpanel;
         public static Button runmr_button;
+        public static Button stopmr_button;
         TextBox infobox;
 
         public MainWindow()
@@ -42,6 +43,7 @@ namespace MatchRunGUI
 
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             runmr_button = this.FindControl<Button>("runmr_button");
+            stopmr_button = this.FindControl<Button>("stopmr_button");
             infobox = this.FindControl<TextBox>("infotext");
             inputpanel = this.FindControl<InputControl>("Inputs");
             inputpanel.SetUpInputControl();
@@ -54,6 +56,11 @@ namespace MatchRunGUI
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
             WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion}");
             WriteToInfoBox(linebreak);
+        }
+
+        public async void StopMatchRun(object sender, RoutedEventArgs e)
+        {
+
         }
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
@@ -193,8 +200,10 @@ namespace MatchRunGUI
 
         private void SetupRun()
         {
-            this.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
-            runmr_button.IsEnabled = false;
+            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
+            runmr_button.IsVisible = false;
+            stopmr_button.IsVisible = true;
+            inputpanel.IsEnabled = false;
             SetUpLogger(inputpanel.log_level);
             inputpanel.CreateTableDescriptors();
             WriteToInfoBox("Matchrun started on " + DateTime.Now.ToString());
@@ -204,7 +213,9 @@ namespace MatchRunGUI
         private void FinishRun()
         {
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
-            runmr_button.IsEnabled = true;
+            runmr_button.IsVisible = true;
+            stopmr_button.IsVisible = false;
+            inputpanel.IsEnabled = true;
             query_info.Clear();
             WriteToInfoBox(linebreak);
         }

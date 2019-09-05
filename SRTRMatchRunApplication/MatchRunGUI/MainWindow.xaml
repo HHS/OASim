@@ -23,7 +23,10 @@
         <views:InputControl Name="Inputs"/>
         <TextBox Classes="infopanel" Name="infotext"></TextBox>
       </StackPanel>
-      <Button Classes="main" Name="runmr_button" IsEnabled="False" Margin="0 10 15 0" Click="RunMatchRun">GO!</Button>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" Click="RunMatchRun">GO!</Button>
+        <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" Click="StopMatchRun">STOP</Button>
+      </StackPanel>
     </StackPanel>
   </DockPanel>
   </Window>
