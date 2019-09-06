@@ -14,7 +14,7 @@ namespace MatchRunEngine
         public string Name { get; set; }
         public DataTable Values { get; set; }
 
-        public static List<string> query_info = new List<string>();
+        public static List<(string name, double time, int rowcount)> query_info = new List<(string, double, int)>();
 
         public Table(string name, string path, string column = null)
         {
@@ -110,9 +110,7 @@ namespace MatchRunEngine
                 table.PrimaryKey = keys;
             }
 
-            var runtime = Math.Round(stopwatch.Elapsed.TotalSeconds, 4).ToString();
-            var message = string.Format("   File {0} parsed in {1} seconds, {2} rows read in", Path.GetFileName(table_location), runtime, table.Rows.Count);
-            query_info.Add(message);
+            query_info.Add(ValueTuple.Create(Path.GetFileName(table_location), stopwatch.Elapsed.TotalSeconds, table.Rows.Count));
 
             return table;
         }
@@ -136,9 +134,7 @@ namespace MatchRunEngine
                 var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray();
                 table.PrimaryKey = keys;
             }
-            var runtime = Math.Round(stopwatch.Elapsed.TotalSeconds, 4).ToString();
-            var message = string.Format("   Query {0} executed in {1} seconds, {2} rows read in", Path.GetFileName(query_path), runtime, table.Rows.Count);
-            query_info.Add(message);
+            query_info.Add(ValueTuple.Create(Path.GetFileName(query_path), stopwatch.Elapsed.TotalSeconds, table.Rows.Count));
 
             return table;
         }

@@ -69,17 +69,15 @@ namespace MatchRunGUI
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
                 var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
-                foreach (var msg in query_info)
-                    Console.WriteLine(msg);
-                query_info.Clear();
+                WriteTableCreateInfo();
 
                 // read the candidate and donor file headers to check if they have all the required fields
                 Console.WriteLine("Creating candidate table...");
                 var cand_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("candidate", options.candidate.ToArray()));
-                Console.WriteLine(query_info[0]);
+                WriteTableCreateInfo();
                 Console.WriteLine("Creating donor table...");
                 var don_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("donor", options.donor.ToArray()));
-                Console.WriteLine(query_info[1]);
+                WriteTableCreateInfo();
                 var cand_headers = ReturnTableColumns(cand_table);
                 var don_headers = ReturnTableColumns(don_table);
                 Console.WriteLine("Validating that all required fields are present in input data...");
@@ -130,6 +128,22 @@ namespace MatchRunGUI
             }
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
+        }
+
+
+        public static void WriteTableCreateInfo()
+        {
+            foreach (var msg in query_info)
+            {
+                var runtime = Math.Round(msg.time, 4).ToString();
+                var tabletype = "Query";
+                if (!msg.name.Contains(".sql"))
+                    tabletype = "File";
+
+                var message = string.Format("   {0} {1} executed in {2} seconds, {3} rows read in", tabletype, msg.name, runtime, msg.rowcount);
+                Console.WriteLine(message);
+            }
+            query_info.Clear();
         }
 
         public static MatchRunEngine.ITableDescriptor CreateDescriptorFromArgs(string type, string[] args)

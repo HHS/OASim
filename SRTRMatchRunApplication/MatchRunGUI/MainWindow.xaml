@@ -24,8 +24,8 @@
         <TextBox Classes="infopanel" Name="infotext"></TextBox>
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-        <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" Click="RunMatchRun">GO!</Button>
-        <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" Click="StopMatchRun">STOP</Button>
+        <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" Click="MatchRunClick">GO!</Button>
+        <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" Click="StopMatchRunAsync">STOP</Button>
       </StackPanel>
     </StackPanel>
   </DockPanel>
