@@ -6,6 +6,7 @@ using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunGUI.MainWindow;
+using static MatchRunEngine.Table;
 using MatchRunGUI;
 using System.IO;
 using System.Linq;
@@ -16,21 +17,30 @@ namespace MatchRunGUI
     {
         public class Options
         {
-            [Option('p', "policy", Required = true, HelpText = "This is the policy file in yaml format.")]
+            [Option("policy", Required = true, HelpText = "This is the policy file in yaml format.")]
             public string policy_file { get; set; }
-            [Option('f', "derived", Required = true, HelpText = "This is the derived fields file in yaml format.")]
+
+            [Option("derived", Required = true, HelpText = "This is the derived fields file in yaml format.")]
             public string derived_file { get; set; }
-            [Option('s', "screened", Required = true, HelpText = "This is the screened fields file in yaml format.")]
+
+            [Option("screened", Required = true, HelpText = "This is the screened fields file in yaml format.")]
             public string screened_file { get; set; }
-            [Option('t', "tables", Required = true, HelpText = "This is the tables file in yaml format.")]
+
+            [Option("tables", Required = true, HelpText = "This is the tables file in yaml format.")]
             public string tables_file { get; set; }
-            [Option('c', "candidate", Required = true, HelpText = "This is the candidate file in csv or txt format.")]
-            public string candidate_file { get; set; }
-            [Option('d', "donor", Required = true, HelpText = "This is the donor file in csv or txt format.")]
-            public string donor_file { get; set; }
-            [Option('o', "output", Required = true, HelpText = "This is the output file in a text format.")]
+
+            [Option("candidate", Required = true, HelpText = "This is the candidate table. If one file is provided, it is treated as a flat file. " +
+                                                             "If two files are provided, they are treated as a SQL Query and DSN connection")]
+            public IEnumerable<string> candidate { get; set; }
+
+            [Option("donor", Required = true, HelpText = "This is the donor table. If one file is provided, it is treated as a flat file. " +
+                                                             "If two files are provided, they are treated as a SQL Query and DSN connection")]
+            public IEnumerable<string> donor { get; set; }
+
+            [Option("output", Required = true, HelpText = "This is the output file in a text format.")]
             public string output_file { get; set; }
-            [Option('l', "loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2")]
+
+            [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2")]
             public string loglevel { get; set; }
         }
 
@@ -58,13 +68,20 @@ namespace MatchRunGUI
                 var tablesfile_list = DeseralizeTableInput(options.tables_file);
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
-                var RequiredFieldsList = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
+                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
+                WriteTableCreateInfo();
 
                 // read the candidate and donor file headers to check if they have all the required fields
-                var cand_headers = ReturnHeaders(options.candidate_file);
-                var don_headers = ReturnHeaders(options.donor_file);
+                Console.WriteLine("Creating candidate table...");
+                var cand_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("candidate", options.candidate.ToArray()));
+                WriteTableCreateInfo();
+                Console.WriteLine("Creating donor table...");
+                var don_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("donor", options.donor.ToArray()));
+                WriteTableCreateInfo();
+                var cand_headers = ReturnTableColumns(cand_table);
+                var don_headers = ReturnTableColumns(don_table);
                 Console.WriteLine("Validating that all required fields are present in input data...");
-                var validate_result = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derivedfile_list);
+                var validate_result = ValidateFields(cand_headers, don_headers, RequiredFields, derivedfile_list);
                 if (!validate_result.valid)
                 {
                     var missing_message = "Error: The following required fields are missing: ";
@@ -76,13 +93,13 @@ namespace MatchRunGUI
                 }
 
                 // create the set of Fields and Tables from the RequiredFieldsList
-                var FieldList = CreateFields(RequiredFieldsList, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+                var FieldList = CreateFields(RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
                 var ScreeenList = CreateScreenedFields(screenedfile_list);
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
-                var candidates = ParseCandidateFile(options.candidate_file, RequiredFieldsList);
+                var candidates = ParseCandidateTable(cand_table, RequiredFields);
                 Console.WriteLine("Parsing donor file...");
-                var donors = ParseDonorFile(options.donor_file, RequiredFieldsList);
+                var donors = ParseDonorTable(don_table, RequiredFields);
 
                 // run the matchrun to get the sorted list of candidates
                 Console.WriteLine("Running matchrun function...");
@@ -98,7 +115,7 @@ namespace MatchRunGUI
                 // output the sorted candidates to file
                 WriteCandidatesToFile(mr_result.parsed_candidates, options.output_file);
 
-                if (options.loglevel != "0")
+                if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
                     Console.WriteLine("Log file written with level " + options.loglevel);
                 }
@@ -112,6 +129,41 @@ namespace MatchRunGUI
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
         }
+
+
+        public static void WriteTableCreateInfo()
+        {
+            foreach (var msg in query_info)
+            {
+                var runtime = Math.Round(msg.time, 4).ToString();
+                var tabletype = "Query";
+                if (!msg.name.Contains(".sql"))
+                    tabletype = "File";
+
+                var message = string.Format("   {0} {1} executed in {2} seconds, {3} rows read in", tabletype, msg.name, runtime, msg.rowcount);
+                Console.WriteLine(message);
+            }
+            query_info.Clear();
+        }
+
+        public static MatchRunEngine.ITableDescriptor CreateDescriptorFromArgs(string type, string[] args)
+        {
+            if (args.Length == 1)
+            {
+                return ReturnTableDescriptor(type, args[0]);
+            }
+            else if (args.Length == 2)
+            {
+                var query = Array.Find(args, x => x.Contains(".sql"));
+                var dsn = Array.Find(args, x => x.Contains(".dsn"));
+                return ReturnTableDescriptor(type, query, dsn);
+            }
+            else
+            {
+                throw new Exception("Please provide either one flat file or a query file and dsn file for " + type);
+            }
+        }
+
 
     }
 }

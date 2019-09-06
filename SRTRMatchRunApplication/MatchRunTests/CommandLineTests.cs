@@ -8,7 +8,9 @@ using static MatchRunGUI.CommandLine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.Table;
 using FluentAssertions;
+using System.Linq;
 
 namespace MatchRunTests
 {
@@ -16,7 +18,13 @@ namespace MatchRunTests
     {
         // An Xunit-specific way of getting output to the console when tests are run
         private readonly ITestOutputHelper output;
-        string correctstring = "-p ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml -f ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.yml -s ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.yml -t ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\tables.yml -c ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv --donor ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv -o ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Output_Files\\matchrun.csv -l 0";
+        string correctstring = "--policy ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\LungAllocationPolicy_grouping.yml " +
+            "--derived ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\derivedfields.yml " +
+            "--screened ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\screenedfields.yml " +
+            "--tables ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\tables.yml " +
+            "--candidate ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\cand_file_query.sql ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\gamgee1903.dsn " +
+            "--donor ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\mr_don_data_screenings.csv " +
+            "--output ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Output_Files\\cmdtest.csv";
         string badstring = "testing -f test";
         Options options;
 
@@ -45,7 +53,10 @@ namespace MatchRunTests
                 var inputs = Parser.Default.ParseArguments<Options>(args);
                 inputs.WithParsed(o => options = o);
                 inputs.Tag.Should().Be(ParserResultType.Parsed);
-                options.candidate_file.Should().Be("..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv");
+                var cand_desc = CreateDescriptorFromArgs("candidate", options.candidate.ToArray());
+                var don_desc = CreateDescriptorFromArgs("donor", options.donor.ToArray());
+                (cand_desc as MatchRunEngine.DbTableDescriptor).QueryPath.Should().Contain("\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\cand_file_query.sql");
+                (don_desc as MatchRunEngine.FileTableDescriptor).Path.Should().Contain("\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\mr_don_data_screenings.csv");
             }
         }     
     }

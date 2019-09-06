@@ -77,7 +77,7 @@ namespace MatchRunEngine
         public static (List<MRCandidate> parsed_candidates, HashSet<string> null_cand_ids) RunMRFunction(PolicyClass policy
                                                                                                         , List<DataClasses.CandidateClass> candidates
                                                                                                         , DataClasses.DonorClass donor
-                                                                                                        , Dictionary<string, Field> FieldList
+                                                                                                        , Dictionary<string, IField> FieldList
                                                                                                         , Dictionary<string, ExpressionField> screened_list)
         {
             var parsed_candidates = new List<MRCandidate>();
