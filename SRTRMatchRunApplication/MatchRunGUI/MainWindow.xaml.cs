@@ -246,6 +246,8 @@ namespace MatchRunGUI
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
             runmr_button.IsVisible = false;
             stopmr_button.IsVisible = true;
+            // disable stop button for now
+            stopmr_button.IsEnabled = false;
             inputpanel.IsEnabled = false;
             SetUpLogger(inputpanel.log_level);
             inputpanel.CreateTableDescriptors();
