@@ -6,6 +6,7 @@ using System.Data.Odbc;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace MatchRunEngine
@@ -16,6 +17,7 @@ namespace MatchRunEngine
         public DataTable Values { get; set; }
 
         public static List<(string name, double time, int rowcount)> query_info = new List<(string, double, int)>();
+        private static CancellationToken cancelToken;
 
         public Table(string name, string path, string column = null)
         {
@@ -29,10 +31,11 @@ namespace MatchRunEngine
             Values = CreateTableAsync(dsn_path, query_path, column).Result;
         }
 
-        // creates table from its descriptor (file and database)
-        public static Table BuildTableFromDescriptor(ITableDescriptor tabledesc, string column = null)
+        // creates table from its descriptor (file and database), supports cancellationtokens
+        public static Table BuildTableFromDescriptor(ITableDescriptor tabledesc, string column = null, CancellationToken token = default)
         {
             Table table = null;
+            cancelToken = token;
             if (tabledesc is FileTableDescriptor)
             {
                 var filetable = tabledesc as FileTableDescriptor;
@@ -155,7 +158,7 @@ namespace MatchRunEngine
             var query = File.ReadAllText(query_path).ToString();
             var command = new OdbcCommand(query, conn);
             command.CommandTimeout = 120;
-            var result = await command.ExecuteReaderAsync();
+            var result = await command.ExecuteReaderAsync(cancelToken);
             return result as OdbcDataReader;
         }
     }

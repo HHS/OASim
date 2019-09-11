@@ -25,7 +25,7 @@
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
         <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" Click="RunMatchRun">GO!</Button>
-        <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" Click="StopMatchRunAsync">STOP</Button>
+        <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" Click="StopMatchRun">STOP</Button>
       </StackPanel>
     </StackPanel>
   </DockPanel>

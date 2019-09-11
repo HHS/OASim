@@ -39,7 +39,7 @@ namespace MatchRunGUI
 #endif
         }
 
-        private async void InitializeComponent()
+        private void InitializeComponent()
         {          
             AvaloniaXamlLoader.Load(this);
 
@@ -58,54 +58,54 @@ namespace MatchRunGUI
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
             string MRRassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MatchRunReader.FileReader)).GetName().Version.ToString();
-            await WriteToInfoBoxAsync($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} and MatchRunReader Version {MRRassemblyVersion}");
-            await WriteToInfoBoxAsync(linebreak);
+            WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} and MatchRunReader Version {MRRassemblyVersion}");
+            WriteToInfoBox(linebreak);
         }
 
-        public async void StopMatchRunAsync(object sender, RoutedEventArgs e)
+        public void StopMatchRun(object sender, RoutedEventArgs e)
         {
             cancelToken.Cancel();
             stopmr_button.IsEnabled = false;
-            await WriteToInfoBoxAsync("Cancelling run...");
+            WriteToInfoBox("Cancelling run...");
         }
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
         {
-            await SetupRunAsync();
+            SetupRun();
             try
             {
                 // create the Policy object from the policy_file
-                await WriteToInfoBoxAsync("Reading policy file...");
+                WriteToInfoBox("Reading policy file...");
                 var Policy = await Task.Run(() => ReadPolicyFile(inputpanel.policy_file.value));
                 cancelToken.Token.ThrowIfCancellationRequested();
                 // read the derived fields file
-                await WriteToInfoBoxAsync("Reading derived fields file...");
+                WriteToInfoBox("Reading derived fields file...");
                 var derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
                 cancelToken.Token.ThrowIfCancellationRequested();
-                await WriteToInfoBoxAsync("Reading screened fields file...");
+                WriteToInfoBox("Reading screened fields file...");
                 var screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
                 cancelToken.Token.ThrowIfCancellationRequested();
-                await WriteToInfoBoxAsync("Reading tables file...");
+                WriteToInfoBox("Reading tables file...");
                 var tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 cancelToken.Token.ThrowIfCancellationRequested();
 
                 // create the required fields list from the Policy object
-                await WriteToInfoBoxAsync("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list));
+                WriteToInfoBox("Creating list of required fields and levels...");
+                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, cancelToken.Token));
                 cancelToken.Token.ThrowIfCancellationRequested();
-                await WriteTableCreateInfoAsync();
+                WriteTableCreateInfo();
                 // read the candidate and donor file headers to check if they have all the required fields
-                await WriteToInfoBoxAsync("Creating candidate table...");
-                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table));
+                WriteToInfoBox("Creating candidate table...");
+                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, null, cancelToken.Token));
                 cancelToken.Token.ThrowIfCancellationRequested();
-                await WriteTableCreateInfoAsync();
-                await WriteToInfoBoxAsync("Creating donor table...");
-                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table));
+                WriteTableCreateInfo();
+                WriteToInfoBox("Creating donor table...");
+                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, null, cancelToken.Token));
                 cancelToken.Token.ThrowIfCancellationRequested();
-                await WriteTableCreateInfoAsync();
+                WriteTableCreateInfo();
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
-                await WriteToInfoBoxAsync("Validating that all required fields are present in input data...");
+                WriteToInfoBox("Validating that all required fields are present in input data...");
                 await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFields, derivedfile_list);
                 cancelToken.Token.ThrowIfCancellationRequested();
 
@@ -114,42 +114,44 @@ namespace MatchRunGUI
                 var ScreeenList = await Task.Run(() => CreateScreenedFields(screenedfile_list));
                 cancelToken.Token.ThrowIfCancellationRequested();
                 // create the candidate and donor lists
-                await WriteToInfoBoxAsync("Parsing candidate file...");
+                WriteToInfoBox("Parsing candidate file...");
                 var candidates = await Task.Run(() => ParseCandidateTable(cand_table, RequiredFields));
                 cancelToken.Token.ThrowIfCancellationRequested();
-                await WriteToInfoBoxAsync("Parsing donor file...");
+                WriteToInfoBox("Parsing donor file...");
                 var donors = await Task.Run(() => ParseDonorTable(don_table, RequiredFields));
                 cancelToken.Token.ThrowIfCancellationRequested();
 
                 // run the matchrun to get the sorted list of candidates
-                await WriteToInfoBoxAsync("Running matchrun function...");
+                WriteToInfoBox("Running matchrun function...");
                 await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
 
-                await WriteToInfoBoxAsync("Matchrun completed");
+                WriteToInfoBox("Matchrun completed");
                 if (inputpanel.log_level != "0")
                 {
-                    await WriteToInfoBoxAsync("Log file written with level " + inputpanel.log_level);
+                    WriteToInfoBox("Log file written with level " + inputpanel.log_level);
                 }
-                await WriteToInfoBoxAsync("Matchrun file written to " + inputpanel.output_file.value);
+                WriteToInfoBox("Matchrun file written to " + inputpanel.output_file.value);
 
-            }
-            catch (OperationCanceledException ex)
-            {
-                await WriteToInfoBoxAsync(ex.Message);
-                await FinishRunAsync();
-                cancelToken.Dispose();
-                stopmr_button.IsEnabled = true;
-                return;
             }
             catch (Exception ex)
             {
-                await WriteToInfoBoxAsync(ex.Message);
-                await FinishRunAsync();
+                // user requested cancellation
+                if (cancelToken.IsCancellationRequested)
+                {
+                    WriteToInfoBox("The run has been cancelled");
+                    FinishRun();
+                    cancelToken.Dispose();
+                    loaded_tables.Clear();
+                    stopmr_button.IsEnabled = true;
+                    return;
+                }
+                WriteToInfoBox(ex.Message);
+                FinishRun();
                 await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Error, 500, 350);
                 return;
             }
 
-            await FinishRunAsync();
+            FinishRun();
 
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Result, 500, 350);
@@ -184,7 +186,7 @@ namespace MatchRunGUI
             Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
         }
 
-        public async Task WriteTableCreateInfoAsync()
+        public void WriteTableCreateInfo()
         {
             foreach (var msg in query_info)
             {
@@ -194,7 +196,7 @@ namespace MatchRunGUI
                     tabletype = "File";
 
                 var message = string.Format("   {0} {1} executed in {2} seconds, {3} rows read in", tabletype, msg.name, runtime, msg.rowcount);
-                await WriteToInfoBoxAsync(message);
+                WriteToInfoBox(message);
             }
             query_info.Clear();
         }
@@ -237,16 +239,16 @@ namespace MatchRunGUI
             if (mr_result.null_cand_ids.Count > 0)
             {
                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
-                await WriteToInfoBoxAsync("Candidates could not be matched due to null values");
+                WriteToInfoBox("Candidates could not be matched due to null values");
                 await Task.Run(() => WriteNullCandidateIDsToFile(mr_result.null_cand_ids.ToList(), null_cands_output_file));
-                await WriteToInfoBoxAsync("Null candidate ids written to " + null_cands_output_file);
+                WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
             await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, inputpanel.output_file.value));
         }
 
-        private async Task SetupRunAsync()
+        private void SetupRun()
         {
             cancelToken = new CancellationTokenSource();
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
@@ -255,27 +257,24 @@ namespace MatchRunGUI
             inputpanel.IsEnabled = false;
             SetUpLogger(inputpanel.log_level);
             inputpanel.CreateTableDescriptors();
-            await WriteToInfoBoxAsync("Matchrun started on " + DateTime.Now.ToString());
-            await WriteToInfoBoxAsync(linebreak);
+            WriteToInfoBox("Matchrun started on " + DateTime.Now.ToString());
+            WriteToInfoBox(linebreak);
         }
         
-        private async Task FinishRunAsync()
+        private void FinishRun()
         {
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
             runmr_button.IsVisible = true;
             stopmr_button.IsVisible = false;
             inputpanel.IsEnabled = true;
             query_info.Clear();
-            await WriteToInfoBoxAsync(linebreak);
+            WriteToInfoBox(linebreak);
         }
 
-        public async Task WriteToInfoBoxAsync(string text)
+        public void WriteToInfoBox(string text)
         {
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
-            {
-                infobox.Text += text;
-                infobox.Text += Environment.NewLine;
-            });
+            infobox.Text += text;
+            infobox.Text += Environment.NewLine;
         }
 
         private void ExitMenuItem()
