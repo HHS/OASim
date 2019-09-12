@@ -74,55 +74,41 @@ namespace MatchRunGUI
             SetupRun();
             try
             {
-                // create the Policy object from the policy_file
+                // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading policy file...");
                 var Policy = await Task.Run(() => ReadPolicyFile(inputpanel.policy_file.value));
-                cancelToken.Token.ThrowIfCancellationRequested();
-                // read the derived fields file
-                WriteToInfoBox("Reading derived fields file...");
+                CancelOrWriteNextStep("Reading derived fields file...");
                 var derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
-                cancelToken.Token.ThrowIfCancellationRequested();
-                WriteToInfoBox("Reading screened fields file...");
+                CancelOrWriteNextStep("Reading screened fields file...");
                 var screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                cancelToken.Token.ThrowIfCancellationRequested();
-                WriteToInfoBox("Reading tables file...");
+                CancelOrWriteNextStep("Reading tables file...");
                 var tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
-                cancelToken.Token.ThrowIfCancellationRequested();
-
-                // create the required fields list from the Policy object
-                WriteToInfoBox("Creating list of required fields and levels...");
+                CancelOrWriteNextStep("Creating list of required fields and levels...");
                 var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, cancelToken.Token));
-                cancelToken.Token.ThrowIfCancellationRequested();
-                WriteTableCreateInfo();
-                // read the candidate and donor file headers to check if they have all the required fields
-                WriteToInfoBox("Creating candidate table...");
+                CancelOrWriteTableInfo();
+
+                // Create candidate and donor tables and validate that all the required fields are present
+                CancelOrWriteNextStep("Creating candidate table...");
                 var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, null, cancelToken.Token));
-                cancelToken.Token.ThrowIfCancellationRequested();
-                WriteTableCreateInfo();
-                WriteToInfoBox("Creating donor table...");
+                CancelOrWriteTableInfo();
+                CancelOrWriteNextStep("Creating donor table...");
                 var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, null, cancelToken.Token));
-                cancelToken.Token.ThrowIfCancellationRequested();
-                WriteTableCreateInfo();
+                CancelOrWriteTableInfo();
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
                 WriteToInfoBox("Validating that all required fields are present in input data...");
                 await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFields, derivedfile_list);
-                cancelToken.Token.ThrowIfCancellationRequested();
 
-                // create the set of Fields and Tables from the RequiredFieldsList
+                // Create fields and screened fields and read in and validate input values
                 var FieldList = await Task.Run(() => CreateFields(RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
                 var ScreeenList = await Task.Run(() => CreateScreenedFields(screenedfile_list));
-                cancelToken.Token.ThrowIfCancellationRequested();
-                // create the candidate and donor lists
-                WriteToInfoBox("Parsing candidate file...");
+                CancelOrWriteNextStep("Parsing candidate file...");
                 var candidates = await Task.Run(() => ParseCandidateTable(cand_table, RequiredFields));
-                cancelToken.Token.ThrowIfCancellationRequested();
-                WriteToInfoBox("Parsing donor file...");
+                CancelOrWriteNextStep("Parsing donor file...");
                 var donors = await Task.Run(() => ParseDonorTable(don_table, RequiredFields));
-                cancelToken.Token.ThrowIfCancellationRequested();
 
-                // run the matchrun to get the sorted list of candidates
-                WriteToInfoBox("Running matchrun function...");
+                // Run the matchrun
+                CancelOrWriteNextStep("Running matchrun function...");
                 await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
 
                 WriteToInfoBox("Matchrun completed");
@@ -156,6 +142,18 @@ namespace MatchRunGUI
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Result, 500, 350);
             return;
+        }
+
+        private void CancelOrWriteNextStep(string message)
+        {
+            cancelToken.Token.ThrowIfCancellationRequested();
+            WriteToInfoBox(message);
+        }
+
+        private void CancelOrWriteTableInfo()
+        {
+            cancelToken.Token.ThrowIfCancellationRequested();
+            WriteTableCreateInfo();
         }
 
         /// <summary>
