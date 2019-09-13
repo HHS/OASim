@@ -61,6 +61,17 @@ namespace MatchRunGUI
                 Console.WriteLine("Creating list of required fields and levels...");
                 var RequiredFieldsList = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
 
+                multid_interval multi_tester = MutiDimTester(1);
+
+                var policy_required = new List<(string field, HashSet<string> levels)>();
+
+                AddPolicyRequiredFields(Policy
+                                        , policy_required);
+
+                Dictionary<string, Validation_Results> validation_results = Validate_Policy_File(Policy
+                                                                                                , policy_required);
+
+
                 // read the candidate and donor file headers to check if they have all the required fields
                 var cand_headers = ReturnHeaders(options.candidate_file);
                 var don_headers = ReturnHeaders(options.donor_file);

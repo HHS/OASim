@@ -9,9 +9,9 @@ namespace MatchRunEngine
     {
 
         //Select/Filter/General object moving
-        
+
         public static List<MRBooleanExpression> MRExpressionList_SelectFiltersWithName(List<MRBooleanExpression> input_list
-                                                                                     ,string field_name)
+                                                                                     , string field_name)
         {
             List<MRBooleanExpression> filtered_expression_list = input_list.Where(expression => expression.FieldNames.Contains(field_name)).
                                                                             Select(expression => new MRBooleanExpression(expression)).ToList();
@@ -19,7 +19,7 @@ namespace MatchRunEngine
         }
 
         static public List<MRBooleanExpression> MRExpressionList_ReduceFiltersByName(List<MRBooleanExpression> input_list
-                                                                                     ,string field_name)
+                                                                                     , string field_name)
         {
             List<MRBooleanExpression> reduced_expression_list = input_list.Select(expression => new MRBooleanExpression(expression)).ToList();
 
@@ -64,7 +64,7 @@ namespace MatchRunEngine
             }
             return reduced_expression_list.Distinct().ToList();
         }
-        
+
         static public List<string> MRExpressionList_GetNumericColumnNames(List<MRBooleanExpression> numeric_reduced)
         {
             List<string> numeric_column_names = new List<string>();
@@ -79,7 +79,7 @@ namespace MatchRunEngine
         }
 
         static public Dictionary<string, HashSet<string>> GetAllCatBoolFieldsLevels(List<MRBooleanExpression> input_list
-                                                                                        ,List<(string, HashSet<string>)> AllFieldsList)
+                                                                                        , List<(string, HashSet<string>)> AllFieldsList)
         {
 
             Dictionary<string, HashSet<string>> CategoricalValues = new Dictionary<string, HashSet<string>>();
@@ -95,9 +95,9 @@ namespace MatchRunEngine
 
             foreach (string logical_name in bool_names)
             {
-            
-                CategoricalValues[logical_name] = new HashSet<string> { "true" , "false" };
-            
+
+                CategoricalValues[logical_name] = new HashSet<string> { "true", "false" };
+
             };
 
             return CategoricalValues;
@@ -141,6 +141,80 @@ namespace MatchRunEngine
         }
 
         //Interval specific
+        public class multid_interval
+        {
+            public Dictionary<string, Interval> intervals { get; set; }
+        }
+
+        static public Dictionary<string, Interval> MutiDimensionIntersection(Dictionary<string, Interval> reference_tier
+                                                                            , Dictionary<string, Interval> compare_tier
+                                                                            )
+        {
+
+            Dictionary<string, Interval> intersect_result = new Dictionary<string, Interval>();
+            Dictionary<string, Interval> longer_tier = new Dictionary<string, Interval>();
+            Dictionary<string, Interval> shorter_tier = new Dictionary<string, Interval>();
+
+            //TODO: figure out how to get the multid_interval to inherit the dictionary.Count...
+            if (reference_tier.Count >= compare_tier.Count)
+            {
+                longer_tier = reference_tier;
+                shorter_tier = compare_tier;
+            }
+            else {
+                longer_tier = compare_tier;
+                shorter_tier = reference_tier;
+            }
+            //If all of the shorter keys are in the longer list of keys
+            if (!shorter_tier.Keys.Except(longer_tier.Keys).Any())
+            {
+                foreach (string interval_name in longer_tier.Keys)
+                {
+                    List<Interval> interval_holder = new List<Interval>();
+                    interval_holder.Add(longer_tier[interval_name]);
+                    if (shorter_tier.ContainsKey(interval_name))
+                    {
+                        interval_holder.Add(shorter_tier[interval_name]);
+                        intersect_result.Add(interval_name
+                                            , Interval.Intersect(interval_holder)[0]);
+                    }
+                    else {
+                        intersect_result.Add(interval_name
+                                            , new Interval(Interval.EndTypeEnum.open, double.NegativeInfinity
+                                                         , double.PositiveInfinity, Interval.EndTypeEnum.open));
+                    }
+                }
+                //If the intersection in any dimension is empty the multi-dim intersection is empty
+                if (intersect_result.Values.Any(item => item.IsEmpty())) {
+                    intersect_result = new Dictionary<string, Interval>();
+                }
+            }
+            return intersect_result;
+        }
+
+        
+
+        static public multid_interval MutiDimTester(int dummy) {
+
+            Dictionary<string, Interval> ref_test = new Dictionary<string, Interval>{
+                { "A", new Interval(Interval.EndTypeEnum.closed, 0, 10, Interval.EndTypeEnum.open)}
+                ,{ "B", new Interval(Interval.EndTypeEnum.closed, 15, 25, Interval.EndTypeEnum.closed)}
+                ,{ "C", new Interval(Interval.EndTypeEnum.closed, 50, 60, Interval.EndTypeEnum.open)}
+                ,{ "D", new Interval(Interval.EndTypeEnum.closed, 500,515, Interval.EndTypeEnum.open)}
+                };
+            Dictionary<string, Interval> com_test = new Dictionary<string, Interval>{
+                { "A", new Interval(Interval.EndTypeEnum.closed, 6, 12, Interval.EndTypeEnum.open)}
+                ,{ "B", new Interval(Interval.EndTypeEnum.open, 24, 35, Interval.EndTypeEnum.open)}
+                ,{ "C", new Interval(Interval.EndTypeEnum.closed, 55, 110, Interval.EndTypeEnum.open)}
+                ,{ "D", new Interval(Interval.EndTypeEnum.closed, 505, 517, Interval.EndTypeEnum.open)}
+                ,{ "E", new Interval(Interval.EndTypeEnum.closed, 50, 60, Interval.EndTypeEnum.open)}
+                };
+
+            multid_interval int_result = new multid_interval();
+            int_result.intervals = MutiDimensionIntersection(ref_test
+                                                             ,com_test);
+            return int_result;
+        }
 
         static public Dictionary<MRBooleanExpression, List<Interval>> CollectIntervalsPerCategoricalCombo(List<MRBooleanExpression> reduced_list
                                                                                                    ,List<MRBooleanExpression> full_list
