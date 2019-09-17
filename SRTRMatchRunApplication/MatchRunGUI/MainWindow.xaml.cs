@@ -119,21 +119,31 @@ namespace MatchRunGUI
                 WriteToInfoBox("Matchrun file written to " + inputpanel.output_file.value);
 
             }
+            // user requested cancellation
+            catch (OperationCanceledException)
+            {
+                WriteToInfoBox("The run has been cancelled");
+                FinishRun();
+                cancelToken.Dispose();
+                loaded_tables.Clear();
+                stopmr_button.IsEnabled = true;
+                return;
+            }
+            // yaml exceptions
+            catch (YamlDotNet.Core.YamlException ex)
+            {
+                var errormessage = ex.Message;
+                if (ex.InnerException != null)
+                {
+                    errormessage += Environment.NewLine + ex.InnerException.Message;
+                }
+                await WriteAndShowErrorMessageAsync(errormessage);
+                return;
+            }
+            // general exceptions
             catch (Exception ex)
             {
-                // user requested cancellation
-                if (cancelToken.IsCancellationRequested)
-                {
-                    WriteToInfoBox("The run has been cancelled");
-                    FinishRun();
-                    cancelToken.Dispose();
-                    loaded_tables.Clear();
-                    stopmr_button.IsEnabled = true;
-                    return;
-                }
-                WriteToInfoBox(ex.Message);
-                FinishRun();
-                await MessageBox.Show(this, ex.Message, "Error:", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Error, 500, 350);
+                await WriteAndShowErrorMessageAsync(ex.Message);
                 return;
             }
 
@@ -142,6 +152,15 @@ namespace MatchRunGUI
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Result, 500, 350);
             return;
+        }
+
+        private async Task WriteAndShowErrorMessageAsync(string message)
+        {
+            var lastinfo = infobox.Text.Split(Environment.NewLine).SkipLast(1).TakeLast(1).First() + Environment.NewLine + Environment.NewLine;
+            WriteToInfoBox(message);
+            Log.Error(message);
+            FinishRun();
+            await MessageBox.Show(this, lastinfo + message, "Error:", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Error, 500, 350);
         }
 
         private void CancelOrWriteNextStep(string message)
