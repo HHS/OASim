@@ -119,16 +119,6 @@ namespace MatchRunGUI
                 WriteToInfoBox("Matchrun file written to " + inputpanel.output_file.value);
 
             }
-            // user requested cancellation
-            catch (OperationCanceledException)
-            {
-                WriteToInfoBox("The run has been cancelled");
-                FinishRun();
-                cancelToken.Dispose();
-                loaded_tables.Clear();
-                stopmr_button.IsEnabled = true;
-                return;
-            }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
             {
@@ -143,6 +133,16 @@ namespace MatchRunGUI
             // general exceptions
             catch (Exception ex)
             {
+                // user requested cancellation
+                if (cancelToken.IsCancellationRequested)
+                {
+                    WriteToInfoBox("The run has been cancelled");
+                    FinishRun();
+                    cancelToken.Dispose();
+                    loaded_tables.Clear();
+                    stopmr_button.IsEnabled = true;
+                    return;
+                }
                 await WriteAndShowErrorMessageAsync(ex.Message);
                 return;
             }
