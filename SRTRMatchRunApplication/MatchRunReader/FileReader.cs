@@ -90,15 +90,20 @@ namespace MatchRunReader
                     }
                 }
             }
-            // add all the fields and levels used in screened fields to required fields
-            foreach (var field in screened_list)
+
+            if (screened_list != null)
             {
-                var screened_expression = new MRGenericExpression(field.Expression);
-                foreach (var inner_field in screened_expression.FieldNames)
+                // add all the fields and levels used in screened fields to required fields
+                foreach (var field in screened_list)
                 {
-                    AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
+                    var screened_expression = new MRGenericExpression(field.Expression);
+                    foreach (var inner_field in screened_expression.FieldNames)
+                    {
+                        AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
+                    }
                 }
             }
+                
             // add all the fields and levels used in derived fields to required fields
             AddDerivedRequiredFields(derived_list, tables_list, requiredfields);
 
@@ -324,11 +329,14 @@ namespace MatchRunReader
         public static Dictionary<string, ExpressionField> CreateScreenedFields(List<ExpressionFieldDescriptor> screened_descriptors)
         {
             var ScreenedFields = new Dictionary<string, ExpressionField>();
-            foreach (var screen in screened_descriptors)
+            if (screened_descriptors != null)
             {
-                var expression = screen.Expression;
-                var derived_exp = new MRGenericExpression(expression);
-                ScreenedFields.Add(screen.Name, new ExpressionField(screen.Name, derived_exp));
+                foreach (var screen in screened_descriptors)
+                {
+                    var expression = screen.Expression;
+                    var derived_exp = new MRGenericExpression(expression);
+                    ScreenedFields.Add(screen.Name, new ExpressionField(screen.Name, derived_exp));
+                }
             }
             return ScreenedFields;
         }

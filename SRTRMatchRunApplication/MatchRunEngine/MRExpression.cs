@@ -200,7 +200,10 @@ namespace MatchRunEngine
                 {
                     NameExp = new MRGenericExpression(name);
                     result = NameExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
-                    type = result.GetType();
+                    if (result != null)
+                        type = result.GetType();
+                    else
+                        throw new ArgumentException("could not evaluate column in table: " + name);
                     EvaluatedRow.Add(result.ToString().Trim(' ') as object);
                 }
 
@@ -569,7 +572,7 @@ namespace MatchRunEngine
                 {
                     return null;
                 }
-                else if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression))
+                else if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression) && ExpressionType != typeof(Function))
                 {
                     LeftExp = ((BinaryExpression)expression).LeftExpression;
                     RightExp = ((BinaryExpression)expression).RightExpression;
