@@ -25,7 +25,7 @@ namespace MatchRunEngine
 
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
-                                , Dictionary<string, Field> Fields
+                                , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
             HashSet<string> CandsWithNulls = new HashSet<string>();
@@ -44,7 +44,7 @@ namespace MatchRunEngine
         /// and returns a double when called by an MRNumericExpression object </returns>
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
-                                , Dictionary<string, Field> Fields
+                                , Dictionary<string, IField> Fields
                                 , ref HashSet<string> CandsWithNulls
                                 , bool CheckForCorrectType = false)
         {            
@@ -96,7 +96,7 @@ namespace MatchRunEngine
                     throw new Exception("Field not defined: " + param);
                 }
 
-                Field current_field = Fields[param];
+                IField current_field = Fields[param];
 
                 if (current_field.GetType().Equals(typeof(InputField)))
                 {
@@ -163,7 +163,8 @@ namespace MatchRunEngine
                 object my_result = evaluate<object>(null, null, null, true);
                 if (double.TryParse(Convert.ToString(my_result), out double n))
                 {
-                    return (T)(object)null;
+                    if (n != 1) // to do: update this when boolean stuff is all implemented
+                        return (T)(object)null;
                 }
             }
 
@@ -423,7 +424,7 @@ namespace MatchRunEngine
 
         public object Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
-                               , Dictionary<string, Field> Fields
+                               , Dictionary<string, IField> Fields
                                , ref HashSet<string> CandsWithNulls)
         {
             return evaluate<object>(Donor, Candidate, Fields, ref CandsWithNulls);
@@ -449,14 +450,31 @@ namespace MatchRunEngine
 
     public class MRBooleanExpression : MRExpression
     {
+        public enum NegationEnum { negated, not_negated }
+        public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
+            BooleanPairs = new Dictionary<string, NegationEnum>();
             CategoricalPairs = new Dictionary<string, HashSet<string>>();
             NumericPairs = new Dictionary<string, Interval>();
             DeclareProperties(ExpressionString, true);
+
+            // negated stand-alone booleans are found in the ParameterExtractionVisitor class,
+            // which doesn't have access to MRExpression properties, so the negated booleans are
+            // found by taking all the field names that don't show up in the keys of any of the
+            // dictionaries at the end of the DeclareProperties call and putting them in BooleanPairs
+            List<string> all_keys = BooleanPairs.Keys.Concat(CategoricalPairs.Keys.Concat(NumericPairs.Keys)).ToList();
+            List<string> field_names_not_covered = FieldNames.Except(all_keys).ToList();
+
+            foreach (string name in field_names_not_covered)
+            {
+                BooleanPairs.Add(name, NegationEnum.negated);
+            }
+
+            SubExpressions.UnionWith(BooleanPairs.Keys);
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
@@ -468,7 +486,7 @@ namespace MatchRunEngine
 
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
-                             , Dictionary<string, Field> Fields
+                             , Dictionary<string, IField> Fields
                              , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<bool>(Donor, Candidate, Fields, ref CandsWithNulls);
@@ -516,8 +534,6 @@ namespace MatchRunEngine
             
             string sub_exp_string = null;
 
-            Type expType;
-
             if (Expressions != null)
             {
                 // find all the levels, if any, within each left/right expression and
@@ -530,7 +546,6 @@ namespace MatchRunEngine
                     object expResult = evaluate<object>(null, null, null, true);
                     ParserExpression = saveParserExpression;
 
-                    expType = exp.GetType();
                     if (expResult is bool)
                     {
                         // if it's not an identifier or value expressions, then it's got levels inside it
@@ -539,7 +554,6 @@ namespace MatchRunEngine
                     else
                     {
                         PutInDictionary();
-                        return;
                     }
                 }
             }
@@ -601,6 +615,8 @@ namespace MatchRunEngine
             {
                 if (exp_type == "And" || exp_type == "Or")
                 {
+                    if (!BooleanPairs.ContainsKey(sub_exp_string))
+                        BooleanPairs.Add(sub_exp_string, NegationEnum.not_negated);
                     return;
                 }
 
@@ -760,7 +776,7 @@ namespace MatchRunEngine
 
         public double Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
-                               , Dictionary<string, Field> Fields
+                               , Dictionary<string, IField> Fields
                                , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<double>(Donor, Candidate, Fields, ref CandsWithNulls);

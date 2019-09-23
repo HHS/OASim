@@ -10,6 +10,7 @@ using System.Configuration;
 using System.Reactive.Linq;
 using System.IO;
 using System.Collections.Generic;
+using static MatchRunEngine.DescriptorClass;
 
 namespace MatchRunGUI
 {
@@ -31,11 +32,14 @@ namespace MatchRunGUI
 
             private void UpdateValue(string input)
             {
-                this.value = input;
-                AddUpdateAppSettings(textbox.Name.Replace("_text",""), value);
-                var run_button = Application.Current.MainWindow?.FindControl<Button>("runmr_button");
-                var inputform = Application.Current.MainWindow?.FindControl<InputControl>("Inputs");
-                CheckMRStatus(inputform, run_button);
+                value = input;
+                if (value == "")
+                    textbox.SetValue(ToolTip.TipProperty, null);
+                else
+                    textbox.SetValue(ToolTip.TipProperty, value);
+
+                AddUpdateAppSettings(textbox.Name.Replace("_text", ""), value);
+                MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button);
             }
         }
 
@@ -44,47 +48,57 @@ namespace MatchRunGUI
         public InputFile screened_file { get; set; }
         public InputFile tables_file { get; set; }
         public InputFile candidate_file { get; set; }
+        public InputFile candidate_query { get; set; }
+        public InputFile candidate_dsn { get; set; }
         public InputFile donor_file { get; set; }
+        public InputFile donor_query { get; set; }
+        public InputFile donor_dsn { get; set; }
         public InputFile output_file { get; set; }
-        public string log_level { get; set; }
 
+        public MatchRunEngine.ITableDescriptor candidate_table { get; set; }
+        public MatchRunEngine.ITableDescriptor donor_table { get; set; }
+
+        public string log_level = "0";
+
+        public RadioButton cand_file_checker { get; set; }
+        public RadioButton don_file_checker { get; set; }
 
         public InputControl()
         {
-            this.InitializeComponent();
+            AvaloniaXamlLoader.Load(this);
         }
 
-        private void InitializeComponent()
+        public void SetUpInputControl()
         {
-            AvaloniaXamlLoader.Load(this);
             SetUpForm();
             ReadSavedInput();
+            CheckMRStatus(MainWindow.runmr_button);
         }
 
-        public static void CheckMRStatus(InputControl inputform, Button run_button)
+        public void CheckMRStatus(Button run_button)
         {
-            if (run_button != null)
-            {
-                bool button_on = true;
+            bool button_on = true;
 
-                if (inputform.policy_file.value == "")
-                    button_on = false;
-                else if (inputform.derived_file.value == "")
-                    button_on = false;
-                else if (inputform.screened_file.value == "")
-                    button_on = false;
-                else if (inputform.tables_file.value == "")
-                    button_on = false;
-                else if (inputform.candidate_file.value == "")
-                    button_on = false;
-                else if (inputform.donor_file.value == "")
-                    button_on = false;
-                else if (inputform.output_file.value == "")
-                    button_on = false;
+            if (policy_file.value == "")
+                button_on = false;
+            else if (derived_file.value == "")
+                button_on = false;
+            else if (screened_file.value == "")
+                button_on = false;
+            else if (tables_file.value == "")
+                button_on = false;
+            else if ((cand_file_checker.IsChecked == true) && (candidate_file.value == ""))
+                button_on = false;
+            else if ((cand_file_checker.IsChecked == false) && ((candidate_query.value == "") || (candidate_dsn.value == "")))
+                button_on = false;
+            else if ((don_file_checker.IsChecked == true) && (donor_file.value == ""))
+                button_on = false;
+            else if ((don_file_checker.IsChecked == false) && ((donor_query.value == "") || (donor_dsn.value == "")))
+                button_on = false;
+            else if (output_file.value == "")
+                button_on = false;
 
-                run_button.IsEnabled = button_on;
-
-            }
+            run_button.IsEnabled = button_on;
         }
 
         private void ReadSavedInput()
@@ -98,12 +112,19 @@ namespace MatchRunGUI
                 screened_file.textbox.Text = appSettings["screened"];
                 tables_file.textbox.Text = appSettings["tables"];
                 candidate_file.textbox.Text = appSettings["candidate"];
+                candidate_query.textbox.Text = appSettings["candidate_query"];
+                candidate_dsn.textbox.Text = appSettings["candidate_dsn"];
                 donor_file.textbox.Text = appSettings["donor"];
+                donor_query.textbox.Text = appSettings["donor_query"];
+                donor_dsn.textbox.Text = appSettings["donor_dsn"];
                 output_file.textbox.Text = appSettings["output"];
-                log_level = appSettings["log_level"];
 
-                this.FindControl<RadioButton>(log_level).IsChecked = true;
-                SetLogInfo("log_info", log_level);
+                if (appSettings["candidate_type"] == "query")
+                    this.FindControl<RadioButton>("candidate" + "_db").IsChecked = true;
+                ShowCorrectSelector("candidate");
+                if (appSettings["donor_type"] == "query")
+                    this.FindControl<RadioButton>("donor" + "_db").IsChecked = true;
+                ShowCorrectSelector("donor");
             }
             catch (Exception e)
             {
@@ -113,15 +134,20 @@ namespace MatchRunGUI
 
         private void SetUpForm()
         {
-
             policy_file = new InputFile(this.FindControl<TextBox>("policy_text"), "");
             derived_file = new InputFile(this.FindControl<TextBox>("derived_text"), "");
             screened_file = new InputFile(this.FindControl<TextBox>("screened_text"), "");
             tables_file = new InputFile(this.FindControl<TextBox>("tables_text"), "");
             candidate_file = new InputFile(this.FindControl<TextBox>("candidate_text"), "");
+            candidate_query = new InputFile(this.FindControl<TextBox>("candidate_query_text"), "");
+            candidate_dsn = new InputFile(this.FindControl<TextBox>("candidate_dsn_text"), "");
             donor_file = new InputFile(this.FindControl<TextBox>("donor_text"), "");
+            donor_query = new InputFile(this.FindControl<TextBox>("donor_query_text"), "");
+            donor_dsn = new InputFile(this.FindControl<TextBox>("donor_dsn_text"), "");
             output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
-            log_level = "0";
+
+            cand_file_checker = this.FindControl<RadioButton>("candidate" + "_file");
+            don_file_checker = this.FindControl<RadioButton>("donor" + "_file");
         }
 
         public void ClearForm()
@@ -131,10 +157,20 @@ namespace MatchRunGUI
             screened_file.textbox.Text = "";
             tables_file.textbox.Text = "";
             candidate_file.textbox.Text = "";
+            candidate_query.textbox.Text = "";
+            candidate_dsn.textbox.Text = "";
             donor_file.textbox.Text = "";
+            donor_query.textbox.Text = "";
+            donor_dsn.textbox.Text = "";
             output_file.textbox.Text = "";
+
             this.FindControl<RadioButton>("0").IsChecked = true;
             SetLogInfo("log_info", "0");
+
+            cand_file_checker.IsChecked = true;
+            don_file_checker.IsChecked = true;
+            ShowCorrectSelector("candidate");
+            ShowCorrectSelector("donor");
         }
 
         public static void AddUpdateAppSettings(string key, string value)
@@ -174,16 +210,15 @@ namespace MatchRunGUI
 
         public void ShowLogInfo(object sender, RoutedEventArgs e)
         {
-            var loglevel = sender as RadioButton;
-            this.log_level = loglevel.Name;
-            AddUpdateAppSettings(loglevel.GroupName, loglevel.Name);
-            SetLogInfo("log_info", loglevel.Name);
+            var selectedlevel = (sender as RadioButton).Name;
+            SetLogInfo("log_info", selectedlevel);
         }
 
-        private void SetLogInfo(string logname, string loglevel)
+        private void SetLogInfo(string logname, string selectedlevel)
         {
+            log_level = selectedlevel;
             var loginfo = this.FindControl<TextBlock>(logname);
-            switch (loglevel)
+            switch (selectedlevel)
             {
                 case "0":
                     loginfo.Text = "";
@@ -197,7 +232,82 @@ namespace MatchRunGUI
             }
         }
 
-        public async Task<string> GetPath(TextBox textbox)
+        private void ShowCandInput(object sender, RoutedEventArgs e)
+        {
+            ShowCorrectSelector("candidate");
+        }
+
+        private void ShowDonInput(object sender, RoutedEventArgs e)
+        {
+            ShowCorrectSelector("donor");
+        }
+
+        private void ShowCorrectSelector(string type)
+        {
+            var dsn_label = this.FindControl<TextBlock>(type + "_dsn_label");
+            var dsn_button = this.FindControl<Button>(type + "_dsn_button");
+            var dsn_text = this.FindControl<TextBox>(type + "_dsn_text");
+
+            var query_text = this.FindControl<TextBox>(type + "_query_text");
+            var query_button = this.FindControl<Button>(type + "_query_button");
+            var file_text = this.FindControl<TextBox>(type + "_text");
+            var file_button = this.FindControl<Button>(type + "_button");
+
+
+            var file_checked = this.FindControl<RadioButton>(type + "_file").IsChecked;
+
+            if (file_checked == true)
+            {
+                dsn_label.IsVisible = false;
+                dsn_button.IsVisible = false;
+                dsn_text.IsVisible = false;
+
+                query_text.IsVisible = false;
+                query_button.IsVisible = false;
+                file_text.IsVisible = true;
+                file_button.IsVisible = true;
+
+                AddUpdateAppSettings(type + "_type", "file");
+            }
+            else
+            {
+                dsn_label.IsVisible = true;
+                dsn_button.IsVisible = true;
+                dsn_text.IsVisible = true;
+
+                query_text.IsVisible = true;
+                query_button.IsVisible = true;
+                file_text.IsVisible = false;
+                file_button.IsVisible = false;
+
+                AddUpdateAppSettings(type + "_type", "query");
+            }
+            CheckMRStatus(MainWindow.runmr_button);
+        }
+
+        public void CreateTableDescriptors()
+        {
+            candidate_table = CreateTableDescriptor("candidate");
+            donor_table = CreateTableDescriptor("donor");
+        }
+
+        private MatchRunEngine.ITableDescriptor CreateTableDescriptor(string type)
+        {
+            var file_checked = this.FindControl<RadioButton>(type + "_file").IsChecked;
+            if (file_checked == true)
+            {
+                var file_text = this.FindControl<TextBox>(type + "_text").Text;
+                return ReturnTableDescriptor(type, file_text);
+            }
+            else
+            {
+                var query_text = this.FindControl<TextBox>(type + "_query_text").Text;
+                var dsn_text = this.FindControl<TextBox>(type + "_dsn_text").Text;
+                return ReturnTableDescriptor("candidate", query_text, dsn_text);
+            }
+        }
+
+        private async Task<string> GetPath(TextBox textbox)
         {
             var selectedtextbox = textbox.Name.Replace("_text", "");
             OpenFileDialog file_selector = new OpenFileDialog
@@ -205,20 +315,40 @@ namespace MatchRunGUI
                 Title = "Select " + selectedtextbox,
                 AllowMultiple = false,  
             };
-            // set file select to yml unless its cand or donor data
-            var dialog_filter = new FileDialogFilter { Name = "Policy Input", Extensions = { "yml" } };
-            if (new[] {"candidate", "donor"}.Contains(selectedtextbox))
-            {
-                dialog_filter = new FileDialogFilter { Name = "Input Data", Extensions = { "csv", "txt" } };
-            }
-            file_selector.Filters.Add(dialog_filter);
+            file_selector.Filters.Add(ReturnDialogFilter(selectedtextbox));
             var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
             textbox.Text = file_selected;
-            textbox.SetValue(ToolTip.TipProperty, file_selected);
             return textbox.Text;
         }
 
-        public async Task<string> GetDirectory(TextBox textbox)
+        private FileDialogFilter ReturnDialogFilter(string textbox)
+        {
+            var filter = new FileDialogFilter();
+            if (textbox.Contains("dsn"))
+            {
+                filter.Name = "DSN File";
+                filter.Extensions.Add("dsn");
+            }
+            else if (textbox.Contains("query"))
+            {
+                filter.Name = "SQL Query";
+                filter.Extensions.Add("sql");
+            }
+            else if (new[] { "candidate", "donor" }.Contains(textbox))
+            {
+                filter.Name = "Input Data";
+                filter.Extensions.AddRange(new[] { "csv", "txt" });
+            }
+            else
+            {
+                filter.Name = "Policy Input";
+                filter.Extensions.Add("yml");
+            }
+
+            return filter;
+        }
+
+        private async Task<string> GetDirectory(TextBox textbox)
         {
             OpenFolderDialog folder_selector = new OpenFolderDialog
             {
@@ -226,7 +356,6 @@ namespace MatchRunGUI
             };
             var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
             textbox.Text = Path.Combine(folder_selected, "matchrun.csv");
-            textbox.SetValue(ToolTip.TipProperty, folder_selected);
             return textbox.Text;
         }
     }
