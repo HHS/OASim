@@ -17,8 +17,9 @@ namespace MatchRunEngine
     /// </summary>
     public abstract class MRExpression
     {
+        public enum NegationEnum { negated, not_negated }
         public Expression ParserExpression { get; set; }
-        protected HashSet<string> SubExpressions { get; set; }
+        public HashSet<string> SubExpressions { get; protected set; }
         public HashSet<string> FieldNames { get; protected set; }
 
         protected virtual void FindLevels(string expression) { }
@@ -416,6 +417,7 @@ namespace MatchRunEngine
     /// </summary>
     public class MRGenericExpression : MRExpression
     {
+        public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
 
@@ -445,15 +447,16 @@ namespace MatchRunEngine
             if (expResult is bool)
             {
                 MRBooleanExpression boolExp = new MRBooleanExpression(expression.ToString());
+                BooleanPairs = boolExp.BooleanPairs;
                 CategoricalPairs = boolExp.CategoricalPairs;
                 NumericPairs = boolExp.NumericPairs;
+                SubExpressions = boolExp.SubExpressions;
             }
         }
     }
 
     public class MRBooleanExpression : MRExpression
     {
-        public enum NegationEnum { negated, not_negated }
         public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
