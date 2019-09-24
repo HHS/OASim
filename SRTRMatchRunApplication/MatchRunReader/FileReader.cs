@@ -6,6 +6,7 @@ using System.Linq;
 using YamlDotNet.Serialization;
 using System.Data;
 using System.Threading.Tasks;
+using System.Threading;
 
 namespace MatchRunReader
 {
@@ -13,7 +14,8 @@ namespace MatchRunReader
     {
         private static readonly string donid = "don_id";
         private static readonly string candid = "cand_id";
-        private static readonly Dictionary<string, Table> loaded_tables = new Dictionary<string, Table>();
+        public static readonly Dictionary<string, Table> loaded_tables = new Dictionary<string, Table>();
+        private static CancellationToken cancelToken;
 
         /// <summary>
         /// Reads in the policy file, in .yml format, 
@@ -60,8 +62,10 @@ namespace MatchRunReader
         public static Dictionary<string, HashSet<string>> GetRequiredFields(PolicyClass Policy
                                                                         , List<IDerivedFieldDescriptor> derived_list
                                                                         , List<ExpressionFieldDescriptor> screened_list
-                                                                        , List<ITableDescriptor> tables_list)
+                                                                        , List<ITableDescriptor> tables_list
+                                                                        , CancellationToken token = default)
         {
+            cancelToken = token;
             var requiredfields = new Dictionary<string, HashSet<string>>();
             // parse each Rule in the Policy
             foreach (var Rule in Policy.RuleList)
@@ -192,7 +196,7 @@ namespace MatchRunReader
             IEnumerable<string> distinctrow = null;
             if (!loaded_tables.TryGetValue(tabledesc.Name, out Table table))
             {
-                table = Table.BuildTableFromDescriptor(tabledesc, column);
+                table = Table.BuildTableFromDescriptor(tabledesc, column, cancelToken);
                 loaded_tables.Add(table.Name, table);
             }
             FieldNames = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
