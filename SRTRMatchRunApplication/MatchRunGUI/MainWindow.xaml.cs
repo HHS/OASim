@@ -139,7 +139,6 @@ namespace MatchRunGUI
                     WriteToInfoBox("The run has been cancelled");
                     FinishRun();
                     cancelToken.Dispose();
-                    loaded_tables.Clear();
                     stopmr_button.IsEnabled = true;
                     return;
                 }
@@ -285,6 +284,7 @@ namespace MatchRunGUI
             stopmr_button.IsVisible = false;
             inputpanel.IsEnabled = true;
             query_info.Clear();
+            loaded_tables.Clear();
             WriteToInfoBox(linebreak);
         }
 
