@@ -267,8 +267,10 @@ namespace MatchRunEngine
 
             void HLACheckFieldEval(string param, HLACheckField my_field)
             {
-                List<(string, string, string, string, string, string)> my_list = my_field.ResultOfJoin.Where(x => x.cand_id == Candidate?.id && x.don_id == Donor?.id).ToList();
-                ParserExpression.Parameters[param] = my_list.Count;
+                //List<(string, string, string, string, string, string)> my_list = my_field.ResultOfJoin.Where(x => x.cand_id == Candidate?.id && x.don_id == Donor?.id).ToList();
+                //ParserExpression.Parameters[param] = my_list.Count;
+                var my_list_count = my_field.ResultOfJoin.Where(x => x.cand_id == Candidate?.id && x.don_id == Donor?.id).Count();
+                ParserExpression.Parameters[param] = my_list_count;
             }
         }
 
