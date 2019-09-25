@@ -164,7 +164,7 @@ namespace MatchRunEngine
                 object my_result = evaluate<object>(null, null, null, true);
                 if (double.TryParse(Convert.ToString(my_result), out double n))
                 {
-                    if (n != 1) // to do: update this when boolean stuff is all implemented
+                    if (n != 1 && n != 0) // to do: update this when boolean stuff is all implemented
                         return (T)(object)null;
                 }
             }
@@ -174,6 +174,10 @@ namespace MatchRunEngine
                 T result = (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
                 return (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
             }
+
+            if (ParserExpression.Evaluate() is int)
+                return (T)(object)Convert.ToDouble(ParserExpression.Evaluate());
+
             return (T)ParserExpression.Evaluate();
 
             // evaluate a derived field
