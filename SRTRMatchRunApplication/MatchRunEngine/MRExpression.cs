@@ -502,8 +502,11 @@ namespace MatchRunEngine
                              , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<bool>(Donor, Candidate, Fields, ref CandsWithNulls);
-            var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
-            Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
+            {
+                var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            }
             return result;
         }
 
@@ -792,8 +795,11 @@ namespace MatchRunEngine
                                , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<double>(Donor, Candidate, Fields, ref CandsWithNulls);
-            var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
-            Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
+            {
+                var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            }
             return result;
         }
     }

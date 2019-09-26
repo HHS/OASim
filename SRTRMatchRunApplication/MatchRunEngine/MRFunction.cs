@@ -101,13 +101,12 @@ namespace MatchRunEngine
                 foreach (var field in screened_list.Values)
                 {
                     var candinfo = new { candidate.id, field.Name };
-                    //var screened_expression = new MRBooleanExpression(field.Value);
                     if (Convert.ToBoolean(field.Expression.Evaluate(donor, candidate, FieldList, ref null_cand_ids)))
                     {
                         //screening_counts[field.Key].Add(candidate.id);
                         screening_counts[field.Name] += 1;
                         // TODO: need number for tier, is -1 right?
-                        var expression_string = field.Expression.ParserExpression.ParsedExpression.ToString();
+                        var expression_string = field.ExpressionText;
                         removed_candidates.Add(new MRCandidate(-2, candidate.id, field.Name, expression_string, "", new List<double>()));
                         screen_passed = false;
                         Log.Information("Candidate screened out {@candinfo}", candinfo);
@@ -126,7 +125,7 @@ namespace MatchRunEngine
 
             foreach (var Rule in policy.RuleList)
             {
-                var doninfo = new { donid = donor.id, filter = Rule.DonorFilter.ParserExpression.ParsedExpression.ToString()};
+                var doninfo = new { donid = donor.id, filter = Rule.DonorFilterText};
                 // the donor matches this rule
                 if (Rule.DonorFilter.Evaluate(donor, null, FieldList, ref null_cand_ids))
                 {
@@ -140,13 +139,13 @@ namespace MatchRunEngine
                             if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList, ref null_cand_ids))
                             {
                                 Log.Information("Candidate matches filter {@candinfo}", candinfo);
-                                string tierfilter = Rule.TierList[i].CandidateFilter.ParserExpression.ParsedExpression.ToString();
+                                string tierfilter = Rule.TierList[i].CandidateFilterText;
                                 var cand_sortfields = new List<double>();
                                 string sortfieldnames = "";
                                 foreach (var sortfield in Rule.TierList[i].SortFields)
                                 {
                                     cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, candidate, FieldList, ref null_cand_ids));
-                                    sortfieldnames = sortfieldnames + sortfield.SortNumber.ParserExpression.ParsedExpression.ToString() + delimiter;
+                                    sortfieldnames = sortfieldnames + sortfield.SortNumberText + delimiter;
                                 }
                                 sortfieldnames = sortfieldnames.TrimEnd(',');
                                 null_cand_ids.Remove(candidate.id);

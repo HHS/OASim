@@ -35,6 +35,7 @@ namespace MatchRunEngine
     {
         public string Name { get; set; }
         public MRBooleanExpression DonorFilter { get; set; }
+        public string DonorFilterText { get; set; }
         public List<TierClass> TierList { get; set; }
         
         public RuleClass(string rulename
@@ -42,6 +43,7 @@ namespace MatchRunEngine
                          , List<TierClass> tiers)
         {
             Name = rulename;
+            DonorFilterText = filter;
             DonorFilter = new MRBooleanExpression(filter);
             TierList = new List<TierClass>();
             TierList.AddRange(tiers);
@@ -58,11 +60,13 @@ namespace MatchRunEngine
     public class TierClass
     {
         public MRBooleanExpression CandidateFilter { get; set; }
+        public string CandidateFilterText { get; set; }
         public List<SortClass> SortFields { get; set; }
 
         public TierClass(string filter
                          , List<SortClass> fields)
         {
+            CandidateFilterText = filter;
             CandidateFilter = new MRBooleanExpression(filter);
             SortFields = new List<SortClass>();
             SortFields.AddRange(fields);
@@ -74,9 +78,11 @@ namespace MatchRunEngine
     public class SortClass
     {
         public MRNumericExpression SortNumber { get; set; }
+        public string SortNumberText { get; set; }
 
         public SortClass(string ExpressionString)
         {
+            SortNumberText = ExpressionString;
             SortNumber = new MRNumericExpression(ExpressionString);
         }
 
