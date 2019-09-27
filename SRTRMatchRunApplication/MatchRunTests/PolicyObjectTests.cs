@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Linq;
 using FluentAssertions;
 using static MatchRunReader.FileReader;
+using static MatchRunEngine.PolicyClass;
 
 namespace MatchRunTests
 {
@@ -92,7 +93,7 @@ namespace MatchRunTests
             ManualPolicy.RuleList[1].TierList[5].SortFields.Add(new SortClass(SortNumber2));
             ManualPolicy.RuleList[1].TierList[6].SortFields.Add(new SortClass(SortNumber2));
 
-            PolicyClass DeserializedPolicy = ReadPolicyFile(FilePath);
+            PolicyClass DeserializedPolicy = DeseralizePolicy(FilePath);
 
             DeserializedPolicy.Should().BeEquivalentTo(ManualPolicy);
         }

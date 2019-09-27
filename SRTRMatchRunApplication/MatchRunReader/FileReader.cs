@@ -16,22 +16,6 @@ namespace MatchRunReader
         private static readonly Dictionary<string, Table> loaded_tables = new Dictionary<string, Table>();
 
         /// <summary>
-        /// Reads in the policy file, in .yml format, 
-        /// and creates a PolicyClass object directly
-        /// from the file using YamlDotNet's Deserializer
-        /// </summary>
-        /// <param name="policy_path"></param>
-        /// <returns> Returns PolicyClass object </returns>
-        public static PolicyClass ReadPolicyFile(string policy_path)
-        {
-            var input = new StreamReader(policy_path);
-            var deserializer = new Deserializer();
-            var Policy = deserializer.Deserialize<PolicyClass>(input);
-            input.Close();
-            return Policy;
-        }
-
-        /// <summary>
         /// Checks that the given candidate and donor headers have all the required fields,
         /// and returns a list of missing fields if there are any
         /// </summary>

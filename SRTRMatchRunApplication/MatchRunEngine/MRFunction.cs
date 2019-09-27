@@ -8,6 +8,8 @@ namespace MatchRunEngine
     public class MRFunction
     {
         private static readonly string delimiter = ",";
+
+        public static Dictionary<string, object> CandDonValues = new Dictionary<string, object>();
         /// <summary>
         /// Class to save candidates and their sort information for output
         /// </summary>
@@ -133,6 +135,7 @@ namespace MatchRunEngine
                     // go through the candidates and assign them to tiers
                     foreach (var candidate in screened_candidates)
                     {
+                        CandDonValues.Clear();
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             var candinfo = new { candid = candidate.id, rulename = Rule.Name, rulenum = i };

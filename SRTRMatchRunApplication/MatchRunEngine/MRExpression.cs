@@ -15,6 +15,7 @@ namespace MatchRunEngine
     /// and supplies a member function Calculate() to
     /// evaluate the expression
     /// </summary>
+    /// 
     public abstract class MRExpression
     {
         public enum NegationEnum { negated, not_negated }
@@ -99,27 +100,33 @@ namespace MatchRunEngine
 
                 IField current_field = Fields[param];
 
-                if (current_field.GetType().Equals(typeof(InputField)))
-                {
-                    InputField my_field = current_field as InputField;
-                    InputFieldEval(param, my_field);
-                }
-                else if (current_field.GetType().Equals(typeof(ExpressionField)))
-                {
-                    ExpressionField my_field = current_field as ExpressionField;
-                    ExpressionFieldEval(param, my_field, ref CandsWithNulls);
-                }
-                else if (current_field.GetType().Equals(typeof(LookupField)))
-                {
-                    LookupField my_field = current_field as LookupField;
-                    LookupFieldEval(param, my_field, ref CandsWithNulls);
-                }
+                if (MRFunction.CandDonValues.TryGetValue(param, out object result))
+                    ParserExpression.Parameters[param] = result;
                 else
                 {
-                    HLACheckField my_field = current_field as HLACheckField;
-                    HLACheckFieldEval(param, my_field);
-                }
+                    if (current_field.GetType().Equals(typeof(InputField)))
+                    {
+                        InputField my_field = current_field as InputField;
+                        InputFieldEval(param, my_field);
+                    }
+                    else if (current_field.GetType().Equals(typeof(ExpressionField)))
+                    {
+                        ExpressionField my_field = current_field as ExpressionField;
+                        ExpressionFieldEval(param, my_field, ref CandsWithNulls);
+                    }
+                    else if (current_field.GetType().Equals(typeof(LookupField)))
+                    {
+                        LookupField my_field = current_field as LookupField;
+                        LookupFieldEval(param, my_field, ref CandsWithNulls);
+                    }
+                    else
+                    {
+                        HLACheckField my_field = current_field as HLACheckField;
+                        HLACheckFieldEval(param, my_field);
+                    }
 
+                    MRFunction.CandDonValues.Add(param, ParserExpression.Parameters[param]);
+                }
                 // log the resuls of the evaluation
                 var evalresults = new { cand_id = Candidate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
                 Log.Debug("Parameter evaluation results {@evalresults}", evalresults);

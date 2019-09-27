@@ -17,6 +17,7 @@ using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using System.ComponentModel;
 
@@ -92,7 +93,7 @@ namespace MatchRunGUI
                 {
                     // create the Policy object from the policy_file
                     await WriteToInfoBoxAsync("Reading policy file...");
-                    var Policy = await Task.Run(() => ReadPolicyFile(inputpanel.policy_file.value));
+                    var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
                     // read the derived fields file
                     await WriteToInfoBoxAsync("Reading derived fields file...");
                     var derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));

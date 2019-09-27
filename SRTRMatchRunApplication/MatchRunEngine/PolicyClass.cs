@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using YamlDotNet.Serialization;
 
 namespace MatchRunEngine
 {
@@ -23,6 +24,37 @@ namespace MatchRunEngine
         }
 
         public PolicyClass() { }
+
+        /// <summary>
+        /// Reads in the policy file, in .yml format, 
+        /// and creates a PolicyClass object directly
+        /// from the file using YamlDotNet's Deserializer
+        /// </summary>
+        /// <param name="policy_path"></param>
+        /// <returns> Returns PolicyClass object </returns>
+        public static PolicyClass DeseralizePolicy(string policy_path)
+        {
+            var input = new StreamReader(policy_path);
+            var deserializer = new Deserializer();
+            var Policy = deserializer.Deserialize<PolicyClass>(input);
+            input.Close();
+
+            // convert expressions to string and save them 
+            foreach (var Rule in Policy.RuleList)
+            {
+                Rule.DonorFilterText = Rule.DonorFilter.ParserExpression.ParsedExpression.ToString();
+                foreach (var Tier in Rule.TierList)
+                {
+                    Tier.CandidateFilterText = Tier.CandidateFilter.ParserExpression.ParsedExpression.ToString();
+                    foreach (var Sort in Tier.SortFields)
+                    {
+                        Sort.SortNumberText = Sort.SortNumber.ParserExpression.ParsedExpression.ToString();
+                    }
+                }
+            }
+
+            return Policy;
+        }
     }
 
     /// <summary>

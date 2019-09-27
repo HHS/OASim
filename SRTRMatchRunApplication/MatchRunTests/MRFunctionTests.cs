@@ -11,6 +11,7 @@ using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
+using static MatchRunEngine.PolicyClass;
 
 namespace MatchRunTests
 {
@@ -50,7 +51,7 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = ReadPolicyFile(policy_file);
+                var Policy = DeseralizePolicy(policy_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);

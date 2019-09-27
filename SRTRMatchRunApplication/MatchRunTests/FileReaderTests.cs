@@ -8,6 +8,7 @@ using MatchRunReader;
 using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
+using static MatchRunEngine.PolicyClass;
 
 namespace MatchRunTests
 {
@@ -36,7 +37,7 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = FileReader.ReadPolicyFile(policy_file);
+                PolicyClass Policy = DeseralizePolicy(policy_file);
                 Policy.RuleList.Count.Should().Be(2);
                 Policy.RuleList[0].TierList.Count.Should().Be(36);
             }
@@ -64,7 +65,7 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = ReadPolicyFile(policy_file);
+                var Policy = DeseralizePolicy(policy_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
@@ -81,7 +82,7 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = ReadPolicyFile(policy_file);
+                var Policy = DeseralizePolicy(policy_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
@@ -111,7 +112,7 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = ReadPolicyFile(policy_file);
+                var Policy = DeseralizePolicy(policy_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
@@ -133,7 +134,7 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = ReadPolicyFile(policy_file);
+                var Policy = DeseralizePolicy(policy_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
