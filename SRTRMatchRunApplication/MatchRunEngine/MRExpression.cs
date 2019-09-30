@@ -155,7 +155,7 @@ namespace MatchRunEngine
                     }
                 }
             }
-
+            /*
             // if a numeric expression has boolean parameters, 
             // that means that it's a derived field with errors that should return null
             bool has_boolean_param = false;
@@ -175,7 +175,7 @@ namespace MatchRunEngine
                         return (T)(object)null;
                 }
             }
-
+            */
             if (typeof(T) == typeof(bool) && !(ParserExpression.Evaluate() is bool))
             {
                 T result = (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
