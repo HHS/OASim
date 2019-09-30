@@ -99,6 +99,7 @@ namespace MatchRunEngine
             // remove patients that fail any of the screened fields
             foreach (var candidate in candidates)
             {
+                CandDonValues.Clear();
                 screen_passed = true;
                 foreach (var field in screened_list.Values)
                 {
