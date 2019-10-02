@@ -714,69 +714,178 @@ namespace MatchRunEngine
             // the two of them together in the appropriate dictionary
             void CreateInterval(string LeftExpKey)
             {
-                Interval interval = new Interval();
-
                 string RightExpString = RightExp.ToString();
                 RightExpString = RightExpString.Replace("[", "");
                 RightExpString = RightExpString.Replace("]", "");
-                
+
                 // check that the right side is either a number or a field name
                 // this will allow expressions like "age < 5" or "cand_age < don_age"
                 // but will throw an error for expressions like "age < 'A'"
                 double right_value;
                 if (!double.TryParse(RightExpString, out right_value) && !FieldNames.Contains(RightExpString))
-                {
                     throw new ArgumentException("unparsable value in expression: " + expression.ToString());
-                }
 
-                // fill in the range appropriately
-                if (expression.ToString().Contains(">="))
-                {
-                    interval.LeftType = Interval.EndTypeEnum.closed;
-                    interval.Minimum = right_value;
-                    interval.Maximum = double.PositiveInfinity;
-                    interval.RightType = Interval.EndTypeEnum.open;
-                }
-                else if (expression.ToString().Contains("<="))
-                {
-                    interval.RightType = Interval.EndTypeEnum.closed;
-                    interval.Maximum = right_value;
-                    interval.Minimum = double.NegativeInfinity;
-                    interval.LeftType = Interval.EndTypeEnum.open;
-                }
-                else if (expression.ToString().Contains(">"))
-                {
-                    interval.LeftType = Interval.EndTypeEnum.open;
-                    interval.Minimum = right_value;
-                    interval.Maximum = double.PositiveInfinity;
-                    interval.RightType = Interval.EndTypeEnum.open;
-                }
-                else if (expression.ToString().Contains("<"))
-                {
-                    interval.RightType = Interval.EndTypeEnum.open;
-                    interval.Maximum = right_value;
-                    interval.Minimum = double.NegativeInfinity;
-                    interval.LeftType = Interval.EndTypeEnum.open;
-                }
-                else
-                {
-                    throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
-                }
+                bool is_parameter = false;
+                if (!double.TryParse(RightExpString, out right_value))
+                    is_parameter = true;
 
                 if (NumericPairs.ContainsKey(LeftExpKey))
                 {
-                    List<Interval> intervals = new List<Interval>
-                    {
-                        NumericPairs[LeftExpKey]
-                        , interval
-                    };
+                    Interval interval = NumericPairs[LeftExpKey];
 
-                    Interval intersection = Interval.Intersect(intervals)[0];
-                    NumericPairs[LeftExpKey] = intersection;
+                    // fill in the range appropriately
+                    if (expression.ToString().Contains(">="))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                    }
+                    else if (expression.ToString().Contains("<="))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                    }
+                    else if (expression.ToString().Contains(">"))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                    }
+                    else if (expression.ToString().Contains("<"))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                    }
+
+                    NumericPairs[LeftExpKey] = interval;
                 }
                 else
                 {
+                    Interval interval = new Interval();
+
+                    if (expression.ToString().Contains(">="))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                        interval.Maximum = double.PositiveInfinity;
+                        interval.RightType = Interval.EndTypeEnum.open;
+                    }
+                    else if (expression.ToString().Contains("<="))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                        interval.Minimum = double.NegativeInfinity;
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                    }
+                    else if (expression.ToString().Contains(">"))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                        interval.Maximum = double.PositiveInfinity;
+                        interval.RightType = Interval.EndTypeEnum.open;
+                    }
+                    else if (expression.ToString().Contains("<"))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                        interval.Minimum = double.NegativeInfinity;
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                    }
+
                     NumericPairs.Add(LeftExpKey, interval);
+                }
+
+                if (is_parameter)
+                {
+                    string temp = LeftExpKey;
+                    LeftExpKey = RightExpString;
+                    RightExpString = temp;
+
+                    if (NumericPairs.ContainsKey(LeftExpKey))
+                    {
+                        Interval interval = NumericPairs[LeftExpKey];
+
+                        // fill in the range appropriately
+                        if (expression.ToString().Contains(">=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.closed;
+                            interval.Maximum = RightExpString;
+                        }
+                        else if (expression.ToString().Contains("<=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.closed;
+                            interval.Minimum = RightExpString;
+                        }
+                        else if (expression.ToString().Contains(">")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.open;
+                            interval.Maximum = RightExpString;
+                        }
+                        else if (expression.ToString().Contains("<")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                            interval.Minimum = RightExpString;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                        }
+
+                        NumericPairs[LeftExpKey] = interval;
+                    }
+                    else
+                    {
+                        Interval interval = new Interval();
+
+                        if (expression.ToString().Contains(">=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.closed;
+                            interval.Maximum = RightExpString;
+                            interval.Minimum = double.NegativeInfinity;
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                        }
+                        else if (expression.ToString().Contains("<=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.closed;
+                            interval.Minimum = RightExpString;
+                            interval.Maximum = double.PositiveInfinity;
+                            interval.RightType = Interval.EndTypeEnum.open;
+                        }
+                        else if (expression.ToString().Contains(">")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.open;
+                            interval.Maximum = RightExpString;
+                            interval.Minimum = double.NegativeInfinity;
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                        }
+                        else if (expression.ToString().Contains("<")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                            interval.Minimum = RightExpString;
+                            interval.Maximum = double.PositiveInfinity;
+                            interval.RightType = Interval.EndTypeEnum.open;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                        }
+
+                        NumericPairs.Add(LeftExpKey, interval);
+                    }
                 }
             }
         }
