@@ -179,11 +179,13 @@ namespace MatchRunEngine
             if (typeof(T) == typeof(bool) && !(ParserExpression.Evaluate() is bool))
             {
                 T result = (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
-                return (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
+                return result;
             }
-
-            if (ParserExpression.Evaluate() is int)
-                return (T)(object)Convert.ToDouble(ParserExpression.Evaluate());
+            if (typeof(T) == typeof(double) && !(ParserExpression.Evaluate() is double))
+            {
+                T result = (T)(object)Convert.ToDouble(ParserExpression.Evaluate());
+                return result;
+            }
 
             return (T)ParserExpression.Evaluate();
 

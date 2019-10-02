@@ -19,6 +19,8 @@ namespace MatchRunTests
         [Fact]
         public void EvaluateMethodBoolTest()
         {
+            MRFunction.CandDonValues.Clear();
+
             var Fields = new Dictionary<string, IField>();
             Fields.Add("param1", new InputField("param1", InputField.InputType.don_categorical));
             Fields.Add("param2", new InputField("param2", InputField.InputType.don_numeric));
@@ -57,6 +59,8 @@ namespace MatchRunTests
         [Fact]
         public void EvaluateMethodNumericTest()
         {
+            MRFunction.CandDonValues.Clear();
+
             var Fields = new Dictionary<string, IField>();
             Fields.Add("param1", new InputField("param1", InputField.InputType.don_numeric));
             Fields.Add("param2", new InputField("param2", InputField.InputType.don_numeric));
@@ -78,10 +82,10 @@ namespace MatchRunTests
             string[] organsNeeded = new[] { "organ1", "organ2" };
             DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, null);
 
-            MRNumericExpression BoolExp = new MRNumericExpression("param1 + 15 - param2 * 1 + param3 / 1 - param4 + 1");
+            MRNumericExpression NumExp = new MRNumericExpression("param1 + 15 - param2 * 1 + param3 / 1 - param4 + 1");
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
-            double result = BoolExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
+            double result = NumExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
 
             Assert.Equal(5,result);
         }
@@ -89,6 +93,8 @@ namespace MatchRunTests
         [Fact]
         public void FieldNameTest()
         {
+            MRFunction.CandDonValues.Clear();
+
             string ExpressionString = "(age + weight) > 5 && height < 12 && height > 2";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
@@ -105,7 +111,9 @@ namespace MatchRunTests
         [Fact]
         public void CategoricalPairsTest()
         {
-            string ExpressionString = "blood_type == 'A' && name == 'Todd'";
+            MRFunction.CandDonValues.Clear();
+
+            string ExpressionString = "blood_type == 'A' && name == 'Todd' && zero_mismatch && age > 18";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
             HashSet<string> Levels1 = new HashSet<string> { "'A'" };
@@ -123,7 +131,9 @@ namespace MatchRunTests
         [Fact]
         public void NumericPairsTest()
         {
-            string ExpressionString = "age > 5 && height < 12 && height >= 2";
+            MRFunction.CandDonValues.Clear();
+
+            string ExpressionString = "age > 5 && height < 12 && height >= 2 && bloodtype = 'A' && zero_mismatch";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
             Interval age_interval = new Interval(Interval.EndTypeEnum.open, 5, double.PositiveInfinity, Interval.EndTypeEnum.open);
@@ -136,6 +146,24 @@ namespace MatchRunTests
             };
 
             NumericPairs.Should().BeEquivalentTo(Expression.NumericPairs);
+        }
+
+        [Fact]
+        public void BooleanPairsTest()
+        {
+            MRFunction.CandDonValues.Clear();
+
+            string ExpressionString = "zero_mismatch && bloodtype == 'A' && age < 18 && !incompat && prior_donor && distance >= 250";
+            MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
+
+            Dictionary<string, MRExpression.NegationEnum> BooleanPairs = new Dictionary<string, MRExpression.NegationEnum>
+            {
+                { "zero_mismatch", MRExpression.NegationEnum.not_negated }
+                , { "incompat", MRExpression.NegationEnum.negated }
+                , { "prior_donor", MRExpression.NegationEnum.not_negated }
+            };
+
+            BooleanPairs.Should().BeEquivalentTo(Expression.BooleanPairs);
         }
     }
 }
