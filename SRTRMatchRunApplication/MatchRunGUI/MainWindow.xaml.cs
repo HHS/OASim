@@ -77,7 +77,7 @@ namespace MatchRunGUI
             {
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading policy file...");
-                var Policy = await Task.Run(() => ReadPolicyFile(inputpanel.policy_file.value));
+                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
                 CancelOrWriteNextStep("Reading derived fields file...");
                 var derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
                 CancelOrWriteNextStep("Reading screened fields file...");
@@ -113,55 +113,6 @@ namespace MatchRunGUI
                 await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
 
                 WriteToInfoBox("Matchrun completed");
-                if (inputpanel.log_level != "0")
-                {
-                    // create the Policy object from the policy_file
-                    await WriteToInfoBoxAsync("Reading policy file...");
-                    var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                    // read the derived fields file
-                    await WriteToInfoBoxAsync("Reading derived fields file...");
-                    var derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
-                    await WriteToInfoBoxAsync("Reading screened fields file...");
-                    var screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                    await WriteToInfoBoxAsync("Reading tables file...");
-                    var tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
-                    // create the required fields list from the Policy object
-                    await WriteToInfoBoxAsync("Creating list of required fields and levels...");
-                    var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list));
-                    await WriteTableCreateInfoAsync();
-
-                    // read the candidate and donor file headers to check if they have all the required fields
-                    await WriteToInfoBoxAsync("Creating candidate table...");
-                    var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table));
-                    await WriteTableCreateInfoAsync();
-                    await WriteToInfoBoxAsync("Creating donor table...");
-                    var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table));
-                    await WriteTableCreateInfoAsync();
-                    var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
-                    var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
-                    await WriteToInfoBoxAsync("Validating that all required fields are present in input data...");
-                    await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFields, derivedfile_list);
-
-                    // create the set of Fields and Tables from the RequiredFieldsList
-                    var FieldList = await Task.Run(() => CreateFields(RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                    var ScreeenList = await Task.Run(() => CreateScreenedFields(screenedfile_list));
-                    // create the candidate and donor lists
-                    await WriteToInfoBoxAsync("Parsing candidate file...");
-                    var candidates = await Task.Run(() => ParseCandidateTable(cand_table, RequiredFields));
-                    await WriteToInfoBoxAsync("Parsing donor file...");
-                    var donors = await Task.Run(() => ParseDonorTable(don_table, RequiredFields));
-
-                    // run the matchrun to get the sorted list of candidates
-                    await WriteToInfoBoxAsync("Running matchrun function...");
-                    await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
-
-                    await WriteToInfoBoxAsync("Matchrun completed");
-                    if (inputpanel.log_level != "0")
-                    {
-                        await WriteToInfoBoxAsync("Log file written with level " + inputpanel.log_level);
-                    }
-                    await WriteToInfoBoxAsync("Matchrun file written to " + inputpanel.output_file.value);
-
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
