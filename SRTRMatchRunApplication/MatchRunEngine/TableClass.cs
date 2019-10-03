@@ -6,6 +6,8 @@ using System.Data.Odbc;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace MatchRunEngine
 {
@@ -15,6 +17,7 @@ namespace MatchRunEngine
         public DataTable Values { get; set; }
 
         public static List<(string name, double time, int rowcount)> query_info = new List<(string, double, int)>();
+        private static CancellationToken cancelToken;
 
         public Table(string name, string path, string column = null)
         {
@@ -25,13 +28,14 @@ namespace MatchRunEngine
         public Table(string name, string dsn_path, string query_path, string column = null)
         {
             Name = name;
-            Values = CreateTable(dsn_path, query_path, column);
+            Values = CreateTableAsync(dsn_path, query_path, column).Result;
         }
 
-        // creates table from its descriptor (file and database)
-        public static Table BuildTableFromDescriptor(ITableDescriptor tabledesc, string column = null)
+        // creates table from its descriptor (file and database), supports cancellationtokens
+        public static Table BuildTableFromDescriptor(ITableDescriptor tabledesc, string column = null, CancellationToken token = default)
         {
             Table table = null;
+            cancelToken = token;
             if (tabledesc is FileTableDescriptor)
             {
                 var filetable = tabledesc as FileTableDescriptor;
@@ -116,14 +120,14 @@ namespace MatchRunEngine
         }
 
         // create a table from a query and dsn connection
-        public static DataTable CreateTable(string dsn_location, string query_path, string lookup)
+        public static async Task<DataTable> CreateTableAsync(string dsn_location, string query_path, string lookup)
         {
             var stopwatch = new Stopwatch();
             stopwatch.Start();
 
             var table = new DataTable();
             var query_conn = GetQueryConnection(dsn_location);
-            var query_result = GetQueryResult(query_conn, query_path);
+            var query_result = await GetQueryResultAsync(query_conn, query_path);
             stopwatch.Stop();
             table.Load(query_result);
             query_conn.Close();
@@ -149,13 +153,13 @@ namespace MatchRunEngine
             return conn;
         }
 
-        private static OdbcDataReader GetQueryResult(OdbcConnection conn, string query_path)
+        private static async Task<OdbcDataReader> GetQueryResultAsync(OdbcConnection conn, string query_path)
         {
             var query = File.ReadAllText(query_path).ToString();
             var command = new OdbcCommand(query, conn);
             command.CommandTimeout = 120;
-            var result = command.ExecuteReader();
-            return result;
+            var result = await command.ExecuteReaderAsync(cancelToken);
+            return result as OdbcDataReader;
         }
     }
 }
