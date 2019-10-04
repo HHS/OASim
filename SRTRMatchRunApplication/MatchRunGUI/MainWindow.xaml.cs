@@ -113,6 +113,12 @@ namespace MatchRunGUI
                 await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
 
                 WriteToInfoBox("Matchrun completed");
+                if (inputpanel.log_level != "0")
+                {
+                    WriteToInfoBox("Log file written with level " + inputpanel.log_level);
+                }
+                WriteToInfoBox("Matchrun file written to " + inputpanel.output_file.value);
+
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
