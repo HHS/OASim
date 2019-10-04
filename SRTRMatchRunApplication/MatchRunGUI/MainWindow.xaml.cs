@@ -112,7 +112,7 @@ namespace MatchRunGUI
                 CancelOrWriteNextStep("Running matchrun function...");
                 await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
 
-                WriteToInfoBox("Matchrun completed");
+                WriteToInfoBox("Matchrun completed on " + DateTime.Now.ToString());
                 if (inputpanel.log_level != "0")
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
