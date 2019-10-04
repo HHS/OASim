@@ -15,10 +15,12 @@ namespace MatchRunEngine
     /// and supplies a member function Calculate() to
     /// evaluate the expression
     /// </summary>
+    /// 
     public abstract class MRExpression
     {
+        public enum NegationEnum { negated, not_negated }
         public Expression ParserExpression { get; set; }
-        protected HashSet<string> SubExpressions { get; set; }
+        public HashSet<string> SubExpressions { get; protected set; }
         public HashSet<string> FieldNames { get; protected set; }
 
         protected virtual void FindLevels(string expression) { }
@@ -98,27 +100,33 @@ namespace MatchRunEngine
 
                 IField current_field = Fields[param];
 
-                if (current_field.GetType().Equals(typeof(InputField)))
-                {
-                    InputField my_field = current_field as InputField;
-                    InputFieldEval(param, my_field);
-                }
-                else if (current_field.GetType().Equals(typeof(ExpressionField)))
-                {
-                    ExpressionField my_field = current_field as ExpressionField;
-                    ExpressionFieldEval(param, my_field, ref CandsWithNulls);
-                }
-                else if (current_field.GetType().Equals(typeof(LookupField)))
-                {
-                    LookupField my_field = current_field as LookupField;
-                    LookupFieldEval(param, my_field, ref CandsWithNulls);
-                }
+                if (MRFunction.CandDonValues.TryGetValue(param, out object result))
+                    ParserExpression.Parameters[param] = result;
                 else
                 {
-                    HLACheckField my_field = current_field as HLACheckField;
-                    HLACheckFieldEval(param, my_field);
-                }
+                    if (current_field.GetType().Equals(typeof(InputField)))
+                    {
+                        InputField my_field = current_field as InputField;
+                        InputFieldEval(param, my_field);
+                    }
+                    else if (current_field.GetType().Equals(typeof(ExpressionField)))
+                    {
+                        ExpressionField my_field = current_field as ExpressionField;
+                        ExpressionFieldEval(param, my_field, ref CandsWithNulls);
+                    }
+                    else if (current_field.GetType().Equals(typeof(LookupField)))
+                    {
+                        LookupField my_field = current_field as LookupField;
+                        LookupFieldEval(param, my_field, ref CandsWithNulls);
+                    }
+                    else
+                    {
+                        HLACheckField my_field = current_field as HLACheckField;
+                        HLACheckFieldEval(param, my_field);
+                    }
 
+                    MRFunction.CandDonValues.Add(param, ParserExpression.Parameters[param]);
+                }
                 // log the resuls of the evaluation
                 var evalresults = new { cand_id = Candidate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
                 Log.Debug("Parameter evaluation results {@evalresults}", evalresults);
@@ -147,7 +155,7 @@ namespace MatchRunEngine
                     }
                 }
             }
-
+            /*
             // if a numeric expression has boolean parameters, 
             // that means that it's a derived field with errors that should return null
             bool has_boolean_param = false;
@@ -163,16 +171,22 @@ namespace MatchRunEngine
                 object my_result = evaluate<object>(null, null, null, true);
                 if (double.TryParse(Convert.ToString(my_result), out double n))
                 {
-                    if (n != 1) // to do: update this when boolean stuff is all implemented
+                    if (n != 1 && n != 0) // to do: update this when boolean stuff is all implemented
                         return (T)(object)null;
                 }
             }
-
+            */
             if (typeof(T) == typeof(bool) && !(ParserExpression.Evaluate() is bool))
             {
                 T result = (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
-                return (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
+                return result;
             }
+            if (typeof(T) == typeof(double) && !(ParserExpression.Evaluate() is double))
+            {
+                T result = (T)(object)Convert.ToDouble(ParserExpression.Evaluate());
+                return result;
+            }
+
             return (T)ParserExpression.Evaluate();
 
             // evaluate a derived field
@@ -200,7 +214,10 @@ namespace MatchRunEngine
                 {
                     NameExp = new MRGenericExpression(name);
                     result = NameExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
-                    type = result.GetType();
+                    if (result != null)
+                        type = result.GetType();
+                    else
+                        throw new ArgumentException("could not evaluate column in table: " + name);
                     EvaluatedRow.Add(result.ToString().Trim(' ') as object);
                 }
 
@@ -259,8 +276,10 @@ namespace MatchRunEngine
 
             void HLACheckFieldEval(string param, HLACheckField my_field)
             {
-                List<(string, string, string, string, string, string)> my_list = my_field.ResultOfJoin.Where(x => x.cand_id == Candidate?.id && x.don_id == Donor?.id).ToList();
-                ParserExpression.Parameters[param] = my_list.Count;
+                //List<(string, string, string, string, string, string)> my_list = my_field.ResultOfJoin.Where(x => x.cand_id == Candidate?.id && x.don_id == Donor?.id).ToList();
+                //ParserExpression.Parameters[param] = my_list.Count;
+                var my_list_count = my_field.ResultOfJoin.Where(x => x.cand_id == Candidate?.id && x.don_id == Donor?.id).Count();
+                ParserExpression.Parameters[param] = my_list_count;
             }
         }
 
@@ -413,6 +432,7 @@ namespace MatchRunEngine
     /// </summary>
     public class MRGenericExpression : MRExpression
     {
+        public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
 
@@ -442,15 +462,16 @@ namespace MatchRunEngine
             if (expResult is bool)
             {
                 MRBooleanExpression boolExp = new MRBooleanExpression(expression.ToString());
+                BooleanPairs = boolExp.BooleanPairs;
                 CategoricalPairs = boolExp.CategoricalPairs;
                 NumericPairs = boolExp.NumericPairs;
+                SubExpressions = boolExp.SubExpressions;
             }
         }
     }
 
     public class MRBooleanExpression : MRExpression
     {
-        public enum NegationEnum { negated, not_negated }
         public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
         public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
@@ -490,8 +511,11 @@ namespace MatchRunEngine
                              , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<bool>(Donor, Candidate, Fields, ref CandsWithNulls);
-            var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
-            Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
+            {
+                var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            }
             return result;
         }
 
@@ -569,7 +593,7 @@ namespace MatchRunEngine
                 {
                     return null;
                 }
-                else if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression))
+                else if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression) && ExpressionType != typeof(Function))
                 {
                     LeftExp = ((BinaryExpression)expression).LeftExpression;
                     RightExp = ((BinaryExpression)expression).RightExpression;
@@ -692,69 +716,178 @@ namespace MatchRunEngine
             // the two of them together in the appropriate dictionary
             void CreateInterval(string LeftExpKey)
             {
-                Interval interval = new Interval();
-
                 string RightExpString = RightExp.ToString();
                 RightExpString = RightExpString.Replace("[", "");
                 RightExpString = RightExpString.Replace("]", "");
-                
+
                 // check that the right side is either a number or a field name
                 // this will allow expressions like "age < 5" or "cand_age < don_age"
                 // but will throw an error for expressions like "age < 'A'"
                 double right_value;
                 if (!double.TryParse(RightExpString, out right_value) && !FieldNames.Contains(RightExpString))
-                {
                     throw new ArgumentException("unparsable value in expression: " + expression.ToString());
-                }
 
-                // fill in the range appropriately
-                if (expression.ToString().Contains(">="))
-                {
-                    interval.LeftType = Interval.EndTypeEnum.closed;
-                    interval.Minimum = right_value;
-                    interval.Maximum = double.PositiveInfinity;
-                    interval.RightType = Interval.EndTypeEnum.open;
-                }
-                else if (expression.ToString().Contains("<="))
-                {
-                    interval.RightType = Interval.EndTypeEnum.closed;
-                    interval.Maximum = right_value;
-                    interval.Minimum = double.NegativeInfinity;
-                    interval.LeftType = Interval.EndTypeEnum.open;
-                }
-                else if (expression.ToString().Contains(">"))
-                {
-                    interval.LeftType = Interval.EndTypeEnum.open;
-                    interval.Minimum = right_value;
-                    interval.Maximum = double.PositiveInfinity;
-                    interval.RightType = Interval.EndTypeEnum.open;
-                }
-                else if (expression.ToString().Contains("<"))
-                {
-                    interval.RightType = Interval.EndTypeEnum.open;
-                    interval.Maximum = right_value;
-                    interval.Minimum = double.NegativeInfinity;
-                    interval.LeftType = Interval.EndTypeEnum.open;
-                }
-                else
-                {
-                    throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
-                }
+                bool is_parameter = false;
+                if (!double.TryParse(RightExpString, out right_value))
+                    is_parameter = true;
 
                 if (NumericPairs.ContainsKey(LeftExpKey))
                 {
-                    List<Interval> intervals = new List<Interval>
-                    {
-                        NumericPairs[LeftExpKey]
-                        , interval
-                    };
+                    Interval interval = NumericPairs[LeftExpKey];
 
-                    Interval intersection = Interval.Intersect(intervals)[0];
-                    NumericPairs[LeftExpKey] = intersection;
+                    // fill in the range appropriately
+                    if (expression.ToString().Contains(">="))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                    }
+                    else if (expression.ToString().Contains("<="))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                    }
+                    else if (expression.ToString().Contains(">"))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                    }
+                    else if (expression.ToString().Contains("<"))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                    }
+
+                    NumericPairs[LeftExpKey] = interval;
                 }
                 else
                 {
+                    Interval interval = new Interval();
+
+                    if (expression.ToString().Contains(">="))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                        interval.Maximum = double.PositiveInfinity;
+                        interval.RightType = Interval.EndTypeEnum.open;
+                    }
+                    else if (expression.ToString().Contains("<="))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                        interval.Minimum = double.NegativeInfinity;
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                    }
+                    else if (expression.ToString().Contains(">"))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                        interval.Maximum = double.PositiveInfinity;
+                        interval.RightType = Interval.EndTypeEnum.open;
+                    }
+                    else if (expression.ToString().Contains("<"))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                        interval.Minimum = double.NegativeInfinity;
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                    }
+
                     NumericPairs.Add(LeftExpKey, interval);
+                }
+
+                if (is_parameter)
+                {
+                    string temp = LeftExpKey;
+                    LeftExpKey = RightExpString;
+                    RightExpString = temp;
+
+                    if (NumericPairs.ContainsKey(LeftExpKey))
+                    {
+                        Interval interval = NumericPairs[LeftExpKey];
+
+                        // fill in the range appropriately
+                        if (expression.ToString().Contains(">=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.closed;
+                            interval.Maximum = RightExpString;
+                        }
+                        else if (expression.ToString().Contains("<=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.closed;
+                            interval.Minimum = RightExpString;
+                        }
+                        else if (expression.ToString().Contains(">")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.open;
+                            interval.Maximum = RightExpString;
+                        }
+                        else if (expression.ToString().Contains("<")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                            interval.Minimum = RightExpString;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                        }
+
+                        NumericPairs[LeftExpKey] = interval;
+                    }
+                    else
+                    {
+                        Interval interval = new Interval();
+
+                        if (expression.ToString().Contains(">=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.closed;
+                            interval.Maximum = RightExpString;
+                            interval.Minimum = double.NegativeInfinity;
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                        }
+                        else if (expression.ToString().Contains("<=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.closed;
+                            interval.Minimum = RightExpString;
+                            interval.Maximum = double.PositiveInfinity;
+                            interval.RightType = Interval.EndTypeEnum.open;
+                        }
+                        else if (expression.ToString().Contains(">")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.open;
+                            interval.Maximum = RightExpString;
+                            interval.Minimum = double.NegativeInfinity;
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                        }
+                        else if (expression.ToString().Contains("<")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                            interval.Minimum = RightExpString;
+                            interval.Maximum = double.PositiveInfinity;
+                            interval.RightType = Interval.EndTypeEnum.open;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                        }
+
+                        NumericPairs.Add(LeftExpKey, interval);
+                    }
                 }
             }
         }
@@ -780,8 +913,11 @@ namespace MatchRunEngine
                                , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<double>(Donor, Candidate, Fields, ref CandsWithNulls);
-            var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
-            Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
+            {
+                var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            }
             return result;
         }
     }

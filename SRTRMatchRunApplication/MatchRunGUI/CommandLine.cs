@@ -5,6 +5,7 @@ using CommandLine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.PolicyClass;
 using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
 using MatchRunGUI;
@@ -58,7 +59,7 @@ namespace MatchRunGUI
             {
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading policy file...");
-                var Policy = ReadPolicyFile(options.policy_file);
+                var Policy = DeseralizePolicy(options.policy_file);
                 // read the derived fields file
                 Console.WriteLine("Reading derived fields file...");
                 var derivedfile_list = DeseralizeDerivedInput(options.derived_file);

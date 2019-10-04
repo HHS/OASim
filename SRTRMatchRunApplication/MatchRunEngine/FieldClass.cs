@@ -26,10 +26,12 @@ namespace MatchRunEngine
     {
         public string Name { get; set; }
         public MRGenericExpression Expression { get; set; }
-        public ExpressionField(string name, MRGenericExpression expression)
+        public string ExpressionText { get; set; }
+        public ExpressionField(string name, string expression)
         {
             Name = name;
-            Expression = expression;
+            Expression = new MRGenericExpression(expression);
+            ExpressionText = expression;
         }
     }
 

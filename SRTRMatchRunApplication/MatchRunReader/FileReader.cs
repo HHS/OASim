@@ -18,22 +18,6 @@ namespace MatchRunReader
         private static CancellationToken cancelToken;
 
         /// <summary>
-        /// Reads in the policy file, in .yml format, 
-        /// and creates a PolicyClass object directly
-        /// from the file using YamlDotNet's Deserializer
-        /// </summary>
-        /// <param name="policy_path"></param>
-        /// <returns> Returns PolicyClass object </returns>
-        public static PolicyClass ReadPolicyFile(string policy_path)
-        {
-            var input = new StreamReader(policy_path);
-            var deserializer = new Deserializer();
-            var Policy = deserializer.Deserialize<PolicyClass>(input);
-            input.Close();
-            return Policy;
-        }
-
-        /// <summary>
         /// Checks that the given candidate and donor headers have all the required fields,
         /// and returns a list of missing fields if there are any
         /// </summary>
@@ -94,6 +78,7 @@ namespace MatchRunReader
                     }
                 }
             }
+
             // add all the fields and levels used in screened fields to required fields
             foreach (var field in screened_list)
             {
@@ -103,6 +88,7 @@ namespace MatchRunReader
                     AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
                 }
             }
+                
             // add all the fields and levels used in derived fields to required fields
             AddDerivedRequiredFields(derived_list, tables_list, requiredfields);
 
@@ -266,8 +252,7 @@ namespace MatchRunReader
                     if (field is ExpressionFieldDescriptor)
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
-                        var derived_exp = new MRGenericExpression(expression);
-                        Fields.Add(field.Name, new ExpressionField(field.Name, derived_exp));
+                        Fields.Add(field.Name, new ExpressionField(field.Name, expression));
                     }
                     else if (field is LookupFieldDescriptor)
                     {
@@ -331,8 +316,7 @@ namespace MatchRunReader
             foreach (var screen in screened_descriptors)
             {
                 var expression = screen.Expression;
-                var derived_exp = new MRGenericExpression(expression);
-                ScreenedFields.Add(screen.Name, new ExpressionField(screen.Name, derived_exp));
+                ScreenedFields.Add(screen.Name, new ExpressionField(screen.Name, expression));
             }
             return ScreenedFields;
         }

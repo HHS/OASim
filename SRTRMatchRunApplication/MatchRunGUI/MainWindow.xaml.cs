@@ -16,6 +16,7 @@ using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using System.ComponentModel;
 using System.Threading;
@@ -76,7 +77,7 @@ namespace MatchRunGUI
             {
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading policy file...");
-                var Policy = await Task.Run(() => ReadPolicyFile(inputpanel.policy_file.value));
+                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
                 CancelOrWriteNextStep("Reading derived fields file...");
                 var derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
                 CancelOrWriteNextStep("Reading screened fields file...");
@@ -111,7 +112,7 @@ namespace MatchRunGUI
                 CancelOrWriteNextStep("Running matchrun function...");
                 await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
 
-                WriteToInfoBox("Matchrun completed");
+                WriteToInfoBox("Matchrun completed on " + DateTime.Now.ToString());
                 if (inputpanel.log_level != "0")
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);

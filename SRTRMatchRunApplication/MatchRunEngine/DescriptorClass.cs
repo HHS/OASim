@@ -82,6 +82,9 @@ namespace MatchRunEngine
                 .Build();
             var fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
             derived_input.Close();
+            // create empty list if nothing is deserialized
+            if (fields == null)
+                fields = new List<IDerivedFieldDescriptor>();
             return fields;
         }
 
@@ -93,6 +96,9 @@ namespace MatchRunEngine
                 .Build();
             var fields = derived_deserializer.Deserialize<List<ExpressionFieldDescriptor>>(derived_input);
             derived_input.Close();
+            // create empty list if nothing is deserialized
+            if (fields == null)
+                fields = new List<ExpressionFieldDescriptor>();
             return fields;
         }
 
@@ -106,6 +112,9 @@ namespace MatchRunEngine
 
             var fields = derived_deserializer.Deserialize<List<ITableDescriptor>>(derived_input);
             derived_input.Close();
+            // create empty list if nothing is deserialized
+            if (fields == null)
+                fields = new List<ITableDescriptor>();
             // check if any table is using a relative path and convert it to full
             var current_directory = Path.GetDirectoryName(input);
             foreach (var field in fields)
