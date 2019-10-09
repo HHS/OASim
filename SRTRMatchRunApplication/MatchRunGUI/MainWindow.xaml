@@ -3,11 +3,11 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="clr-namespace:MatchRunGUI"
-        mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="620"
+        mc:Ignorable="d" d:DesignWidth="1330" d:DesignHeight="700"
         x:Class="MatchRunGUI.MainWindow"
         Title="MatchRunGUI"
-        Width="1200"
-        Height="620"
+        Width="1330"
+        Height="700"
         Icon="/Assets/srtr.ico">
   <DockPanel>
     <Menu DockPanel.Dock="Top">
@@ -18,12 +18,15 @@
         <MenuItem Header="Exit" Name="Exit"/>
       </MenuItem>
     </Menu>
-    <StackPanel Orientation="Vertical" Spacing="15">
+    <StackPanel Orientation="Vertical" Margin="15">
       <StackPanel Orientation="Horizontal" Spacing="15" Margin="10">
         <views:InputControl Name="Inputs"/>
         <TextBox Classes="infopanel" Name="infotext"></TextBox>
       </StackPanel>
-      <Button Classes="main" Name="runmr_button" IsEnabled="False" Click="RunMatchRun">GO!</Button>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" Click="RunMatchRun">GO!</Button>
+        <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" Click="StopMatchRun">STOP</Button>
+      </StackPanel>
     </StackPanel>
   </DockPanel>
   </Window>
