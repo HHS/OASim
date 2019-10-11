@@ -77,7 +77,7 @@ namespace MatchRunEngine
         }
 
         static public Dictionary<string, HashSet<string>> GetAllCatBoolFieldsLevels(List<MRBooleanExpression> input_list
-                                                                                        , List<(string, HashSet<string>)> AllFieldsList)
+                                                                                        , Dictionary<string, HashSet<string>> AllFieldsList)
         {
 
             Dictionary<string, HashSet<string>> CategoricalValues = new Dictionary<string, HashSet<string>>();
@@ -85,8 +85,8 @@ namespace MatchRunEngine
             List<string> cat_names = input_list.SelectMany(item => item.CategoricalPairs.Keys).
                                                 Distinct().ToList();
 
-            CategoricalValues = AllFieldsList.Where(item => cat_names.Any(names => names.Equals(item.Item1))).
-                                               ToDictionary(item => item.Item1, item => item.Item2);
+            CategoricalValues = AllFieldsList.Where(item => cat_names.Any(names => names.Equals(item.Key))).
+                                               ToDictionary(item => item.Key, item => item.Value);
 
             List<string> bool_names = input_list.SelectMany(item => item.BooleanPairs.Keys).
                                                  Distinct().ToList();
@@ -245,36 +245,64 @@ namespace MatchRunEngine
             
 
             Dictionary<string, List<Interval>> per_var_union = new Dictionary<string, List<Interval>>();
-            
 
-            if (intersection_result.Count > 0 || reference_tier.Count != compare_tier.Count)
+            Dictionary<string, Interval> longer_tier = new Dictionary<string, Interval>();
+            Dictionary<string, Interval> shorter_tier = new Dictionary<string, Interval>();
+
+            if (reference_tier.Count >= compare_tier.Count)
             {
-                return union_result;
+                longer_tier = reference_tier;
+                shorter_tier = compare_tier;
             }
+            else
+            {
+                longer_tier = compare_tier;
+                shorter_tier = reference_tier;
+            }
+
 
             int matching_dimensions = 0;
 
-            foreach (string numeric_var in reference_tier.Keys)
+            foreach (string numeric_var in shorter_tier.Keys)
             {
-                if (reference_tier[numeric_var].Equals(compare_tier[numeric_var]))
+                if (reference_tier[numeric_var].IsEqual(compare_tier[numeric_var]))
                 {
                     matching_dimensions++;
                 }
             }
-            if (matching_dimensions != reference_tier.Count - 1) {
-                union_result.Add(reference_tier);
-                union_result.Add(compare_tier);
-                return union_result;
+            if(longer_tier.Count == shorter_tier.Count)
+            {
+                if (matching_dimensions == reference_tier.Count)
+                {
+                    union_result.Add(reference_tier);
+                    return union_result;
+                }
+                if (matching_dimensions != reference_tier.Count - 1)
+                {
+                    union_result.Add(reference_tier);
+                    union_result.Add(compare_tier);
+                    return union_result;
+                }
             }
+            else
+            {
+                if (matching_dimensions != shorter_tier.Count)
+                {
+                    union_result.Add(reference_tier);
+                    union_result.Add(compare_tier);
+                    return union_result;
+                }
+            }
+            
 
             Dictionary<string, Interval> interval_tier_holder = new Dictionary<string, Interval>();
-            foreach (string numeric_var in reference_tier.Keys)
+            foreach (string numeric_var in shorter_tier.Keys)
             {
-                if (reference_tier[numeric_var].Equals(compare_tier[numeric_var]))
+                if (reference_tier[numeric_var].IsEqual(compare_tier[numeric_var]))
                 {
                     interval_tier_holder.Add(numeric_var, reference_tier[numeric_var]);
                 }
-                if (!reference_tier[numeric_var].Equals(compare_tier[numeric_var]))
+                if (!reference_tier[numeric_var].IsEqual(compare_tier[numeric_var]))
                 {
                     List<Interval> inteval_holders = new List<Interval> { reference_tier[numeric_var], compare_tier[numeric_var] };
                     List<Interval> union_holder = Interval.Union(inteval_holders);
@@ -284,6 +312,21 @@ namespace MatchRunEngine
                     }
                 }
             }
+
+            if (longer_tier.Count > shorter_tier.Count)
+            {
+                foreach (string numeric_var in longer_tier.Keys)
+                {
+                    if (!interval_tier_holder.ContainsKey(numeric_var))
+                    {
+                        interval_tier_holder.Add(numeric_var, new Interval(Interval.EndTypeEnum.open
+                                                                           , double.NegativeInfinity
+                                                                           , double.PositiveInfinity
+                                                                           , Interval.EndTypeEnum.open));
+                    }
+                }
+            }
+
             union_result.Add(interval_tier_holder);
             return union_result;
 
@@ -833,8 +876,8 @@ namespace MatchRunEngine
 
         static public Dictionary<string, HashSet<Interval>> CollectIntervalEndPoints(List<Dictionary<string, Interval>> All_Tiers)
         {
-            Dictionary<string, List<double>> all_cutpoints = new Dictionary<string, List<double>>();
-            Dictionary<string, List<double>> all_cutpoints_distinct = new Dictionary<string, List<double>>();
+            Dictionary<string, List<object>> all_cutpoints = new Dictionary<string, List<object>>();
+            Dictionary<string, List<object>> all_cutpoints_distinct = new Dictionary<string, List<object>>();
 
             Dictionary<string, HashSet<Interval>> smallest_intervals = new Dictionary<string, HashSet<Interval>>();
 
@@ -842,9 +885,10 @@ namespace MatchRunEngine
             {
                 foreach (string numeric_var in multid_interval.Keys)
                 {
-                    List<double> cutpoints = new List<double> { multid_interval[numeric_var].Maximum, multid_interval[numeric_var].Minimum };
+                    List<object> cutpoints = new List<object> { multid_interval[numeric_var].Maximum, multid_interval[numeric_var].Minimum };
 
-                    if (all_cutpoints.Keys.Contains(numeric_var)) {
+                    if (all_cutpoints.Keys.Contains(numeric_var))
+                    {
                         all_cutpoints[numeric_var].AddRange(cutpoints);
                     }
                     else
@@ -868,7 +912,7 @@ namespace MatchRunEngine
 
                     Interval.EndTypeEnum right_end_type = new Interval.EndTypeEnum();
 
-                    if (all_cutpoints_distinct[numeric_var][i + 1] == double.PositiveInfinity) {
+                    if (all_cutpoints_distinct[numeric_var][i + 1].Equals(double.PositiveInfinity)) {
                         right_end_type = Interval.EndTypeEnum.open;
                     } else {
                         right_end_type = Interval.EndTypeEnum.closed;
@@ -885,19 +929,19 @@ namespace MatchRunEngine
             return smallest_intervals;
         }
 
-        static public Dictionary<string, Dictionary<string, List<double>>> CollectAllIntervalEndpoints(Dictionary<string, List<Dictionary<string, Interval>>> IntervalsForCutpoints)
+        static public Dictionary<string, Dictionary<string, List<object>>> CollectAllIntervalEndpoints(Dictionary<string, List<Dictionary<string, Interval>>> IntervalsForCutpoints)
         {
 
-            Dictionary<string, Dictionary<string, List<double>>> all_cutpoints = new Dictionary<string, Dictionary<string, List<double>>>();
+            Dictionary<string, Dictionary<string, List<object>>> all_cutpoints = new Dictionary<string, Dictionary<string, List<object>>>();
 
             foreach (string variable in IntervalsForCutpoints.Keys)
             {
-                Dictionary<string, List<double>> other_var_cutpoints = new Dictionary<string, List<double>>();
+                Dictionary<string, List<object>> other_var_cutpoints = new Dictionary<string, List<object>>();
                 foreach (Dictionary<string, Interval> other_tier in IntervalsForCutpoints[variable])
                 {
                     foreach (string other_var in other_tier.Keys)
                     {
-                        List<double> cutpoints = new List<double> { other_tier[other_var].Maximum, other_tier[other_var].Minimum };
+                        List<object> cutpoints = new List<object> { other_tier[other_var].Maximum, other_tier[other_var].Minimum };
 
                         if (other_var_cutpoints.Keys.Contains(other_var))
                         {
@@ -956,16 +1000,16 @@ namespace MatchRunEngine
 
         public class numeric_results
         {
-            public Dictionary<string, Interval> small_interval { get; set; }
+            public List<IntersectionResult> intersecting_intervals { get; set; }
             public List<Dictionary<string, Interval>> uncovered_intervals { get; set; }
         }
 
-        static public List<numeric_results> Validate_Numeric(List<MRBooleanExpression> Rule_validate)
+        static public Dictionary<MRBooleanExpression, numeric_results> Validate_Numeric(List<MRBooleanExpression> Rule_validate)
             //Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> 
         {
-            List<numeric_results> result_set = new List<numeric_results>();
-
-            List<string> numeric_column_names = MRExpressionList_GetNumericColumnNames(Rule_validate);
+            Dictionary<MRBooleanExpression, numeric_results> result_set = new Dictionary<MRBooleanExpression, numeric_results>();
+            
+            //List<string> numeric_column_names = MRExpressionList_GetNumericColumnNames(Rule_validate);
 
             List<MRBooleanExpression> tiers_with_intervals = new List<MRBooleanExpression>();
 
@@ -990,10 +1034,12 @@ namespace MatchRunEngine
 
             Dictionary<MRBooleanExpression, List<IntersectionResult>> intersect_comparison = new Dictionary<MRBooleanExpression, List<IntersectionResult>>();
 
-            Dictionary<MRBooleanExpression, Dictionary<string, Interval>> intersect_coverage = new Dictionary<MRBooleanExpression, Dictionary<string, Interval>>();
+            //Dictionary<MRBooleanExpression, Dictionary<string, Interval>> intersect_coverage = new Dictionary<MRBooleanExpression, Dictionary<string, Interval>>();
 
             foreach (MRBooleanExpression factor_combo in intervals_removed)
             {
+                List<Dictionary<string, Interval>> uncovered_tiers = new List<Dictionary<string, Interval>>();
+                List<Dictionary<string, Interval>> left_overs = new List<Dictionary<string, Interval>>();
                 intervals_per_factor_combo = CollectMultiDIntervalForFactorCombo(factor_combo, tiers_with_intervals);
 
                 intersect_tester.Add(factor_combo, FindAllIntersections(intervals_per_factor_combo[factor_combo]));
@@ -1046,7 +1092,7 @@ namespace MatchRunEngine
                             int dim_n_covered = 0;
                             foreach (string num_var in multi_interval.Keys)
                             {
-                                dimension_covered = multi_interval[num_var].Equals(ref_interval[num_var]);
+                                dimension_covered = multi_interval[num_var].IsEqual(ref_interval[num_var]);
                                 if (dimension_covered)
                                 {
                                     dim_n_covered++;
@@ -1058,7 +1104,6 @@ namespace MatchRunEngine
                                 interval_covered = true;
                                 break;
                             }
-                            
                         }
                         if (!interval_covered)
                         {
@@ -1117,15 +1162,31 @@ namespace MatchRunEngine
                     //      result_set.Add(result_holder);
                     //  }
 
-                    numeric_results result_holder = new numeric_results();
-                    result_holder.small_interval = small_interval;
-                    result_holder.uncovered_intervals = left_over_decomp;
+                   // numeric_results results_holder = new numeric_results();
+                   // results_holder.intersecting_intervals = intersect_tester[factor_combo];
+                   // results_holder.uncovered_intervals = left_over_decomp;
                     if (left_over_decomp.Count > 0)
                     {
-                        result_set.Add(result_holder);
+                        
+                        uncovered_tiers.AddRange(left_over_decomp);
                     }
                 }
                 //collected_intervals = FindIntersectionsOtherTiers(intervals_per_factor_combo[factor_combo][0], intervals_per_factor_combo[factor_combo]);
+                if (uncovered_tiers.Count > 0)
+                {
+                    left_overs.AddRange(findAllUnions(uncovered_tiers));
+                }
+                List<Dictionary<string, Interval>> union_test_diff_dim = new List<Dictionary<string, Interval>>();
+
+                union_test_diff_dim.AddRange(findAllUnions(left_overs));
+
+                numeric_results result_holder = new numeric_results();
+                result_holder.intersecting_intervals = intersect_tester[factor_combo];
+                result_holder.uncovered_intervals = left_overs;
+                if(left_overs.Count > 0 || intersect_tester[factor_combo].Count > 0)
+                {
+                    result_set.Add(factor_combo, result_holder);
+                }
             }
 
             //Dictionary<string, Dictionary<string, List<double>>> all_cutpoints = new Dictionary<string, Dictionary<string, List<double>>>();
@@ -1136,7 +1197,7 @@ namespace MatchRunEngine
 
         //
         static public Dictionary<string, List<Dictionary<string, HashSet<string>>>> Validate_Categorical(List<MRBooleanExpression> rule_for_validation
-                                                                                                         ,List<(string, HashSet<string>)> RequiredFieldsList)
+                                                                                                         , Dictionary<string, HashSet<string>> RequiredFieldsList)
         {
             List<MRBooleanExpression> category_only_tiers = MRExpressionList_ReduceFiltersByType(rule_for_validation
                                                                                                  , "Numeric");
@@ -1168,21 +1229,19 @@ namespace MatchRunEngine
         public class Validation_Results
         {
 
-            public Dictionary<string, Dictionary<MRBooleanExpression, Dictionary<string, bool>>> Numeric_Results { get; set; }
+            public Dictionary<MRBooleanExpression, numeric_results> Numeric_Results { get; set; }
             public Dictionary<string, List<Dictionary<string, HashSet<string>>>> Categorical_Results { get; set; }
 
         }
 
         static public Validation_Results Validate_Ruleset(List<MRBooleanExpression> Long_Rule_Set
-                                                          ,List<(string, HashSet<string>)> Required_Field_List) {
-
-            
-
+                                                          , Dictionary<string, HashSet<string>> Required_Field_List) {
             var results = new Validation_Results();
 
-            // results.Numeric_Results = Validate_Numeric(Long_Rule_Set);
-            var numeric_tester = new List<numeric_results>();
-            numeric_tester.AddRange(Validate_Numeric(Long_Rule_Set));
+            results.Numeric_Results = Validate_Numeric(Long_Rule_Set);
+            //var numeric_tester = new Dictionary<MRBooleanExpression, numeric_results>();
+            //numeric_tester = Validate_Numeric(Long_Rule_Set);
+
             results.Categorical_Results = Validate_Categorical(Long_Rule_Set
                                                                , Required_Field_List);
 
@@ -1190,7 +1249,7 @@ namespace MatchRunEngine
         }
 
         static public Dictionary<string, Validation_Results> Validate_Policy_File(PolicyClass Entire_Policy
-                                                                                  , List<(string, HashSet<string>)> Required_Field_List) {
+                                                                                  , Dictionary<string, HashSet<string>> Required_Field_List) {
 
             
             Dictionary<string, Validation_Results> results_list = new Dictionary<string, Validation_Results>();
@@ -1241,7 +1300,5 @@ namespace MatchRunEngine
             return results_list;
 
         }
-
-
     }
 }
