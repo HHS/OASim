@@ -623,11 +623,11 @@ on w.wlreg_audit_id = ta1.wlreg_audit_id
 
 select w.wlreg_audit_id as cand_id
 --, w.unos_cand_stat_dt
-, x.distance
+--, x.distance
 --, w.wl_id
 --, w.listing_dt
 , current_stat
-, descrip
+--, descrip
 , px.cand_age
 , px.age_at_listing
 , cand_bloodtype = 
