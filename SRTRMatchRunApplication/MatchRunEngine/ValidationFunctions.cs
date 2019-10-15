@@ -101,11 +101,10 @@ namespace MatchRunEngine
             return cat_pairs_return;
         }
 
-        static public Dictionary<MRBooleanExpression, List<Dictionary<string, Interval>>> CollectMultiDIntervalsForFactorCombo(MRBooleanExpression factor_combo
-                                                                                                                              , List<MRBooleanExpression> tiers_with_intervals)
+        static public List<Dictionary<string, Interval>> CollectMultiDIntervalsForFactorCombo(MRBooleanExpression factor_combo
+                                                                                              , List<MRBooleanExpression> tiers_with_intervals)
         {
-            Dictionary<MRBooleanExpression, List<Dictionary<string, Interval>>> output_holder = new Dictionary<MRBooleanExpression, List<Dictionary<string, Interval>>>();
-
+            
             List<Dictionary<string, Interval>> interval_collection = new List<Dictionary<string, Interval>>();
 
             foreach (MRBooleanExpression tier_with_interval in tiers_with_intervals)
@@ -121,8 +120,7 @@ namespace MatchRunEngine
                     interval_collection.Add(tier_with_interval.NumericPairs);
                 }
             }
-            output_holder.Add(factor_combo, interval_collection);
-            return output_holder;
+            return interval_collection;
         }
 
 
@@ -659,23 +657,23 @@ namespace MatchRunEngine
             //Just the factor combos that have intervals
             List<MRBooleanExpression> tiers_with_intervals_removed = MRExpressionList_ReduceFiltersByType(tiers_with_intervals);
 
-            // Blank objects
-            Dictionary <MRBooleanExpression, List<Dictionary<string, Interval>>> intervals_per_factor_combo = new Dictionary<MRBooleanExpression, List<Dictionary<string, Interval>>>();
-            Dictionary <MRBooleanExpression, List<IntersectionResult>> intersections_between_tiers = new Dictionary<MRBooleanExpression, List<IntersectionResult>>();
-            Dictionary<MRBooleanExpression, List<IntersectionResult>> intersections_between_constructed_intervals = new Dictionary<MRBooleanExpression, List<IntersectionResult>>();
-
             // For each factor combo, e.g., ABO_Compat == 'I' & cand_group == 'LAS'
             // determine that the intervals present are complete and disjoint
             foreach (MRBooleanExpression factor_combo in tiers_with_intervals_removed)
             {
+                // Blank objects
+                List<Dictionary<string, Interval>> intervals_per_factor_combo = new List<Dictionary<string, Interval>>();
+                List<IntersectionResult> intersections_between_tiers = new List<IntersectionResult>();
+                List<IntersectionResult> intersections_between_constructed_intervals = new List<IntersectionResult>();
+
                 List<Dictionary<string, Interval>> uncovered_multid_intervals_smallest = new List<Dictionary<string, Interval>>();
                 List<Dictionary<string, Interval>> uncovered_multid_intervals = new List<Dictionary<string, Interval>>();
                 intervals_per_factor_combo = CollectMultiDIntervalsForFactorCombo(factor_combo, tiers_with_intervals);
 
-                intersections_between_tiers.Add(factor_combo, MultiDimensionFindAllIntersections(intervals_per_factor_combo[factor_combo]));
+                intersections_between_tiers.AddRange(MultiDimensionFindAllIntersections(intervals_per_factor_combo));
 
                 Dictionary<string, HashSet<Interval>> smallest_1d_intervals = new Dictionary<string, HashSet<Interval>>();
-                smallest_1d_intervals = ConstructSmallestRightClosed1DIntervals(intervals_per_factor_combo[factor_combo]);
+                smallest_1d_intervals = ConstructSmallestRightClosed1DIntervals(intervals_per_factor_combo);
 
                 List<Dictionary<string, HashSet<Interval>>> all_multid_interval_combos = new List<Dictionary<string, HashSet<Interval>>>();
                 all_multid_interval_combos = GetCartesianProduct(smallest_1d_intervals);
@@ -700,7 +698,7 @@ namespace MatchRunEngine
 
                 //This intersection check should be returned if there are intersections between the tiers
                 //isn't used at the moment
-                intersections_between_constructed_intervals.Add(factor_combo, MultiDimensionFindAllIntersections(all_multid_interval_combos_list));
+                intersections_between_constructed_intervals.AddRange(MultiDimensionFindAllIntersections(all_multid_interval_combos_list));
                 
                 //Now, for a given factor combo we have:
                 // - tiers from the ruleset
@@ -710,7 +708,7 @@ namespace MatchRunEngine
                     List<Dictionary<string, Interval>> decomposed_multid_interval = DecomposeRightCloseMultiDInterval(constructed_multid_interval);
 
                     List<Dictionary<string, Interval>> all_tiers_plus_constructed = new List<Dictionary<string, Interval>>();
-                    all_tiers_plus_constructed.AddRange(intervals_per_factor_combo[factor_combo]);
+                    all_tiers_plus_constructed.AddRange(intervals_per_factor_combo);
                     all_tiers_plus_constructed.AddRange(decomposed_multid_interval);
 
                     List<IntersectionResult> intersection_holder = MultiDimensionFindAllIntersections(all_tiers_plus_constructed);
@@ -762,9 +760,9 @@ namespace MatchRunEngine
                 }
 
                 numeric_results result_holder = new numeric_results();
-                result_holder.intersecting_intervals = intersections_between_tiers[factor_combo];
+                result_holder.intersecting_intervals = intersections_between_tiers;
                 result_holder.uncovered_intervals = uncovered_multid_intervals;
-                if(uncovered_multid_intervals.Count > 0 || intersections_between_tiers[factor_combo].Count > 0)
+                if(uncovered_multid_intervals.Count > 0 || intersections_between_tiers.Count > 0)
                 {
                     result_set.Add(factor_combo, result_holder);
                 }
