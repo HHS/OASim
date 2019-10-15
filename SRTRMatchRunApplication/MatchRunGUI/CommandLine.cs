@@ -8,6 +8,7 @@ using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
+using static MatchRunEngine.ValidationFunctions;
 using MatchRunGUI;
 using System.IO;
 using System.Linq;
@@ -74,7 +75,7 @@ namespace MatchRunGUI
 
                 multid_interval multi_tester = MutiDimTester(1);
 
-                var policy_required = new List<(string field, HashSet<string> levels)>();
+                var policy_required = new Dictionary<string, HashSet<string>>();
 
                 AddPolicyRequiredFields(Policy
                                         , policy_required);

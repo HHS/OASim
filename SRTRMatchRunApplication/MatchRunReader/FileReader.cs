@@ -204,7 +204,7 @@ namespace MatchRunReader
         /// <summary>
         /// Adds all the fields in the screened file that are required to run the policy
         /// </summary>
-        public static void AddScreenedRequiredFields(List<ExpressionFieldDescriptor> screened_list, List<(string field, HashSet<string> levels)> requiredfields)
+        public static void AddScreenedRequiredFields(List<ExpressionFieldDescriptor> screened_list, Dictionary<string, HashSet<string>> requiredfields)
         {
             foreach (var field in screened_list)
             {
@@ -219,7 +219,7 @@ namespace MatchRunReader
         /// <summary>
         /// Adds all the fields in the policy file that are required to run the policy
         /// </summary>
-        public static void AddPolicyRequiredFields(PolicyClass Policy, List<(string field, HashSet<string> levels)> requiredfields)
+        public static void AddPolicyRequiredFields(PolicyClass Policy, Dictionary<string, HashSet<string>> requiredfields)
         {
             // parse each Rule in the Policy
             foreach (var Rule in Policy.RuleList)
