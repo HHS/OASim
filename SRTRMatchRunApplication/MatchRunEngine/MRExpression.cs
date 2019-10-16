@@ -100,21 +100,27 @@ namespace MatchRunEngine
 
                 IField current_field = Fields[param];
 
-                if (MRFunction.CandDonValues.TryGetValue(param, out object result))
+                // create key to look up in dictionary
+                var fieldtype = current_field.GetType();
+                var key = string.Join(MRFunction.delimiter, new string[] { param, Candidate?.id, Donor?.id });
+                if (fieldtype.Equals(typeof(AggrField)))
+                    key = string.Join(MRFunction.delimiter, new string[] { param, "_aggr_", Donor?.id});
+
+                if (MRFunction.CandDonValues.TryGetValue(key, out object result))
                     ParserExpression.Parameters[param] = result;
                 else
                 {
-                    if (current_field.GetType().Equals(typeof(InputField)))
+                    if (fieldtype.Equals(typeof(InputField)))
                     {
                         InputField my_field = current_field as InputField;
                         InputFieldEval(param, my_field);
                     }
-                    else if (current_field.GetType().Equals(typeof(ExpressionField)))
+                    else if (fieldtype.Equals(typeof(ExpressionField)))
                     {
                         ExpressionField my_field = current_field as ExpressionField;
                         ExpressionFieldEval(param, my_field, ref CandsWithNulls);
                     }
-                    else if (current_field.GetType().Equals(typeof(LookupField)))
+                    else if (fieldtype.Equals(typeof(LookupField)))
                     {
                         LookupField my_field = current_field as LookupField;
                         LookupFieldEval(param, my_field, ref CandsWithNulls);
@@ -125,7 +131,7 @@ namespace MatchRunEngine
                         HLACheckFieldEval(param, my_field);
                     }
 
-                    MRFunction.CandDonValues.Add(param, ParserExpression.Parameters[param]);
+                    MRFunction.CandDonValues.Add(key, ParserExpression.Parameters[param]);
                 }
                 // log the resuls of the evaluation
                 var evalresults = new { cand_id = Candidate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
