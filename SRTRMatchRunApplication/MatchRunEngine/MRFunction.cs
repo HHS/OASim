@@ -106,7 +106,7 @@ namespace MatchRunEngine
                 foreach (var field in screened_list.Values)
                 {
                     var candinfo = new { candidate.id, field.Name };
-                    if (Convert.ToBoolean(field.Expression.Evaluate(donor, candidate, FieldList, ref null_cand_ids)))
+                    if (Convert.ToBoolean(field.Expression.Evaluate(donor, candidate, FieldList, null, ref null_cand_ids)))
                     {
                         //screening_counts[field.Key].Add(candidate.id);
                         screening_counts[field.Name] += 1;
@@ -132,7 +132,7 @@ namespace MatchRunEngine
             {
                 var doninfo = new { donid = donor.id, filter = Rule.DonorFilterText};
                 // the donor matches this rule
-                if (Rule.DonorFilter.Evaluate(donor, null, FieldList, ref null_cand_ids))
+                if (Rule.DonorFilter.Evaluate(donor, null, FieldList, null, ref null_cand_ids))
                 {
                     Log.Information("Donor matches filter {@doninfo}", doninfo);
                     // go through the candidates and assign them to tiers
@@ -141,7 +141,7 @@ namespace MatchRunEngine
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             var candinfo = new { candid = candidate.id, rulename = Rule.Name, rulenum = i };
-                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList, ref null_cand_ids))
+                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList, screened_candidates, ref null_cand_ids))
                             {
                                 Log.Information("Candidate matches filter {@candinfo}", candinfo);
                                 cands_in_tiers.Add((i, candidate));
@@ -162,7 +162,7 @@ namespace MatchRunEngine
                             var cand_sortfields = new List<double>();
                             foreach (var sortfield in Rule.TierList[i].SortFields)
                             {
-                                cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, cand, FieldList, ref null_cand_ids));
+                                cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, cand, FieldList, cands, ref null_cand_ids));
                             }
                             parsed_candidates.Add(new MRCandidate(i, cand.id, Rule.Name, Rule.TierList[i].CandidateFilterText, sortfieldnames, cand_sortfields));
                         }

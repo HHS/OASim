@@ -53,13 +53,13 @@ namespace MatchRunEngine
     {
         public string Name { get; set; }
         public AgrrType Type { get; set; }
-        public MRGenericExpression Expression { get; set; }
+        public MRNumericExpression Expression { get; set; }
         public string ExpressionText { get; set; }
         public AggrField(string name, AgrrType type, string expression)
         {
             Name = name;
             Type = type;
-            Expression = new MRGenericExpression(expression);
+            Expression = new MRNumericExpression(expression);
             ExpressionText = expression;
         }
     }
