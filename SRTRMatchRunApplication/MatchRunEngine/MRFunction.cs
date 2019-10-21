@@ -44,12 +44,12 @@ namespace MatchRunEngine
             public string ConvertToString(int rank)
             {
                 string cand_string = (rank + 1).ToString() + delimiter
-                                     + (this.tier + 1).ToString() + delimiter
-                                     + this.cand_id + delimiter
-                                     + this.rulename + delimiter
-                                     + this.tiername + delimiter
-                                     + "\"" + this.sortfieldstring + "\"" + delimiter
-                                     + "\"" + string.Join(",", this.sortvalues) + "\"";
+                                     + (tier + 1).ToString() + delimiter
+                                     + cand_id + delimiter
+                                     + rulename + delimiter
+                                     + tiername + delimiter
+                                     + "\"" + sortfieldstring + "\"" + delimiter
+                                     + "\"" + string.Join(", ", sortvalues) + "\"";
                 return cand_string;
             }
 
