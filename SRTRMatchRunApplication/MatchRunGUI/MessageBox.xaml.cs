@@ -28,12 +28,18 @@ namespace MatchRunGUI
             No
         }
 
+        public enum MessageBoxType
+        {
+            Result,
+            Error
+        }
+
         public MessageBox()
         {
             AvaloniaXamlLoader.Load(this);
         }
 
-        public static Task<MessageBoxResult> Show(Window parent, string text, string title, MessageBoxButtons buttons, int width, int height)
+        public static Task<MessageBoxResult> Show(Window parent, string text, string title, MessageBoxButtons buttons, MessageBoxType type, int width, int height)
         {
             var msgbox = new MessageBox()
             {
@@ -54,6 +60,8 @@ namespace MatchRunGUI
             {
                 var btn = new Button { Content = caption  };
                 btn.Classes.Add("message");
+                if (type == MessageBoxType.Error)
+                    btn.Classes.Add("stopbutton");
                 btn.Click += (_, __) => {
                     res = r;
                     msgbox.Close();

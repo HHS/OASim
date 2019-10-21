@@ -1,19 +1,16 @@
-﻿using GenericParsing;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using System.Text;
-using System.IO;
 
 namespace MatchRunEngine
 {
-    public interface Field
+    public interface IField
     {
         string Name { get; }
     }
 
-    public class InputField : Field
+    public class InputField : IField
     {
         public enum InputType { cand_numeric, cand_categorical, don_numeric, don_categorical };
         public InputType Type { get; set; }
@@ -25,18 +22,20 @@ namespace MatchRunEngine
         }
     }
 
-    public class ExpressionField : Field
+    public class ExpressionField : IField
     {
         public string Name { get; set; }
         public MRGenericExpression Expression { get; set; }
-        public ExpressionField(string name, MRGenericExpression expression)
+        public string ExpressionText { get; set; }
+        public ExpressionField(string name, string expression)
         {
             Name = name;
-            Expression = expression;
+            Expression = new MRGenericExpression(expression);
+            ExpressionText = expression;
         }
     }
 
-    public class LookupField : Field
+    public class LookupField : IField
     {
         public string Name { get; set; }
         public string Column { get; set; }
@@ -49,7 +48,7 @@ namespace MatchRunEngine
         }
     }
 
-    public class HLACheckField : Field
+    public class HLACheckField : IField
     {
         public string Name { get; set; }
         public List<(string cand_id, string don_id, string, string, string, string)> ResultOfJoin { get; set; }
@@ -153,114 +152,5 @@ namespace MatchRunEngine
             else
                 ResultOfJoin = results.ToList();
         }
-    }
-
-    public class Table
-    {
-        public string Name { get; set; }
-        public DataTable Values { get; set; }
-
-        public Table(string name, string path, string column = null)
-        {
-            Name = name;
-            Values = CreateTable(path, column);
-        }
-
-        public static DataTable CreateTable(string table_location, string lookup)
-        {
-            List<string> tempFileColumns = new List<string>();
-
-            DataTable table = new DataTable();
-            DataColumn column;
-            DataRow row;
-
-            using (GenericParser parser = new GenericParser())
-            {
-                if (!File.Exists(table_location))
-                {
-                    throw new Exception("file does not exist: " + table_location);
-                }
-
-                parser.SetDataSource(table_location);
-                parser.ColumnDelimiter = ',';
-                parser.FirstRowHasHeader = true;
-
-                // create rows
-                bool FirstRow = true;
-                while (parser.Read())
-                {
-                    if (FirstRow)
-                    {
-                        for (int i = 0; i < parser.ColumnCount; i++)
-                        {
-                            tempFileColumns.Add(parser.GetColumnName(i));
-                            column = new DataColumn();
-                            column.DataType = typeof(string);
-                            column.ColumnName = parser.GetColumnName(i);
-                            column.ReadOnly = true;
-                            table.Columns.Add(column);
-                        }
-
-                        FirstRow = false;
-                    }
-
-                    row = table.NewRow();
-                    foreach (string name in tempFileColumns)
-                    {
-                        row[name] = parser[name];
-                    }
-                    table.Rows.Add(row);
-                }
-
-                // use primary keys to find the data in the table later
-                var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray<DataColumn>();
-                table.PrimaryKey = keys;
-            }
-            return table;
-        }
-    }
-
-    public class DataClasses
-    {
-        public class DonorClass
-        {
-            public string id { get; set; }
-            public string organType { get; set; }
-            public Dictionary<string, double?> NumericValues { get; set; }
-            public Dictionary<string, string> CategoricalValues { get; set; }
-
-            public DonorClass(string id
-                              , string organType
-                              , Dictionary<string, double?> NumericValues
-                              , Dictionary<string, string> CategoricalValues)
-            {
-                this.id = id;
-                this.organType = organType;
-                this.NumericValues = NumericValues;
-                this.CategoricalValues = CategoricalValues;
-            }
-          
-        }
-
-        public class CandidateClass
-        {
-            public string id { get; set; }
-            public List<string> organsNeeded = new List<string>();
-            public Dictionary<string, double?> NumericValues { get; set; }
-            public Dictionary<string, string> CategoricalValues { get; set; }
-           
-            public CandidateClass(string id
-                                  ,string[] organsNeeded
-                                  ,Dictionary<string, double?> NumericValues
-                                  ,Dictionary<string, string> CategoricalValues)
-            {
-                this.id = id;
-                this.organsNeeded.AddRange(organsNeeded);
-                this.NumericValues = NumericValues;
-                this.CategoricalValues = CategoricalValues;
-            }
-
-        }
-
-    }
+    }    
 }

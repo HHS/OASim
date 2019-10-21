@@ -14,12 +14,32 @@
         </Style>
         <Style Selector="Button:pointerover /template/ ContentPresenter">
           <Setter Property="Background" Value="{DynamicResource srtr_blue_hover}"/>
+          <Setter Property="Cursor" Value="Arrow"/>
         </Style>
-      <Style Selector="Button.main">
+      <Style Selector="Menu:pointerover">
+        <Setter Property="Cursor" Value="Arrow"/>  
+      </Style>
+      <Style Selector="MenuItem:pointerover">
+        <Setter Property="Cursor" Value="Arrow"/>
+      </Style>
+      <Style Selector="Button.gobutton">
         <Setter Property="Width" Value="100"/>
         <Setter Property="Height" Value="50"/>
         <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="Margin" Value="0 0 25 0"/>
+        <Setter Property="Margin" Value="0 10 15 0"/>
+      </Style>
+      <Style Selector="Button.stopbutton">
+        <Setter Property="Width" Value="100"/>
+        <Setter Property="Height" Value="50"/>
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="Margin" Value="0 10 15 0"/>
+        <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
+      </Style>
+      <Style Selector="Button.stopbutton:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
+      </Style>
+      <Style Selector="Button.stopbutton:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource srtr_red_hover}"/>
       </Style>
       <Style Selector="Button.inputselect">
         <Setter Property="Width" Value="70"/>
@@ -34,17 +54,34 @@
         <Setter Property="Height" Value="30"/>
         <Setter Property="Margin" Value="0, 10, 0, 0"/>
       </Style>
+      <Style Selector="TextBlock.log_info">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Margin" Value="5,-30, 0, 0"/>
+        <Setter Property="Width" Value="500"/>
+        <Setter Property="Height" Value="150"/>
+      </Style>
       <Style Selector="TextBox.input_text">
+        <Setter Property="Width" Value="540"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
+      </Style>
+      <Style Selector="TextBox.data_text">
         <Setter Property="Width" Value="450"/>
         <Setter Property="Height" Value="30"/>
         <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
+      </Style>
+      <Style Selector="StackPanel.inputline">
+        <Setter Property="Margin" Value="5"/>
+        <Setter Property="Spacing" Value="10"/>
+        <Setter Property="Orientation" Value="Horizontal"/>
       </Style>
       <Style Selector="TextBox.input_text:pointerover /template/ Border#border">
         <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue_hover}"/>
       </Style>
       <Style Selector="TextBox.infopanel">
         <Setter Property="Width" Value="500"/>
-        <Setter Property="Height" Value="500"/>
+        <Setter Property="Height" Value="570"/>
         <Setter Property="AcceptsReturn" Value="True"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="IsReadOnly" Value="True"/>
@@ -62,5 +99,7 @@
   <Application.Resources>
     <SolidColorBrush x:Key="srtr_blue">#00a0cc</SolidColorBrush>
     <SolidColorBrush x:Key="srtr_blue_hover">#3d91bd</SolidColorBrush>
+    <SolidColorBrush x:Key="srtr_red">#e45d2c</SolidColorBrush>
+    <SolidColorBrush x:Key="srtr_red_hover">#ee9c48</SolidColorBrush>
   </Application.Resources>
 </Application>

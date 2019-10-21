@@ -42,8 +42,32 @@ namespace MatchRunEngine
 
     public class FileTableDescriptor : ITableDescriptor
     {
+        public FileTableDescriptor(string name, string path)
+        {
+            Name = name;
+            Path = path;
+        }
+
+        public FileTableDescriptor() { }
+
         public string Name { get; set; }
         public string Path { get; set; }
+    }
+
+    public class DbTableDescriptor : ITableDescriptor
+    {
+        public DbTableDescriptor(string name, string dsnpath, string querypath)
+        {
+            Name = name;
+            DsnPath = dsnpath;
+            QueryPath = querypath;
+        }
+
+        public DbTableDescriptor() { }
+
+        public string Name { get; set; }
+        public string DsnPath { get; set; }
+        public string QueryPath { get; set; }
     }
 
     public class DescriptorClass
@@ -58,6 +82,9 @@ namespace MatchRunEngine
                 .Build();
             var fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
             derived_input.Close();
+            // create empty list if nothing is deserialized
+            if (fields == null)
+                fields = new List<IDerivedFieldDescriptor>();
             return fields;
         }
 
@@ -69,6 +96,9 @@ namespace MatchRunEngine
                 .Build();
             var fields = derived_deserializer.Deserialize<List<ExpressionFieldDescriptor>>(derived_input);
             derived_input.Close();
+            // create empty list if nothing is deserialized
+            if (fields == null)
+                fields = new List<ExpressionFieldDescriptor>();
             return fields;
         }
 
@@ -77,21 +107,51 @@ namespace MatchRunEngine
             var derived_input = new StreamReader(input);
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!file", typeof(FileTableDescriptor))
+                .WithTagMapping("!db", typeof(DbTableDescriptor))
                 .Build();
 
             var fields = derived_deserializer.Deserialize<List<ITableDescriptor>>(derived_input);
             derived_input.Close();
+            // create empty list if nothing is deserialized
+            if (fields == null)
+                fields = new List<ITableDescriptor>();
             // check if any table is using a relative path and convert it to full
             var current_directory = Path.GetDirectoryName(input);
-            foreach (FileTableDescriptor field in fields)
+            foreach (var field in fields)
             {
-                var created_filepath = Path.GetFullPath(Path.Combine(current_directory, field.Path));
-                if (File.Exists(created_filepath))
+                if (field is FileTableDescriptor)
                 {
-                    field.Path = created_filepath;
+                    (field as FileTableDescriptor).Path = ReturnFullPath((field as FileTableDescriptor).Path, current_directory);
+                }
+                else if (field is DbTableDescriptor)
+                {
+                    (field as DbTableDescriptor).DsnPath = ReturnFullPath((field as DbTableDescriptor).DsnPath, current_directory);
+                    (field as DbTableDescriptor).QueryPath = ReturnFullPath((field as DbTableDescriptor).QueryPath, current_directory);
                 }
             }
             return fields;
+        }
+
+        public static ITableDescriptor ReturnTableDescriptor(string name, string path, string dsn = null)
+        {
+            if (dsn == null)
+            {
+                return new FileTableDescriptor(name, path);
+            }
+            else
+            {
+                return new DbTableDescriptor(name, dsn, path);
+            }
+        }
+
+        private static string ReturnFullPath(string path, string current_directory)
+        {
+            var created_filepath = Path.GetFullPath(Path.Combine(current_directory, path));
+            if (File.Exists(created_filepath))
+            {
+                return created_filepath;
+            }
+            return path;
         }
     }
 }
