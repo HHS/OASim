@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using static MatchRunEngine.AggrFieldDescriptor;
 
 namespace MatchRunEngine
 {
@@ -45,6 +46,21 @@ namespace MatchRunEngine
             Name = name;
             Column = column;
             Table = table;
+        }
+    }
+
+    public class AggrField: IField
+    {
+        public string Name { get; set; }
+        public AgrrType Type { get; set; }
+        public MRNumericExpression Expression { get; set; }
+        public string ExpressionText { get; set; }
+        public AggrField(string name, AgrrType type, string expression)
+        {
+            Name = name;
+            Type = type;
+            Expression = new MRNumericExpression(expression);
+            ExpressionText = expression;
         }
     }
 

@@ -26,6 +26,15 @@ namespace MatchRunEngine
         public override string ToString() => $"name={Name}, table={Table}, column={Column}";
     }
 
+    public class AggrFieldDescriptor: IDerivedFieldDescriptor
+    {
+        public string Name { get; set; }
+        public enum AgrrType { sum, max, min, mean, median };
+        public AgrrType Type { get; set; }
+        public string Expression { get; set; }
+        public override string ToString() => $"name={Name}, type={Type}, expression={Expression}";
+    }
+
     public class HLACheckFieldDescriptor : IDerivedFieldDescriptor
     {
         public string Name { get; set; }
@@ -78,6 +87,7 @@ namespace MatchRunEngine
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
                 .WithTagMapping("!lookup", typeof(LookupFieldDescriptor))
+                .WithTagMapping("!aggr", typeof(AggrFieldDescriptor))
                 .WithTagMapping("!hlacheck", typeof(HLACheckFieldDescriptor))
                 .Build();
             var fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
