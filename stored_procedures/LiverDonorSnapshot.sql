@@ -34,6 +34,8 @@ select don_id
 , anti_hcv_hemo_dil_cd as is_anti_hcv
 , verified_flg
 , hbcore_stat
+, peak_sodium
+, peak_SGOT
 into #donor
 from Gamgee1903.dbo.donor
 where age_in_months is not null
@@ -106,6 +108,8 @@ select d.don_id
 , d.wgt_kg as don_wgt_kg
 , d.gender as don_gender
 , d.hgt_cm as don_hgt_cm
+, d.peak_sodium as don_sodium
+, d.peak_SGOT as don_sgot
 , p.Latitude as don_latitude
 , p.Longitude as don_longitude
 , don_bloodtype = 
