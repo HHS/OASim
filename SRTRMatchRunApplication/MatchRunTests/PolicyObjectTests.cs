@@ -35,26 +35,26 @@ namespace MatchRunTests
             string PolicyName = "Test Policy, that uses this name";
 
             string RuleName1 = "Older Donors";
-            string DonorFilter1 = "numeric_field_1_modified > 1000";
+            string DonorFilter1 = "([numeric_field_1_modified]) > 1000";
             string RuleName2 = "Younger Donors";
-            string DonorFilter2 = "numeric_field_1_modified <= 1000";
+            string DonorFilter2 = "([numeric_field_1_modified]) <= 1000";
 
-            string CandidateFilter11 = "cand_bloodtype == 'A' && numeric_field_1 > 25";
-            string CandidateFilter12 = "cand_bloodtype == 'A' && numeric_field_1 <= 25";
-            string CandidateFilter13 = "cand_bloodtype == 'B'";
-            string CandidateFilter14 = "cand_bloodtype == 'AB'";
-            string CandidateFilter15 = "cand_bloodtype == 'O'";
+            string CandidateFilter11 = "(([cand_bloodtype]) = 'A') and (([numeric_field_1]) > 25)";
+            string CandidateFilter12 = "(([cand_bloodtype]) = 'A') and (([numeric_field_1]) <= 25)";
+            string CandidateFilter13 = "([cand_bloodtype]) = 'B'";
+            string CandidateFilter14 = "([cand_bloodtype]) = 'AB'";
+            string CandidateFilter15 = "([cand_bloodtype]) = 'O'";
 
-            string CandidateFilter21 = "cand_bloodtype == 'B' && abo_compat == 'X'";
-            string CandidateFilter22 = "cand_bloodtype == 'B' && abo_compat != 'X'";
-            string CandidateFilter23 = "cand_bloodtype == 'A' && other_category == 'Z'";
-            string CandidateFilter24 = "cand_bloodtype == 'A' && other_category != 'Z'";
-            string CandidateFilter25 = "cand_bloodtype == 'AB' && don_cand_num_1_difference < 1000";
-            string CandidateFilter26 = "cand_bloodtype == 'AB' && don_cand_num_1_difference >= 1000";
-            string CandidateFilter27 = "cand_bloodtype == 'O'";
+            string CandidateFilter21 = "(([cand_bloodtype]) = 'B') and (([abo_compat]) = 'X')";
+            string CandidateFilter22 = "(([cand_bloodtype]) = 'B') and (([abo_compat]) != 'X')";
+            string CandidateFilter23 = "(([cand_bloodtype]) = 'A') and (([other_category]) = 'Z')";
+            string CandidateFilter24 = "(([cand_bloodtype]) = 'A') and (([other_category]) != 'Z')";
+            string CandidateFilter25 = "(([cand_bloodtype]) = 'AB') and (([don_cand_num_1_difference]) < 1000)";
+            string CandidateFilter26 = "(([cand_bloodtype]) = 'AB') and (([don_cand_num_1_difference]) >= 1000)";
+            string CandidateFilter27 = "([cand_bloodtype]) = 'O'";
 
-            string SortNumber1 = "numeric_field_2";
-            string SortNumber2 = "numeric_field_3";
+            string SortNumber1 = "[numeric_field_2]";
+            string SortNumber2 = "[numeric_field_3]";
 
             ManualPolicy = new PolicyClass(PolicyName,PolicyRules);
 
@@ -94,6 +94,9 @@ namespace MatchRunTests
             ManualPolicy.RuleList[1].TierList[6].SortFields.Add(new SortClass(SortNumber2));
 
             PolicyClass DeserializedPolicy = DeseralizePolicy(FilePath);
+
+            DeserializedPolicy.RuleList[0].Should().BeEquivalentTo(ManualPolicy.RuleList[0]);
+            DeserializedPolicy.RuleList[1].Should().BeEquivalentTo(ManualPolicy.RuleList[1]);
 
             DeserializedPolicy.Should().BeEquivalentTo(ManualPolicy);
         }
