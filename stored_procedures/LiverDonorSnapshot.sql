@@ -71,6 +71,8 @@ select hcv_nat
 , hist_cig
 , non_hr_beat
 , time_for_xmatch as xmatch_time
+, match_opo_ctr_cd
+, match_opo_ctr_ty
 into #matchorg
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
@@ -119,8 +121,10 @@ select d.don_id
 		WHEN d.abo = 'B' THEN 'B'
 		WHEN d.abo = 'O' THEN 'O'
 	END
-, dh.opo_ctr_cd as don_opo_ctr_cd
-, dh.opo_ctr_ty as don_opo_ctr_ty
+--, dh.opo_ctr_cd as don_opo_ctr_cd
+--, dh.opo_ctr_ty as don_opo_ctr_ty
+, match_opo_ctr_cd as don_opo_ctr_cd
+, match_opo_ctr_ty as don_opo_ctr_ty
 , i.region as don_region
 , hbv_nat =
 	CASE
