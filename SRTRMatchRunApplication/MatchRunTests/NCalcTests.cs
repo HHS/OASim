@@ -1,0 +1,206 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using Xunit;
+using Xunit.Abstractions;
+using MatchRunEngine;
+using FluentAssertions;
+using NCalc;
+
+namespace MatchRunTests
+{
+    public class NCalcTests
+    {
+        [Theory]
+        [InlineData(5)]
+        [InlineData(-5)]
+        [InlineData(0)]
+        public void AbsTest(double input)
+        {
+            Expression e = new Expression("Abs(input)");
+            e.Parameters["input"] = input;
+            e.Evaluate().Should().Be(Math.Abs(input));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void AcosTest(double input1)
+        {
+            Expression e = new Expression("Acos(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Acos(input1));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void AsinTest(double input1)
+        {
+            Expression e = new Expression("Asin(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Asin(input1));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void AtanTest(double input1)
+        {
+            Expression e = new Expression("Atan(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Atan(input1));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void CeilingTest(double input1)
+        {
+            Expression e = new Expression("Ceiling(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Ceiling(input1));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void CosTest(double input1)
+        {
+            Expression e = new Expression("Cos(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Cos(input1));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void ExpTest(double input1)
+        {
+            Expression e = new Expression("Exp(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Exp(input1));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void FloorTest(double input1)
+        {
+            Expression e = new Expression("Floor(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Floor(input1));
+        }
+
+        [Theory]
+        [InlineData(5,2)]
+        public void IEEERemainderTest(double input1, double input2)
+        {
+            Expression e = new Expression("IEEERemainder(input1, input2)");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(Math.IEEERemainder(input1, input2));
+        }
+
+        [Theory]
+        [InlineData(5,10)]
+        public void LogTest(double input1, double input2)
+        {
+            Expression e = new Expression("Log(input1,input2)");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(Math.Log(input1, input2));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void Log10Test(double input1)
+        {
+            Expression e = new Expression("Log10(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Log10(input1));
+        }
+
+        [Theory]
+        [InlineData(5,4)]
+        public void MaxTest(double input1, double input2)
+        {
+            Expression e = new Expression("Max(input1,input2)");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(Math.Max(input1,input2));
+        }
+
+        [Theory]
+        [InlineData(5,4)]
+        public void MinTest(double input1, double input2)
+        {
+            Expression e = new Expression("Min(input1,input2)");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(Math.Min(input1, input2));
+        }
+
+        [Theory]
+        [InlineData(5,4)]
+        public void PowTest(double input1, double input2)
+        {
+            Expression e = new Expression("Pow(input1,input2)");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(Math.Pow(input1, input2));
+        }
+
+        [Theory]
+        [InlineData(5.159,2)]
+        [InlineData(5.159,1)]
+        public void RoundTest(double input1, int input2)
+        {
+            Expression e = new Expression("Round(input1,input2)");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(Math.Round(input1,input2));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void SignTest(double input1)
+        {
+            Expression e = new Expression("Sign(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Sign(input1));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void SinTest(double input1)
+        {
+            Expression e = new Expression("Sin(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Sin(input1));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void SqrtTest(double input1)
+        {
+            Expression e = new Expression("Sqrt(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Sqrt(input1));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void TanTest(double input1)
+        {
+            Expression e = new Expression("Tan(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Tan(input1));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        public void TruncateTest(double input1)
+        {
+            Expression e = new Expression("Truncate(input1)");
+            e.Parameters["input1"] = input1;
+            e.Evaluate().Should().Be(Math.Truncate(input1));
+        }
+
+
+
+    }
+}
