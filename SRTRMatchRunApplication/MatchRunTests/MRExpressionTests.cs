@@ -51,7 +51,7 @@ namespace MatchRunTests
             MRBooleanExpression BoolExp = new MRBooleanExpression("param2 > 15 && param1 == 'A' && param4 < 100 && param3 == 'B'");
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
-            bool result = BoolExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
+            bool result = BoolExp.Evaluate(Donor, Candidate, Fields, null, ref cands_with_nulls);
 
             Assert.False(result);
         }
@@ -85,7 +85,7 @@ namespace MatchRunTests
             MRNumericExpression NumExp = new MRNumericExpression("param1 + 15 - param2 * 1 + param3 / 1 - param4 + 1");
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
-            double result = NumExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
+            double result = NumExp.Evaluate(Donor, Candidate, Fields, null, ref cands_with_nulls);
 
             Assert.Equal(5,result);
         }
