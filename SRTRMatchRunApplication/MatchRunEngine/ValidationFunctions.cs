@@ -9,11 +9,18 @@ namespace MatchRunEngine
         //Select/Filter/General object and/or tier moving
 
 
-        static public List<MRBooleanExpression> MRExpressionList_ReduceFiltersByType(List<MRBooleanExpression> input_list
+
+        /// <summary>
+        /// Takes a list of tiers and field type: for each tier removes any/all expressions of the given type
+        /// </summary>
+        /// <param name="input_tier_list">The list of tiers to be modified</param>
+        /// <param name="field_type">The field-type to be removed from each tier in input_list. </param>
+        /// <returns>A list of tiers without field_type</returns>
+        static public List<MRBooleanExpression> MRExpressionList_ReduceFiltersByType(List<MRBooleanExpression> input_tier_list
                                                                                      , string field_type = "Numeric")
         {
             //List<MRBooleanExpression> reduced_expression_list = new List<MRBooleanExpression>();
-            List<MRBooleanExpression> reduced_expression_list = input_list.Select(expression => new MRBooleanExpression(expression)).ToList();
+            List<MRBooleanExpression> reduced_expression_list = input_tier_list.Select(expression => new MRBooleanExpression(expression)).ToList();
 
             foreach (MRBooleanExpression expression in reduced_expression_list)
             {
@@ -38,80 +45,94 @@ namespace MatchRunEngine
             }
             return reduced_expression_list.Distinct().ToList();
         }
-        
-        static public Dictionary<string, HashSet<string>> GetAllCatBoolFieldsLevels(List<MRBooleanExpression> input_list
-                                                                                        , Dictionary<string, HashSet<string>> AllFieldsList)
+
+        /// <summary>
+        /// Collects all categorical and boolean fields present in a list of tiers, 
+        /// and for each field collects all factor levels (true/false for booleans) 
+        /// present in all of the input 
+        /// </summary>
+        /// <param name="input_tier_list">The list of tiers whose categorical/boolean fields are being collected</param>
+        /// <param name="field_level_reference_dictionary">A dictionary with all fields present in the entire policy, 
+        /// and for each field all of the levels present</param>
+        /// <returns>A dictionary with each field and all of its levels</returns>
+        static public Dictionary<string, HashSet<string>> GetAllCatBoolFieldsLevels(List<MRBooleanExpression> input_tier_list
+                                                                                    , Dictionary<string, HashSet<string>> field_level_reference_dictionary)
         {
 
-            Dictionary<string, HashSet<string>> CategoricalValues = new Dictionary<string, HashSet<string>>();
+            Dictionary<string, HashSet<string>> categorical_values = new Dictionary<string, HashSet<string>>();
 
-            List<string> cat_names = input_list.SelectMany(item => item.CategoricalPairs.Keys).
+            List<string> cat_names = input_tier_list.SelectMany(item => item.CategoricalPairs.Keys).
                                                 Distinct().ToList();
 
-            CategoricalValues = AllFieldsList.Where(item => cat_names.Any(names => names.Equals(item.Key))).
+            categorical_values = field_level_reference_dictionary.Where(item => cat_names.Any(names => names.Equals(item.Key))).
                                                ToDictionary(item => item.Key, item => item.Value);
 
-            List<string> bool_names = input_list.SelectMany(item => item.BooleanPairs.Keys).
+            List<string> bool_names = input_tier_list.SelectMany(item => item.BooleanPairs.Keys).
                                                  Distinct().ToList();
 
             foreach (string logical_name in bool_names)
             {
-
-                CategoricalValues[logical_name] = new HashSet<string> { "true", "false" };
-
+                categorical_values[logical_name] = new HashSet<string> { "true", "false" };
             };
 
-            return CategoricalValues;
+            return categorical_values;
         }
 
-
-        static public List<MRBooleanExpression> BoolParamToCatParam(List<MRBooleanExpression> expressions
-                                                                    , bool Add_Value = true)
+        /// <summary>
+        /// Takes a list of tiers and moves any boolean fields (and value) to be categorical fields
+        /// </summary>
+        /// <param name="input_tier_list">The list of tiers whose boolean fields are being transformed</param>
+        /// <returns>A list of tiers with only CategoricalPairs and NumericPairs</returns>
+        static public List<MRBooleanExpression> BoolParamToCatParam(List<MRBooleanExpression> input_tier_list)
         {
-
-            foreach (MRBooleanExpression expression in expressions)
+            foreach (MRBooleanExpression expression in input_tier_list)
             {
                 if (expression.BooleanPairs.Count > 0)
                 {
                     foreach (string bool_name in expression.BooleanPairs.Keys.ToList())
                     {
-                        if (Add_Value)
+                        string bool_value = "true";
+                        if (expression.BooleanPairs[bool_name].Equals(MRBooleanExpression.NegationEnum.negated))
                         {
-                            expression.CategoricalPairs.Add(bool_name, new HashSet<string> { "true" });
+                            bool_value = "false";
                         }
-                        else
-                        {
-                            expression.CategoricalPairs.Remove(bool_name);
-                        }
-                        expression.BooleanPairs.Clear();
+                        expression.CategoricalPairs.Add(bool_name, new HashSet<string> { bool_value });
                     }
                 }
             }
-            return expressions;
+            return input_tier_list;
         }
 
-        static public List<Dictionary<string, HashSet<string>>> CategoricalPairsToList(List<MRBooleanExpression> MRB_list)
+        /// <summary>
+        /// For each tier in a list, extracts the CategoricalPairs attribute
+        /// </summary>
+        /// <param name="input_tier_list">The list of tiers whose categorical fields are being extracted</param>
+        /// <returns>A list the same length as input_tier_list holding only each tier's CategoricalPairs attribute</returns>
+        static public List<Dictionary<string, HashSet<string>>> CategoricalPairsToList(List<MRBooleanExpression> input_tier_list)
         {
 
             List<Dictionary<string, HashSet<string>>> cat_pairs_return = new List<Dictionary<string, HashSet<string>>>();
-            foreach (MRBooleanExpression expression in MRB_list)
+            foreach (MRBooleanExpression expression in input_tier_list)
             {
                 cat_pairs_return.Add(expression.CategoricalPairs);
             }
             return cat_pairs_return;
         }
 
+        /// <summary>
+        /// For each tier in a list, extracts the CategoricalPairs attribute
+        /// </summary>
+        /// <param name="input_tier_list">The list of tiers whose categorical fields are being extracted</param>
+        /// <returns>A list the same length as input_tier_list holding only each tier's CategoricalPairs attribute</returns>
         static public List<Dictionary<string, Interval>> CollectMultiDIntervalsForFactorCombo(MRBooleanExpression factor_combo
-                                                                                              , List<MRBooleanExpression> tiers_with_intervals)
-        {
-            
+                                                                                              ,List<MRBooleanExpression> tiers_with_intervals)
+        {   
             List<Dictionary<string, Interval>> interval_collection = new List<Dictionary<string, Interval>>();
 
             foreach (MRBooleanExpression tier_with_interval in tiers_with_intervals)
             {
                 //List<MRBooleanExpression> list_holder = new List<MRBooleanExpression>();
                 //list_holder.Add(tier_with_interval);
-
                 List<MRBooleanExpression> removed_holder = MRExpressionList_ReduceFiltersByType(new List<MRBooleanExpression> { tier_with_interval });
 
                 //list position is hardcoded ya dummy!!!
@@ -133,6 +154,7 @@ namespace MatchRunEngine
             public Dictionary<string, Interval> intervals { get; set; }
         }
 
+
         static public Dictionary<string, Interval> MultiDimensionIntersection(Dictionary<string, Interval> reference_multid_interval
                                                                             , Dictionary<string, Interval> compare_multid_interval
                                                                             )
@@ -142,7 +164,6 @@ namespace MatchRunEngine
             Dictionary<string, Interval> higher_dim_interval = new Dictionary<string, Interval>();
             Dictionary<string, Interval> lower_dim_interval = new Dictionary<string, Interval>();
 
-            //TODO: figure out how to get the multid_interval to inherit the dictionary.Count...
             if (reference_multid_interval.Count >= compare_multid_interval.Count)
             {
                 higher_dim_interval = reference_multid_interval;
@@ -159,6 +180,7 @@ namespace MatchRunEngine
                 {
                     List<Interval> interval_holder = new List<Interval>();
                     interval_holder.Add(higher_dim_interval[interval_name]);
+
                     if (lower_dim_interval.ContainsKey(interval_name))
                     {
                         interval_holder.Add(lower_dim_interval[interval_name]);
