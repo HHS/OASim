@@ -24,6 +24,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5)]
+        [InlineData(0)]
         public void AcosTest(double input1)
         {
             Expression e = new Expression("Acos(input1)");
@@ -33,6 +35,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5)]
+        [InlineData(0)]
         public void AsinTest(double input1)
         {
             Expression e = new Expression("Asin(input1)");
@@ -42,6 +46,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5)]
+        [InlineData(0)]
         public void AtanTest(double input1)
         {
             Expression e = new Expression("Atan(input1)");
@@ -51,6 +57,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5.5)]
+        [InlineData(0.1)]
         public void CeilingTest(double input1)
         {
             Expression e = new Expression("Ceiling(input1)");
@@ -60,6 +68,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5)]
+        [InlineData(0)]
         public void CosTest(double input1)
         {
             Expression e = new Expression("Cos(input1)");
@@ -69,6 +79,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5)]
+        [InlineData(0)]
         public void ExpTest(double input1)
         {
             Expression e = new Expression("Exp(input1)");
@@ -78,6 +90,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5.1)]
+        [InlineData(0.1)]
         public void FloorTest(double input1)
         {
             Expression e = new Expression("Floor(input1)");
@@ -87,6 +101,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5,2)]
+        [InlineData(0,2)]
+        [InlineData(2,0)]
         public void IEEERemainderTest(double input1, double input2)
         {
             Expression e = new Expression("IEEERemainder(input1, input2)");
@@ -97,6 +113,10 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5,10)]
+        [InlineData(5,5)]
+        [InlineData(-5,10)]
+        [InlineData(0,10)]
+        [InlineData(4,Math.E)]
         public void LogTest(double input1, double input2)
         {
             Expression e = new Expression("Log(input1,input2)");
@@ -107,6 +127,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(0)]
+        [InlineData(-1)]
         public void Log10Test(double input1)
         {
             Expression e = new Expression("Log10(input1)");
@@ -116,6 +138,9 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5,4)]
+        [InlineData(5.1,5)]
+        [InlineData(5,5.1)]
+        [InlineData(0,0)]
         public void MaxTest(double input1, double input2)
         {
             Expression e = new Expression("Max(input1,input2)");
@@ -126,6 +151,9 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5,4)]
+        [InlineData(5.1,5)]
+        [InlineData(5,5.1)]
+        [InlineData(0,0)]
         public void MinTest(double input1, double input2)
         {
             Expression e = new Expression("Min(input1,input2)");
@@ -136,6 +164,9 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5,4)]
+        [InlineData(5,0)]
+        [InlineData(0,4)]
+        [InlineData(0,-1)]
         public void PowTest(double input1, double input2)
         {
             Expression e = new Expression("Pow(input1,input2)");
@@ -147,6 +178,9 @@ namespace MatchRunTests
         [Theory]
         [InlineData(5.159,2)]
         [InlineData(5.159,1)]
+        [InlineData(-5.159,1)]
+        [InlineData(-5.5,0)]
+        [InlineData(5.5,0)]
         public void RoundTest(double input1, int input2)
         {
             Expression e = new Expression("Round(input1,input2)");
@@ -157,6 +191,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5)]
+        [InlineData(0)]
         public void SignTest(double input1)
         {
             Expression e = new Expression("Sign(input1)");
@@ -166,6 +202,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5)]
+        [InlineData(0)]
         public void SinTest(double input1)
         {
             Expression e = new Expression("Sin(input1)");
@@ -175,6 +213,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5)]
+        [InlineData(0)]
         public void SqrtTest(double input1)
         {
             Expression e = new Expression("Sqrt(input1)");
@@ -184,6 +224,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(-5)]
+        [InlineData(0)]
         public void TanTest(double input1)
         {
             Expression e = new Expression("Tan(input1)");
@@ -193,6 +235,11 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5)]
+        [InlineData(5.5)]
+        [InlineData(5.9)]
+        [InlineData(0)]
+        [InlineData(-1.1)]
+        [InlineData(-1.9)]
         public void TruncateTest(double input1)
         {
             Expression e = new Expression("Truncate(input1)");
