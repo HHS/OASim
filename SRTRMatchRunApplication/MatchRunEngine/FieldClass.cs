@@ -51,9 +51,10 @@ namespace MatchRunEngine
     public class HLACheckField : IField
     {
         public string Name { get; set; }
-        public Dictionary<(string don_id, string cand_id), int> NumMismatches { get; set; }
+        public Dictionary<(string don_id, string cand_id), int> NumEquivalencies { get; set; }
         
         public HLACheckField(string name
+                             , string type
                              , DataTable datatable1
                              , DataTable datatable2
                              , DataTable datatable3)
@@ -147,15 +148,11 @@ namespace MatchRunEngine
 
             HashSet<string> don_ids = new HashSet<string>(query.Keys);
             HashSet<string> cand_ids = new HashSet<string>(cand_table.AsEnumerable().Select(x => x.Field<string>("cand_id")));
-
+            
             foreach (string don_id in don_ids)
-            {
                 foreach (string cand_id in cand_ids)
-                {
                     num_mismatches.Add((don_id, cand_id), counts_per_donor[don_id]);
-                }
-            }
-
+            
             HashSet<(string, string, string, string)> results1 = new HashSet<(string, string, string, string)>();
             HashSet<(string, string, string, string)> results2 = new HashSet<(string, string, string, string)>();
 
@@ -170,6 +167,7 @@ namespace MatchRunEngine
             }
             foreach (KeyValuePair<(string, string), string> entry in rows1)
             {
+                // this assumes that the don table columns are in the order of: don_id, don_locus, don_hla (though the names don't have to be exactly that)
                 DataRow row = don_table1.NewRow();
                 row[don_columns[0]] = entry.Key.Item1;
                 row[don_columns[1]] = entry.Key.Item2;
@@ -201,8 +199,8 @@ namespace MatchRunEngine
                                                                      }
                                                                      select (c_table["cand_id"].ToString().Trim()
                                                                      , d_table["don_id"].ToString().Trim()
-                                                                     , e_table["cand_locus"].ToString().Trim()
-                                                                     , e_table["don_locus"].ToString().Trim()));
+                                                                     , e_table[equiv_columns[0]].ToString().Trim()
+                                                                     , e_table[equiv_columns[2]].ToString().Trim()));
 
             if (rows2.Count > 0)
             {
@@ -216,6 +214,7 @@ namespace MatchRunEngine
                 }
                 foreach (KeyValuePair<(string, string), string> entry in rows2)
                 {
+                    // this assumes that the don table columns are in the order of: don_id, don_locus, don_hla (though the names don't have to be exactly that)
                     DataRow row = don_table2.NewRow();
                     row[don_columns[0]] = entry.Key.Item1;
                     row[don_columns[1]] = entry.Key.Item2;
@@ -247,8 +246,8 @@ namespace MatchRunEngine
                                                                          }
                                                                          select (c_table["cand_id"].ToString().Trim()
                                                                          , d_table["don_id"].ToString().Trim()
-                                                                         , e_table["cand_locus"].ToString().Trim()
-                                                                         , e_table["don_locus"].ToString().Trim()));
+                                                                         , e_table[equiv_columns[0]].ToString().Trim()
+                                                                         , e_table[equiv_columns[2]].ToString().Trim()));
             }
             
             List<(string, string, string, string)> results = new List<(string, string, string, string)>();
@@ -279,7 +278,8 @@ namespace MatchRunEngine
                 num_matches[(don_id, "default")] = 0;
             }
 
-            NumMismatches = num_mismatches;
+            if (type.Trim() == "mismatch") NumEquivalencies = num_mismatches;
+            else NumEquivalencies = num_matches;
         }
 
         public static bool Equals(DataRow row1, DataRow row2)

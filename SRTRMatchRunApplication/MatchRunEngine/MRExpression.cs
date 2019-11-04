@@ -276,10 +276,10 @@ namespace MatchRunEngine
 
             void HLACheckFieldEval(string param, HLACheckField my_field)
             {
-                if (my_field.NumMismatches.ContainsKey((Donor?.id, Candidate?.id)))
-                    ParserExpression.Parameters[param] = my_field.NumMismatches[(Donor?.id, Candidate?.id)];
+                if (my_field.NumEquivalencies.ContainsKey((Donor?.id, Candidate?.id)))
+                    ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.id, Candidate?.id)];
                 else
-                    ParserExpression.Parameters[param] = my_field.NumMismatches[(Donor?.id, "default")];
+                    ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.id, "default")];
             }
         }
 
