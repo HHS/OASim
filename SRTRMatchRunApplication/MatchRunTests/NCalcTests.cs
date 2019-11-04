@@ -9,8 +9,11 @@ using NCalc;
 
 namespace MatchRunTests
 {
+    // Test and document the functionality of CoreCLR-NCalc
     public class NCalcTests
     {
+        // Test general functionality of NCalc built-in math functions
+        // -----------------------------------------------------------
         [Theory]
         [InlineData(5)]
         [InlineData(-5)]
@@ -151,8 +154,8 @@ namespace MatchRunTests
 
         [Theory]
         [InlineData(5,4)]
-        [InlineData(5.1,5)]
-        [InlineData(5,5.1)]
+        [InlineData(4.9,5)]
+        [InlineData(5,4.9)]
         [InlineData(0,0)]
         public void MinTest(double input1, double input2)
         {
@@ -248,6 +251,36 @@ namespace MatchRunTests
         }
 
 
+        // Test specific bugs and behaviors
+        // --------------------------------
+
+           
+        // Test ability of Min() to handle mixed integer and floating point types
+        // fails on CoreCLR-NCalc 2.2.51 because of a truncation bug (first noticed in #66)
+        // bug should be fixed by https://github.com/sklose/NCalc2/pull/32
+        [Theory]
+        [InlineData(5,4.9)]
+        [InlineData(5,5.1)]
+        public void MinTruncateTest(int input1, double input2)
+        {
+            Expression e = new Expression("Min(input1,input2)");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(Math.Min(input1, input2));
+        }
+
+        // Test ability of Max() to handle mixed integer and floating point types
+        // fails on CoreCLR-NCalc 2.2.51 as above
+        [Theory]
+        [InlineData(5,4.9)]
+        [InlineData(5,5.1)]
+        public void MaxTruncateTest(int input1, double input2)
+        {
+            Expression e = new Expression("Max(input1,input2)");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(Math.Max(input1, input2));
+        }
 
     }
 }
