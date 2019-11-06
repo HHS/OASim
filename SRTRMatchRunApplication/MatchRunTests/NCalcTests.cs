@@ -515,6 +515,16 @@ namespace MatchRunTests
             e.Evaluate().Should().Be(Math.Max(input1, input2));
         }
 
+        // Confirm that default behavior of Round() is to round terminal 5s toward even
+        [Theory]
+        [InlineData(5.5,6)]
+        [InlineData(4.5,4)]
+        public void RoundDirectionTest(double input, double output)
+        {
+            Expression e = new Expression("Round(input,0)");
+            e.Parameters["input"] = input;
+            e.Evaluate().Should().Be(output);
+        }
         #endregion
 
     }
