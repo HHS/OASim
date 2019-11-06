@@ -12,8 +12,7 @@ namespace MatchRunTests
     // Test and document the functionality of CoreCLR-NCalc
     public class NCalcTests
     {
-        // Test general functionality of NCalc built-in math functions
-        // -----------------------------------------------------------
+        #region Test general functionality of NCalc built-in math functions
         [Theory]
         [InlineData(5)]
         [InlineData(-5)]
@@ -249,22 +248,20 @@ namespace MatchRunTests
             e.Parameters["input1"] = input1;
             e.Evaluate().Should().Be(Math.Truncate(input1));
         }
+        #endregion
 
-        // Test general functionality of NCalc built-in logical functions
-        // --------------------------------------------------------------
-
+        #region Test general functionality of NCalc built-in logical functions
         [Fact]
         public void IfTest()
         {
             Expression e = new Expression("if(true,'value is true','value is false')");
             e.Evaluate().Should().Be("value is true");
         }
+        #endregion
 
 
-        // Test specific bugs and behaviors
-        // --------------------------------
 
-           
+        #region Test specific bugs and behaviors
         // Test ability of Min() to handle mixed integer and floating point types
         // fails on CoreCLR-NCalc 2.2.51 because of a truncation bug (first noticed in #66)
         // bug should be fixed by https://github.com/sklose/NCalc2/pull/32
@@ -291,6 +288,8 @@ namespace MatchRunTests
             e.Parameters["input2"] = input2;
             e.Evaluate().Should().Be(Math.Max(input1, input2));
         }
+
+        #endregion
 
     }
 }
