@@ -525,6 +525,20 @@ namespace MatchRunTests
             e.Parameters["input"] = input;
             e.Evaluate().Should().Be(output);
         }
+
+        // Confirm that % follows the convention sign of result should always match sign of first argument
+        [Theory]
+        [InlineData(5,4)]
+        [InlineData(5,-4)]
+        [InlineData(-5,4)]
+        [InlineData(-5,-4)]
+        public void ModuloSignTest(double input1, double input2)
+        {
+            Expression e = new Expression("input1 % input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            Math.Sign((double) e.Evaluate()).Should().Be(Math.Sign(input1));
+        }
         #endregion
 
     }
