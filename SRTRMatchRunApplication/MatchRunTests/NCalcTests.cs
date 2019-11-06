@@ -259,7 +259,233 @@ namespace MatchRunTests
         }
         #endregion
 
+        #region Test general functionality of NCalc math operators
+        [Theory]
+        [InlineData(5,4)]
+        [InlineData(5.5,4.4)]
+        [InlineData(5.5,4)]
+        [InlineData(4,5.5)]
+        [InlineData(0,0)]
+        [InlineData(10,-11)]
+        public void AdditionTest(double input1, double input2)
+        {
+            Expression e = new Expression("input1 + input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 + input2);
+        }
 
+        [Theory]
+        [InlineData(5,4)]
+        [InlineData(5.5,4.4)]
+        [InlineData(5.5,4)]
+        [InlineData(4,5.5)]
+        [InlineData(0,0)]
+        [InlineData(10,-11)]
+        public void SubtractionTest(double input1, double input2)
+        {
+            Expression e = new Expression("input1 - input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 - input2);
+        }
+
+        [Theory]
+        [InlineData(5,4)]
+        [InlineData(5.5,4.4)]
+        [InlineData(5.5,4)]
+        [InlineData(4,5.5)]
+        [InlineData(0,0)]
+        [InlineData(10,-11)]
+        public void MultiplicationTest(double input1, double input2)
+        {
+            Expression e = new Expression("input1 * input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 * input2);
+        }
+
+        [Theory]
+        [InlineData(5,4)]
+        [InlineData(5.5,4.4)]
+        [InlineData(5.5,4)]
+        [InlineData(4,5.5)]
+        [InlineData(0,0)]
+        [InlineData(10,-11)]
+        public void DivisionTest(double input1, double input2)
+        {
+            Expression e = new Expression("input1 / input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 / input2);
+        }
+
+        [Theory]
+        [InlineData(5,4)]
+        [InlineData(5.5,4.4)]
+        [InlineData(5.5,4)]
+        [InlineData(4,5.5)]
+        [InlineData(0,0)]
+        [InlineData(10,-11)]
+        public void ModuloTest(double input1, double input2)
+        {
+            Expression e = new Expression("input1 % input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 % input2);
+        }
+
+        [Theory]
+        [InlineData(5,4,3)]
+        public void GroupingTest(double input1, double input2, double input3)
+        {
+            Expression e = new Expression("input1 * (input2 + input3)");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Parameters["input3"] = input3;
+            e.Evaluate().Should().Be(input1 * (input2 + input3));
+        }
+        #endregion
+
+        #region Test general functionality of NCalc comparison operators
+        [Theory]
+        [InlineData(true,true)]
+        [InlineData(true,false)]
+        [InlineData(false,true)]
+        [InlineData(false,false)]
+        public void EqualsSingleTest(bool input1, bool input2)
+        {
+            Expression e = new Expression("input1 = input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 == input2);
+        }
+
+        [Theory]
+        [InlineData(true,true)]
+        [InlineData(true,false)]
+        [InlineData(false,true)]
+        [InlineData(false,false)]
+        public void EqualsDoubleTest(bool input1, bool input2)
+        {
+            Expression e = new Expression("input1 == input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 == input2);
+        }
+
+        [Theory]
+        [InlineData(5,4)]
+        [InlineData(5.5,4.4)]
+        [InlineData(5.5,4)]
+        [InlineData(4,5.5)]
+        [InlineData(0,0)]
+        [InlineData(10,-11)]
+        public void LessThanTest(double input1, double input2)
+        {
+            Expression e = new Expression("input1 < input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 < input2);
+        }
+
+        [Theory]
+        [InlineData(5,4)]
+        [InlineData(5.5,4.4)]
+        [InlineData(5.5,4)]
+        [InlineData(4,5.5)]
+        [InlineData(0,0)]
+        [InlineData(10,-11)]
+        public void LessThanEqualTest(double input1, double input2)
+        {
+            Expression e = new Expression("input1 <= input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 <= input2);
+        }
+
+        [Theory]
+        [InlineData(5,4)]
+        [InlineData(5.5,4.4)]
+        [InlineData(5.5,4)]
+        [InlineData(4,5.5)]
+        [InlineData(0,0)]
+        [InlineData(10,-11)]
+        public void GreaterThanTest(double input1, double input2)
+        {
+            Expression e = new Expression("input1 > input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 > input2);
+        }
+
+        [Theory]
+        [InlineData(5,4)]
+        [InlineData(5.5,4.4)]
+        [InlineData(5.5,4)]
+        [InlineData(4,5.5)]
+        [InlineData(0,0)]
+        [InlineData(10,-11)]
+        public void GreaterThanEqualTest(double input1, double input2)
+        {
+            Expression e = new Expression("input1 >= input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 >= input2);
+        }
+
+        [Theory]
+        [InlineData(true,true)]
+        [InlineData(true,false)]
+        [InlineData(false,true)]
+        [InlineData(false,false)]
+        public void AndKeywordTest(bool input1, bool input2)
+        {
+            Expression e = new Expression("input1 and input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 && input2);
+        }
+
+        [Theory]
+        [InlineData(true,true)]
+        [InlineData(true,false)]
+        [InlineData(false,true)]
+        [InlineData(false,false)]
+        public void AndOperatorTest(bool input1, bool input2)
+        {
+            Expression e = new Expression("input1 && input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 && input2);
+        }
+
+        [Theory]
+        [InlineData(true,true)]
+        [InlineData(true,false)]
+        [InlineData(false,true)]
+        [InlineData(false,false)]
+        public void OrKeywordTest(bool input1, bool input2)
+        {
+            Expression e = new Expression("input1 or input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 || input2);
+        }
+
+        [Theory]
+        [InlineData(true,true)]
+        [InlineData(true,false)]
+        [InlineData(false,true)]
+        [InlineData(false,false)]
+        public void OrOperatorTest(bool input1, bool input2)
+        {
+            Expression e = new Expression("input1 || input2");
+            e.Parameters["input1"] = input1;
+            e.Parameters["input2"] = input2;
+            e.Evaluate().Should().Be(input1 || input2);
+        }
+        #endregion
 
         #region Test specific bugs and behaviors
         // Test ability of Min() to handle mixed integer and floating point types
