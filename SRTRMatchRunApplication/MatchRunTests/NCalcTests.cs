@@ -250,6 +250,16 @@ namespace MatchRunTests
             e.Evaluate().Should().Be(Math.Truncate(input1));
         }
 
+        // Test general functionality of NCalc built-in logical functions
+        // --------------------------------------------------------------
+
+        [Fact]
+        public void IfTest()
+        {
+            Expression e = new Expression("if(true,'value is true','value is false')");
+            e.Evaluate().Should().Be("value is true");
+        }
+
 
         // Test specific bugs and behaviors
         // --------------------------------
