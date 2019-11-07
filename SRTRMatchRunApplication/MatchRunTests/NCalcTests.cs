@@ -12,6 +12,85 @@ namespace MatchRunTests
     // Test and document the functionality of CoreCLR-NCalc
     public class NCalcTests
     {
+        #region Test syntax rules for parameter identifiers
+
+        // Verify valid parameter identifiers
+        [Theory]
+        [InlineData("test")]
+        [InlineData("test1")]
+        [InlineData("test1test")]
+        [InlineData("test_")]
+        [InlineData("test_test")]
+        [InlineData("_test")]
+        public void ParameterValidIDTest(string id)
+        {
+            Expression e = new Expression(id);
+            e.Invoking(y => y.Evaluate())
+                .Should().Throw<ArgumentException>()
+                .WithMessage($"Parameter was not defined\nParameter name: {id}");
+            
+        }
+
+        // Verify invalid parameter identifiers
+        [Theory]
+        [InlineData("1test")]
+        [InlineData("test 1")]
+        [InlineData("test:test")]
+        [InlineData("test.test")]
+        public void ParameterInvalidIDTest(string id)
+        {
+            Expression e = new Expression(id);
+            e.Invoking(y => y.Evaluate())
+                .Should().Throw<EvaluationException>();
+            
+        }
+
+        // Verify that parameter subsitution is case sensitive
+        [Fact]
+        public void ParameterIDCaseTest()
+        {
+            Expression e = new Expression("test + Test + TEST");
+            e.Parameters["test"] = 1;
+            e.Invoking(y => y.Evaluate())
+                .Should().Throw<ArgumentException>()
+                .WithMessage("Parameter was not defined\nParameter name: Test");
+        }
+
+        // Verify that identifiers can share names with built-in functions
+        [Fact]
+        public void ParameterIDFunctionTest()
+        {
+            Expression e = new Expression("Abs + 5");
+            e.Parameters["Abs"] = 4;
+            e.Evaluate().Should().Be(4 + 5);
+        }
+
+        // Verify that identifiers cannot share names with operators and Boolean values
+        [Theory]
+        [InlineData("and")]
+        [InlineData("or")]
+        [InlineData("not")]
+        public void ParameterIDOperatorTest(string id)
+        {
+            Expression e = new Expression(id);
+            e.Parameters[id] = 5;
+            e.Invoking(y => y.Evaluate())
+                .Should().Throw<EvaluationException>();
+        }
+
+        [Theory]
+        [InlineData("true")]
+        [InlineData("false")]
+        public void ParameterIDBooleanTest(string id)
+        {
+            Expression e = new Expression($"{id} + 4");
+            e.Parameters[id] = 5;
+            e.Invoking(y => y.Evaluate())
+                .Should().Throw<InvalidOperationException>()
+                .WithMessage("Operator '+' can't be applied to operands of types 'bool' and 'byte'");
+        }
+        #endregion
+
         #region Test general functionality of NCalc built-in math functions
         [Theory]
         [InlineData(5)]
