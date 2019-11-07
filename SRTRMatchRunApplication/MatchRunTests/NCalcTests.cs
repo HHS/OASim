@@ -566,6 +566,27 @@ namespace MatchRunTests
         }
         #endregion
 
+        #region Test general functionality of NCalc logical negation operators
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void NegationKeywordTest(bool input)
+        {
+            Expression e = new Expression("not input");
+            e.Parameters["input"] = input;
+            e.Evaluate().Should().Be(!input);
+        }
+        
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void NegationOperatorTest(bool input)
+        {
+            Expression e = new Expression("!input");
+            e.Parameters["input"] = input;
+            e.Evaluate().Should().Be(!input);
+        }
+        #endregion
         #region Test specific bugs and behaviors
         // Test ability of Min() to handle mixed integer and floating point types
         // fails on CoreCLR-NCalc 2.2.51 because of a truncation bug (first noticed in #66)
