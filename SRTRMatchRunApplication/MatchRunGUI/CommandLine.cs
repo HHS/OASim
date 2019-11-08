@@ -75,8 +75,6 @@ namespace MatchRunGUI
                 var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
                 WriteTableCreateInfo();
 
-                multid_interval multi_tester = MutiDimTester(1);
-
                 var policy_required = new Dictionary<string, HashSet<string>>();
 
                 AddPolicyRequiredFields(Policy
