@@ -128,18 +128,37 @@ namespace MatchRunEngine
                                                                                               ,List<MRBooleanExpression> tiers_with_intervals)
         {   
             List<Dictionary<string, Interval>> interval_collection = new List<Dictionary<string, Interval>>();
+            List<Dictionary<string, HashSet<string>>> factor_combo_list = new List<Dictionary<string, HashSet<string>>>();
+            factor_combo_list.Add(factor_combo.CategoricalPairs);
 
             foreach (MRBooleanExpression tier_with_interval in tiers_with_intervals)
             {
                 //List<MRBooleanExpression> list_holder = new List<MRBooleanExpression>();
                 //list_holder.Add(tier_with_interval);
                 List<MRBooleanExpression> removed_holder = MRExpressionList_ReduceFiltersByType(new List<MRBooleanExpression> { tier_with_interval });
-
+                removed_holder = BoolParamToCatParam(removed_holder);
                 //list position is hardcoded ya dummy!!!
-                if (removed_holder[0].Equals(factor_combo))
+               // if (removed_holder[0].Equals(factor_combo))
+               // {
+               //     interval_collection.Add(tier_with_interval.NumericPairs);
+               // }
+
+                //make lists because the category comparison functions use lists of CategoricalPairs... because yr still a huge dummy and can't 
+                //get yr data structures in order!!
+                //not to mention not being able to get this whole problem solved... ya dummy
+                List<Dictionary<string, HashSet<string>>> removed_holder_list = new List<Dictionary<string, HashSet<string>>>();
+                removed_holder_list.Add(removed_holder[0].CategoricalPairs);
+
+                List<Dictionary<string, HashSet<string>>> testing_upkeep = Compare_Two_Sub_Tiers_up_keep(factor_combo_list
+                                                                                                        , removed_holder_list);
+
+                List<Dictionary<string, HashSet<string>>> testing_downkeep = Compare_Two_Sub_Tiers_down_keep(factor_combo_list
+                                                                                                        , removed_holder_list);
+                if (testing_downkeep.Count > 0)
                 {
                     interval_collection.Add(tier_with_interval.NumericPairs);
                 }
+
             }
             return interval_collection;
         }
@@ -636,6 +655,40 @@ namespace MatchRunEngine
             {
 
                 result_set.AddRange(remaining.Where(item => item.Count >= initial_tier.Count &&
+                                            initial_tier.Keys.All(init => item.ContainsKey(init) &&
+                                                                  item[init].SetEquals(initial_tier[init]))));
+
+            }
+            return result_set.Distinct().ToList();
+        }
+
+        static public List<Dictionary<string, HashSet<string>>> Compare_Two_Sub_Tiers_down_keep(List<Dictionary<string, HashSet<string>>> matched
+                                                                                          , List<Dictionary<string, HashSet<string>>> remaining)
+        {
+
+            List<Dictionary<string, HashSet<string>>> result_set = new List<Dictionary<string, HashSet<string>>>();
+
+            foreach (Dictionary<string, HashSet<string>> initial_tier in matched)
+            {
+
+                result_set.AddRange(remaining.Where(item => item.Count <= initial_tier.Count &&
+                                            item.Keys.All(init => initial_tier.ContainsKey(init) &&
+                                                                  initial_tier[init].SetEquals(item[init]))));
+
+            }
+            return result_set.Distinct().ToList();
+        }
+
+        static public List<Dictionary<string, HashSet<string>>> Compare_Two_Sub_Tiers_up_keep(List<Dictionary<string, HashSet<string>>> matched
+                                                                                          , List<Dictionary<string, HashSet<string>>> remaining)
+        {
+
+            List<Dictionary<string, HashSet<string>>> result_set = new List<Dictionary<string, HashSet<string>>>();
+
+            foreach (Dictionary<string, HashSet<string>> initial_tier in matched)
+            {
+
+                result_set.AddRange(remaining.Where(item => item.Count > initial_tier.Count &&
                                             initial_tier.Keys.All(init => item.ContainsKey(init) &&
                                                                   item[init].SetEquals(initial_tier[init]))));
 

@@ -60,7 +60,9 @@ namespace MatchRunGUI
             {
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading policy file...");
+                var tester_policy = DeseralizePolicy("..\\..\\..\\..\\..\\..\\testing\\Policy_Validation_Scenarios\\lower_dim_test.txt");
                 var Policy = DeseralizePolicy(options.policy_file);
+                
                 // read the derived fields file
                 Console.WriteLine("Reading derived fields file...");
                 var derivedfile_list = DeseralizeDerivedInput(options.derived_file);
@@ -80,7 +82,7 @@ namespace MatchRunGUI
                 AddPolicyRequiredFields(Policy
                                         , policy_required);
 
-                Dictionary<string, Validation_Results> validation_results = Validate_Policy_File(Policy
+                Dictionary<string, Validation_Results> validation_results = Validate_Policy_File(tester_policy
                                                                                                 , policy_required);
 
 
