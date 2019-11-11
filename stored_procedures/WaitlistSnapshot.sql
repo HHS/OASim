@@ -1,6 +1,6 @@
 USE [Gamgee1903]
 GO
-/****** Object:  StoredProcedure [dbo].[WaitlistSnapshot]    Script Date: 7/31/2019 11:21:22 AM ******/
+/****** Object:  StoredProcedure [dbo].[WaitlistSnapshot]    Script Date: 10/14/2019 12:36:38 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -41,18 +41,18 @@ select wl_id
 , max_don_age_years = max_don_age/12
 , min_don_hgt_cm = min_don_hgt
 , max_don_hgt_cm = max_don_hgt
-, min_don_wgt_kg =
-	CASE
-		WHEN doncrit_min_wgt_unit = 'K' THEN min_don_wgt
-		WHEN doncrit_min_wgt_unit = 'L' THEN min_don_wgt / 2.205
-		ELSE 0
-	END
-, max_don_wgt_kg = 
-	CASE
-		WHEN doncrit_max_wgt_unit = 'K' THEN max_don_wgt
-		WHEN doncrit_max_wgt_unit = 'L' THEN max_don_wgt / 2.205
-		ELSE 9999
-	END
+, min_don_wgt_kg = min_don_wgt
+	--CASE
+		--WHEN doncrit_min_wgt_unit = 'K' THEN min_don_wgt
+		--WHEN doncrit_min_wgt_unit = 'L' THEN min_don_wgt / 2.205
+		--ELSE 0
+	--END
+, max_don_wgt_kg = max_don_wgt
+	--CASE
+		--WHEN doncrit_max_wgt_unit = 'K' THEN max_don_wgt
+		--WHEN doncrit_max_wgt_unit = 'L' THEN max_don_wgt / 2.205
+		--ELSE 9999
+	--END
 , max_don_miles
 , min_don_age_import_years = doncrit_min_age_import/12
 , max_don_age_import_years = doncrit_max_age_import/12
@@ -264,7 +264,7 @@ select wl_id
 into #LAS_current
 from
 	(select w.wl_id
-	, row_number()over(partition by w.wl_id order by las.wlreg_audit_id, las.begin_dt desc, las.end_dt desc) as RowNumber --order by wa.chg_dt desc, wa.wlreg_audit_id desc) as RowNumber
+	, row_number()over(partition by w.wlreg_audit_id order by las.begin_dt desc, las.end_dt desc) as RowNumber --order by wa.chg_dt desc, wa.wlreg_audit_id desc) as RowNumber
 	, las.match_LAS
 	, las.end_dt
 	from #wlreg w

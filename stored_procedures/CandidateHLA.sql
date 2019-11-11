@@ -46,9 +46,9 @@ and wl_org = @wl_org
 
 select wah.wlreg_audit_id as cand_id
 , 'A' as cand_locus
-, cand_hla = --descrip
+, cand_hla = 
 	case 
-		when a1 is null or a1 in (96, 98, 99, 998) then '0'
+		when a1 is null then '0'
 		else descrip
 	end
 into #cand_a1
@@ -68,9 +68,9 @@ on wah.a1 = l.id
 
 select wah.wlreg_audit_id as cand_id
 , 'A' as cand_locus
-, cand_hla = --descrip
+, cand_hla = 
 	case 
-		when a2 is null or a2 in (96, 98, 99, 998) then '0'
+		when a2 is null then '0'
 		else descrip
 	end
 into #cand_a2
@@ -90,9 +90,9 @@ on wah.a2 = l.id
 
 select wah.wlreg_audit_id as cand_id
 , 'B' as cand_locus
-, cand_hla = --descrip
+, cand_hla = 
 	case 
-		when b1 is null or b1 in (96, 98, 99, 998) then '0'
+		when b1 is null then '0'
 		else descrip
 	end
 into #cand_b1
@@ -111,10 +111,10 @@ left join
 on wah.b1 = l.id
 
 select wah.wlreg_audit_id as cand_id
-, 'B' as cand_locus 
-, cand_hla = --descrip
+, 'B' as cand_locus
+, cand_hla = 
 	case 
-		when b2 is null or b2 in (96, 98, 99, 998) then '0'
+		when b2 is null then '0'
 		else descrip
 	end
 into #cand_b2
@@ -134,9 +134,9 @@ on wah.b2 = l.id
 
 select wah.wlreg_audit_id as cand_id
 , 'DR' as cand_locus
-, cand_hla = --descrip
+, cand_hla = 
 	case 
-		when dr1 is null or dr1 in (96, 98, 99, 998) then '0'
+		when dr1 is null then '0'
 		else descrip
 	end
 into #cand_dr1
@@ -156,9 +156,9 @@ on wah.dr1 = l.id
 
 select wah.wlreg_audit_id as cand_id
 , 'DR' as cand_locus
-, cand_hla = --descrip
+, cand_hla = 
 	case 
-		when dr2 is null or dr2 in (96, 98, 99, 998) then '0'
+		when dr2 is null then '0'
 		else descrip
 	end
 into #cand_dr2
@@ -182,10 +182,10 @@ union (select * from #cand_dr2)
 order by cand_id, cand_locus, cand_hla
 
 else
-select * from #cand_a1 where cand_hla != 0
-union all (select * from #cand_a2 where cand_hla != 0)
-union all (select * from #cand_b1 where cand_hla != 0)
-union all (select * from #cand_b2 where cand_hla != 0)
-union all (select * from #cand_dr1 where cand_hla != 0)
-union all (select * from #cand_dr2 where cand_hla != 0) 
+select * from #cand_a1
+union all (select * from #cand_a2)
+union all (select * from #cand_b1)
+union all (select * from #cand_b2)
+union all (select * from #cand_dr1)
+union all (select * from #cand_dr2) 
 order by cand_id, cand_locus, cand_hla

@@ -56,6 +56,7 @@ namespace MatchRunEngine
             string[] sub_exps = new string[SubExpressions.Count];
             Expression expression = null;
 
+            
             // substitute new strings for each subexpression in the ParserExpression
             // so that "age < 100 && bloodtype == 'A'" becomes "subexpression_0 && subexpression_1"
             // where subexpression_0 = "age < 100" and subexpression_1 = "bloodtype == 'A'"
@@ -83,7 +84,7 @@ namespace MatchRunEngine
                     return (T)expression.Evaluate();
                 }
             }
-                            
+
             // define all the parameters in the expression
             foreach (string param in FieldNames)
             {

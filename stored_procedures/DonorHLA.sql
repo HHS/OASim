@@ -60,7 +60,7 @@ select don_id
 , 'A' as don_locus
 , don_hla =
 	CASE
-		WHEN m.a1 is null or m.a1 in (96, 98, 99, 998) THEN '0'
+		WHEN m.a1 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -81,7 +81,7 @@ select don_id
 , 'A' as don_locus
 , don_hla =
 	CASE
-		WHEN m.a2 is null or m.a2 in (96, 98, 99, 998) THEN '0'
+		WHEN m.a2 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -102,7 +102,7 @@ select don_id
 , 'B' as don_locus
 , don_hla =
 	CASE
-		WHEN m.b1 is null or m.b1 in (96, 98, 99, 998) THEN '0'
+		WHEN m.b1 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -123,7 +123,7 @@ select don_id
 , 'B' as don_locus
 , don_hla =
 	CASE
-		WHEN m.b2 is null or m.b2 in (96, 98, 99, 998) THEN '0'
+		WHEN m.b2 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -144,7 +144,7 @@ select don_id
 , 'C' as don_locus
 , don_hla =
 	CASE
-		WHEN m.C1 is null or m.C1 in (96, 98, 99, 998) THEN '0'
+		WHEN m.C1 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -165,7 +165,7 @@ select don_id
 , 'C' as don_locus
 , don_hla =
 	CASE
-		WHEN m.C2 is null or m.C2 in (96, 98, 99, 998) THEN '0'
+		WHEN m.C2 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -208,7 +208,7 @@ select don_id
 , 'DR' as don_locus
 , don_hla =
 	CASE
-		WHEN m.dr1 is null or m.dr1 in (96, 98, 99, 998) THEN '0'
+		WHEN m.dr1 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -229,7 +229,7 @@ select don_id
 , 'DR' as don_locus
 , don_hla =
 	CASE
-		WHEN m.dr2 is null or m.dr2 in (96, 98, 99, 998) THEN '0'
+		WHEN m.dr2 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -250,7 +250,7 @@ select don_id
 , 'DR51' as don_locus
 , don_hla =
 	CASE
-		WHEN m.dr51 is null or m.dr51 in (96, 98, 99, 998) THEN '0'
+		WHEN m.dr51 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -271,7 +271,7 @@ select don_id
 , 'DR51' as don_locus
 , don_hla =
 	CASE
-		WHEN m.dr51_2 is null or m.dr51_2 in (96, 98, 99, 998) THEN '0'
+		WHEN m.dr51_2 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -292,7 +292,7 @@ select don_id
 , 'DR52' as don_locus
 , don_hla =
 	CASE
-		WHEN m.dr52 is null or m.dr52 in (96, 98, 99, 998) THEN '0'
+		WHEN m.dr52 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -313,7 +313,7 @@ select don_id
 , 'DR52' as don_locus
 , don_hla =
 	CASE
-		WHEN m.dr52_2 is null or m.dr52_2 in (96, 98, 99, 998) THEN '0'
+		WHEN m.dr52_2 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -334,7 +334,7 @@ select don_id
 , 'DR53' as don_locus
 , don_hla =
 	CASE
-		WHEN m.dr53 is null or m.dr53 in (96, 98, 99, 998) THEN '0'
+		WHEN m.dr53 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -355,7 +355,7 @@ select don_id
 , 'DR53' as don_locus
 , don_hla =
 	CASE
-		WHEN m.dr53_2 is null or m.dr52_2 in (96, 98, 99, 998) THEN '0'
+		WHEN m.dr53_2 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -376,7 +376,7 @@ select don_id
 , 'DQA1' as don_locus
 , don_hla =
 	CASE
-		WHEN m.dqa1 is null or m.dqa1 in (96, 98, 99, 998) THEN '0'
+		WHEN m.dqa1 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -397,7 +397,7 @@ select don_id
 , 'DQA1' as don_locus
 , don_hla =
 	CASE
-		WHEN m.dqa2 is null or m.dqa2 in (96, 98, 99, 998) THEN '0'
+		WHEN m.dqa2 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -418,7 +418,7 @@ select don_id
 , 'DQB1' as don_locus
 , don_hla =
 	CASE
-		WHEN m.DQ1 is null or m.DQ1 in (96, 98, 99, 998) THEN '0'
+		WHEN m.DQ1 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -439,7 +439,7 @@ select don_id
 , 'DQB1' as don_locus
 , don_hla =
 	CASE
-		WHEN m.DQ2 is null or m.DQ2 in (96, 98, 99, 998) THEN '0'
+		WHEN m.DQ2 is null THEN '0'
 		ELSE descrip
 	END
 from Gamgee1903.dbo.matchorg m
@@ -460,26 +460,25 @@ select * from #don_dr1
 union (select * from #don_dr2)
 
 else
-select * from #don_a1 da1 where don_hla != '0'
-union (select * from #don_a2 where don_hla != '0')
-union (select * from #don_b1 where don_hla != '0')
-union (select * from #don_b2 where don_hla != '0')
-union (select * from #don_c1 where don_hla != '0')
-union (select * from #don_c2 where don_hla != '0')
-union (select * from #don_bw4 where don_hla != '0')
-union (select * from #don_bw6 where don_hla != '0')
-union (select * from #don_dr1 where don_hla != '0')
-union (select * from #don_dr2 where don_hla != '0')
-union (select * from #don_dr51_1 where don_hla != '0')
-union (select * from #don_dr51_2 where don_hla != '0')
-union (select * from #don_dr52_1 where don_hla != '0')
-union (select * from #don_dr52_2 where don_hla != '0')
-union (select * from #don_dr53_1 where don_hla != '0')
-union (select * from #don_dr53_2 where don_hla != '0')
+select * from #don_a1 da1
+union (select * from #don_a2)
+union (select * from #don_b1)
+union (select * from #don_b2)
+union (select * from #don_c1)
+union (select * from #don_c2)
+union (select * from #don_bw4)
+union (select * from #don_bw6)
+union (select * from #don_dr1)
+union (select * from #don_dr2)
+union (select * from #don_dr51_1)
+union (select * from #don_dr51_2)
+union (select * from #don_dr52_1)
+union (select * from #don_dr52_2)
+union (select * from #don_dr53_1)
+union (select * from #don_dr53_2)
 --union (select * from #don_dp1)
 --union (select * from #don_dp2)
-union (select * from #don_dqa1_1 where don_hla != '0')
-union (select * from #don_dqa1_2 where don_hla != '0')
-union (select * from #don_dqb1_1 where don_hla != '0')
-union (select * from #don_dqb1_2 where don_hla != '0')
-order by don_id, don_locus, don_hla
+union (select * from #don_dqa1_1)
+union (select * from #don_dqa1_2)
+union (select * from #don_dqb1_1)
+union (select * from #don_dqb1_2)

@@ -160,5 +160,5 @@ left join
 		where chg_dt <= @wl_date) y
 	where RowNumber = 1) ldqb
 on cand_antigen = ldqb.id
-where locus != 'DPB' and cand_antigen not in (96, 98, 99, 998)
+where locus != 'DPB'
 order by cand_locus, cand_id, cand_antigen
