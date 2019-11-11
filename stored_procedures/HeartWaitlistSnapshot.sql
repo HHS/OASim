@@ -1,6 +1,6 @@
 USE [Gamgee1903]
 GO
-/****** Object:  StoredProcedure [dbo].[HeartWaitlistSnapshot]    Script Date: 10/14/2019 10:30:32 AM ******/
+/****** Object:  StoredProcedure [dbo].[HeartWaitlistSnapshot]    Script Date: 10/23/2019 8:38:09 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -253,18 +253,25 @@ from
 	from dbo.waitlist_center_audit_1809
 	where chg_dt <= @wl_date)x
 left join 
-	(select OPO_Ctr_Cd
+	(
+	select * from (
+	select *, ROW_NUMBER()over(partition by TXC_Ctr_Cd, TXC_Ctr_Ty order by chg_dt desc) as RowNumber2 from (
+	select *, ROW_NUMBER()over(partition by TXC_Ctr_Cd, TXC_Ctr_Ty, OPO_Ctr_Cd, OPO_Ctr_Ty order by chg_dt desc) as RowNumber1
+	from Gamgee1903.dbo.SERVED_OPO_TXC_AUDIT ) x
+	where RowNumber1 = 1 and chg_ty != 'D' ) y
+	where RowNumber2 = 1
+	/*select OPO_Ctr_Cd
 	, OPO_Ctr_Ty
 	, TXC_Ctr_Cd
 	, TXC_Ctr_Ty
 	, ROW_NUMBER()over(partition by TXC_Ctr_Cd, TXC_Ctr_Ty order by TXC_Ctr_Cd, TXC_Ctr_Ty) as opo_rownumber
 	from Gamgee1903.dbo.SERVED_OPO_TXC_AUDIT
 	where chg_dt <= @wl_date
-	--and OPO_Ctr_Ty = 'OP1'
+	--and OPO_Ctr_Ty = 'OP1'*/
 	)t
 on t.TXC_Ctr_Cd = x.txc_ctr_cd and t.TXC_Ctr_Ty = x.txc_ctr_ty
-where RowNumber = 1 and opo_rownumber = 1
-and chg_ty in ('A','M') --Add(A),Mod(M)
+where RowNumber = 1 --and opo_rownumber = 1
+and x.chg_ty in ('A','M') --Add(A),Mod(M)
 
 select ID
 , region

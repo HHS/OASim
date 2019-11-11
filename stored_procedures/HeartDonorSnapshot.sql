@@ -1,6 +1,6 @@
-﻿USE [Gamgee1903]
+USE [Gamgee1903]
 GO
-/****** Object:  StoredProcedure [dbo].[HeartDonorSnapshot]    Script Date: 10/14/2019 10:14:40 AM ******/
+/****** Object:  StoredProcedure [dbo].[HeartDonorSnapshot]    Script Date: 10/23/2019 12:31:08 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
