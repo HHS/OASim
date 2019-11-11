@@ -18,7 +18,6 @@ using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
-using System.ComponentModel;
 using System.Threading;
 
 namespace MatchRunGUI
@@ -34,6 +33,7 @@ namespace MatchRunGUI
 
         public MainWindow()
         {
+            
             InitializeComponent();
 #if DEBUG
             this.AttachDevTools();
@@ -41,7 +41,7 @@ namespace MatchRunGUI
         }
 
         private void InitializeComponent()
-        {          
+        {
             AvaloniaXamlLoader.Load(this);
 
             CanResize = false;
@@ -51,6 +51,7 @@ namespace MatchRunGUI
             infobox = this.FindControl<TextBox>("infotext");
             inputpanel = this.FindControl<InputControl>("Inputs");
             inputpanel.SetUpInputControl();
+            Closing += SaveInput;
 
             this.FindControl<MenuItem>("Exit").GetObservable(MenuItem.ClickEvent).Subscribe(x => ExitMenuItem());
             this.FindControl<MenuItem>("About").GetObservable(MenuItem.ClickEvent).Subscribe(x => AboutMenuItemAsync());
@@ -61,6 +62,11 @@ namespace MatchRunGUI
             string MRRassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MatchRunReader.FileReader)).GetName().Version.ToString();
             WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} and MatchRunReader Version {MRRassemblyVersion}");
             WriteToInfoBox(linebreak);
+        }
+
+        private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            inputpanel.WriteSavedInput();
         }
 
         public void StopMatchRun(object sender, RoutedEventArgs e)

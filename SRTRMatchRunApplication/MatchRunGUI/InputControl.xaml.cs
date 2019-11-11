@@ -38,7 +38,6 @@ namespace MatchRunGUI
                 else
                     textbox.SetValue(ToolTip.TipProperty, value);
 
-                AddUpdateAppSettings(textbox.Name.Replace("_text", ""), value);
                 MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button);
             }
         }
@@ -105,30 +104,66 @@ namespace MatchRunGUI
         {
             try
             {
-                var appSettings = ConfigurationManager.AppSettings;
+                var input = new InputModel().DeseralizeLastUsedInput();
 
-                policy_file.textbox.Text = appSettings["policy"];
-                derived_file.textbox.Text = appSettings["derived"];
-                screened_file.textbox.Text = appSettings["screened"];
-                tables_file.textbox.Text = appSettings["tables"];
-                candidate_file.textbox.Text = appSettings["candidate"];
-                candidate_query.textbox.Text = appSettings["candidate_query"];
-                candidate_dsn.textbox.Text = appSettings["candidate_dsn"];
-                donor_file.textbox.Text = appSettings["donor"];
-                donor_query.textbox.Text = appSettings["donor_query"];
-                donor_dsn.textbox.Text = appSettings["donor_dsn"];
-                output_file.textbox.Text = appSettings["output"];
+                policy_file.textbox.Text = input.policy;
+                derived_file.textbox.Text = input.derived;
+                screened_file.textbox.Text = input.screened;
+                tables_file.textbox.Text = input.tables;
+                candidate_file.textbox.Text = input.candidate_file;
+                candidate_query.textbox.Text = input.candidate_query;
+                candidate_dsn.textbox.Text = input.candidate_dsn;
+                donor_file.textbox.Text = input.donor_file;
+                donor_query.textbox.Text = input.donor_query;
+                donor_dsn.textbox.Text = input.donor_dsn;
+                output_file.textbox.Text = input.output_file;
 
-                if (appSettings["candidate_type"] == "query")
-                    this.FindControl<RadioButton>("candidate" + "_db").IsChecked = true;
+                if (input.candidate_type == InputModel.datatype.dsn)
+                    cand_file_checker.IsChecked = false;
                 ShowCorrectSelector("candidate");
-                if (appSettings["donor_type"] == "query")
-                    this.FindControl<RadioButton>("donor" + "_db").IsChecked = true;
+                if (input.donor_type == InputModel.datatype.dsn)
+                    don_file_checker.IsChecked = false;
                 ShowCorrectSelector("donor");
             }
             catch (Exception e)
             {
                 Console.WriteLine("Error reading app settings " + e.Message);
+            }
+        }
+
+        public void WriteSavedInput()
+        {
+            try
+            {
+                var input = new InputModel.Input
+                {
+                    policy = policy_file.textbox.Text,
+                    derived = derived_file.textbox.Text,
+                    screened = screened_file.textbox.Text,
+                    tables = tables_file.textbox.Text,
+                    candidate_file = candidate_file.textbox.Text,
+                    candidate_query = candidate_query.textbox.Text,
+                    candidate_dsn = candidate_dsn.textbox.Text,
+                    donor_file = donor_file.textbox.Text,
+                    donor_query = donor_query.textbox.Text,
+                    donor_dsn = donor_dsn.textbox.Text,
+                    output_file = output_file.textbox.Text
+                };
+                if (cand_file_checker.IsChecked == true)
+                    input.candidate_type = InputModel.datatype.file;
+                else
+                    input.candidate_type = InputModel.datatype.dsn;
+
+                if (don_file_checker.IsChecked == true)
+                    input.donor_type = InputModel.datatype.file;
+                else
+                    input.donor_type = InputModel.datatype.dsn;
+
+                InputModel.WriteInput(input);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error writing app settings " + e.Message);
             }
         }
 
@@ -171,29 +206,6 @@ namespace MatchRunGUI
             don_file_checker.IsChecked = true;
             ShowCorrectSelector("candidate");
             ShowCorrectSelector("donor");
-        }
-
-        public static void AddUpdateAppSettings(string key, string value)
-        {
-            try
-            {
-                var configFile = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
-                var settings = configFile.AppSettings.Settings;
-                if (settings[key] == null)
-                {
-                    settings.Add(key, value);
-                }
-                else
-                {
-                    settings[key].Value = value;
-                }
-                configFile.Save(ConfigurationSaveMode.Modified);
-                ConfigurationManager.RefreshSection(configFile.AppSettings.SectionInformation.Name);
-            }
-            catch (ConfigurationErrorsException)
-            {
-                Console.WriteLine("Error writing app settings");
-            }
         }
 
         public async void OnButtonClick(object sender, RoutedEventArgs e)
@@ -255,6 +267,7 @@ namespace MatchRunGUI
 
 
             var file_checked = this.FindControl<RadioButton>(type + "_file").IsChecked;
+            var db_checked = this.FindControl<RadioButton>(type + "_db");
 
             if (file_checked == true)
             {
@@ -266,8 +279,6 @@ namespace MatchRunGUI
                 query_button.IsVisible = false;
                 file_text.IsVisible = true;
                 file_button.IsVisible = true;
-
-                AddUpdateAppSettings(type + "_type", "file");
             }
             else
             {
@@ -280,7 +291,7 @@ namespace MatchRunGUI
                 file_text.IsVisible = false;
                 file_button.IsVisible = false;
 
-                AddUpdateAppSettings(type + "_type", "query");
+                db_checked.IsChecked = true;
             }
             CheckMRStatus(MainWindow.runmr_button);
         }
