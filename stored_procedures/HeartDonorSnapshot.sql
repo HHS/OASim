@@ -1,1 +1,176 @@
-뽕卅⁛䝡浧敥ㄹ〳崍ੇ伍ਯ⨪⨪⨪⁏扪散琺†却潲敤偲潣敤畲攠孤扯崮孈敡牴䑯湯牓湡灳桯瑝††卣物灴⁄慴攺‱〯ㄴ⼲〱㤠㄰㨱㐺㐰⁁䴠⨪⨪⨪⼍੓䕔⁁乓䥟乕䱌匠低ഊ䝏ഊ卅吠兕佔䕄彉䑅乔䥆䥅删低ഊ䝏ഊഊഊ䅌呅删灲潣敤畲攠孤扯崮孈敡牴䑯湯牓湡灳桯瑝⁀浡瑣桟楤⁶慲捨慲⠷⤭ⵀ潲朠癡牣桡爨㐩Ⱐ䁭慴捨彩搠癡牣桡爨㜩ഊ慳ഊഊ䑅䍌䅒䔠䁷江潲朠慳⁶慲捨慲‽‧╈別✍਍ਯ⩤牯瀠瑥浰⁴慢汥猪⼍੩映潢橥捴彩搨❴敭灤戮摢漮⍤潮潲✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍤潮潲ഊ楦⁯扪散瑟楤⠧瑥浰摢⹤扯⸣摯湟捡搧⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣摯湟捡損੩映潢橥捴彩搨❴敭灤戮摢漮⍤潮彤楳灯獩瑩潮✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍤潮彤楳灯獩瑩潮ഊ楦⁯扪散瑟楤⠧瑥浰摢⹤扯⸣摯湟桯獰✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍤潮彨潳瀍੩映潢橥捴彩搨❴敭灤戮摢漮⍤潮彰牯癩摥牳✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍤潮彰牯癩摥牳ഊ楦⁯扪散瑟楤⠧瑥浰摢⹤扯⸣浡瑣桯牧✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍭慴捨潲服੩映潢橥捴彩搨❴敭灤戮摢漮⍤潮彨楳琧⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣摯湟桩獴ഊഊ獥汥捴⁤潮彩損ਬ⁡扯ഊⰠ慧敟楮彭潮瑨猍ਬ⁧敮摥爍ਬ⁷杴彫服ਬ⁨杴彣洍ਬ⁯灯彣瑲彣損ਬ⁯灯彣瑲彴礍ਬ⁤潮彨潳灟灲潶楤敲彮畭ഊⰠ摯湟桯獰彰牯癩摥牟瑹ഊⰠ慮瑩彨捶彨敭潟摩江捤⁡猠楳彡湴楟档瘍ਬ⁶敲楦楥摟晬服ਬ⁨扣潲敟獴慴ഊ楮瑯‣摯湯爍੦牯洠䝡浧敥ㄹ〳⹤扯⹤潮潲ഊ睨敲攠慧敟楮彭潮瑨猠楳⁮潴⁮畬氍੡湤⁡扯⁩猠湯琠湵汬ഊഊ獥汥捴⁤潮彩搠ഊⰠ摯湯牟捡摟楤ഊ楮瑯‣摯湟捡損੦牯洠䝡浧敥ㄹ〳⹤扯⹤潮潲彣慤ഊഊ獥汥捴⁤潮彩損ਬ⁤楳灯獩瑩潮ഊⰠ摯湟潲朠ഊ楮瑯‣摯湟摩獰潳楴楯渍੦牯洍ਉ⡳敬散琠ഊ।潮彩損ਉⰠ摩獰潳楴楯渍ਉⰠ摯湟潲朠ഊब⁒佗彎啍䉅刨⥯癥爨灡牴楴楯渠批⁤潮彩搠潲摥爠批⁣桧彤琠摥獣⤠慳⁒潷乵浢敲ഊ०牯洠䝡浧敥ㄹ〳⹤扯⹤潮潲彤楳灯獩瑩潮彡畤楴ഊभ⵷桥牥⁤楳灯獩瑩潮‽‵⁡湤‍ਉ睨敲攠摯湟潲朠汩步⁀睬彯牧ഊॡ湤⁤潮彩搠楮ഊउ⡳敬散琠摯湟楤⁦牯洠䝡浧敥ㄹ〳⹤扯⹭慴捨潲服ਉॷ桥牥⁭慴捨彩搠㴠䁭慴捨彩損ਉ१牯異⁢礠摯湟楤⤩砍੷桥牥⁒潷乵浢敲‽‱ഊഊ獥汥捴⁨捶彮慴ഊⰠ桢癟湡琍ਬ⁤潮彩損ਬ⁨楳瑟捩服ਬ⁮潮彨牟扥慴ഊⰠ瑩浥彦潲彸浡瑣栠慳⁸浡瑣桟瑩浥ഊⰠ浡瑣桟潰潟捴牟捤ഊⰠ浡瑣桟潰潟捴牟瑹ഊⰠ摯湟桯獰彰牯癩摥牟湵洍ਬ⁤潮彨潳灟灲潶楤敲彴礍ਬ⁨楳瑟捡損੩湴漠⍭慴捨潲服੦牯洠䝡浧敥ㄹ〳⹤扯⹭慴捨潲服੷桥牥⁭慴捨彩搠㴠䁭慴捨彩損਍ੳ敬散琠偲潶楤敲獉損ਬ⁯灯彣瑲彣損ਬ⁯灯彣瑲彴礍ਬ⁰牯癩摥牟湵洍ਬ⁰牯癩摥牟浢牟瑹ഊ楮瑯‣摯湟桯獰ഊ晲潭⁇慭来攱㤰㌮摢漮摯湯牨潳灩瑡氍੷桥牥⁯灯彣瑲彣搠楳⁮潴⁮畬氠潲⁯灯彣瑲彴礠楳⁮潴⁮畬氠潲⁰牯癩摥牟湵洠楳⁮潴⁮畬氠潲⁰牯癩摥牟浢牟瑹⁩猠湯琠湵汬ഊഊ獥汥捴⁉損ਬ⁰牯癩摥牟湵洍ਬ⁰牯癩摥牟浢牟瑹‍ਬ⁌慴楴畤攍ਬ⁌潮杩瑵摥ഊ楮瑯‣摯湟灲潶楤敲猍੦牯洠䝡浧敥ㄹ〳⹤扯⹰牯癩摥牳‍੷桥牥⁌慴楴畤攠楳⁮潴⁮畬氍਍ੳ敬散琠牥杩潮ഊⰠ捴牟捤ഊⰠ捴牟瑹ഊ楮瑯‣摯湟楮獴楴畴楯渍੦牯洠ഊन獥汥捴⁲敧楯渍ਉⰠ捴牟捤ഊब⁣瑲彴礍ਉ晲潭⁇慭来攱㤰㌮摢漮楮獴楴畴楯温砍਍ੳ敬散琠搮摯湟楤ഊⰠ搮慧敟楮彭潮瑨猯ㄲ⁡猠摯湟慧攍ਬ⁤⹷杴彫朠慳⁤潮彷杴彫服ਬ⁤⹧敮摥爠慳⁤潮彧敮摥爍ਬ⁤⹨杴彣洠慳⁤潮彨杴彣洍ਬ⁰⹌慴楴畤攠慳⁤潮彬慴楴畤攍ਬ⁰⹌潮杩瑵摥⁡猠摯湟汯湧楴畤攍ਬ⁤潮形汯潤瑹灥‽‍ਉ䍁卅ഊउ坈䕎⁤⹡扯‽‧䅂✠潲⁤⹡扯‽‧䄱䈧⁯爠搮慢漠㴠❁㉂✠呈䕎‧䅂✍ਉॗ䡅丠搮慢漠㴠❁✠潲⁤⹡扯‽‧䄱✠潲⁤⹡扯‽‧䄲✠呈䕎‧䄧ഊउ坈䕎⁤⹡扯‽‧䈧⁔䡅丠❂✍ਉॗ䡅丠搮慢漠㴠❏✠呈䕎‧伧ഊॅ乄ഊⴭⰠ摨⹯灯彣瑲彣搠慳⁤潮彯灯彣瑲彣損ਭ⴬ⴠ摨⹯灯彣瑲彴礠慳⁤潮彯灯彣瑲彴礍ਬ⁭⹭慴捨彯灯彣瑲彣搠慳⁤潮彯灯彣瑲彣損ਬ⁭⹭慴捨彯灯彣瑲彴礠慳⁤潮彯灯彣瑲彴礍ਬ⁩⹲敧楯渠慳⁤潮彲敧楯渍ਬ⁨扶彮慴‽ഊृ䅓䔍ਉॗ䡅丠洮桢癟湡琠㴠❐✠潲⁭⹨扶彮慴‽‧偄✠呈䕎‱ഊउ䕌卅‰ഊॅ乄ഊⰠ档癟湡琠㴍ਉ䍁卅ഊउ坈䕎⁭⹨捶彮慴‽‧倧⁯爠洮档癟湡琠㴠❐䐧⁔䡅丠ㄍਉॅ䱓䔠」ਉ䕎䐍ਬ⁩獟獭潫敲‽ഊृ䅓䔍ਉॗ䡅丠洮桩獴彣楧‽‧大⁔䡅丠ㄍਉॅ䱓䔠〠ⴭ⁮畬氠潲‧丧⁢散潭敳⁪畳琠」ਉ䕎䐍ਬ⁩獟摣搠㴠ഊृ䅓䔍ਉॗ䡅丠洮湯湟桲形敡琠㴠✱✠呈䕎‱ഊउ䕌卅‰ഊॅ乄ഊⰠ慮瑩彨捶‽‍ਉ䍁卅ഊउ坈䕎⁤⹩獟慮瑩彨捶‽‧大⁔䡅丠ㄍਉॅ䱓䔠」ਉ䕎䐍ਬ⁴業敟景牟硭慴捨‽‍ਉ䍁卅ഊउ坈䕎⁸浡瑣桟瑩浥‽‧大⁔䡅丠ㄍਉॅ䱓䔠」ਉ䕎䐍ਬ⁶敲楦楥摟晬朠慳⁤潮彡扯彶敲楦楥損ਬ⁤潮彨扣潲敟灯猠㴠ഊृ䅓䔍ਉॗ䡅丠桢捯牥彳瑡琠㴠ㄠ呈䕎‱ഊउ䕌卅‰ഊॅ乄ഊⰠ摯湟桩獴彣慤‽ഊॣ慳攠睨敮⁨楳瑟捡搠㴠❙✠瑨敮‱ഊ॥汳攠〠敮損੦牯洠⍤潮潲⁤ഊ橯楮‣摯湟捡搠摣⁯渠搮摯湟楤‽⁤挮摯湟楤ഊ橯楮‣摯湟摩獰潳楴楯渠摤⁯渠搮摯湟楤‽⁤搮摯湟楤⁡湤⁤挮摯湟楤‽⁤搮摯湟楤ഊ橯楮⁇慭来攱㤰㌮摢漮汫異彤潮彯牧⁬歵灟漠潮⁤搮摯湟潲朠㴠汫異彯⹣損ਭ⵬敦琠橯楮⁇慭来攱㤰㌮摢漮汫異彦敥摢慣歟摩獰潳楴楯渠汫異彤⁯渠摤⹤楳灯獩瑩潮‽⁬歵灟搮捤ഊ橯楮‣浡瑣桯牧⁭⁯渠搮摯湟楤‽⁭⹤潮彩損੬敦琠橯楮‣摯湟桯獰⁤栠潮⁤⹯灯彣瑲彣搠㴠摨⹯灯彣瑲彣搠慮搠搮潰潟捴牟瑹‽⁤栮潰潟捴牟瑹⁡湤⁤⹤潮彨潳灟灲潶楤敲彮畭‽⁤栮灲潶楤敲彮畭⁡湤⁤⹤潮彨潳灟灲潶楤敲彴礠㴠摨⹰牯癩摥牟浢牟瑹ഊ橯楮‣摯湟灲潶楤敲猠瀠潮⁤栮偲潶楤敲獉搠㴠瀮䥤⁡湤⁤栮灲潶楤敲彮畭‽⁰⹰牯癩摥牟湵洠慮搠摨⹰牯癩摥牟浢牟瑹‽⁰⹰牯癩摥牟浢牟瑹ഊ汥晴⁪潩渠⍤潮彩湳瑩瑵瑩潮⁩⁯渠搮潰潟捴牟捤‽⁩⹣瑲彣搠慮搠搮潰潟捴牟瑹‽⁩⹣瑲彴礍ਭ⵭⹤潮彨潳灟灲潶楤敲彮畭‽⁰⹰牯癩摥牟湵洠慮搠洮摯湟桯獰彰牯癩摥牟瑹‽⁰⹰牯癩摥牟浢牟瑹ഊ
+﻿USE [Gamgee1903]
+GO
+/****** Object:  StoredProcedure [dbo].[HeartDonorSnapshot]    Script Date: 10/14/2019 10:14:40 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+ALTER procedure [dbo].[HeartDonorSnapshot] @match_id varchar(7)--@org varchar(4), @match_id varchar(7)
+as
+
+DECLARE @wl_org as varchar = '%HR%'
+
+/*drop temp tables*/
+if object_id('tempdb.dbo.#donor') is not null drop table #donor
+if object_id('tempdb.dbo.#don_cad') is not null drop table #don_cad
+if object_id('tempdb.dbo.#don_disposition') is not null drop table #don_disposition
+if object_id('tempdb.dbo.#don_hosp') is not null drop table #don_hosp
+if object_id('tempdb.dbo.#don_providers') is not null drop table #don_providers
+if object_id('tempdb.dbo.#matchorg') is not null drop table #matchorg
+if object_id('tempdb.dbo.#don_hist') is not null drop table #don_hist
+
+select don_id
+, abo
+, age_in_months
+, gender
+, wgt_kg
+, hgt_cm
+, opo_ctr_cd
+, opo_ctr_ty
+, don_hosp_provider_num
+, don_hosp_provider_ty
+, anti_hcv_hemo_dil_cd as is_anti_hcv
+, verified_flg
+, hbcore_stat
+into #donor
+from Gamgee1903.dbo.donor
+where age_in_months is not null
+and abo is not null
+
+select don_id 
+, donor_cad_id
+into #don_cad
+from Gamgee1903.dbo.donor_cad
+
+select don_id
+, disposition
+, don_org 
+into #don_disposition
+from
+	(select 
+	don_id
+	, disposition
+	, don_org 
+	, ROW_NUMBER()over(partition by don_id order by chg_dt desc) as RowNumber
+	from Gamgee1903.dbo.donor_disposition_audit
+	--where disposition = 5 and 
+	where don_org like @wl_org
+	and don_id in
+		(select don_id from Gamgee1903.dbo.matchorg
+		where match_id = @match_id
+		group by don_id))x
+where RowNumber = 1
+
+select hcv_nat
+, hbv_nat
+, don_id
+, hist_cig
+, non_hr_beat
+, time_for_xmatch as xmatch_time
+, match_opo_ctr_cd
+, match_opo_ctr_ty
+, don_hosp_provider_num
+, don_hosp_provider_ty
+, hist_cad
+into #matchorg
+from Gamgee1903.dbo.matchorg
+where match_id = @match_id
+
+select ProvidersId
+, opo_ctr_cd
+, opo_ctr_ty
+, provider_num
+, provider_mbr_ty
+into #don_hosp
+from Gamgee1903.dbo.donorhospital
+where opo_ctr_cd is not null or opo_ctr_ty is not null or provider_num is not null or provider_mbr_ty is not null
+
+select Id
+, provider_num
+, provider_mbr_ty 
+, Latitude
+, Longitude
+into #don_providers
+from Gamgee1903.dbo.providers 
+where Latitude is not null
+
+select region
+, ctr_cd
+, ctr_ty
+into #don_institution
+from 
+	(select region
+	, ctr_cd
+	, ctr_ty
+	from Gamgee1903.dbo.institution)x
+
+select d.don_id
+, d.age_in_months/12 as don_age
+, d.wgt_kg as don_wgt_kg
+, d.gender as don_gender
+, d.hgt_cm as don_hgt_cm
+, p.Latitude as don_latitude
+, p.Longitude as don_longitude
+, don_bloodtype = 
+	CASE
+		WHEN d.abo = 'AB' or d.abo = 'A1B' or d.abo = 'A2B' THEN 'AB'
+		WHEN d.abo = 'A' or d.abo = 'A1' or d.abo = 'A2' THEN 'A'
+		WHEN d.abo = 'B' THEN 'B'
+		WHEN d.abo = 'O' THEN 'O'
+	END
+--, dh.opo_ctr_cd as don_opo_ctr_cd
+--,- dh.opo_ctr_ty as don_opo_ctr_ty
+, m.match_opo_ctr_cd as don_opo_ctr_cd
+, m.match_opo_ctr_ty as don_opo_ctr_ty
+, i.region as don_region
+, hbv_nat =
+	CASE
+		WHEN m.hbv_nat = 'P' or m.hbv_nat = 'PD' THEN 1
+		ELSE 0
+	END
+, hcv_nat =
+	CASE
+		WHEN m.hcv_nat = 'P' or m.hcv_nat = 'PD' THEN 1
+		ELSE 0
+	END
+, is_smoker =
+	CASE
+		WHEN m.hist_cig = 'Y' THEN 1
+		ELSE 0 -- null or 'N' becomes just 0
+	END
+, is_dcd = 
+	CASE
+		WHEN m.non_hr_beat = '1' THEN 1
+		ELSE 0
+	END
+, anti_hcv = 
+	CASE
+		WHEN d.is_anti_hcv = 'Y' THEN 1
+		ELSE 0
+	END
+, time_for_xmatch = 
+	CASE
+		WHEN xmatch_time = 'Y' THEN 1
+		ELSE 0
+	END
+, verified_flg as don_abo_verified
+, don_hbcore_pos = 
+	CASE
+		WHEN hbcore_stat = 1 THEN 1
+		ELSE 0
+	END
+, don_hist_cad =
+	case when hist_cad = 'Y' then 1
+	else 0 end
+from #donor d
+join #don_cad dc on d.don_id = dc.don_id
+join #don_disposition dd on d.don_id = dd.don_id and dc.don_id = dd.don_id
+join Gamgee1903.dbo.lkup_don_org lkup_o on dd.don_org = lkup_o.cd
+--left join Gamgee1903.dbo.lkup_feedback_disposition lkup_d on dd.disposition = lkup_d.cd
+join #matchorg m on d.don_id = m.don_id
+left join #don_hosp dh on d.opo_ctr_cd = dh.opo_ctr_cd and d.opo_ctr_ty = dh.opo_ctr_ty and d.don_hosp_provider_num = dh.provider_num and d.don_hosp_provider_ty = dh.provider_mbr_ty
+join #don_providers p on dh.ProvidersId = p.Id and dh.provider_num = p.provider_num and dh.provider_mbr_ty = p.provider_mbr_ty
+left join #don_institution i on d.opo_ctr_cd = i.ctr_cd and d.opo_ctr_ty = i.ctr_ty
+--m.don_hosp_provider_num = p.provider_num and m.don_hosp_provider_ty = p.provider_mbr_ty

@@ -1,1 +1,351 @@
-啓䔠孇慭来攱㤰㍝ഊ䝏ഊ⼪⨪⨪⨠佢橥捴㨠⁓瑯牥摐牯捥摵牥⁛摢潝⹛坡楴汩獴卮慰獨潴崠†⁓捲楰琠䑡瑥㨠㜯㌱⼲〱㤠ㄱ㨲ㄺ㈲⁁䴠⨪⨪⨪⼍੓䕔⁁乓䥟乕䱌匠低ഊ䝏ഊ卅吠兕佔䕄彉䑅乔䥆䥅删低ഊ䝏ഊഊഊ䅌呅删灲潣敤畲攠孤扯崮孉湴敳瑩湥坡楴汩獴卮慰獨潴崠䁷江摡瑥⁤慴整業攍੡猍਍੄䕃䱁剅⁀睬彯牧⁶慲捨慲⠴⤠㴠✥䥎┧ഊഊⴭ″〱〠楳⁣潤攠景爠獴慴畳‱ഊⴭ″〲〠楳⁣潤攠景爠獴慴畳′ഊⴭ″㤹㤠楳⁣潤攠景爠楮慣瑩癥ഊഊ⼪摲潰⁴敭瀠瑡扬敳⨯ഊ楦⁯扪散瑟楤⠧瑥浰摢⹤扯⸣睬牥朧⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣睬牥服੩映潢橥捴彩搨❴敭灤戮摢漮⍰硟摥浯✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍰硟摥浯ഊ楦⁯扪散瑟楤⠧瑥浰摢⹤扯⸣睡楴汩獴捥湴敲ㄸ〹✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍷慩瑬楳瑣敮瑥爱㠰㤍੩映潢橥捴彩搨❴敭灤戮摢漮⍩湳瑩瑵瑩潮✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍩湳瑩瑵瑩潮ഊ楦⁯扪散瑟楤⠧瑥浰摢⹤扯⸣䥮獴楴畴楯湟偲潶楤敲猧⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣䥮獴楴畴楯湟偲潶楤敲猍੩映潢橥捴彩搨❴敭灤戮摢漮⍰牯癩摥牳✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍰牯癩摥牳ഊ楦⁯扪散瑟楤⠧瑥浰摢漮摢漮⍳瑡瑟桩獴潲祟瑥浰ㄧ⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣獴慴彨楳瑯特彴敭瀱ഊ楦⁯扪散瑟楤⠧瑥浰摢漮摢漮⍳瑡瑟桩獴潲祟瑥浰㈧⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣獴慴彨楳瑯特彴敭瀲ഊ楦⁯扪散瑟楤⠧瑥浰摢漮摢漮⍳瑡瑟桩獴潲礧⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣獴慴彨楳瑯特ഊ楦⁯扪散瑟楤⠧瑥浰摢⹤扯⸣捵牲敮瑟獴慴✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍣畲牥湴彳瑡琍੩映潢橥捴彩搨❴敭灤戮摢漮⍴業敳彡瑟獴慴猧⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣瑩浥獟慴彳瑡瑳ഊ楦⁯扪散瑟楤⠧瑥浰摢⹤扯⸣瑩浥彡瑟ㄧ⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣瑩浥彡瑟ㄍ੩映潢橥捴彩搨❴敭灤戮摢漮⍡汬彴業敟慴弱✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍡汬彴業敟慴弱ഊ楦⁯扪散瑟楤⠧瑥浰摢⹤扯⸣瑩浥彡瑟㈧⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣瑩浥彡瑟㈍੩映潢橥捴彩搨❴敭灤戮摢漮⍡汬彴業敟慴弲✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍡汬彴業敟慴弲ഊ楦⁯扪散瑟楤⠧瑥浰摢⹤扯⸣瑩浥彡瑟楮慣瑩癥✩⁩猠湯琠湵汬⁤牯瀠瑡扬攠⍴業敟慴彩湡捴楶攍੩映潢橥捴彩搨❴敭灤戮摢漮⍡汬彴業敟慴彩湡捴楶攧⤠楳⁮潴⁮畬氠摲潰⁴慢汥‣慬江瑩浥彡瑟楮慣瑩癥ഊഊ⼪捲敡瑥⁴敭瀠瑡扬敳⁦牯洠慵摩琠瑡扬敳⨯ഊ獥汥捴⁷江楤ഊⰠ睬牥束慵摩瑟楤ഊⰠ灸彩損ਬ⁷江潲服ਬ⁬楳瑩湧彣瑲彣損ਬ⁬楳瑩湧彣瑲彴礍ਬ⁴楥扲敡步牟摴ഊⰠ畮潳彣慮摟獴慴彣損ਬ⁵湯獟捡湤彳瑡瑟摴ഊⰠ摯湣物瑟浩湟慧敟業灯牴⼱㈠慳⁭楮彤潮彡来役敡牳ഊⰠ摯湣物瑟浡硟慧敟業灯牴⼱㈠慳⁭慸彤潮彡来役敡牳ഊⰠ摯湣物瑟浩湟睧琠慳⁭楮彤潮彷杴彫服ਬ⁤潮捲楴彭慸彷杴⁡猠浡硟摯湟睧瑟歧ഊⰠ摯湣物瑟浡硟浩汥⁡猠浡硟摯湟浩汥猍੩湴漠⍷汲敧ഊ晲潭‍ਉ⡳敬散琠睡⹷江楤ഊब⁷愮睬牥束慵摩瑟楤ഊब⁲潷彮畭扥爨⥯癥爨灡牴楴楯渠批⁷愮睬彩搠潲摥爠批⁷愮捨束摴⁤敳挬⁷愮睬牥束慵摩瑟楤⁤敳挩⁡猠副睎畭扥爍ਉⰠ睡⹰硟楤ഊब⁷愮捨束瑹ഊब⁷愮睬彯牧ഊब⁷愮汩獴楮束捴牟捤ഊब⁷愮汩獴楮束捴牟瑹ഊब⁷愮汩獴楮束摴ഊब⁷愮瑩敢牥慫敲彤琍ਉⰠ睡⹵湯獟捡湤彳瑡瑟捤ഊब⁷愮畮潳彣慮摟獴慴彤琍ਉⰠ睡氮摯湣物瑟浩湟慧敟業灯牴ഊब⁷慬⹤潮捲楴彭慸彡来彩浰潲琍ਉⰠ睡氮摯湣物瑟浩湟睧琍ਉⰠ睡氮摯湣物瑟浡硟睧琍ਉⰠ睡氮摯湣物瑟浡硟浩汥ഊ०牯洠摢漮睬牥束慵摩琠睡ഊ४潩渠摢漮睬牥束慵摩瑟汩楮⁷慬⁯渠睡⹷汲敧彡畤楴彩搠㴠睡氮睬牥束慵摩瑟楤ഊॷ桥牥⁷愮捨束摴‼㴠䁷江摡瑥⥸ഊ睨敲攠副睎畭扥爠㴠ㄍ੡湤⁷江楤⁮潴⁩渠⠲㐲㜬㄰〰㠵ⰱ〰ㄱ㌬㄰〱ㄴⰱ〰ㄱ㔬㄰〱ㄶⰱ〰ㄱ㜬㄰〱ㄸⰱ〰ㄱ㤬㄰〱㈰ⰱ〰ㄸ㘬㄰〱㠷ⰱ〰ㄸ㠬㄰〱㠹ⰱ〱㠳〩ഊ慮搠捨束瑹⁩渠⠧䄧Ⱗ䈧Ⱗ䨧Ⱗ䴧Ⱗ吧⤠ⴭ䅤搨䄩ⱂ慣歄琨䈩ⱁ摪畳琨䨩ⱍ潤⡍⤬呲慮猨吩ഊ慮搠睬彯牧⁬楫攠䁷江潲服ਯ⩡湤⁷汲敧彡畤楴彩搠楮ഊन獥汥捴⁷汲敧彡畤楴彩損ਉ晲潭⁇慭来攱㤰㌮摢漮灴牟楮ഊॷ桥牥⁭慴捨彩搠㴠✱ㄱㄵ㤰✍ਉ慮搠睬牥束慵摩瑟楤⁩猠湯琠湵汬ഊ१牯異⁢礠睬牥束慵摩瑟楤⤪⼍਍ੳ敬散琠灸彩損ਬ⁡扯ഊⰠ摯戍ਬ⁣潮癥牴⡩湴Ᵽ慳琨⡀睬彤慴攭摯戩⁡猠湵浥物挨㄰ⰲ⤩⼳㘵⸲㔩⁡猠捡湤彡来ഊⰠ捯湶敲琨楮琬捡獴⠨瑩敢牥慫敲彤琭摯戩⁡猠湵浥物挨㄰ⰲ⤩⼳㘵⸲㔩⁡猠慧敟慴彬楳瑩湧ഊ楮瑯‣灸彤敭漍੦牯洍ਉ⡳敬散琠灸⹰硟楤ഊब⁲潷彮畭扥爨⥯癥爨灡牴楴楯渠批⁰砮灸彩搠潲摥爠批⁰砮捨束摴⁤敳挬⁰砮灸彤敭潟慵摩瑟楤⁤敳挩⁡猠副睎畭扥爍ਉⰠ灸⹡扯ഊब⁰砮摯戍ਉⰠ灸⹣桧彴礍ਉⰠ瑩敢牥慫敲彤琍ਉ晲潭‣睬牥朠眍ਉ橯楮⁤扯⹰硟摥浯彡畤楴⁰砠潮⁷⹰硟楤‽⁰砮灸彩損ਉ睨敲攠灸⹤潮彩搠楳⁮畬氍ਉ慮搠灸⹣桧彤琠㰽⁀睬彤慴攩砍੷桥牥⁒潷乵浢敲‽‱ഊ慮搠捨束瑹⁩渠⠧䄧Ⱗ䴧⤠ⴭ䅤搨䄩ⱍ潤⡍⤍਍ੳ敬散琠砮瑸损捴牟捤ഊⰠ砮瑸损捴牟瑹ഊⰠ琮佐佟䍴牟䍤ഊⰠ琮佐佟䍴牟呹ഊⰠ睬彯牧ഊⰠ汯湧楴畤攍ਬ⁬慴楴畤攍ਬ⁴敭灟灲潧牡浟獴慴ഊⰠ捥湴敲彡捴楶攠㴍ਉ䍁卅ഊउ坈䕎⁴敭灟灲潧牡浟獴慴‽‷〰〠呈䕎‰ഊउ䕌卅‱ഊॅ乄ഊ楮瑯‣睡楴汩獴捥湴敲ㄸ〹ഊ晲潭ഊन獥汥捴⁴硣彣瑲彣損ਉⰠ瑸损捴牟瑹ഊब⁷江潲服ਉⰠ牯睟湵浢敲⠩潶敲⡰慲瑩瑩潮⁢礠瑸损捴牟捤Ⱐ瑸损捴牟瑹Ⱐ睬彯牧⁯牤敲⁢礠捨束摴⁤敳挩⁡猠副睎畭扥爍ਉⰠ汯湧楴畤攍ਉⰠ污瑩瑵摥ഊब⁣桧彴礍ਉⰠ瑥浰彰牯杲慭彳瑡琍ਉ晲潭⁤扯⹷慩瑬楳瑟捥湴敲彡畤楴弱㠰㤍ਉ睨敲攠捨束摴‼㴠䁷江摡瑥⥸ഊ汥晴⁪潩渠ഊन獥汥捴⁏偏彃瑲彃損ਉⰠ佐佟䍴牟呹ഊब⁔塃彃瑲彃損ਉⰠ员䍟䍴牟呹ഊब⁒佗彎啍䉅刨⥯癥爨灡牴楴楯渠批⁔塃彃瑲彃搬⁔塃彃瑲彔礠潲摥爠批⁔塃彃瑲彃搬⁔塃彃瑲彔礩⁡猠潰潟牯睮畭扥爍ਉ晲潭⁇慭来攱㤰㌮摢漮卅剖䕄彏偏彔塃彁啄䥔⥴ഊ潮⁴⹔塃彃瑲彃搠㴠砮瑸损捴牟捤⁡湤⁴⹔塃彃瑲彔礠㴠砮瑸损捴牟瑹ഊ睨敲攠副睎畭扥爠㴠ㄠ慮搠潰潟牯睮畭扥爠㴠ㄍ੡湤⁣桧彴礠楮 ❁✬❍✩‭ⵁ摤⡁⤬䵯搨䴩ഊഊ獥汥捴⁉䐍ਬ⁲敧楯渍ਬ⁣瑲彣損ਬ⁣瑲彴礍੩湴漠⍩湳瑩瑵瑩潮ഊ晲潭‍ਉ⡳敬散琠䥄ഊब⁲敧楯渍ਉⰠ捴牟捤ഊब⁣瑲彴礍ਉ晲潭⁇慭来攱㤰㌮摢漮楮獴楴畴楯温砍਍ੳ敬散琠䥮獴楴畴楯湉損ਬ⁐牯癩摥牳䥤ഊ楮瑯‣䥮獴楴畴楯湟偲潶楤敲猍੦牯洍ਉ⡳敬散琠䥮獴楴畴楯湉損ਉⰠ偲潶楤敲獉損ਉⰠ牯睟湵浢敲⠩潶敲⡰慲瑩瑩潮⁢礠䥮獴楴畴楯湟偲潶楤敲獟䥤⁯牤敲⁢礠䍨慮来䑡瑥⁤敳挬⁉搠摥獣⤠慳⁒潷乵浢敲ഊब⁃桡湧敔祰攍ਉ晲潭⁤扯⹉湳瑩瑵瑩潮彐牯癩摥牳彁畤楴ഊॷ桥牥⁃桡湧敄慴攠㰽⁀睬彤慴攩砍੷桥牥⁒潷乵浢敲‽‱ഊ慮搠䍨慮来呹灥⁩渠⠧䄧Ⱗ䴧⤠ⴭ䅤搨䄩ⱍ潤⡍⤍਍ੳ敬散琠睡献睬牥束慵摩瑟楤ഊⰠ副睎畭扥爠㴠㈍ਬ⁷慳⹡捵浟瑩浥ഊⰠ睡献慤橵獴彴業攍ਬ⁷慳⹣慮摟獴慴彣損ਬ⁬捳⹤敳捲楰ഊⰠ汣献䵅䱄彐䕌䑟卣潲攍ਬ⁡来彧牯異ഊ楮瑯‣獴慴彨楳瑯特彴敭瀱ഊ晲潭⁇慭来攱㤰㌮摢漮睬牥束慵摩瑟獴慴⁷慳ഊ橯楮‣睬牥朠眠潮⁷⹷汲敧彡畤楴彩搠㴠睡献睬牥束慵摩瑟楤ഊ汥晴⁪潩渠ഊन獥汥捴‪⁦牯洠䝡浧敥ㄹ〳⹤扯⹬歵灟捡湤彳瑡琍ਉ睨敲攠睬彯牧⁬楫攠䁷江潲朩⁬捳ഊ潮⁷慳⹣慮摟獴慴彣搠㴠汣献楤ഊ汥晴⁪潩渍ਉ⡳敬散琠睬牥束慵摩瑟楤ഊब⁡来彧牯異‍ਉ晲潭⁇慭来攱㤰㌮摢漮獴慴彪畳瑟慵摩琍ਉ睨敲攠睬彯牧⁬楫攠䁷江潲朩⁳橡ഊ潮⁷慳⹷汲敧彡畤楴彩搠㴠獪愮睬牥束慵摩瑟楤ഊഊ獥汥捴⁷⹷汲敧彡畤楴彩損ਬ⁒潷乵浢敲‽‱ഊⰠ慣畭彴業攠㴠䑁呅䑉䙆⡳散潮搬⁷⹵湯獟捡湤彳瑡瑟摴Ⱐ䁷江摡瑥⤍ਬ⁡摪畳瑟瑩浥‽‰ഊⰠ眮畮潳彣慮摟獴慴彣搠慳⁣慮摟獴慴彣損ਬ⁬捳⹤敳捲楰ഊⰠ汣献䵅䱄彐䕌䑟卣潲攉ഊⰠ慧敟杲潵瀍੩湴漠⍳瑡瑟桩獴潲祟瑥浰㈍੦牯洠⍷汲敧⁷ഊ橯楮‣灸彤敭漠灸⁯渠灸⹰硟楤‽⁷⹰硟楤ഊ汥晴⁪潩渠ഊन獥汥捴‪⁦牯洠䝡浧敥ㄹ〳⹤扯⹬歵灟捡湤彳瑡瑟䅵摩琍ਉ睨敲攠睬彯牧⁬楫攠䁷江潲朩⁬捳ഊ潮⁷⹵湯獟捡湤彳瑡瑟捤‽⁬捳⹩損੬敦琠橯楮ഊन獥汥捴⁷汲敧彡畤楴彩損ਉⰠ慧敟杲潵瀠ഊ०牯洠䝡浧敥ㄹ〳⹤扯⹳瑡瑟橵獴彡畤楴ഊॷ桥牥⁷江潲朠汩步⁀睬彯牧⤠獪愍੯渠眮睬牥束慵摩瑟楤‽⁳橡⹷汲敧彡畤楴彩損਍ੳ敬散琠⨠ഊ楮瑯‣獴慴彨楳瑯特ഊ晲潭‣獴慴彨楳瑯特彴敭瀱ഊ畮楯渠⡳敬散琠⨠晲潭‣獴慴彨楳瑯特彴敭瀲⤍਍ੳ敬散琠睬牥束慵摩瑟楤ഊⰠ捡湤彳瑡瑟捤⁡猠捵牲敮瑟獴慴ഊⰠ䵅䱄彐䕌䑟卣潲攍੩湴漠⍣畲牥湴彳瑡琍੦牯洠ഊन獥汥捴⁷汲敧彡畤楴彩損ਉⰠ捡湤彳瑡瑟捤ഊब⁍䕌䑟偅䱄当捯牥ഊब⁒潷乵浢敲ഊ०牯洠⍳瑡瑟桩獴潲礩砍੷桥牥⁒潷乵浢敲‽‱ഊഊ獥汥捴⁷汲敧彡畤楴彩損ਬ⁣慮摟獴慴彣損ਬ⁴業敟慴彳瑡琠㴠慣畭彴業攠⬠慤橵獴彴業攍੩湴漠⍴業敳彡瑟獴慴猍੦牯洠⍳瑡瑟桩獴潲礍਍ੳ敬散琠獨⹷汲敧彡畤楴彩損ਬ⁳畭⡴業敟慴彳瑡琩⁡猠瑩浥彡瑟ㄍ੩湴漠⍴業敟慴弱ഊ晲潭‣獴慴彨楳瑯特⁳栍੬敦琠橯楮‣瑩浥獟慴彳瑡瑳⁴慳ഊ潮⁳栮睬牥束慵摩瑟楤‽⁴慳⹷汲敧彡畤楴彩搠慮搠瑡献捡湤彳瑡瑟捤‽⁳栮捡湤彳瑡瑟捤⁡湤⁳栮慣畭彴業攠⬠獨⹡摪畳瑟瑩浥‽⁴慳⹴業敟慴彳瑡琍੷桥牥⁳栮捡湤彳瑡瑟捤‽″〱」੧牯異⁢礠獨⹷汲敧彡畤楴彩損਍ੳ敬散琠眮睬牥束慵摩瑟楤ഊⰠ瑩浥彡瑟ㄠ㴠ഊृ䅓䔠ഊउ坈䕎⁴愱⹴業敟慴弱⁩猠湵汬⁔䡅丠」ਉॅ䱓䔠瑡ㄮ瑩浥彡瑟ㄍਉ䕎䐍੩湴漠⍡汬彴業敟慴弱ഊ晲潭‣睬牥朠眍੬敦琠橯楮‣瑩浥彡瑟ㄠ瑡ㄍ੯渠眮睬牥束慵摩瑟楤‽⁴愱⹷汲敧彡畤楴彩損਍ੳ敬散琠獨⹷汲敧彡畤楴彩損ਬ⁳畭⡴業敟慴彳瑡琩⁡猠瑩浥彡瑟㈍੩湴漠⍴業敟慴弲ഊ晲潭‣獴慴彨楳瑯特⁳栍੬敦琠橯楮‣瑩浥獟慴彳瑡瑳⁴慳ഊ潮⁳栮睬牥束慵摩瑟楤‽⁴慳⹷汲敧彡畤楴彩搠慮搠瑡献捡湤彳瑡瑟捤‽⁳栮捡湤彳瑡瑟捤⁡湤⁳栮慣畭彴業攠⬠獨⹡摪畳瑟瑩浥‽⁴慳⹴業敟慴彳瑡琍੷桥牥⁳栮捡湤彳瑡瑟捤‽″〲」੧牯異⁢礠獨⹷汲敧彡畤楴彩損਍ੳ敬散琠眮睬牥束慵摩瑟楤ഊⰠ瑩浥彡瑟㈠㴠ഊृ䅓䔠ഊउ坈䕎⁴愱⹴業敟慴弲⁩猠湵汬⁔䡅丠」ਉॅ䱓䔠瑡ㄮ瑩浥彡瑟㈭⴯㌶〰‭⵳散潮摳⁴漠桯畲猍ਉ䕎䐍੩湴漠⍡汬彴業敟慴弲ഊ晲潭‣睬牥朠眍੬敦琠橯楮‣瑩浥彡瑟㈠瑡ㄍ੯渠眮睬牥束慵摩瑟楤‽⁴愱⹷汲敧彡畤楴彩損਍ੳ敬散琠獨⹷汲敧彡畤楴彩損ਬ⁴業敟慴彩湡捴楶攠㴠ഊॣ慳攠睨敮⁳畭⡴業敟慴彳瑡琩⼸㘴〰‼㴠㌰⁴桥渠獵洨瑩浥彡瑟獴慴⤍ਉ敬獥″〠⨠㠶㐰〠敮搠ⴭ⁡渠楮慣瑩癥⁣慮摩摡瑥⁣慮⁡捣牵攠睡楴楮朠瑩浥⁦潲⁵瀠瑯″〠摡祳ഊ楮瑯‣瑩浥彡瑟楮慣瑩癥ഊ晲潭‣獴慴彨楳瑯特⁳栍੬敦琠橯楮‣瑩浥獟慴彳瑡瑳⁴慳ഊ潮⁳栮睬牥束慵摩瑟楤‽⁴慳⹷汲敧彡畤楴彩搠慮搠瑡献捡湤彳瑡瑟捤‽⁳栮捡湤彳瑡瑟捤⁡湤⁳栮慣畭彴業攠⬠獨⹡摪畳瑟瑩浥‽⁴慳⹴業敟慴彳瑡琍੷桥牥⁳栮捡湤彳瑡瑟捤‽″㤹㤍੧牯異⁢礠獨⹷汲敧彡畤楴彩損਍ੳ敬散琠眮睬牥束慵摩瑟楤ഊⰠ瑩浥彡瑟楮慣瑩癥‽‍ਉ䍁卅‍ਉॗ䡅丠瑡ㄮ瑩浥彡瑟楮慣瑩癥⁩猠湵汬⁔䡅丠」ਉॅ䱓䔠瑡ㄮ瑩浥彡瑟楮慣瑩癥ⴭ⼳㘰〠ⴭ獥捯湤猠瑯⁨潵牳ഊॅ乄ഊ楮瑯‣慬江瑩浥彡瑟楮慣瑩癥ഊ晲潭‣睬牥朠眍੬敦琠橯楮‣瑩浥彡瑟楮慣瑩癥⁴愱ഊ潮⁷⹷汲敧彡畤楴彩搠㴠瑡ㄮ睬牥束慵摩瑟楤ഊഊ獥汥捴⁐牯癩摥牳䥤ഊⰠ䱡瑩瑵摥ഊⰠ䱯湧楴畤攍ਬ⁡捴楶敟晬服੩湴漠⍰牯癩摥牳ഊ晲潭ഊन獥汥捴⁐牯癩摥牳䥤ഊब⁲潷彮畭扥爨⥯癥爨灡牴楴楯渠批⁐牯癩摥牳䥤⁯牤敲⁢礠捨束摴⁤敳挬⁰牯癩摥牟慵摩瑟楤⁤敳挩⁡猠副睎畭扥爍ਉⰠ䱡瑩瑵摥ഊब⁌潮杩瑵摥ഊब⁣桧彴礍ਉⰠ慣瑩癥彦汧ഊ०牯洠摢漮灲潶楤敲獟慵摩琍ਉ睨敲攠偲潶楤敲獉搠楳⁮潴⁮畬氍ਉ慮搠捨束摴‼㴠䁷江摡瑥⥸ഊ睨敲攠副睎畭扥爠㴠ㄍ੡湤⁣桧彴礠楮 ❁✬❍✩‭ⵁ摤⡁⤬䵯搨䴩ഊഊ獥汥捴⁷⹷汲敧彡畤楴彩搠慳⁣慮摟楤ഊⰠ灸⹣慮摟慧攍ਬ⁣慮摟扬潯摴祰攠㴠ഊृ䅓䔍ਉॗ䡅丠灸⹡扯‽‧䅂✠潲⁰砮慢漠㴠❁ㅂ✠潲⁰砮慢漠㴠❁㉂✠呈䕎‧䅂✍ਉॗ䡅丠灸⹡扯‽‧䄧⁯爠灸⹡扯‽‧䄱✠潲⁰砮慢漠㴠❁㈧⁔䡅丠❁✍ਉॗ䡅丠灸⹡扯‽‧䈧⁔䡅丠❂✍ਉॗ䡅丠灸⹡扯‽‧伧⁔䡅丠❏✍ਉ䕎䐍ਬ⁷挮佐佟䍴牟䍤⁡猠捡湤彯灯彣瑲彣損ਬ⁷挮佐佟䍴牟呹⁡猠捡湤彯灯彣瑲彴礍ਬ⁩⹲敧楯渠慳⁣慮摟牥杩潮ഊⰠ睡楴楮束瑩浥‽⁴業敟慴弱‫⁴業敟慴弲‫⁴業敟慴彩湡捴楶攍ਬ⁣慮摟獴慴‽ഊॣ慳攠睨敮⁣畲牥湴彳瑡琠㴠㌰㄰⁴桥渠✱✍ਉ睨敮⁣畲牥湴彳瑡琠㴠㌰㈰⁴桥渠✲✍ਉ敬獥‧楮慣瑩癥✠敮損ਬ⁣慳攠睨敮⁀睬彤慴攠㰽‧㈰ㄸⴰ㤭㈵✠瑨敮⁷挮污瑩瑵摥‭ⵢ慳敤⁯渠穩瀠捯摥 獥攠ㄸ㄰⁏偔丠摡瑡扡獥⁣桡湧敳⤍ਉ†⁷桥渠䁷江摡瑥‾‧㈰ㄸⴰ㤭㈵✠瑨敮⁰⹌慴楴畤攠敮搠慳⁣慮摟污瑩瑵摥‭ⵢ慳敤⁯渠慤摲敳猠⡳敥‱㠱〠佐呎⁤慴慢慳攠捨慮来猩ഊⰠ捡獥⁷桥渠䁷江摡瑥‼㴠✲〱㠭〹ⴲ㔧⁴桥渠督⹬潮杩瑵摥‭ⵢ慳敤⁯渠穩瀠捯摥 獥攠ㄸ㄰⁏偔丠摡瑡扡獥⁣桡湧敳⤍ਉ†⁷桥渠䁷江摡瑥‾‧㈰ㄸⴰ㤭㈵✠瑨敮⁰⹌潮杩瑵摥⁥湤⁡猠捡湤彬潮杩瑵摥‭ⵢ慳敤⁯渠慤摲敳猠⡳敥‱㠱〠佐呎⁤慴慢慳攠捨慮来猩ഊⰠ浩湟摯湟慧敟祥慲猍ਬ⁭慸彤潮彡来役敡牳ഊⰠ浩湟摯湟睧瑟歧ഊⰠ浡硟摯湟睧瑟歧ഊⰠ浡硟摯湟浩汥猍੦牯洠⍷汲敧⁷ഊ橯楮‣灸彤敭漠灸⁯渠眮灸彩搠㴠灸⹰硟楤ഊ汥晴⁪潩渠⍷慩瑬楳瑣敮瑥爱㠰㤠督⁯渠眮汩獴楮束捴牟捤‽⁷挮瑸损捴牟捤⁡湤⁷⹬楳瑩湧彣瑲彴礠㴠督⹴硣彣瑲彴礠慮搠眮睬彯牧‽⁷挮睬彯牧ഊ汥晴⁪潩渠⍩湳瑩瑵瑩潮⁩⁯渠眮汩獴楮束捴牟捤‽⁩⹣瑲彣搠慮搠眮汩獴楮束捴牟瑹‽⁩⹣瑲彴礍੬敦琠橯楮‣䥮獴楴畴楯湟偲潶楤敲猠楰⁯渠椮䥄‽⁩瀮䥮獴楴畴楯湉搠ഊ汥晴⁪潩渠⍰牯癩摥牳⁰⁯渠楰⹐牯癩摥牳䥤‽⁰⹐牯癩摥牳䥤ഊ汥晴⁪潩渠⍣畲牥湴彳瑡琠捳⁯渠捳⹷汲敧彡畤楴彩搠㴠眮睬牥束慵摩瑟楤ഊ汥晴⁪潩渠⍡汬彴業敟慴弱⁴愱⁯渠瑡ㄮ睬牥束慵摩瑟楤‽⁷⹷汲敧彡畤楴彩損੬敦琠橯楮‣慬江瑩浥彡瑟㈠瑡㈠潮⁴愲⹷汲敧彡畤楴彩搠㴠眮睬牥束慵摩瑟楤ഊ汥晴⁪潩渠⍡汬彴業敟慴彩湡捴楶攠瑡椠潮⁴慩⹷汲敧彡畤楴彩搠㴠眮睬牥束慵摩瑟楤ഊഊഊ
+USE [Gamgee1903]
+GO
+/****** Object:  StoredProcedure [dbo].[WaitlistSnapshot]    Script Date: 7/31/2019 11:21:22 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+ALTER procedure [dbo].[IntestineWaitlistSnapshot] @wl_date datetime
+as
+
+DECLARE @wl_org varchar(4) = '%IN%'
+
+-- 3010 is code for status 1
+-- 3020 is code for status 2
+-- 3999 is code for inactive
+
+/*drop temp tables*/
+if object_id('tempdb.dbo.#wlreg') is not null drop table #wlreg
+if object_id('tempdb.dbo.#px_demo') is not null drop table #px_demo
+if object_id('tempdb.dbo.#waitlistcenter1809') is not null drop table #waitlistcenter1809
+if object_id('tempdb.dbo.#institution') is not null drop table #institution
+if object_id('tempdb.dbo.#Institution_Providers') is not null drop table #Institution_Providers
+if object_id('tempdb.dbo.#providers') is not null drop table #providers
+if object_id('tempdbo.dbo.#stat_history_temp1') is not null drop table #stat_history_temp1
+if object_id('tempdbo.dbo.#stat_history_temp2') is not null drop table #stat_history_temp2
+if object_id('tempdbo.dbo.#stat_history') is not null drop table #stat_history
+if object_id('tempdb.dbo.#current_stat') is not null drop table #current_stat
+if object_id('tempdb.dbo.#times_at_stats') is not null drop table #times_at_stats
+if object_id('tempdb.dbo.#time_at_1') is not null drop table #time_at_1
+if object_id('tempdb.dbo.#all_time_at_1') is not null drop table #all_time_at_1
+if object_id('tempdb.dbo.#time_at_2') is not null drop table #time_at_2
+if object_id('tempdb.dbo.#all_time_at_2') is not null drop table #all_time_at_2
+if object_id('tempdb.dbo.#time_at_inactive') is not null drop table #time_at_inactive
+if object_id('tempdb.dbo.#all_time_at_inactive') is not null drop table #all_time_at_inactive
+
+/*create temp tables from audit tables*/
+select wl_id
+, wlreg_audit_id
+, px_id
+, wl_org
+, listing_ctr_cd
+, listing_ctr_ty
+, tiebreaker_dt
+, unos_cand_stat_cd
+, unos_cand_stat_dt
+, doncrit_min_age_import/12 as min_don_age_years
+, doncrit_max_age_import/12 as max_don_age_years
+, doncrit_min_wgt as min_don_wgt_kg
+, doncrit_max_wgt as max_don_wgt_kg
+, doncrit_max_mile as max_don_miles
+into #wlreg
+from 
+	(select wa.wl_id
+	, wa.wlreg_audit_id
+	, row_number()over(partition by wa.wl_id order by wa.chg_dt desc, wa.wlreg_audit_id desc) as RowNumber
+	, wa.px_id
+	, wa.chg_ty
+	, wa.wl_org
+	, wa.listing_ctr_cd
+	, wa.listing_ctr_ty
+	, wa.listing_dt
+	, wa.tiebreaker_dt
+	, wa.unos_cand_stat_cd
+	, wa.unos_cand_stat_dt
+	, wal.doncrit_min_age_import
+	, wal.doncrit_max_age_import
+	, wal.doncrit_min_wgt
+	, wal.doncrit_max_wgt
+	, wal.doncrit_max_mile
+	from dbo.wlreg_audit wa
+	join dbo.wlreg_audit_liin wal on wa.wlreg_audit_id = wal.wlreg_audit_id
+	where wa.chg_dt <= @wl_date)x
+where RowNumber = 1
+and wl_id not in (2427,100085,100113,100114,100115,100116,100117,100118,100119,100120,100186,100187,100188,100189,101830)
+and chg_ty in ('A','B','J','M','T') --Add(A),BackDt(B),Adjust(J),Mod(M),Trans(T)
+and wl_org like @wl_org
+/*and wlreg_audit_id in
+	(select wlreg_audit_id
+	from Gamgee1903.dbo.ptr_in
+	where match_id = '1111590'
+	and wlreg_audit_id is not null
+	group by wlreg_audit_id)*/
+
+select px_id
+, abo
+, dob
+, convert(int,cast((@wl_date-dob) as numeric(10,2))/365.25) as cand_age
+, convert(int,cast((tiebreaker_dt-dob) as numeric(10,2))/365.25) as age_at_listing
+into #px_demo
+from
+	(select px.px_id
+	, row_number()over(partition by px.px_id order by px.chg_dt desc, px.px_demo_audit_id desc) as RowNumber
+	, px.abo
+	, px.dob
+	, px.chg_ty
+	, tiebreaker_dt
+	from #wlreg w
+	join dbo.px_demo_audit px on w.px_id = px.px_id
+	where px.don_id is null
+	and px.chg_dt <= @wl_date)x
+where RowNumber = 1
+and chg_ty in ('A','M') --Add(A),Mod(M)
+
+select x.txc_ctr_cd
+, x.txc_ctr_ty
+, t.OPO_Ctr_Cd
+, t.OPO_Ctr_Ty
+, wl_org
+, longitude
+, latitude
+, temp_program_stat
+, center_active =
+	CASE
+		WHEN temp_program_stat = 7000 THEN 0
+		ELSE 1
+	END
+into #waitlistcenter1809
+from
+	(select txc_ctr_cd
+	, txc_ctr_ty
+	, wl_org
+	, row_number()over(partition by txc_ctr_cd, txc_ctr_ty, wl_org order by chg_dt desc) as RowNumber
+	, longitude
+	, latitude
+	, chg_ty
+	, temp_program_stat
+	from dbo.waitlist_center_audit_1809
+	where chg_dt <= @wl_date)x
+left join 
+	(select OPO_Ctr_Cd
+	, OPO_Ctr_Ty
+	, TXC_Ctr_Cd
+	, TXC_Ctr_Ty
+	, ROW_NUMBER()over(partition by TXC_Ctr_Cd, TXC_Ctr_Ty order by TXC_Ctr_Cd, TXC_Ctr_Ty) as opo_rownumber
+	from Gamgee1903.dbo.SERVED_OPO_TXC_AUDIT)t
+on t.TXC_Ctr_Cd = x.txc_ctr_cd and t.TXC_Ctr_Ty = x.txc_ctr_ty
+where RowNumber = 1 and opo_rownumber = 1
+and chg_ty in ('A','M') --Add(A),Mod(M)
+
+select ID
+, region
+, ctr_cd
+, ctr_ty
+into #institution
+from 
+	(select ID
+	, region
+	, ctr_cd
+	, ctr_ty
+	from Gamgee1903.dbo.institution)x
+
+select InstitutionId
+, ProvidersId
+into #Institution_Providers
+from
+	(select InstitutionId
+	, ProvidersId
+	, row_number()over(partition by Institution_Providers_Id order by ChangeDate desc, Id desc) as RowNumber
+	, ChangeType
+	from dbo.Institution_Providers_Audit
+	where ChangeDate <= @wl_date)x
+where RowNumber = 1
+and ChangeType in ('A','M') --Add(A),Mod(M)
+
+select was.wlreg_audit_id
+, RowNumber = 2
+, was.acum_time
+, was.adjust_time
+, was.cand_stat_cd
+, lcs.descrip
+, lcs.MELD_PELD_Score
+, age_group
+into #stat_history_temp1
+from Gamgee1903.dbo.wlreg_audit_stat was
+join #wlreg w on w.wlreg_audit_id = was.wlreg_audit_id
+left join 
+	(select * from Gamgee1903.dbo.lkup_cand_stat
+	where wl_org like @wl_org) lcs
+on was.cand_stat_cd = lcs.id
+left join
+	(select wlreg_audit_id
+	, age_group 
+	from Gamgee1903.dbo.stat_just_audit
+	where wl_org like @wl_org) sja
+on was.wlreg_audit_id = sja.wlreg_audit_id
+
+select w.wlreg_audit_id
+, RowNumber = 1
+, acum_time = DATEDIFF(second, w.unos_cand_stat_dt, @wl_date)
+, adjust_time = 0
+, w.unos_cand_stat_cd as cand_stat_cd
+, lcs.descrip
+, lcs.MELD_PELD_Score	
+, age_group
+into #stat_history_temp2
+from #wlreg w
+join #px_demo px on px.px_id = w.px_id
+left join 
+	(select * from Gamgee1903.dbo.lkup_cand_stat_Audit
+	where wl_org like @wl_org) lcs
+on w.unos_cand_stat_cd = lcs.id
+left join
+	(select wlreg_audit_id
+	, age_group 
+	from Gamgee1903.dbo.stat_just_audit
+	where wl_org like @wl_org) sja
+on w.wlreg_audit_id = sja.wlreg_audit_id
+
+select * 
+into #stat_history
+from #stat_history_temp1
+union (select * from #stat_history_temp2)
+
+select wlreg_audit_id
+, cand_stat_cd as current_stat
+, MELD_PELD_Score
+into #current_stat
+from 
+	(select wlreg_audit_id
+	, cand_stat_cd
+	, MELD_PELD_Score
+	, RowNumber
+	from #stat_history)x
+where RowNumber = 1
+
+select wlreg_audit_id
+, cand_stat_cd
+, time_at_stat = acum_time + adjust_time
+into #times_at_stats
+from #stat_history
+
+select sh.wlreg_audit_id
+, sum(time_at_stat) as time_at_1
+into #time_at_1
+from #stat_history sh
+left join #times_at_stats tas
+on sh.wlreg_audit_id = tas.wlreg_audit_id and tas.cand_stat_cd = sh.cand_stat_cd and sh.acum_time + sh.adjust_time = tas.time_at_stat
+where sh.cand_stat_cd = 3010
+group by sh.wlreg_audit_id
+
+select w.wlreg_audit_id
+, time_at_1 = 
+	CASE 
+		WHEN ta1.time_at_1 is null THEN 0
+		ELSE ta1.time_at_1
+	END
+into #all_time_at_1
+from #wlreg w
+left join #time_at_1 ta1
+on w.wlreg_audit_id = ta1.wlreg_audit_id
+
+select sh.wlreg_audit_id
+, sum(time_at_stat) as time_at_2
+into #time_at_2
+from #stat_history sh
+left join #times_at_stats tas
+on sh.wlreg_audit_id = tas.wlreg_audit_id and tas.cand_stat_cd = sh.cand_stat_cd and sh.acum_time + sh.adjust_time = tas.time_at_stat
+where sh.cand_stat_cd = 3020
+group by sh.wlreg_audit_id
+
+select w.wlreg_audit_id
+, time_at_2 = 
+	CASE 
+		WHEN ta1.time_at_2 is null THEN 0
+		ELSE ta1.time_at_2--/3600 --seconds to hours
+	END
+into #all_time_at_2
+from #wlreg w
+left join #time_at_2 ta1
+on w.wlreg_audit_id = ta1.wlreg_audit_id
+
+select sh.wlreg_audit_id
+, time_at_inactive = 
+	case when sum(time_at_stat)/86400 <= 30 then sum(time_at_stat)
+	else 30 * 86400 end -- an inactive candidate can accrue waiting time for up to 30 days
+into #time_at_inactive
+from #stat_history sh
+left join #times_at_stats tas
+on sh.wlreg_audit_id = tas.wlreg_audit_id and tas.cand_stat_cd = sh.cand_stat_cd and sh.acum_time + sh.adjust_time = tas.time_at_stat
+where sh.cand_stat_cd = 3999
+group by sh.wlreg_audit_id
+
+select w.wlreg_audit_id
+, time_at_inactive = 
+	CASE 
+		WHEN ta1.time_at_inactive is null THEN 0
+		ELSE ta1.time_at_inactive--/3600 --seconds to hours
+	END
+into #all_time_at_inactive
+from #wlreg w
+left join #time_at_inactive ta1
+on w.wlreg_audit_id = ta1.wlreg_audit_id
+
+select ProvidersId
+, Latitude
+, Longitude
+, active_flg
+into #providers
+from
+	(select ProvidersId
+	, row_number()over(partition by ProvidersId order by chg_dt desc, provider_audit_id desc) as RowNumber
+	, Latitude
+	, Longitude
+	, chg_ty
+	, active_flg
+	from dbo.providers_audit
+	where ProvidersId is not null
+	and chg_dt <= @wl_date)x
+where RowNumber = 1
+and chg_ty in ('A','M') --Add(A),Mod(M)
+
+select w.wlreg_audit_id as cand_id
+, px.cand_age
+, cand_bloodtype = 
+	CASE
+		WHEN px.abo = 'AB' or px.abo = 'A1B' or px.abo = 'A2B' THEN 'AB'
+		WHEN px.abo = 'A' or px.abo = 'A1' or px.abo = 'A2' THEN 'A'
+		WHEN px.abo = 'B' THEN 'B'
+		WHEN px.abo = 'O' THEN 'O'
+	END
+, wc.OPO_Ctr_Cd as cand_opo_ctr_cd
+, wc.OPO_Ctr_Ty as cand_opo_ctr_ty
+, i.region as cand_region
+, waiting_time = time_at_1 + time_at_2 + time_at_inactive
+, cand_stat =
+	case when current_stat = 3010 then '1'
+	when current_stat = 3020 then '2'
+	else 'inactive' end
+, case when @wl_date <= '2018-09-25' then wc.latitude --based on zip code (see 1810 OPTN database changes)
+	   when @wl_date > '2018-09-25' then p.Latitude end as cand_latitude --based on address (see 1810 OPTN database changes)
+, case when @wl_date <= '2018-09-25' then wc.longitude --based on zip code (see 1810 OPTN database changes)
+	   when @wl_date > '2018-09-25' then p.Longitude end as cand_longitude --based on address (see 1810 OPTN database changes)
+, min_don_age_years
+, max_don_age_years
+, min_don_wgt_kg
+, max_don_wgt_kg
+, max_don_miles
+from #wlreg w
+join #px_demo px on w.px_id = px.px_id
+left join #waitlistcenter1809 wc on w.listing_ctr_cd = wc.txc_ctr_cd and w.listing_ctr_ty = wc.txc_ctr_ty and w.wl_org = wc.wl_org
+left join #institution i on w.listing_ctr_cd = i.ctr_cd and w.listing_ctr_ty = i.ctr_ty
+left join #Institution_Providers ip on i.ID = ip.InstitutionId 
+left join #providers p on ip.ProvidersId = p.ProvidersId
+left join #current_stat cs on cs.wlreg_audit_id = w.wlreg_audit_id
+left join #all_time_at_1 ta1 on ta1.wlreg_audit_id = w.wlreg_audit_id
+left join #all_time_at_2 ta2 on ta2.wlreg_audit_id = w.wlreg_audit_id
+left join #all_time_at_inactive tai on tai.wlreg_audit_id = w.wlreg_audit_id
+
+
