@@ -113,16 +113,18 @@ namespace MatchRunTests
         {
             MRFunction.CandDonValues.Clear();
 
-            string ExpressionString = "blood_type == 'A' && name == 'Todd' && zero_mismatch && age > 18";
+            string ExpressionString = "blood_type == 'A' && name == 'Todd' && zero_mismatch && age > 18 && abo != 'B'";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
             HashSet<string> Levels1 = new HashSet<string> { "'A'" };
             HashSet<string> Levels2 = new HashSet<string> { "'Todd'" };
+            HashSet<string> Levels3 = new HashSet<string> { "'B'" };
 
-            Dictionary<string, HashSet<string>> CategoricalPairs = new Dictionary<string, HashSet<string>>
+            Dictionary<string, (bool, HashSet<string>)> CategoricalPairs = new Dictionary<string, (bool, HashSet<string>)>
             {
-                { "blood_type", Levels1 }
-                , { "name", Levels2 }
+                { "blood_type", (true, Levels1) }
+                , { "name", (true, Levels2) }
+                , { "abo", (false, Levels3)}
             };
 
             CategoricalPairs.Should().BeEquivalentTo(Expression.CategoricalPairs);
