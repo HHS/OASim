@@ -11,6 +11,7 @@ using System.Reactive.Linq;
 using System.IO;
 using System.Collections.Generic;
 using static MatchRunEngine.DescriptorClass;
+using static MatchRunGUI.InputModel;
 
 namespace MatchRunGUI
 {
@@ -62,6 +63,8 @@ namespace MatchRunGUI
         public RadioButton cand_file_checker { get; set; }
         public RadioButton don_file_checker { get; set; }
 
+        public List<Input> profiles { get; set; }
+
         public InputControl()
         {
             AvaloniaXamlLoader.Load(this);
@@ -70,7 +73,9 @@ namespace MatchRunGUI
         public void SetUpInputControl()
         {
             SetUpForm();
-            ReadSavedInput();
+            var input = new InputModel().DeseralizeLastUsedInput();
+            SetUpInput(input);
+            profiles = DeseralizeProfiles();
             CheckMRStatus(MainWindow.runmr_button);
         }
 
@@ -100,28 +105,26 @@ namespace MatchRunGUI
             run_button.IsEnabled = button_on;
         }
 
-        private void ReadSavedInput()
+        public void SetUpInput(Input profile)
         {
             try
             {
-                var input = new InputModel().DeseralizeLastUsedInput();
+                policy_file.textbox.Text = profile.policy;
+                derived_file.textbox.Text = profile.derived;
+                screened_file.textbox.Text = profile.screened;
+                tables_file.textbox.Text = profile.tables;
+                candidate_file.textbox.Text = profile.candidate_file;
+                candidate_query.textbox.Text = profile.candidate_query;
+                candidate_dsn.textbox.Text = profile.candidate_dsn;
+                donor_file.textbox.Text = profile.donor_file;
+                donor_query.textbox.Text = profile.donor_query;
+                donor_dsn.textbox.Text = profile.donor_dsn;
+                output_file.textbox.Text = profile.output_file;
 
-                policy_file.textbox.Text = input.policy;
-                derived_file.textbox.Text = input.derived;
-                screened_file.textbox.Text = input.screened;
-                tables_file.textbox.Text = input.tables;
-                candidate_file.textbox.Text = input.candidate_file;
-                candidate_query.textbox.Text = input.candidate_query;
-                candidate_dsn.textbox.Text = input.candidate_dsn;
-                donor_file.textbox.Text = input.donor_file;
-                donor_query.textbox.Text = input.donor_query;
-                donor_dsn.textbox.Text = input.donor_dsn;
-                output_file.textbox.Text = input.output_file;
-
-                if (input.candidate_type == InputModel.datatype.dsn)
+                if (profile.candidate_type == InputModel.datatype.dsn)
                     cand_file_checker.IsChecked = false;
                 ShowCorrectSelector("candidate");
-                if (input.donor_type == InputModel.datatype.dsn)
+                if (profile.donor_type == InputModel.datatype.dsn)
                     don_file_checker.IsChecked = false;
                 ShowCorrectSelector("donor");
             }
@@ -135,7 +138,7 @@ namespace MatchRunGUI
         {
             try
             {
-                var input = new InputModel.Input
+                var input = new Input
                 {
                     policy = policy_file.textbox.Text,
                     derived = derived_file.textbox.Text,
@@ -150,16 +153,59 @@ namespace MatchRunGUI
                     output_file = output_file.textbox.Text
                 };
                 if (cand_file_checker.IsChecked == true)
-                    input.candidate_type = InputModel.datatype.file;
+                    input.candidate_type = datatype.file;
                 else
-                    input.candidate_type = InputModel.datatype.dsn;
+                    input.candidate_type = datatype.dsn;
 
                 if (don_file_checker.IsChecked == true)
-                    input.donor_type = InputModel.datatype.file;
+                    input.donor_type = datatype.file;
                 else
-                    input.donor_type = InputModel.datatype.dsn;
+                    input.donor_type = datatype.dsn;
 
-                InputModel.WriteInput(input);
+                WriteInput(input);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error writing app settings " + e.Message);
+            }
+        }
+
+        public void SaveProfile(string name)
+        {
+            try
+            {
+                var input = new Input
+                {
+                    name = name,
+                    policy = policy_file.textbox.Text,
+                    derived = derived_file.textbox.Text,
+                    screened = screened_file.textbox.Text,
+                    tables = tables_file.textbox.Text,
+                    candidate_file = candidate_file.textbox.Text,
+                    candidate_query = candidate_query.textbox.Text,
+                    candidate_dsn = candidate_dsn.textbox.Text,
+                    donor_file = donor_file.textbox.Text,
+                    donor_query = donor_query.textbox.Text,
+                    donor_dsn = donor_dsn.textbox.Text,
+                    output_file = output_file.textbox.Text
+                };
+                if (cand_file_checker.IsChecked == true)
+                    input.candidate_type = datatype.file;
+                else
+                    input.candidate_type = datatype.dsn;
+
+                if (don_file_checker.IsChecked == true)
+                    input.donor_type = datatype.file;
+                else
+                    input.donor_type = datatype.dsn;
+
+                if (!profiles.Any(x => x.name == name))
+                {
+                    profiles.Add(input);
+                }
+                else throw new Exception(string.Format("Profile with name {0} already exists", name));
+
+                WriteProfiles(profiles);
             }
             catch (Exception e)
             {

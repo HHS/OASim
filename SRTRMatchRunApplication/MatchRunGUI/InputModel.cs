@@ -16,6 +16,7 @@ namespace MatchRunGUI
             "SRTR", "MatchRunEngine", "profiles.json"));
         public class Input
         {
+            public string name { get; set; }
             public string policy { get; set; }
             public string derived { get; set; }
             public string screened { get; set; }
@@ -43,12 +44,14 @@ namespace MatchRunGUI
             return settings;
         }
 
-        public List<Input> DeseralizeProfiles()
+        public static List<Input> DeseralizeProfiles()
         {
             if (!profiles.Exists)
             {
                 Directory.CreateDirectory(profiles.DirectoryName);
-                string modelstring = JsonConvert.SerializeObject(new Input());
+                List<Input> testlist = new List<Input>();
+                string modelstring = JsonConvert.SerializeObject(testlist);
+
                 File.WriteAllText(profiles.FullName, modelstring);
             }
             List<Input> settings = JsonConvert.DeserializeObject<List<Input>>(File.ReadAllText(profiles.FullName));
@@ -59,6 +62,12 @@ namespace MatchRunGUI
         {
             var seralizedinput = JsonConvert.SerializeObject(input);
             File.WriteAllText(lastused.FullName, seralizedinput);
+        }
+
+        public static void WriteProfiles(List<Input> profilestoread)
+        {
+            var serealizedprofiles = JsonConvert.SerializeObject(profilestoread);
+            File.WriteAllText(profiles.FullName, serealizedprofiles);
         }
     }
 }

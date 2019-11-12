@@ -28,10 +28,22 @@ namespace MatchRunGUI
             No
         }
 
+        public class SelectedTextResult
+        {
+            public string text;
+            public MessageBoxResult res;
+
+            public SelectedTextResult(string text, MessageBoxResult res)
+            {
+                this.text = text;
+                this.res = res;
+            }
+        }
+
         public enum MessageBoxType
         {
             Result,
-            Error
+            Error,
         }
 
         public MessageBox()
@@ -39,6 +51,9 @@ namespace MatchRunGUI
             AvaloniaXamlLoader.Load(this);
         }
 
+        /// <summary>
+        /// Main message box, lets you select type and buttons
+        /// </summary>
         public static Task<MessageBoxResult> Show(Window parent, string text, string title, MessageBoxButtons buttons, MessageBoxType type, int width, int height)
         {
             var msgbox = new MessageBox()
@@ -53,6 +68,9 @@ namespace MatchRunGUI
             msgtext.Height = height * 0.8;
 
             var buttonPanel = msgbox.FindControl<StackPanel>("Buttons");
+
+            var input = msgbox.FindControl<TextBox>("Input");
+            input.IsVisible = false;
 
             var res = MessageBoxResult.Ok;
 
@@ -84,6 +102,51 @@ namespace MatchRunGUI
 
             var tcs = new TaskCompletionSource<MessageBoxResult>();
             msgbox.Closed += delegate { tcs.TrySetResult(res); };
+            msgbox.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            if (parent != null)
+                msgbox.ShowDialog(parent);
+            else msgbox.Show();
+            return tcs.Task;
+        }
+
+        /// <summary>
+        /// Message box for displaying profile name selector and returning the given value
+        /// </summary>
+        public static Task<SelectedTextResult> Show(Window parent, string title, int width, int height)
+        {
+            var msgbox = new MessageBox()
+            {
+                Title = title
+            };
+            msgbox.Width = width;
+            msgbox.Height = height;
+            var msgtext = msgbox.FindControl<TextBlock>("Text");
+            msgtext.IsVisible = false;
+
+            var buttonPanel = msgbox.FindControl<StackPanel>("Buttons");
+            var input = msgbox.FindControl<TextBox>("Input");
+
+            var res = MessageBoxResult.Ok;
+            var text = input.Text;
+
+            void AddButton(string caption, MessageBoxResult r, bool def = false)
+            {
+                var btn = new Button { Content = caption };
+                btn.Classes.Add("message");
+                btn.Click += (_, __) => {
+                    res = r;
+                    msgbox.Close();
+                };
+                buttonPanel.Children.Add(btn);
+                if (def)
+                    res = r;
+            }
+
+            AddButton("OK", MessageBoxResult.Ok, true);
+            AddButton("Cancel", MessageBoxResult.Cancel, true);
+          
+            var tcs = new TaskCompletionSource<SelectedTextResult>();
+            msgbox.Closed += delegate { tcs.TrySetResult(new SelectedTextResult(input.Text, res)); };
             msgbox.WindowStartupLocation = WindowStartupLocation.CenterOwner;
             if (parent != null)
                 msgbox.ShowDialog(parent);
