@@ -468,12 +468,12 @@ namespace MatchRunEngine
     public class MRGenericExpression : MRExpression
     {
         public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
-        public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
+        public Dictionary<string, (bool needs_validation, HashSet<string> levels)> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
 
         public MRGenericExpression(string ExpressionString)
         {
-            CategoricalPairs = new Dictionary<string, HashSet<string>>();
+            CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
             DeclareProperties(ExpressionString, false, true);
         }
 
@@ -509,13 +509,13 @@ namespace MatchRunEngine
     public class MRBooleanExpression : MRExpression
     {
         public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
-        public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
+        public Dictionary<string, (bool needs_validation, HashSet<string> levels)> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
             BooleanPairs = new Dictionary<string, NegationEnum>();
-            CategoricalPairs = new Dictionary<string, HashSet<string>>();
+            CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
             NumericPairs = new Dictionary<string, Interval>();
             DeclareProperties(ExpressionString, true);
 
@@ -712,7 +712,8 @@ namespace MatchRunEngine
                 {
                     if (CategoricalPairs.ContainsKey(LeftExpKey))
                     {
-                        CategoricalPairs[LeftExpKey].Add(RightExp.ToString());
+                        CategoricalPairs[LeftExpKey].levels.Add(RightExp.ToString());
+                        if (exp_type == "NotEqual") CategoricalPairs[LeftExpKey] = (false, CategoricalPairs[LeftExpKey].levels);
                     }
                     else
                     {
@@ -720,14 +721,16 @@ namespace MatchRunEngine
                         {
                             RightExp.ToString()
                         };
-                        CategoricalPairs.Add(LeftExpKey, Level);
+                        if (exp_type == "NotEqual") CategoricalPairs.Add(LeftExpKey, (false, Level));
+                        else CategoricalPairs.Add(LeftExpKey, (true, Level));
                     }
 
                     if ((FieldNames.Contains(rightexptostring) || (exp_type == "Equal" || exp_type == "NotEqual")) && !rightexptostring.Contains("'"))
                     {
                         if (CategoricalPairs.ContainsKey(rightexptostring))
                         {
-                            CategoricalPairs[rightexptostring].Add(LeftExp.ToString());
+                            CategoricalPairs[rightexptostring].levels.Add(LeftExp.ToString());
+                            if (exp_type == "NotEqual") CategoricalPairs[rightexptostring] = (false, CategoricalPairs[rightexptostring].levels);
                         }
                         else
                         {
@@ -735,7 +738,8 @@ namespace MatchRunEngine
                             {
                                 LeftExp.ToString()
                             };
-                            CategoricalPairs.Add(rightexptostring, Level);
+                            if (exp_type == "NotEqual") CategoricalPairs.Add(rightexptostring, (false, Level));
+                            else CategoricalPairs.Add(rightexptostring, (true, Level));
                         }
                     }
 
