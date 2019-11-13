@@ -21,8 +21,9 @@
     <StackPanel Orientation="Vertical" Margin="15">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0 0 15 0" Spacing="5">
       <ComboBox Name="profileSelector" Width="100" Items="{Binding}"></ComboBox>
-      <Button Name="save" Click="SaveProfile">save</Button>
-      <Button Name="delete" Click="DeleteProfile">delete</Button>
+      <Button Name="create" Click="CreateProfile">add profile</Button>  
+      <Button Name="save" Click="SaveProfile" IsVisible="False">save</Button>
+      <Button Name="delete" Click="DeleteProfile" IsVisible="False">delete</Button>
       </StackPanel>
       <StackPanel Orientation="Horizontal" Spacing="15" Margin="10">
         <views:InputControl Name="Inputs"/>

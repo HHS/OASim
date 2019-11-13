@@ -19,7 +19,6 @@ using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using System.Threading;
-using Avalonia.Controls.Primitives;
 
 namespace MatchRunGUI
 {
@@ -30,6 +29,10 @@ namespace MatchRunGUI
         public static Button runmr_button;
         public static Button stopmr_button;
         public static ComboBox profileSelector;
+        public static Button newprofile;
+        public static Button saveprofile;
+        public static Button deleteprofile;
+
         TextBox infobox;
         public CancellationTokenSource cancelToken;
 
@@ -51,6 +54,9 @@ namespace MatchRunGUI
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
             infobox = this.FindControl<TextBox>("infotext");
+            newprofile = this.FindControl<Button>("create");
+            saveprofile = this.FindControl<Button>("save");
+            deleteprofile = this.FindControl<Button>("delete");
 
             inputpanel = this.FindControl<InputControl>("Inputs");
             inputpanel.SetUpInputControl();
@@ -76,6 +82,19 @@ namespace MatchRunGUI
             var name = profileSelector.SelectedItem.ToString();
             var profile = inputpanel.profiles.Single(x => x.name == name);
             inputpanel.SetUpInput(profile);
+
+            if (profile.name == " ")
+            {
+                newprofile.IsVisible = true;
+                saveprofile.IsVisible = false;
+                deleteprofile.IsVisible = false;
+            }
+            else
+            {
+                newprofile.IsVisible = false;
+                saveprofile.IsVisible = true;
+                deleteprofile.IsVisible = true;
+            }
         }
 
         private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
@@ -84,7 +103,7 @@ namespace MatchRunGUI
             InputModel.WriteProfiles(inputpanel.profiles);
         }
 
-        public async void SaveProfile(object sender, RoutedEventArgs e)
+        public async void CreateProfile(object sender, RoutedEventArgs e)
         {
             var selectedname = await MessageBox.ShowProfileSelector(this, "Save Profile As...", 400, 150);
             if (selectedname.res == MessageBox.MessageBoxResult.Ok)
@@ -92,7 +111,14 @@ namespace MatchRunGUI
                 inputpanel.SaveProfile(selectedname.text);
                 profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
                 profileSelector.SelectedItem = selectedname.text;
+                WriteToInfoBox(string.Format("Profile {0} created", selectedname.text));
             }
+        }
+
+        public void SaveProfile(object sender, RoutedEventArgs e)
+        {
+            inputpanel.SaveProfile(profileSelector.SelectedItem.ToString());
+            WriteToInfoBox(string.Format("Profile {0} saved", profileSelector.SelectedItem.ToString()));
         }
 
         public void DeleteProfile(object sender, RoutedEventArgs e)
@@ -100,10 +126,11 @@ namespace MatchRunGUI
             if ((inputpanel.profiles.Count > 0) && (profileSelector.SelectedItem.ToString() != " "))
             {
                 var profile = inputpanel.profiles.Single(x => x.name == profileSelector.SelectedItem.ToString());
+                var oldname = profile.name;
                 inputpanel.profiles.Remove(profile);
-                InputModel.WriteProfiles(inputpanel.profiles);
                 profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
-                profileSelector.SelectedIndex = 0;
+                profileSelector.SelectedItem = " ";
+                WriteToInfoBox(string.Format("Profile {0} deleted", oldname));
             }
         }
 
@@ -357,6 +384,7 @@ namespace MatchRunGUI
         private void ClearFormMenuItem()
         {
             inputpanel.ClearForm();
+            profileSelector.SelectedItem = " ";
         }
     }
 }

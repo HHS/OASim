@@ -180,36 +180,64 @@ namespace MatchRunGUI
         {
             try
             {
-                var input = new Input
+                // existing profile
+                if (profiles.Any(x => x.name == name))
                 {
-                    name = name,
-                    policy = policy_file.textbox.Text,
-                    derived = derived_file.textbox.Text,
-                    screened = screened_file.textbox.Text,
-                    tables = tables_file.textbox.Text,
-                    candidate_file = candidate_file.textbox.Text,
-                    candidate_query = candidate_query.textbox.Text,
-                    candidate_dsn = candidate_dsn.textbox.Text,
-                    donor_file = donor_file.textbox.Text,
-                    donor_query = donor_query.textbox.Text,
-                    donor_dsn = donor_dsn.textbox.Text,
-                    output_file = output_file.textbox.Text
-                };
-                if (cand_file_checker.IsChecked == true)
-                    input.candidate_type = datatype.file;
-                else
-                    input.candidate_type = datatype.dsn;
+                    var profile = profiles.Single(x => x.name == name);
 
-                if (don_file_checker.IsChecked == true)
-                    input.donor_type = datatype.file;
-                else
-                    input.donor_type = datatype.dsn;
+                    profile.name = name;
+                    profile.policy = policy_file.textbox.Text;
+                    profile.derived = derived_file.textbox.Text;
+                    profile.screened = screened_file.textbox.Text;
+                    profile.tables = tables_file.textbox.Text;
+                    profile.candidate_file = candidate_file.textbox.Text;
+                    profile.candidate_query = candidate_query.textbox.Text;
+                    profile.candidate_dsn = candidate_dsn.textbox.Text;
+                    profile.donor_file = donor_file.textbox.Text;
+                    profile.donor_query = donor_query.textbox.Text;
+                    profile.donor_dsn = donor_dsn.textbox.Text;
+                    profile.output_file = output_file.textbox.Text;
 
-                if (!profiles.Any(x => x.name == name))
+                    if (cand_file_checker.IsChecked == true)
+                        profile.candidate_type = datatype.file;
+                    else
+                        profile.candidate_type = datatype.dsn;
+
+                    if (don_file_checker.IsChecked == true)
+                        profile.donor_type = datatype.file;
+                    else
+                        profile.donor_type = datatype.dsn;
+                }
+                // new profile
+                else
                 {
+                    var input = new Input
+                    {
+                        name = name,
+                        policy = policy_file.textbox.Text,
+                        derived = derived_file.textbox.Text,
+                        screened = screened_file.textbox.Text,
+                        tables = tables_file.textbox.Text,
+                        candidate_file = candidate_file.textbox.Text,
+                        candidate_query = candidate_query.textbox.Text,
+                        candidate_dsn = candidate_dsn.textbox.Text,
+                        donor_file = donor_file.textbox.Text,
+                        donor_query = donor_query.textbox.Text,
+                        donor_dsn = donor_dsn.textbox.Text,
+                        output_file = output_file.textbox.Text
+                    };
+                    if (cand_file_checker.IsChecked == true)
+                        input.candidate_type = datatype.file;
+                    else
+                        input.candidate_type = datatype.dsn;
+
+                    if (don_file_checker.IsChecked == true)
+                        input.donor_type = datatype.file;
+                    else
+                        input.donor_type = datatype.dsn;
+
                     profiles.Add(input);
                 }
-                else throw new Exception(string.Format("Profile with name {0} already exists", name));
             }
             catch (Exception e)
             {

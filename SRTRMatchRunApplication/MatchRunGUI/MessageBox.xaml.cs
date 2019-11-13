@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
@@ -132,6 +133,26 @@ namespace MatchRunGUI
 
             var res = MessageBoxResult.Ok;
             var text = input.Text;
+
+            input.KeyUp += (a, b) =>
+            {
+                if (b.Key == Key.Enter)
+                {
+                    if (string.IsNullOrWhiteSpace(input.Text))
+                    {
+                        msgtext.Text = "Please enter a valid name for your profile";
+                    }
+                    else if (MainWindow.inputpanel.profiles.Select(x => x.name).Contains(input.Text))
+                    {
+                        msgtext.Text = "Profile with that name already exists";
+                    }
+                    else
+                    {
+                        res = MessageBoxResult.Ok;
+                        msgbox.Close();
+                    }
+                }
+            };
 
             void AddButton(string caption, MessageBoxResult r, bool def = false)
             {
