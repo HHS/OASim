@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.Serialization.Json;
 using System.Text;
 
@@ -14,6 +15,7 @@ namespace MatchRunGUI
             "SRTR", "MatchRunEngine", "lastused.json"));
         private static readonly FileInfo profiles = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), 
             "SRTR", "MatchRunEngine", "profiles.json"));
+
         public class Input
         {
             public string name { get; set; }
@@ -66,6 +68,8 @@ namespace MatchRunGUI
 
         public static void WriteProfiles(List<Input> profilestoread)
         {
+            var blankprofile = profilestoread.Where(x => x.name == " ").FirstOrDefault();
+            profilestoread.Remove(blankprofile);
             var serealizedprofiles = JsonConvert.SerializeObject(profilestoread);
             File.WriteAllText(profiles.FullName, serealizedprofiles);
         }

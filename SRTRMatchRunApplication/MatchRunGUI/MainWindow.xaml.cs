@@ -29,6 +29,7 @@ namespace MatchRunGUI
         public static InputControl inputpanel;
         public static Button runmr_button;
         public static Button stopmr_button;
+        public static ComboBox profileSelector;
         TextBox infobox;
         public CancellationTokenSource cancelToken;
 
@@ -50,9 +51,14 @@ namespace MatchRunGUI
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
             infobox = this.FindControl<TextBox>("infotext");
+
             inputpanel = this.FindControl<InputControl>("Inputs");
             inputpanel.SetUpInputControl();
             Closing += SaveInput;
+
+            profileSelector = this.FindControl<ComboBox>("profileSelector");
+            profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
+            profileSelector.SelectionChanged += ProfileChanged;
 
             this.FindControl<MenuItem>("Exit").GetObservable(MenuItem.ClickEvent).Subscribe(x => ExitMenuItem());
             this.FindControl<MenuItem>("About").GetObservable(MenuItem.ClickEvent).Subscribe(x => AboutMenuItemAsync());
@@ -63,16 +69,11 @@ namespace MatchRunGUI
             string MRRassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MatchRunReader.FileReader)).GetName().Version.ToString();
             WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} and MatchRunReader Version {MRRassemblyVersion}");
             WriteToInfoBox(linebreak);
-
-            var combobox = this.FindControl<ComboBox>("profileSelector");
-            combobox.DataContext = inputpanel.profiles.Select(x => x.name);
-            combobox.SelectionChanged += ProfileChanged;
         }
 
         private void ProfileChanged(object sender, SelectionChangedEventArgs e)
         {
-            var combobox = this.FindControl<ComboBox>("profileSelector");
-            var name = combobox.SelectedItem.ToString();
+            var name = profileSelector.SelectedItem.ToString();
             var profile = inputpanel.profiles.Single(x => x.name == name);
             inputpanel.SetUpInput(profile);
         }
@@ -80,27 +81,30 @@ namespace MatchRunGUI
         private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
         {
             inputpanel.WriteSavedInput();
+            InputModel.WriteProfiles(inputpanel.profiles);
         }
 
         public async void SaveProfile(object sender, RoutedEventArgs e)
         {
-            var selectedname = await MessageBox.Show(this, "Select Profile name", 300, 200);
-            var name = selectedname.text;
-            inputpanel.SaveProfile(name);
-            var combobox = this.FindControl<ComboBox>("profileSelector");
-            combobox.DataContext = inputpanel.profiles.Select(x => x.name);
-            combobox.SelectedItem = name;
+            var selectedname = await MessageBox.ShowProfileSelector(this, "Save Profile As...", 400, 150);
+            if (selectedname.res == MessageBox.MessageBoxResult.Ok)
+            {
+                inputpanel.SaveProfile(selectedname.text);
+                profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
+                profileSelector.SelectedItem = selectedname.text;
+            }
         }
 
         public void DeleteProfile(object sender, RoutedEventArgs e)
         {
-            var combobox = this.FindControl<ComboBox>("profileSelector");
-            var name = combobox.SelectedItem.ToString();
-            var profile = inputpanel.profiles.Single(x => x.name == name);
-            inputpanel.profiles.Remove(profile);
-            InputModel.WriteProfiles(inputpanel.profiles);
-            combobox.DataContext = inputpanel.profiles.Select(x => x.name);
-            combobox.SelectedIndex = 0;
+            if ((inputpanel.profiles.Count > 0) && (profileSelector.SelectedItem.ToString() != " "))
+            {
+                var profile = inputpanel.profiles.Single(x => x.name == profileSelector.SelectedItem.ToString());
+                inputpanel.profiles.Remove(profile);
+                InputModel.WriteProfiles(inputpanel.profiles);
+                profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
+                profileSelector.SelectedIndex = 0;
+            }
         }
 
         public void StopMatchRun(object sender, RoutedEventArgs e)

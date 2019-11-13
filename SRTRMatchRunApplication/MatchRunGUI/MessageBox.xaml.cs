@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -112,7 +113,7 @@ namespace MatchRunGUI
         /// <summary>
         /// Message box for displaying profile name selector and returning the given value
         /// </summary>
-        public static Task<SelectedTextResult> Show(Window parent, string title, int width, int height)
+        public static Task<SelectedTextResult> ShowProfileSelector(Window parent, string title, int width, int height)
         {
             var msgbox = new MessageBox()
             {
@@ -120,11 +121,14 @@ namespace MatchRunGUI
             };
             msgbox.Width = width;
             msgbox.Height = height;
+
             var msgtext = msgbox.FindControl<TextBlock>("Text");
-            msgtext.IsVisible = false;
+            msgtext.Foreground = new SolidColorBrush(Colors.Red);
+            msgtext.TextAlignment = TextAlignment.Center;
 
             var buttonPanel = msgbox.FindControl<StackPanel>("Buttons");
             var input = msgbox.FindControl<TextBox>("Input");
+            input.Width *= .5;
 
             var res = MessageBoxResult.Ok;
             var text = input.Text;
@@ -132,10 +136,30 @@ namespace MatchRunGUI
             void AddButton(string caption, MessageBoxResult r, bool def = false)
             {
                 var btn = new Button { Content = caption };
+                btn.Width *= .5;
+                btn.Height *= .5;
                 btn.Classes.Add("message");
                 btn.Click += (_, __) => {
                     res = r;
-                    msgbox.Close();
+                    if (res == MessageBoxResult.Ok)
+                    {
+                        if (string.IsNullOrWhiteSpace(input.Text))
+                        {
+                            msgtext.Text = "Please enter a valid name for your profile";
+                        }
+                        else if (MainWindow.inputpanel.profiles.Select(x => x.name).Contains(input.Text))
+                        {
+                            msgtext.Text = "Profile with that name already exists";
+                        }
+                        else
+                        {
+                            msgbox.Close();
+                        }
+                    }
+                    else
+                    {
+                        msgbox.Close();
+                    }
                 };
                 buttonPanel.Children.Add(btn);
                 if (def)

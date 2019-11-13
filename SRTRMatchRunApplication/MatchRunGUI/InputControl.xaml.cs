@@ -74,8 +74,10 @@ namespace MatchRunGUI
         {
             SetUpForm();
             var input = new InputModel().DeseralizeLastUsedInput();
+            input.name = " ";
             SetUpInput(input);
             profiles = DeseralizeProfiles();
+            profiles.Insert(0, input);
             CheckMRStatus(MainWindow.runmr_button);
         }
 
@@ -121,11 +123,15 @@ namespace MatchRunGUI
                 donor_dsn.textbox.Text = profile.donor_dsn;
                 output_file.textbox.Text = profile.output_file;
 
-                if (profile.candidate_type == InputModel.datatype.dsn)
+                if (profile.candidate_type == datatype.dsn)
                     cand_file_checker.IsChecked = false;
+                else
+                    cand_file_checker.IsChecked = true;
                 ShowCorrectSelector("candidate");
-                if (profile.donor_type == InputModel.datatype.dsn)
+                if (profile.donor_type == datatype.dsn)
                     don_file_checker.IsChecked = false;
+                else
+                    don_file_checker.IsChecked = true;
                 ShowCorrectSelector("donor");
             }
             catch (Exception e)
@@ -204,8 +210,6 @@ namespace MatchRunGUI
                     profiles.Add(input);
                 }
                 else throw new Exception(string.Format("Profile with name {0} already exists", name));
-
-                WriteProfiles(profiles);
             }
             catch (Exception e)
             {
