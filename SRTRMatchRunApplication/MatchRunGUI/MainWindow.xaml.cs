@@ -83,7 +83,7 @@ namespace MatchRunGUI
             var profile = inputpanel.profiles.Single(x => x.name == name);
             inputpanel.SetUpInput(profile);
 
-            if (profile.name == " ")
+            if (profile.name == InputModel.defaultprofile)
             {
                 newprofile.IsVisible = true;
                 saveprofile.IsVisible = false;
@@ -99,7 +99,7 @@ namespace MatchRunGUI
 
         private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            inputpanel.WriteSavedInput();
+            inputpanel.SaveProfile(InputModel.defaultprofile);
             InputModel.WriteProfiles(inputpanel.profiles);
         }
 
@@ -123,13 +123,13 @@ namespace MatchRunGUI
 
         public void DeleteProfile(object sender, RoutedEventArgs e)
         {
-            if ((inputpanel.profiles.Count > 0) && (profileSelector.SelectedItem.ToString() != " "))
+            if ((inputpanel.profiles.Count > 0) && (profileSelector.SelectedItem.ToString() != InputModel.defaultprofile))
             {
                 var profile = inputpanel.profiles.Single(x => x.name == profileSelector.SelectedItem.ToString());
                 var oldname = profile.name;
                 inputpanel.profiles.Remove(profile);
                 profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
-                profileSelector.SelectedItem = " ";
+                profileSelector.SelectedItem = InputModel.defaultprofile;
                 WriteToInfoBox(string.Format("Profile {0} deleted", oldname));
             }
         }
@@ -384,7 +384,7 @@ namespace MatchRunGUI
         private void ClearFormMenuItem()
         {
             inputpanel.ClearForm();
-            profileSelector.SelectedItem = " ";
+            profileSelector.SelectedItem = InputModel.defaultprofile;
         }
     }
 }
