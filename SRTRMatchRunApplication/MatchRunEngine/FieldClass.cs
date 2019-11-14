@@ -125,12 +125,13 @@ namespace MatchRunEngine
             if (common_between_cand_and_equiv.Count != 2 || common_between_equiv_and_don.Count != 2)
                 throw new Exception("improper column names for HLA tables");
 
-            // group by donor loci to find how many unique hla values each donor has
+            // group by donor id
             Dictionary<string, HashSet<(string, string)>> query = don_table.AsEnumerable().GroupBy(x => x[0].ToString(), x => (x[1].ToString(), x[2].ToString())).ToDictionary(x => x.Key, x => new HashSet<(string, string)>(x));
 
             Dictionary<(string, string), string> rows1 = new Dictionary<(string, string), string>();
             Dictionary<(string, string), string> rows2 = new Dictionary<(string, string), string>();
 
+            // find how many unique hla values each donor has
             foreach (KeyValuePair<string, HashSet<(string, string)>> entry in query)
             {
                 foreach ((string, string) pair in entry.Value)
@@ -146,9 +147,12 @@ namespace MatchRunEngine
             Dictionary<(string don_id, string cand_id), int> num_mismatches = new Dictionary<(string don_id, string cand_id), int>();
             Dictionary<(string don_id, string cand_id), int> num_matches = new Dictionary<(string don_id, string cand_id), int>();
 
+            // create hashsets of all don_ids and cand_ids
             HashSet<string> don_ids = new HashSet<string>(query.Keys);
             HashSet<string> cand_ids = new HashSet<string>(cand_table.AsEnumerable().Select(x => x.Field<string>("cand_id")));
             
+            // fill num_mismatches with the number of unique hla values as the default value
+            // since that's the max number of mismatches possible 
             foreach (string don_id in don_ids)
                 foreach (string cand_id in cand_ids)
                     num_mismatches.Add((don_id, cand_id), counts_per_donor[don_id]);
@@ -254,8 +258,10 @@ namespace MatchRunEngine
             results.AddRange(results1);
             results.AddRange(results2);
 
+            // group by cand_id
             Dictionary<string, List<string>> grouped_results = results.GroupBy(x => x.Item1, x => x.Item2).ToDictionary(x => x.Key, x => x.ToList());
 
+            // find num matches for each donor/candidate pair
             foreach (KeyValuePair<string, List<string>> entry in grouped_results)
             {
                 foreach (string don_id in entry.Value)
@@ -266,6 +272,7 @@ namespace MatchRunEngine
                 }
             }
 
+            // number of mismatches = number of unique donor hla values - number of matches
             foreach (KeyValuePair<(string don_id, string cand_id), int> entry in num_matches)
                 num_mismatches[entry.Key] -= num_matches[entry.Key];
 
@@ -278,25 +285,9 @@ namespace MatchRunEngine
                 num_matches[(don_id, "default")] = 0;
             }
 
+            if (type == null) throw new ArgumentException("must specify a type for !hlacheck derived fields");
             if (type.Trim() == "mismatch") NumEquivalencies = num_mismatches;
             else NumEquivalencies = num_matches;
-        }
-
-        public static bool Equals(DataRow row1, DataRow row2)
-        {
-            List<string> column_names1 = row1.Table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
-            List<string> column_names2 = row2.Table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
-
-            if (column_names1.Count != column_names2.Count)
-                return false;
-
-            foreach (string name in column_names1)
-                if (!column_names2.Contains(name)) return false;
-
-            foreach (string name in column_names1)
-                if (!row1[name].Equals(row2[name])) return false;
-
-            return true;
         }
     }    
 }
