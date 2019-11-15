@@ -79,6 +79,7 @@ namespace MatchRunGUI
 
         private void ProfileChanged(object sender, SelectionChangedEventArgs e)
         {
+            inputpanel.SaveProfile(InputModel.defaultprofile);
             var name = profileSelector.SelectedItem.ToString();
             var profile = inputpanel.profiles.Single(x => x.name == name);
             inputpanel.SetUpInput(profile);
@@ -99,8 +100,7 @@ namespace MatchRunGUI
 
         private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            inputpanel.SaveProfile(InputModel.defaultprofile);
-            InputModel.WriteProfiles(inputpanel.profiles);
+            UpdateProfiles(InputModel.defaultprofile);
         }
 
         public async void CreateProfile(object sender, RoutedEventArgs e)
@@ -117,8 +117,14 @@ namespace MatchRunGUI
 
         public void SaveProfile(object sender, RoutedEventArgs e)
         {
-            inputpanel.SaveProfile(profileSelector.SelectedItem.ToString());
+            UpdateProfiles(profileSelector.SelectedItem.ToString());
             WriteToInfoBox(string.Format("Profile {0} saved", profileSelector.SelectedItem.ToString()));
+        }
+
+        private void UpdateProfiles(string name)
+        {
+            inputpanel.SaveProfile(name);
+            InputModel.WriteProfiles(inputpanel.profiles);
         }
 
         public void DeleteProfile(object sender, RoutedEventArgs e)
@@ -128,6 +134,8 @@ namespace MatchRunGUI
                 var profile = inputpanel.profiles.Single(x => x.name == profileSelector.SelectedItem.ToString());
                 var oldname = profile.name;
                 inputpanel.profiles.Remove(profile);
+                UpdateProfiles(InputModel.defaultprofile);
+
                 profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
                 profileSelector.SelectedItem = InputModel.defaultprofile;
                 WriteToInfoBox(string.Format("Profile {0} deleted", oldname));

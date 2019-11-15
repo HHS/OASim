@@ -10,7 +10,7 @@ namespace MatchRunGUI
         public enum datatype { file, dsn };
 
         private static readonly FileInfo profiles = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), 
-            "SRTR", "MatchRunEngine", "profiles.json"));
+            "SRTR", "MatchRunGUI", "profiles.json"));
 
         public static string defaultprofile = " ";
 
