@@ -225,7 +225,7 @@ namespace MatchRunGUI
         /// </summary>
         private async Task ValidateReqFieldsAsync(List<string> cand_headers
                                           , List<string> don_headers
-                                          , Dictionary<string, HashSet<string>> requiredfields
+                                          , Dictionary<string, RequiredField> requiredfields
                                           , List<IDerivedFieldDescriptor> derivedfieldlist)
         {
             var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfields, derivedfieldlist));
