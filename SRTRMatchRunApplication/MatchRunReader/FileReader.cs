@@ -69,7 +69,7 @@ namespace MatchRunReader
                         // parse the SortNumber numeric fields and add them to the required field list
                         foreach (var numericfield in Sort.SortNumber.FieldNames)
                         {
-                            AddRequiredFields(requiredfields, numericfield, RequiredField.FieldType.numeric, null);
+                            AddRequiredFields(requiredfields, numericfield, RequiredField.FieldType.numeric, (false, null));
                         }
                     }
                 }
@@ -186,7 +186,7 @@ namespace MatchRunReader
                     var table_levels = new HashSet<string>(distinctrow);
                     table_dictionary.Add(table_field, (true, table_levels));
                 }
-                AddRequiredFields(requiredfields, table_field, RequiredField.FieldType.categorical, table_dictionary);
+                AddRequiredFields(requiredfields, table_field, RequiredField.FieldType.categorical, table_dictionary[table_field]);
             }
             return FieldNames;
         }
@@ -197,14 +197,14 @@ namespace MatchRunReader
             {
                 foreach (var numfield in expression.NumericPairs)
                 {
-                    AddRequiredFields(requiredfields, numfield.Key, RequiredField.FieldType.numeric, null);
+                    AddRequiredFields(requiredfields, numfield.Key, RequiredField.FieldType.numeric, (false, null));
                 }
             }
             if (expression.CategoricalPairs != null)
             {
                 foreach (var catfield in expression.CategoricalPairs)
                 {
-                    AddRequiredFields(requiredfields, catfield.Key, RequiredField.FieldType.categorical, expression.CategoricalPairs);
+                    AddRequiredFields(requiredfields, catfield.Key, RequiredField.FieldType.categorical, expression.CategoricalPairs[catfield.Key]);
                 }
             }
         }
@@ -216,28 +216,17 @@ namespace MatchRunReader
         public static void AddRequiredFields(Dictionary<string, RequiredField> requiredfields
                                               , string fieldname
                                               , RequiredField.FieldType type
-                                              , Dictionary<string, (bool needs_validation, HashSet<string> levels)> categoricalfields)
+                                              ,(bool needs_validation, HashSet<string> levels) levelset)
         {
             // if it's a new field, add to required fields
             if (!requiredfields.ContainsKey(fieldname))
-            {
                 requiredfields.Add(fieldname, new RequiredField(fieldname, type, new HashSet<string>()));
-            }
-            // if it's a categorical field, also add levels
-            if (categoricalfields != null && categoricalfields.ContainsKey(fieldname))
-            {
-                if (categoricalfields.TryGetValue(fieldname, out var currentvalues))
-                {
-                    if (currentvalues.needs_validation)
-                    {
-                        requiredfields[fieldname].Levels.UnionWith(currentvalues.levels.Select(x => x.Trim('\'')));
-                    }
-                    else
-                    {
-                        requiredfields[fieldname].checkLevels = false;
-                    }
-                }
-            }
+
+            // if it's a categorical field and needs validation, add levels
+            if (!levelset.needs_validation)
+                requiredfields[fieldname].checkLevels = false;
+            else if (levelset.levels != null)
+                requiredfields[fieldname].Levels.UnionWith(levelset.levels.Select(x => x.Trim('\'')));
         }
 
         /// <summary>
