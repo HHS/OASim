@@ -25,6 +25,14 @@ namespace MatchRunEngine
             Levels = levels;
         }
 
+        public void AddLevels(HashSet<string> levels)
+        {
+            if (levels != null)
+            {
+                Levels.UnionWith(levels.Select(x => x.Trim('\'')));
+            }
+        }
+
     }
 
     public class InputField : IField

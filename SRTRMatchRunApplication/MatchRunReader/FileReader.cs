@@ -223,10 +223,14 @@ namespace MatchRunReader
                 requiredfields.Add(fieldname, new RequiredField(fieldname, type, new HashSet<string>()));
 
             // if it's a categorical field and needs validation, add levels
-            if (!levelset.needs_validation)
-                requiredfields[fieldname].checkLevels = false;
-            else if (levelset.levels != null)
-                requiredfields[fieldname].Levels.UnionWith(levelset.levels.Select(x => x.Trim('\'')));
+            if (type == RequiredField.FieldType.categorical)
+            {
+                if (!levelset.needs_validation)
+                    requiredfields[fieldname].checkLevels = false;
+
+                requiredfields[fieldname].AddLevels(levelset.levels);
+            }
+
         }
 
         /// <summary>
