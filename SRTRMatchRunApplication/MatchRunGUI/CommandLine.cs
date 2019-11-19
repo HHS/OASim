@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using CommandLine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
@@ -8,7 +7,7 @@ using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
-using MatchRunGUI;
+using static MatchRunEngine.RequiredField;
 using System.IO;
 using System.Linq;
 

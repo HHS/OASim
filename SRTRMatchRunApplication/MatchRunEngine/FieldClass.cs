@@ -11,30 +11,6 @@ namespace MatchRunEngine
         string Name { get; }
     }
 
-    public class RequiredField: IField
-    {
-        public enum FieldType { numeric, categorical };
-        public FieldType Type { get; set; }
-        public bool checkLevels { get; set; }
-        public string Name { get; set; }
-        public HashSet<string> Levels { get; set; }
-        public RequiredField(string name, FieldType type, HashSet<string> levels)
-        {
-            Name = name;
-            Type = type;
-            Levels = levels;
-        }
-
-        public void AddLevels(HashSet<string> levels)
-        {
-            if (levels != null)
-            {
-                Levels.UnionWith(levels.Select(x => x.Trim('\'')));
-            }
-        }
-
-    }
-
     public class InputField : IField
     {
         public enum InputType { cand_numeric, cand_categorical, don_numeric, don_categorical };

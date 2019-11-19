@@ -18,7 +18,7 @@ using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
-using System.ComponentModel;
+using static MatchRunEngine.RequiredField;
 using System.Threading;
 
 namespace MatchRunGUI
