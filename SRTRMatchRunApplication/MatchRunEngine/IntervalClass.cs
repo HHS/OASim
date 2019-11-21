@@ -266,6 +266,11 @@ namespace MatchRunEngine
                 Maximum = 0;
             }
         }
+        public override int GetHashCode()
+        {
+            int hash = 17;
+            return hash * 31 + Minimum.GetHashCode() ^ Maximum.GetHashCode() ^ LeftType.GetHashCode() ^ RightType.GetHashCode();
+        }
 
         public override string ToString()
         {
