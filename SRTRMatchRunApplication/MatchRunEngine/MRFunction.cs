@@ -1,13 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Serilog;
 
 namespace MatchRunEngine
 {
     public class MRFunction
     {
-        private static readonly string delimiter = ",";
+        public static readonly string delimiter = ",";
 
         public static Dictionary<string, object> CandDonValues = new Dictionary<string, object>();
         /// <summary>
@@ -43,12 +44,12 @@ namespace MatchRunEngine
             public string ConvertToString(int rank)
             {
                 string cand_string = (rank + 1).ToString() + delimiter
-                                     + (this.tier + 1).ToString() + delimiter
-                                     + this.cand_id + delimiter
-                                     + this.rulename + delimiter
-                                     + this.tiername + delimiter
-                                     + "\"" + this.sortfieldstring + "\"" + delimiter
-                                     + "\"" + string.Join(",", this.sortvalues) + "\"";
+                                     + (tier + 1).ToString() + delimiter
+                                     + cand_id + delimiter
+                                     + rulename + delimiter
+                                     + tiername + delimiter
+                                     + "\"" + sortfieldstring + "\"" + delimiter
+                                     + "\"" + string.Join(", ", sortvalues) + "\"";
                 return cand_string;
             }
 
@@ -85,7 +86,9 @@ namespace MatchRunEngine
             var parsed_candidates = new List<MRCandidate>();
             var removed_candidates = new List<MRCandidate>();
             var screened_candidates = new List<DataClasses.CandidateClass>();
+            var cands_in_tiers = new List<(int tier, DataClasses.CandidateClass cand)>();
             var null_cand_ids = new HashSet<string>();
+            CandDonValues.Clear();
 
             Dictionary<string, int> screening_counts = new Dictionary<string, int>();
 
@@ -99,12 +102,11 @@ namespace MatchRunEngine
             // remove patients that fail any of the screened fields
             foreach (var candidate in candidates)
             {
-                CandDonValues.Clear();
                 screen_passed = true;
                 foreach (var field in screened_list.Values)
                 {
                     var candinfo = new { candidate.id, field.Name };
-                    if (Convert.ToBoolean(field.Expression.Evaluate(donor, candidate, FieldList, ref null_cand_ids)))
+                    if (Convert.ToBoolean(field.Expression.Evaluate(donor, candidate, FieldList, null, ref null_cand_ids)))
                     {
                         //screening_counts[field.Key].Add(candidate.id);
                         screening_counts[field.Name] += 1;
@@ -130,35 +132,41 @@ namespace MatchRunEngine
             {
                 var doninfo = new { donid = donor.id, filter = Rule.DonorFilterText};
                 // the donor matches this rule
-                if (Rule.DonorFilter.Evaluate(donor, null, FieldList, ref null_cand_ids))
+                if (Rule.DonorFilter.Evaluate(donor, null, FieldList, null, ref null_cand_ids))
                 {
                     Log.Information("Donor matches filter {@doninfo}", doninfo);
                     // go through the candidates and assign them to tiers
                     foreach (var candidate in screened_candidates)
                     {
-                        CandDonValues.Clear();
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             var candinfo = new { candid = candidate.id, rulename = Rule.Name, rulenum = i };
-                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList, ref null_cand_ids))
+                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList, screened_candidates, ref null_cand_ids))
                             {
                                 Log.Information("Candidate matches filter {@candinfo}", candinfo);
-                                string tierfilter = Rule.TierList[i].CandidateFilterText;
-                                var cand_sortfields = new List<double>();
-                                string sortfieldnames = "";
-                                foreach (var sortfield in Rule.TierList[i].SortFields)
-                                {
-                                    cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, candidate, FieldList, ref null_cand_ids));
-                                    sortfieldnames = sortfieldnames + sortfield.SortNumberText + delimiter;
-                                }
-                                sortfieldnames = sortfieldnames.TrimEnd(',');
+                                cands_in_tiers.Add((i, candidate));
                                 null_cand_ids.Remove(candidate.id);
-                                parsed_candidates.Add(new MRCandidate(i, candidate.id, Rule.Name, tierfilter, sortfieldnames, cand_sortfields));
                                 break;
                             }
                             Log.Information("Candidate does not match filter {@candinfo}", candinfo);
                         }
                     }
+                    // calculate sort fields
+                    for (int i = 0; i < Rule.TierList.Count; i++)
+                    {
+                        var cands = cands_in_tiers.Where(x => x.tier == i).Select(x => x.cand).ToList();
+                        if (cands.Count == 0) continue;
+                        string sortfieldnames = string.Join(delimiter, Rule.TierList[i].SortFields.Select(x => x.SortNumberText));
+                        foreach (var cand in cands)
+                        {
+                            var cand_sortfields = new List<double>();
+                            foreach (var sortfield in Rule.TierList[i].SortFields)
+                            {
+                                cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, cand, FieldList, cands, ref null_cand_ids));
+                            }
+                            parsed_candidates.Add(new MRCandidate(i, cand.id, Rule.Name, Rule.TierList[i].CandidateFilterText, sortfieldnames, cand_sortfields));
+                        }
+                    } 
                     // sort the candidates by their tier and then their sort fields
                     parsed_candidates.Sort();
                     break;

@@ -293,6 +293,7 @@ namespace MatchRunGUI
         {
             infobox.Text += text;
             infobox.Text += Environment.NewLine;
+            infobox.CaretIndex = int.MaxValue;
         }
 
         private void ExitMenuItem()

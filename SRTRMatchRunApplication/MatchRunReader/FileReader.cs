@@ -310,6 +310,11 @@ namespace MatchRunReader
                         loaded_tables.TryGetValue(tabledesc.Name, out Table saved_table);
                         Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, saved_table));
                     }
+                    else if (field is AggrFieldDescriptor)
+                    {
+                        var fieldoftype = (field as AggrFieldDescriptor);
+                        Fields.Add(field.Name, new AggrField(fieldoftype.Name, fieldoftype.Type, fieldoftype.Expression));
+                    }
                     else if (field is HLACheckFieldDescriptor)
                     {
                         var fieldoftype = field as HLACheckFieldDescriptor;
