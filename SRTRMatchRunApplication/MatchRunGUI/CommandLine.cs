@@ -80,9 +80,10 @@ namespace MatchRunGUI
                 AddPolicyRequiredFields(Policy
                                         , policy_required);
 
-                Dictionary<string, Validation_Results> validation_results = Validate_Policy_File(tester_policy
-                                                                                                , policy_required);
+                string validation_results = Validate_Policy_File(Policy
+                                                                , policy_required);
 
+                Console.WriteLine(validation_results);
 
                 // read the candidate and donor file headers to check if they have all the required fields
                 Console.WriteLine("Creating candidate table...");
