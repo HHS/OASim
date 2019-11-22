@@ -9,8 +9,6 @@ namespace MatchRunEngine
 
         //Select/Filter/General object and/or tier moving
 
-
-
         /// <summary>
         /// Takes a list of tiers and field type: for each tier removes any/all expressions of the given type
         /// </summary>
@@ -109,146 +107,63 @@ namespace MatchRunEngine
             return input_tier_list;
         }
 
-        /// <summary>
-        /// For each tier in a list, extracts the CategoricalPairs attribute
-        /// </summary>
-        /// <param name="input_tier_list">The list of tiers whose categorical fields are being extracted</param>
-        /// <returns>A list the same length as input_tier_list holding only each tier's CategoricalPairs attribute</returns>
-        static public List<Dictionary<string, HashSet<string>>> CategoricalPairsToList(List<MRBooleanExpression> input_tier_list)
+        //N-Dimension Interval specific
+        //
+        //
+        //
+        public class NDimension_Interval : Dictionary<string, Interval>, IEquatable<NDimension_Interval>
         {
+            public NDimension_Interval() : base() { }
 
-            List<Dictionary<string, HashSet<string>>> cat_pairs_return = new List<Dictionary<string, HashSet<string>>>();
-            foreach (MRBooleanExpression expression in input_tier_list)
+            public NDimension_Interval(Dictionary<string, Interval> existing_interval) : base(existing_interval) { }
+
+            public NDimension_Interval(NDimension_Interval existing_interval)
             {
-                cat_pairs_return.Add(expression.CategoricalPairs);
-            }
-            return cat_pairs_return;
-        }
-
-
-        public class FactorComboIntervalTiers
-        {
-            public List<Dictionary<string, Interval>> intervals_at_or_below_tier { get; set; }
-
-            public List<MRBooleanExpression> expressions_at_higher_tier { get; set; }
-        }
-        /// <summary>
-        /// For each tier in a list, extracts the CategoricalPairs attribute
-        /// </summary>
-        /// <param name="input_tier_list">The list of tiers whose categorical fields are being extracted</param>
-        /// <returns>A list the same length as input_tier_list holding only each tier's CategoricalPairs attribute</returns>
-        static public FactorComboIntervalTiers CollectMultiDIntervalsForFactorCombo(MRBooleanExpression factor_combo
-                                                                                    , List<MRBooleanExpression> tiers_with_intervals)
-        {
-            FactorComboIntervalTiers interval_collection_results = new FactorComboIntervalTiers();
-            List<MRBooleanExpression> higher_dim_tiers = new List<MRBooleanExpression>();
-            List<Dictionary<string, Interval>> interval_collection = new List<Dictionary<string, Interval>>();
-            List<Dictionary<string, HashSet<string>>> factor_combo_list = new List<Dictionary<string, HashSet<string>>>();
-            factor_combo_list.Add(factor_combo.CategoricalPairs);
-
-            //tiers_with_intervals = tiers_with_intervals.OrderByDescending(item => item.CategoricalPairs.Count).ToList();
-
-            foreach (MRBooleanExpression tier_with_interval in tiers_with_intervals)
-            {
-                //Dictionary<string, Hashset<string>> MultiDFactorIntersection()
-                //List<MRBooleanExpression> list_holder = new List<MRBooleanExpression>();
-                //list_holder.Add(tier_with_interval);
-                List<MRBooleanExpression> removed_holder = MRExpressionList_ReduceFiltersByType(new List<MRBooleanExpression> { tier_with_interval });
-                List<MRBooleanExpression> removed_holder_bool = BoolParamToCatParam(removed_holder);
-                //list position is hardcoded ya dummy!!!
-                // if (removed_holder[0].Equals(factor_combo))
-                // {
-                //     interval_collection.Add(tier_with_interval.NumericPairs);
-                // }
-
-                //make lists because the category comparison functions use lists of CategoricalPairs... because yr still a huge dummy and can't 
-                //get yr data structures in order!!
-                //not to mention not being able to get this whole problem solved... ya dummy!
-                List<Dictionary<string, HashSet<string>>> removed_holder_list = new List<Dictionary<string, HashSet<string>>>();
-                removed_holder_list.Add(removed_holder_bool[0].CategoricalPairs);
-
-                List<Dictionary<string, HashSet<string>>> testing_upkeep = Compare_Two_Sub_Tiers_up_keep(factor_combo_list
-                                                                                                        , removed_holder_list);
-
-                List<Dictionary<string, HashSet<string>>> testing_downkeep = Compare_Two_Sub_Tiers_down_keep(factor_combo_list
-                                                                                                        , removed_holder_list);
-                if (testing_downkeep.Count > 0)
+                foreach(string key in existing_interval.Keys.ToList())
                 {
-                    interval_collection.Add(tier_with_interval.NumericPairs);
+                    this.Add(key, existing_interval[key]);
                 }
-                if (testing_upkeep.Count > 0)
-                {
-                    higher_dim_tiers.AddRange(removed_holder);
-                }
-            }
-
-            interval_collection_results.intervals_at_or_below_tier = interval_collection;
-            interval_collection_results.expressions_at_higher_tier = higher_dim_tiers;
-            return interval_collection_results;
-        }
-
-
-        //Multi-Dimension Interval specific
-        //
-        //
-        //
-        public class multid_interval : IEquatable<multid_interval>
-        {
-            public Dictionary<string, Interval> intervals { get; set; }
-
-            public multid_interval()
-            {
-                intervals = new Dictionary<string, Interval>();
-            }
-
-            public multid_interval(Dictionary<string, Interval> existing_interval)
-            {
-                intervals = new Dictionary<string, Interval>(existing_interval);
             }
 
             public override int GetHashCode()
             {
                 int hash = 17;
 
-                List<string> keys = intervals.Keys.ToList();
+                List<string> keys = Keys.ToList();
                 keys.Sort();
                 foreach (string key in keys)
                 {
-                    hash = hash * 31 + key.GetHashCode() + intervals[key].GetHashCode();
+                    hash = hash * 31 + key.GetHashCode() + this[key].GetHashCode();
                 }
                 return hash;
             }
 
-            public bool multi_d_intervals_equal(Dictionary<string, Interval> interval_1
-                                                    , Dictionary<string, Interval> interval_2)
+            public bool NDimension_Intervals_Equal(NDimension_Interval interval_1
+                                                    , NDimension_Interval interval_2)
             {
-                bool intervals_equal = true;
-
+                
                 if (interval_1.Count != interval_2.Count)
                 {
-                    intervals_equal = false;
-                    return intervals_equal;
+                    return false;
                 }
                 if (!interval_1.Keys.All(key => interval_2.ContainsKey(key)) ||
                     !interval_2.Keys.All(key => interval_1.ContainsKey(key)))
                 {
-                    intervals_equal = false;
-                    return intervals_equal;
+                    return false;
                 }
                 foreach (string key in interval_1.Keys)
                 {
                     if (!interval_1[key].IsEqual(interval_2[key]))
                     {
-                        intervals_equal = false;
-                        return intervals_equal;
+                        return false;
                     }
                 }
-                return intervals_equal;
+                return true;
             }
 
-            public bool Equals(multid_interval interval)
+            public bool Equals(NDimension_Interval interval)
             {
-                return multi_d_intervals_equal(this.intervals, interval.intervals);
+                return NDimension_Intervals_Equal(this, interval);
             }
 
             public override bool Equals(object obj)
@@ -258,22 +173,450 @@ namespace MatchRunEngine
                     return false;
                 }
 
-                return Equals(obj as multid_interval);
+                return Equals(obj as NDimension_Interval);
             }
         }
 
-        public class multid_factor
+        static public NDimension_Interval MultiDIntervalIntersection(NDimension_Interval reference_multid_interval
+                                                                     , NDimension_Interval compare_multid_interval
+                                                                     )
         {
-            public Dictionary<string, HashSet<string>> factor_combo { get; set; }
+
+            NDimension_Interval intersect_result = new NDimension_Interval();
+            NDimension_Interval higher_dim_interval = new NDimension_Interval();
+            NDimension_Interval lower_dim_interval = new NDimension_Interval();
+
+            if (reference_multid_interval.Count >= compare_multid_interval.Count)
+            {
+                higher_dim_interval = reference_multid_interval;
+                lower_dim_interval = compare_multid_interval;
+            }
+            else {
+                higher_dim_interval = compare_multid_interval;
+                lower_dim_interval = reference_multid_interval;
+            }
+            //If all of the shorter keys are in the longer list of keys
+            if (!lower_dim_interval.Keys.Except(higher_dim_interval.Keys).Any())
+            {
+                foreach (string interval_name in higher_dim_interval.Keys)
+                {
+                    List<Interval> interval_holder = new List<Interval>();
+                    interval_holder.Add(higher_dim_interval[interval_name]);
+
+                    if (lower_dim_interval.ContainsKey(interval_name))
+                    {
+                        interval_holder.Add(lower_dim_interval[interval_name]);
+                        intersect_result.Add(interval_name
+                                            , Interval.Intersect(interval_holder)[0]);
+                    }
+                    else {
+                        intersect_result.Add(interval_name
+                                            , higher_dim_interval[interval_name]);
+                    }
+                }
+                //If the intersection in any dimension is empty the multi-dim intersection is empty
+                if (intersect_result.Values.Any(item => item.IsEmpty())) {
+                    foreach (string key in intersect_result.Keys.ToList())
+                    {
+                        intersect_result[key] = null;
+                    }
+                }
+            }
+            return intersect_result;
         }
 
-        static public Dictionary<string, HashSet<string>> MultiDFactorIntersection(Dictionary<string, HashSet<string>> reference_multid_factor
-                                                                            , Dictionary<string, HashSet<string>> compare_multid_factor
+
+        public class IntervalIntersectionResult
+        {
+            public NDimension_Interval Interval_1 { get; set; }
+            public NDimension_Interval Interval_2 { get; set; }
+            public NDimension_Interval Interval_Intersection_Result { get; set; }
+        }
+
+        static public List<IntervalIntersectionResult> MultiDimensionFindAllIntersections(List<NDimension_Interval> MultiD_Interval_List)
+        {
+            List<IntervalIntersectionResult> Result = new List<IntervalIntersectionResult>();
+
+            for (int i = 0; i < MultiD_Interval_List.Count() - 1; i++)
+            {
+                for (int j = i + 1; j < MultiD_Interval_List.Count(); j++)
+                {
+                    NDimension_Interval intersect_result = MultiDIntervalIntersection(MultiD_Interval_List[i]
+                                                                                               , MultiD_Interval_List[j]);
+
+                    if (intersect_result.Count > 0)
+                    {
+                        IntervalIntersectionResult loop_record = new IntervalIntersectionResult();
+                        loop_record.Interval_1 = MultiD_Interval_List[i];
+                        loop_record.Interval_2 = MultiD_Interval_List[j];
+                        loop_record.Interval_Intersection_Result = intersect_result;
+                        Result.Add(loop_record);
+                    }
+                }
+            }
+            return Result;
+        }
+
+        static public List<NDimension_Interval> MultiDimensionDisjointUnion(NDimension_Interval reference_multid_interval
+                                                                            , NDimension_Interval compare_multid_interval
                                                                             )
         {
-            Dictionary<string, HashSet<string>> intersect_result = new Dictionary<string, HashSet<string>>();
-            Dictionary<string, HashSet<string>> higher_dim_factor = new Dictionary<string, HashSet<string>>();
-            Dictionary<string, HashSet<string>> lower_dim_factor = new Dictionary<string, HashSet<string>>();
+
+            List<NDimension_Interval> union_result = new List<NDimension_Interval>();
+
+            NDimension_Interval higher_dim_interval = new NDimension_Interval();
+            NDimension_Interval lower_dim_interval = new NDimension_Interval();
+
+            if (reference_multid_interval.Count >= compare_multid_interval.Count)
+            {
+                higher_dim_interval = reference_multid_interval;
+                lower_dim_interval = compare_multid_interval;
+            }
+            else
+            {
+                higher_dim_interval = compare_multid_interval;
+                lower_dim_interval = reference_multid_interval;
+            }
+
+
+            int matching_dimensions = 0;
+
+            foreach (string numeric_var in lower_dim_interval.Keys)
+            {
+                if (reference_multid_interval[numeric_var].IsEqual(compare_multid_interval[numeric_var]))
+                {
+                    matching_dimensions++;
+                }
+            }
+            if (higher_dim_interval.Count == lower_dim_interval.Count)
+            {
+                if (matching_dimensions == reference_multid_interval.Count)
+                {
+                    union_result.Add(reference_multid_interval);
+                    return union_result;
+                }
+                if (matching_dimensions != reference_multid_interval.Count - 1)
+                {
+                    union_result.Add(reference_multid_interval);
+                    union_result.Add(compare_multid_interval);
+                    return union_result;
+                }
+            }
+            else
+            {
+                if (matching_dimensions != lower_dim_interval.Count)
+                {
+                    union_result.Add(reference_multid_interval);
+                    union_result.Add(compare_multid_interval);
+                    return union_result;
+                }
+            }
+
+
+            Dictionary<string, List<Interval>> result_holder = new Dictionary<string, List<Interval>>();
+            string disjoint_union_result = null;
+
+            foreach (string numeric_var in lower_dim_interval.Keys)
+            {
+                if (reference_multid_interval[numeric_var].IsEqual(compare_multid_interval[numeric_var]))
+                {
+                    result_holder.Add(numeric_var, new List<Interval> { reference_multid_interval[numeric_var] });
+                }
+                if (!reference_multid_interval[numeric_var].IsEqual(compare_multid_interval[numeric_var]))
+                {
+                    List<Interval> inteval_holders = new List<Interval> { reference_multid_interval[numeric_var], compare_multid_interval[numeric_var] };
+                    List<Interval> union_holder = Interval.Union(inteval_holders);
+                    if (union_holder.Count > 1)
+                    {
+                        disjoint_union_result = numeric_var;
+                    }
+                    result_holder.Add(numeric_var, union_holder);
+                }
+            }
+
+            if (higher_dim_interval.Count > lower_dim_interval.Count)
+            {
+                foreach (string numeric_var in higher_dim_interval.Keys)
+                {
+                    if (!result_holder.ContainsKey(numeric_var))
+                    {
+                        result_holder.Add(numeric_var, new List<Interval>{ new Interval(Interval.EndTypeEnum.open
+                                                                                        , double.NegativeInfinity
+                                                                                        , double.PositiveInfinity
+                                                                                        , Interval.EndTypeEnum.open) });
+                    }
+                }
+            }
+
+            List<NDimension_Interval> result_holder_list = new List<NDimension_Interval>();
+
+            if (disjoint_union_result != null)
+            {
+                int union_result_n = result_holder[disjoint_union_result].Count;
+                for (int i = 0; i < union_result_n; i++)
+                {
+                    result_holder_list.Add(new NDimension_Interval());
+                    foreach (string numeric_var in lower_dim_interval.Keys)
+                    {
+                        int holder_union_n = 0;
+                        if (numeric_var.Equals(disjoint_union_result))
+                        {
+                            holder_union_n = i;
+                        }
+                        result_holder_list[i].Add(numeric_var, result_holder[numeric_var][holder_union_n]);
+                    }
+                }
+            }
+            else
+            {
+                result_holder_list.Add(new NDimension_Interval());
+                foreach (string numeric_var in lower_dim_interval.Keys)
+                {
+                    result_holder_list[0].Add(numeric_var, result_holder[numeric_var][0]);
+                }
+            }
+
+
+            union_result = result_holder_list;
+            return union_result;
+        }
+
+        static public List<NDimension_Interval> findFirstUnion(List<NDimension_Interval> interval_list)
+        {
+            List<NDimension_Interval> all_union_results = new List<NDimension_Interval>(interval_list);
+
+            for (int i = 0; i < interval_list.Count() - 1; i++)
+            {
+                for (int j = i + 1; j < interval_list.Count(); j++)
+                {
+                    List<NDimension_Interval> union_result = MultiDimensionDisjointUnion(interval_list[i]
+                                                                                                  , interval_list[j]);
+                    if (union_result.Count == 1)
+                    {
+                        all_union_results.RemoveAt(j);
+                        all_union_results.RemoveAt(i);
+                        all_union_results.AddRange(union_result);
+                        return all_union_results;
+                    }
+                }
+            }
+            return all_union_results;
+        }
+
+        static public List<NDimension_Interval> findAllUnions(List<NDimension_Interval> interval_list)
+        {
+
+            List<NDimension_Interval> firstUnion = new List<NDimension_Interval>(findFirstUnion(interval_list));
+            if (firstUnion.Count == interval_list.Count)
+            {
+                return firstUnion;
+            }
+            if (firstUnion.Count == interval_list.Count - 1)
+            {
+                return findAllUnions(firstUnion);
+            }
+            List<NDimension_Interval> return_holder = new List<NDimension_Interval>();
+            return return_holder;
+        }
+
+
+        static public Dictionary<string, HashSet<Interval>> ConstructSmallestRightClosed1DIntervals(List<NDimension_Interval> multid_interval_list)
+        {
+            Dictionary<string, List<object>> all_cutpoints = new Dictionary<string, List<object>>();
+            Dictionary<string, List<object>> all_cutpoints_distinct = new Dictionary<string, List<object>>();
+            Dictionary<string, HashSet<Interval>> smallest_intervals = new Dictionary<string, HashSet<Interval>>();
+
+            foreach (NDimension_Interval multid_interval in multid_interval_list)
+            {
+                foreach (string numeric_var in multid_interval.Keys)
+                {
+                    List<object> cutpoints = new List<object> { multid_interval[numeric_var].Maximum, multid_interval[numeric_var].Minimum };
+
+                    if (all_cutpoints.Keys.Contains(numeric_var))
+                    {
+                        all_cutpoints[numeric_var].AddRange(cutpoints);
+                    }
+                    else
+                    {
+                        all_cutpoints.Add(numeric_var, cutpoints);
+                    }
+                }
+            }
+
+            foreach (string numeric_var in all_cutpoints.Keys)
+            {
+                all_cutpoints_distinct.Add(numeric_var, all_cutpoints[numeric_var]);
+                all_cutpoints_distinct[numeric_var].Add(double.NegativeInfinity);
+                all_cutpoints_distinct[numeric_var].Add(double.PositiveInfinity);
+                all_cutpoints_distinct[numeric_var] = all_cutpoints_distinct[numeric_var].Distinct().ToList();
+                all_cutpoints_distinct[numeric_var].Sort();
+
+                HashSet<Interval> interval_holder = new HashSet<Interval>();
+
+                for (int i = 0; i < all_cutpoints_distinct[numeric_var].Count - 1; i++)
+                {
+                    Interval.EndTypeEnum right_end_type = new Interval.EndTypeEnum();
+
+                    if (all_cutpoints_distinct[numeric_var][i + 1].Equals(double.PositiveInfinity))
+                    {
+                        right_end_type = Interval.EndTypeEnum.open;
+                    }
+                    else
+                    {
+                        right_end_type = Interval.EndTypeEnum.closed;
+                    }
+
+                    interval_holder.Add(new Interval(Interval.EndTypeEnum.open
+                                                     , all_cutpoints_distinct[numeric_var][i]
+                                                     , all_cutpoints_distinct[numeric_var][i + 1]
+                                                     , right_end_type));
+                }
+                smallest_intervals.Add(numeric_var, interval_holder);
+            }
+            return smallest_intervals;
+        }
+
+        static public List<NDimension_Interval> DecomposeRightCloseMultiDInterval(NDimension_Interval right_closed_interval)
+        {
+            List<NDimension_Interval> decomposed_results = new List<NDimension_Interval>();
+
+            List<string> interval_dimension_names = new List<string>(right_closed_interval.Keys.ToList());
+            List<string> closed_dimension_names = new List<string>();
+            List<string> open_dimension_names = new List<string>();
+
+            foreach (string num_var in interval_dimension_names)
+            {
+                if (right_closed_interval[num_var].RightType.Equals(Interval.EndTypeEnum.closed))
+                {
+                    closed_dimension_names.Add(num_var);
+                }
+                else
+                {
+                    open_dimension_names.Add(num_var);
+                }
+            }
+            //decomposed_results.Add(interior);
+
+            List<string> result_dummy = new List<string>();
+
+            List<string> end_point_perms = permutations("", result_dummy, closed_dimension_names.Count, 2);
+
+            foreach (string end_point_combo in end_point_perms)
+            {
+                int i = 0;
+                NDimension_Interval interval_holder = new NDimension_Interval();
+                foreach (string num_var in closed_dimension_names)
+                {
+                    interval_holder.Add(num_var, new Interval(right_closed_interval[num_var]));
+
+                    if (end_point_combo[i].Equals('0'))
+                    {
+                        interval_holder[num_var].RightType = Interval.EndTypeEnum.open;
+                    }
+                    else if (end_point_combo[i].Equals('1'))
+                    {
+                        interval_holder[num_var].RightType = Interval.EndTypeEnum.closed;
+                        interval_holder[num_var].Minimum = interval_holder[num_var].Maximum;
+                        interval_holder[num_var].LeftType = Interval.EndTypeEnum.closed;
+                    }
+                    i++;
+                }
+                decomposed_results.Add(interval_holder);
+            }
+
+            foreach (string open_interval in open_dimension_names)
+            {
+                foreach (NDimension_Interval num_interval in decomposed_results)
+                {
+                    num_interval.Add(open_interval, right_closed_interval[open_interval]);
+                }
+            }
+
+            return decomposed_results;
+        }
+
+
+        public class NDimension_Factor : Dictionary<string, string>, IEquatable<NDimension_Factor>
+        {
+            public NDimension_Factor() : base() { }
+
+            public NDimension_Factor(Dictionary<string, string> existing_factor) : base(existing_factor) { }
+
+            public NDimension_Factor(NDimension_Factor existing_factor)
+            {
+                foreach (string key in existing_factor.Keys.ToList())
+                {
+                    this.Add(key, existing_factor[key]);
+                }
+            }
+
+            public NDimension_Factor(Dictionary<string, HashSet<string>> existing_CategoricalPairs)
+            {
+                foreach (string key in existing_CategoricalPairs.Keys.ToList())
+                {
+                    this.Add(key, existing_CategoricalPairs[key].ToList()[0]);
+                }
+            }
+
+            public override int GetHashCode()
+            {
+                int hash = 17;
+
+                List<string> keys = Keys.ToList();
+                keys.Sort();
+                foreach (string key in keys)
+                {
+                    hash = hash * 31 + key.GetHashCode() + this[key].GetHashCode();
+                }
+                return hash;
+            }
+
+            public bool NDimension_Factors_Equal(NDimension_Factor factor_1
+                                                    , NDimension_Factor factor_2)
+            {
+
+                if (factor_1.Count != factor_2.Count)
+                {
+                    return false;
+                }
+                if (!factor_1.Keys.All(key => factor_2.ContainsKey(key)) ||
+                    !factor_2.Keys.All(key => factor_1.ContainsKey(key)))
+                {
+                    return false;
+                }
+                foreach (string key in factor_1.Keys)
+                {
+                    if (!factor_1[key].Equals(factor_2[key]))
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            public bool Equals(NDimension_Factor factor)
+            {
+                return NDimension_Factors_Equal(this, factor);
+            }
+
+            public override bool Equals(object obj)
+            {
+                if (obj.GetType() != GetType())
+                {
+                    return false;
+                }
+
+                return Equals(obj as NDimension_Factor);
+            }
+        }
+
+        static public NDimension_Factor MultiDFactorIntersection(NDimension_Factor reference_multid_factor
+                                                                 , NDimension_Factor compare_multid_factor
+                                                                 )
+        {
+            NDimension_Factor intersect_result = new NDimension_Factor();
+            NDimension_Factor higher_dim_factor = new NDimension_Factor();
+            NDimension_Factor lower_dim_factor = new NDimension_Factor();
 
             if (reference_multid_factor.Count >= compare_multid_factor.Count)
             {
@@ -287,7 +630,7 @@ namespace MatchRunEngine
             }
 
             if (lower_dim_factor.Keys.All(item => higher_dim_factor.ContainsKey(item) &&
-                                         higher_dim_factor[item].SetEquals(lower_dim_factor[item])))
+                                         higher_dim_factor[item].Equals(lower_dim_factor[item])))
             {
                 intersect_result = higher_dim_factor;
             }
@@ -298,32 +641,29 @@ namespace MatchRunEngine
                     intersect_result.Add(dim_name, null);
                 }
             }
-            //  else
-            //  {
-            //      
-            //  }
+
             return intersect_result;
         }
 
         public class MRBoolean_Intersection
         {
-            public Dictionary<string, HashSet<string>> factor_intersection_results { get; set; }
-            public Dictionary<string, Interval> interval_intersection_results { get; set; }
+            public NDimension_Factor factor_intersection_results { get; set; }
+            public NDimension_Interval interval_intersection_results { get; set; }
         }
 
         static public MRBoolean_Intersection MRBooleanIntersection(MRBooleanExpression reference_mrbool
-                                                                , MRBooleanExpression compare_mrbool
-                                                                )
+                                                                   , MRBooleanExpression compare_mrbool
+                                                                    )
         {
             MRBoolean_Intersection intersection_results = new MRBoolean_Intersection();
-            Dictionary<string, HashSet<string>> factor_intersection = new Dictionary<string, HashSet<string>>();
-            Dictionary<string, Interval> interval_intersection = new Dictionary<string, Interval>();
+            NDimension_Factor factor_intersection = new NDimension_Factor();
+            NDimension_Interval interval_intersection = new NDimension_Interval();
 
-            factor_intersection = MultiDFactorIntersection(reference_mrbool.CategoricalPairs
-                                                           , compare_mrbool.CategoricalPairs);
+            factor_intersection = MultiDFactorIntersection(new NDimension_Factor(reference_mrbool.CategoricalPairs)
+                                                           , new NDimension_Factor(compare_mrbool.CategoricalPairs));
 
-            interval_intersection = MultiDIntervalIntersection(reference_mrbool.NumericPairs
-                                                               , compare_mrbool.NumericPairs);
+            interval_intersection = MultiDIntervalIntersection(new NDimension_Interval(reference_mrbool.NumericPairs)
+                                                               ,new NDimension_Interval(compare_mrbool.NumericPairs));
             if (factor_intersection.Count == 0 || interval_intersection.Count == 0)
             {
                 return intersection_results;
@@ -375,7 +715,7 @@ namespace MatchRunEngine
                 }
 
 
-                for (int i = result_set.Count() - 1; i > -1 ; i--)
+                for (int i = result_set.Count() - 1; i > -1; i--)
                 {
                     if (result_set[i].Intersection_Result.factor_intersection_results == null ||
                         result_set[i].Intersection_Result.interval_intersection_results == null ||
@@ -392,81 +732,32 @@ namespace MatchRunEngine
 
 
 
-        static public Dictionary<string, Interval> MultiDIntervalIntersection(Dictionary<string, Interval> reference_multid_interval
-                                                                            , Dictionary<string, Interval> compare_multid_interval
-                                                                            )
+        static public Dictionary<NDimension_Factor, List<NDimension_Interval>> CollectIntervalsIntersectingFactors(NDimension_Factor factor_combo
+                                                                                                                   ,List<MRBooleanExpression> tiers_with_intervals)
         {
-
-            Dictionary<string, Interval> intersect_result = new Dictionary<string, Interval>();
-            Dictionary<string, Interval> higher_dim_interval = new Dictionary<string, Interval>();
-            Dictionary<string, Interval> lower_dim_interval = new Dictionary<string, Interval>();
-
-            if (reference_multid_interval.Count >= compare_multid_interval.Count)
-            {
-                higher_dim_interval = reference_multid_interval;
-                lower_dim_interval = compare_multid_interval;
-            }
-            else {
-                higher_dim_interval = compare_multid_interval;
-                lower_dim_interval = reference_multid_interval;
-            }
-            //If all of the shorter keys are in the longer list of keys
-            if (!lower_dim_interval.Keys.Except(higher_dim_interval.Keys).Any())
-            {
-                foreach (string interval_name in higher_dim_interval.Keys)
-                {
-                    List<Interval> interval_holder = new List<Interval>();
-                    interval_holder.Add(higher_dim_interval[interval_name]);
-
-                    if (lower_dim_interval.ContainsKey(interval_name))
-                    {
-                        interval_holder.Add(lower_dim_interval[interval_name]);
-                        intersect_result.Add(interval_name
-                                            , Interval.Intersect(interval_holder)[0]);
-                    }
-                    else {
-                        intersect_result.Add(interval_name
-                                            , higher_dim_interval[interval_name]);
-                    }
-                }
-                //If the intersection in any dimension is empty the multi-dim intersection is empty
-                if (intersect_result.Values.Any(item => item.IsEmpty())) {
-                    foreach (string key in intersect_result.Keys.ToList())
-                    {
-                        intersect_result[key] = null;
-                    }
-                }
-            }
-            return intersect_result;
-        }
-
-
-        static public Dictionary<Dictionary<string, HashSet<string>>, List<Dictionary<string, Interval>>> CollectIntervalsIntersectingFactors(Dictionary<string, HashSet<string>> factor_combo
-                                                                                                            ,List<MRBooleanExpression> tiers_with_intervals)
-        {
-            Dictionary<Dictionary<string, HashSet<string>>, List<Dictionary<string, Interval>>> collected_intervals = new Dictionary<Dictionary<string, HashSet<string>>, List<Dictionary<string, Interval>>>();
+            Dictionary<NDimension_Factor, List<NDimension_Interval>> collected_intervals = new Dictionary<NDimension_Factor, List<NDimension_Interval>>();
 
             foreach(MRBooleanExpression tier in tiers_with_intervals)
             {
-                Dictionary<string, HashSet<string>> factor_intersection = new Dictionary<string, HashSet<string>>();
+                NDimension_Factor factor_intersection = new NDimension_Factor();
 
                 if (factor_combo.Count > 0 && tier.CategoricalPairs.Count > 0)
                 {
                     factor_intersection = MultiDFactorIntersection(factor_combo
-                                                                   , tier.CategoricalPairs);
+                                                                   , new NDimension_Factor(tier.CategoricalPairs));
 
                     if (factor_intersection.Count == 0 || factor_intersection.Any(combo => combo.Value == null))
                     {
                         continue;
                     }
                 }
-                if (collected_intervals.ContainsKey(tier.CategoricalPairs))
+                if (collected_intervals.ContainsKey(new NDimension_Factor(tier.CategoricalPairs)))
                 {
-                    collected_intervals[tier.CategoricalPairs].Add(tier.NumericPairs);
+                    collected_intervals[new NDimension_Factor(tier.CategoricalPairs)].Add(new NDimension_Interval(tier.NumericPairs));
                 }
                 else
                 {
-                    collected_intervals.Add(tier.CategoricalPairs, new List<Dictionary<string, Interval>> { tier.NumericPairs} );
+                    collected_intervals.Add(new NDimension_Factor(tier.CategoricalPairs), new List<NDimension_Interval> { new NDimension_Interval(tier.NumericPairs)} );
                 }
             }
             return collected_intervals;
@@ -475,20 +766,20 @@ namespace MatchRunEngine
 
         
 
-        static public Dictionary<multid_interval, List<Dictionary<string, HashSet<string>>>> CollectFactorsIntersectingIntervals(Dictionary<string, Interval> interval_combo
-                                                                                                                                                , List<MRBooleanExpression> tiers_with_factors)
+        static public Dictionary<NDimension_Interval, List<NDimension_Factor>> CollectFactorsIntersectingIntervals(NDimension_Interval interval_combo
+                                                                                                                   , List<MRBooleanExpression> tiers_with_factors)
         {
-            Dictionary<multid_interval, List<Dictionary<string, HashSet<string>>>> collected_factors = new Dictionary<multid_interval, List<Dictionary<string, HashSet<string>>>>();
+            Dictionary<NDimension_Interval, List<NDimension_Factor>> collected_factors = new Dictionary<NDimension_Interval, List<NDimension_Factor>>();
 
             foreach (MRBooleanExpression tier in tiers_with_factors)
             {
-                Dictionary<string, Interval> interval_intersection = new Dictionary<string, Interval>();
+                NDimension_Interval interval_intersection = new NDimension_Interval();
                 interval_intersection = MultiDIntervalIntersection(interval_combo
-                                                                    , tier.NumericPairs);
+                                                                    , new NDimension_Interval(tier.NumericPairs));
 
-                multid_interval interval_intersection_2 = new multid_interval(interval_intersection);
+                NDimension_Interval interval_intersection_2 = new NDimension_Interval(interval_intersection);
 
-                List<multid_interval> existing_keys = new List<multid_interval>(collected_factors.Keys.ToList());
+                List<NDimension_Interval> existing_keys = new List<NDimension_Interval>(collected_factors.Keys.ToList());
                 
                 if (interval_intersection.Count == 0 || interval_intersection.Any(combo => combo.Value == null))
                 {
@@ -496,349 +787,18 @@ namespace MatchRunEngine
                 }
                 if (collected_factors.Keys.Any(interval => interval.Equals(interval_intersection_2)))
                 {
-                    collected_factors[interval_intersection_2].Add(tier.CategoricalPairs);
+                    collected_factors[interval_intersection_2].Add(new NDimension_Factor(tier.CategoricalPairs));
                 }
                 else
                 {
-                    collected_factors.Add(interval_intersection_2, new List<Dictionary<string, HashSet<string>>> { tier.CategoricalPairs });
+                    collected_factors.Add(interval_intersection_2, new List<NDimension_Factor> { new NDimension_Factor(tier.CategoricalPairs)});
                 }
             }
             return collected_factors;
         }
 
 
-        public class IntersectionResult
-        {
-            public Dictionary<string, Interval> Interval_1 { get; set; }
-            public Dictionary<string, Interval> Interval_2 { get; set; }
-            public Dictionary<string, Interval> Intersection_Result { get; set; }
-        }
 
-        static public List<IntersectionResult> MultiDimensionFindAllIntersections(List<Dictionary<string, Interval>> MultiD_Interval_List)
-        {
-            List<IntersectionResult> Result = new List<IntersectionResult>();
-
-            for (int i = 0; i < MultiD_Interval_List.Count() - 1; i++)
-            {
-                for (int j = i + 1; j < MultiD_Interval_List.Count(); j++)
-                {
-                    Dictionary<string, Interval> intersect_result = MultiDIntervalIntersection(MultiD_Interval_List[i]
-                                                                                               , MultiD_Interval_List[j]);
-
-                    if (intersect_result.Count > 0)
-                    {
-                        IntersectionResult loop_record = new IntersectionResult();
-                        loop_record.Interval_1 = MultiD_Interval_List[i];
-                        loop_record.Interval_2 = MultiD_Interval_List[j];
-                        loop_record.Intersection_Result = intersect_result;
-                        Result.Add(loop_record);
-                    }
-                }
-            }
-            return Result;
-        }
-
-        static public List<Dictionary<string, Interval>> MultiDimensionDisjointUnion(Dictionary<string, Interval> reference_multid_interval
-                                                                                     , Dictionary<string, Interval> compare_multid_interval
-                                                                                     )
-        {
-
-            List<Dictionary<string, Interval>> union_result = new List<Dictionary<string, Interval>>();
-
-            Dictionary<string, Interval> higher_dim_interval = new Dictionary<string, Interval>();
-            Dictionary<string, Interval> lower_dim_interval = new Dictionary<string, Interval>();
-
-            if (reference_multid_interval.Count >= compare_multid_interval.Count)
-            {
-                higher_dim_interval = reference_multid_interval;
-                lower_dim_interval = compare_multid_interval;
-            }
-            else
-            {
-                higher_dim_interval = compare_multid_interval;
-                lower_dim_interval = reference_multid_interval;
-            }
-
-
-            int matching_dimensions = 0;
-
-            foreach (string numeric_var in lower_dim_interval.Keys)
-            {
-                if (reference_multid_interval[numeric_var].IsEqual(compare_multid_interval[numeric_var]))
-                {
-                    matching_dimensions++;
-                }
-            }
-            if(higher_dim_interval.Count == lower_dim_interval.Count)
-            {
-                if (matching_dimensions == reference_multid_interval.Count)
-                {
-                    union_result.Add(reference_multid_interval);
-                    return union_result;
-                }
-                if (matching_dimensions != reference_multid_interval.Count - 1)
-                {
-                    union_result.Add(reference_multid_interval);
-                    union_result.Add(compare_multid_interval);
-                    return union_result;
-                }
-            }
-            else
-            {
-                if (matching_dimensions != lower_dim_interval.Count)
-                {
-                    union_result.Add(reference_multid_interval);
-                    union_result.Add(compare_multid_interval);
-                    return union_result;
-                }
-            }
-            
-
-            Dictionary<string, List<Interval>> result_holder = new Dictionary<string, List<Interval>>();
-            string disjoint_union_result = null;
-
-            foreach (string numeric_var in lower_dim_interval.Keys)
-            {
-                if (reference_multid_interval[numeric_var].IsEqual(compare_multid_interval[numeric_var]))
-                {
-                    result_holder.Add(numeric_var, new List<Interval> { reference_multid_interval[numeric_var] });
-                }
-                if (!reference_multid_interval[numeric_var].IsEqual(compare_multid_interval[numeric_var]))
-                {
-                    List<Interval> inteval_holders = new List<Interval> { reference_multid_interval[numeric_var], compare_multid_interval[numeric_var] };
-                    List<Interval> union_holder = Interval.Union(inteval_holders);
-                    if(union_holder.Count > 1)
-                    {
-                        disjoint_union_result = numeric_var;
-                    }
-                    result_holder.Add(numeric_var, union_holder);
-                }
-            }
-
-            if (higher_dim_interval.Count > lower_dim_interval.Count)
-            {
-                foreach (string numeric_var in higher_dim_interval.Keys)
-                {
-                    if (!result_holder.ContainsKey(numeric_var))
-                    {
-                        result_holder.Add(numeric_var, new List<Interval>{ new Interval(Interval.EndTypeEnum.open
-                                                                                        , double.NegativeInfinity
-                                                                                        , double.PositiveInfinity
-                                                                                        , Interval.EndTypeEnum.open) });
-                    }
-                }
-            }
-
-            List<Dictionary<string, Interval>> result_holder_list = new List<Dictionary<string, Interval>>();
-
-            if (disjoint_union_result != null)
-            {
-                int union_result_n = result_holder[disjoint_union_result].Count;
-                for(int i = 0; i < union_result_n; i++)
-                {
-                    result_holder_list.Add(new Dictionary<string, Interval>());
-                    foreach (string numeric_var in lower_dim_interval.Keys)
-                    {
-                        int holder_union_n = 0;
-                        if (numeric_var.Equals(disjoint_union_result))
-                        {
-                            holder_union_n = i;
-                        }
-                        result_holder_list[i].Add(numeric_var, result_holder[numeric_var][holder_union_n]);
-                    }   
-                }
-            }
-            else
-            {
-                result_holder_list.Add(new Dictionary<string, Interval>());
-                foreach (string numeric_var in lower_dim_interval.Keys)
-                {
-                    result_holder_list[0].Add(numeric_var, result_holder[numeric_var][0]);
-                }
-            }
-
-
-            union_result = result_holder_list;
-            return union_result;
-        }
-
-        static public List<Dictionary<string, Interval>> findFirstUnion(List<Dictionary<string, Interval>> interval_list)
-        {
-            List<Dictionary<string, Interval>> all_union_results = new List<Dictionary<string, Interval>>(interval_list);
-
-            for (int i = 0; i < interval_list.Count() - 1; i++)
-            {
-                for (int j = i + 1; j < interval_list.Count(); j++)
-                {
-                    List<Dictionary<string, Interval>> union_result = MultiDimensionDisjointUnion(interval_list[i]
-                                                                                                  , interval_list[j]);
-                    if (union_result.Count == 1)
-                    {
-                        all_union_results.RemoveAt(j);
-                        all_union_results.RemoveAt(i);
-                        all_union_results.AddRange(union_result);
-                        return all_union_results;
-                    }
-                }
-            }
-            return all_union_results;
-        }
-
-        static public List<Dictionary<string, Interval>> findAllUnions(List<Dictionary<string, Interval>> interval_list)
-        {
-
-            List<Dictionary<string, Interval>> firstUnion = new List<Dictionary<string, Interval>>(findFirstUnion(interval_list));
-            if (firstUnion.Count == interval_list.Count)
-            {
-                return firstUnion;
-            }
-            if (firstUnion.Count == interval_list.Count - 1)
-            {
-                return findAllUnions(firstUnion);
-            }
-            List<Dictionary<string, Interval>> return_holder = new List<Dictionary<string, Interval>>();
-            return return_holder;
-        }
-
-
-        static public Dictionary<string, HashSet<Interval>> ConstructSmallestRightClosed1DIntervals(List<Dictionary<string, Interval>> multid_interval_list)
-        {
-            Dictionary<string, List<object>> all_cutpoints = new Dictionary<string, List<object>>();
-            Dictionary<string, List<object>> all_cutpoints_distinct = new Dictionary<string, List<object>>();
-            Dictionary<string, HashSet<Interval>> smallest_intervals = new Dictionary<string, HashSet<Interval>>();
-
-            foreach (Dictionary<string, Interval> multid_interval in multid_interval_list)
-            {
-                foreach (string numeric_var in multid_interval.Keys)
-                {
-                    List<object> cutpoints = new List<object> { multid_interval[numeric_var].Maximum, multid_interval[numeric_var].Minimum };
-
-                    if (all_cutpoints.Keys.Contains(numeric_var))
-                    {
-                        all_cutpoints[numeric_var].AddRange(cutpoints);
-                    }
-                    else
-                    {
-                        all_cutpoints.Add(numeric_var, cutpoints);
-                    }
-                }
-            }
-
-            foreach (string numeric_var in all_cutpoints.Keys)
-            {
-                all_cutpoints_distinct.Add(numeric_var, all_cutpoints[numeric_var]);
-                all_cutpoints_distinct[numeric_var].Add(double.NegativeInfinity);
-                all_cutpoints_distinct[numeric_var].Add(double.PositiveInfinity);
-                all_cutpoints_distinct[numeric_var] = all_cutpoints_distinct[numeric_var].Distinct().ToList();
-                all_cutpoints_distinct[numeric_var].Sort();
-
-                HashSet<Interval> interval_holder = new HashSet<Interval>();
-
-                for (int i = 0; i < all_cutpoints_distinct[numeric_var].Count - 1; i++)
-                {
-                    Interval.EndTypeEnum right_end_type = new Interval.EndTypeEnum();
-
-                    if (all_cutpoints_distinct[numeric_var][i + 1].Equals(double.PositiveInfinity))
-                    {
-                        right_end_type = Interval.EndTypeEnum.open;
-                    }
-                    else
-                    {
-                        right_end_type = Interval.EndTypeEnum.closed;
-                    }
-
-                    interval_holder.Add(new Interval(Interval.EndTypeEnum.open
-                                                     , all_cutpoints_distinct[numeric_var][i]
-                                                     , all_cutpoints_distinct[numeric_var][i + 1]
-                                                     , right_end_type));
-                }
-                smallest_intervals.Add(numeric_var, interval_holder);
-            }
-            return smallest_intervals;
-        }
-
-        static public List<Dictionary<string, Interval>> DecomposeRightCloseMultiDInterval(Dictionary<string, Interval> right_closed_interval)
-        {
-            List<Dictionary<string, Interval>> decomposed_results = new List<Dictionary<string, Interval>>();
-
-            List<string> interval_dimension_names = new List<string>(right_closed_interval.Keys.ToList());
-            List<string> closed_dimension_names = new List<string>();
-            List<string> open_dimension_names = new List<string>();
-
-            foreach (string num_var in interval_dimension_names)
-            {
-                if (right_closed_interval[num_var].RightType.Equals(Interval.EndTypeEnum.closed))
-                {
-                    closed_dimension_names.Add(num_var);
-                } else
-                {
-                    open_dimension_names.Add(num_var);
-                }
-            }
-            //decomposed_results.Add(interior);
-
-            List<string> result_dummy = new List<string>();
-
-            List<string> end_point_perms = permutations("", result_dummy, closed_dimension_names.Count, 2);
-
-            foreach(string end_point_combo in end_point_perms)
-            {
-                int i = 0;
-                Dictionary<string, Interval> interval_holder = new Dictionary<string, Interval>();
-                foreach (string num_var in closed_dimension_names)
-                {
-                    interval_holder.Add(num_var, new Interval(right_closed_interval[num_var]));
-
-                    if (end_point_combo[i].Equals('0'))
-                    {
-                        interval_holder[num_var].RightType = Interval.EndTypeEnum.open;
-                    }
-                    else if (end_point_combo[i].Equals('1'))
-                    {
-                        interval_holder[num_var].RightType = Interval.EndTypeEnum.closed;
-                        interval_holder[num_var].Minimum = interval_holder[num_var].Maximum;
-                        interval_holder[num_var].LeftType = Interval.EndTypeEnum.closed;
-                    }
-                    i++;
-                }
-                decomposed_results.Add(interval_holder);
-            }
-
-            foreach(string open_interval in open_dimension_names)
-            {
-                foreach(Dictionary<string, Interval> num_interval in decomposed_results)
-                {
-                    num_interval.Add(open_interval, right_closed_interval[open_interval]);
-                }
-            }
-
-            return decomposed_results;
-        }
-
-
-
-
-        static public multid_interval MutiDimTester(int dummy) {
-
-            Dictionary<string, Interval> ref_test = new Dictionary<string, Interval>{
-                { "A", new Interval(Interval.EndTypeEnum.closed, 0, 10, Interval.EndTypeEnum.open)}
-                ,{ "B", new Interval(Interval.EndTypeEnum.closed, 15, 25, Interval.EndTypeEnum.closed)}
-                ,{ "C", new Interval(Interval.EndTypeEnum.closed, 50, 60, Interval.EndTypeEnum.open)}
-                ,{ "D", new Interval(Interval.EndTypeEnum.closed, 500,515, Interval.EndTypeEnum.open)}
-                };
-            Dictionary<string, Interval> com_test = new Dictionary<string, Interval>{
-                { "A", new Interval(Interval.EndTypeEnum.closed, 6, 12, Interval.EndTypeEnum.open)}
-                ,{ "B", new Interval(Interval.EndTypeEnum.open, 24, 35, Interval.EndTypeEnum.open)}
-                ,{ "C", new Interval(Interval.EndTypeEnum.closed, 55, 110, Interval.EndTypeEnum.open)}
-                ,{ "F", new Interval(Interval.EndTypeEnum.closed, 505, 517, Interval.EndTypeEnum.open)}
-                ,{ "E", new Interval(Interval.EndTypeEnum.closed, 50, 60, Interval.EndTypeEnum.open)}
-                };
-
-            multid_interval int_result = new multid_interval();
-            int_result.intervals = MultiDIntervalIntersection(ref_test
-                                                             ,com_test);
-            return int_result;
-        }
 
         //combinatorics
         static public List<string> permutations(string text, List<string> result, int numberOfDigits, int numberOfChars)
@@ -934,100 +894,51 @@ namespace MatchRunEngine
             return value_combos;
         }
 
-
-
-        static public List<Dictionary<string, HashSet<string>>> Compare_Sub_Tiers(List<Dictionary<string, HashSet<string>>> cat_tiers) {
-
-            List<Dictionary<string, HashSet<string>>> multi_combos = new List<Dictionary<string, HashSet<string>>>();
-
-            foreach (Dictionary<string, HashSet<string>> initial_tier in cat_tiers) {
-
-                multi_combos.AddRange(cat_tiers.Where(dict => dict.Count > initial_tier.Count &&
-                                                              initial_tier.Keys.All(init => dict.ContainsKey(init) &&
-                                                                                            dict[init].SetEquals(initial_tier[init]))));
-            }
-            return multi_combos.Distinct().ToList();
-        }
-
-        static public List<Dictionary<string, HashSet<string>>> Compare_Two_Sub_Tiers_up(List<Dictionary<string, HashSet<string>>> matched
-                                                                                      , List<Dictionary<string, HashSet<string>>> remaining)
+        static public List<NDimension_Factor> Compare_Two_Sub_Tiers_up(List<NDimension_Factor> matched
+                                                                       , List<NDimension_Factor> remaining)
         {
 
-            List<Dictionary<string, HashSet<string>>> result_set = new List<Dictionary<string, HashSet<string>>>(remaining);
+            List<NDimension_Factor> result_set = new List<NDimension_Factor>(remaining);
 
-            foreach (Dictionary<string, HashSet<string>> initial_tier in matched)
+            foreach (NDimension_Factor initial_tier in matched)
             {
 
                 result_set.RemoveAll(item => item.Count >= initial_tier.Count &&
                                             initial_tier.Keys.All(init => item.ContainsKey(init) &&
-                                                                  item[init].SetEquals(initial_tier[init])));
+                                                                  item[init].Equals(initial_tier[init])));
             }
             return result_set.Distinct().ToList();
         }
 
-        static public List<Dictionary<string, HashSet<string>>> Compare_Two_Sub_Tiers_keep(List<Dictionary<string, HashSet<string>>> matched
-                                                                                          , List<Dictionary<string, HashSet<string>>> remaining)
+        static public List<NDimension_Factor> Compare_Two_Sub_Tiers_keep(List<NDimension_Factor> matched
+                                                                         , List<NDimension_Factor> remaining)
         {
 
-            List<Dictionary<string, HashSet<string>>> result_set = new List<Dictionary<string, HashSet<string>>>();
+            List<NDimension_Factor> result_set = new List<NDimension_Factor>();
 
-            foreach (Dictionary<string, HashSet<string>> initial_tier in matched)
+            foreach (NDimension_Factor initial_tier in matched)
             {
 
                 result_set.AddRange(remaining.Where(item => item.Count >= initial_tier.Count &&
                                             initial_tier.Keys.All(init => item.ContainsKey(init) &&
-                                                                  item[init].SetEquals(initial_tier[init]))));
+                                                                  item[init].Equals(initial_tier[init]))));
 
             }
             return result_set.Distinct().ToList();
         }
 
-        static public List<Dictionary<string, HashSet<string>>> Compare_Two_Sub_Tiers_down_keep(List<Dictionary<string, HashSet<string>>> matched
-                                                                                          , List<Dictionary<string, HashSet<string>>> remaining)
+        static public List<NDimension_Factor> Compare_Two_Sub_Tiers_down(List<NDimension_Factor> matched
+                                                                         , List<NDimension_Factor> remaining)
         {
 
-            List<Dictionary<string, HashSet<string>>> result_set = new List<Dictionary<string, HashSet<string>>>();
+            List<NDimension_Factor> result_set = new List<NDimension_Factor>(remaining);
 
-            foreach (Dictionary<string, HashSet<string>> initial_tier in matched)
-            {
-
-                result_set.AddRange(remaining.Where(item => item.Count <= initial_tier.Count &&
-                                            item.Keys.All(init => initial_tier.ContainsKey(init) &&
-                                                                  initial_tier[init].SetEquals(item[init]))));
-
-            }
-            return result_set.Distinct().ToList();
-        }
-
-        static public List<Dictionary<string, HashSet<string>>> Compare_Two_Sub_Tiers_up_keep(List<Dictionary<string, HashSet<string>>> matched
-                                                                                          , List<Dictionary<string, HashSet<string>>> remaining)
-        {
-
-            List<Dictionary<string, HashSet<string>>> result_set = new List<Dictionary<string, HashSet<string>>>();
-
-            foreach (Dictionary<string, HashSet<string>> initial_tier in matched)
-            {
-
-                result_set.AddRange(remaining.Where(item => item.Count > initial_tier.Count &&
-                                            initial_tier.Keys.All(init => item.ContainsKey(init) &&
-                                                                  item[init].SetEquals(initial_tier[init]))));
-
-            }
-            return result_set.Distinct().ToList();
-        }
-
-        static public List<Dictionary<string, HashSet<string>>> Compare_Two_Sub_Tiers_down(List<Dictionary<string, HashSet<string>>> matched
-                                                                                           , List<Dictionary<string, HashSet<string>>> remaining)
-        {
-
-            List<Dictionary<string, HashSet<string>>> result_set = new List<Dictionary<string, HashSet<string>>>(remaining);
-
-            foreach (Dictionary<string, HashSet<string>> initial_tier in matched)
+            foreach (NDimension_Factor initial_tier in matched)
             {
 
                 result_set.RemoveAll(item => item.Count < initial_tier.Count &&
                                             item.Keys.All(init => initial_tier.ContainsKey(init) &&
-                                                                  initial_tier[init].SetEquals(item[init])));
+                                                                  initial_tier[init].Equals(item[init])));
             }
             return result_set.Distinct().ToList();
         }
@@ -1037,15 +948,17 @@ namespace MatchRunEngine
         // Checking the numeric values
         public class numeric_results
         {
-            public List<IntersectionResult> intersecting_intervals { get; set; }
-            public List<Dictionary<string, Interval>> uncovered_intervals { get; set; }
+            public List<IntervalIntersectionResult> intersecting_intervals { get; set; }
+            public List<NDimension_Interval> uncovered_intervals { get; set; }
             public List<MRBooleanExpression> higher_dim_factor_combos_with_issues { get; set; }
         }
 
-        static public Dictionary<MRBooleanExpression, List<Dictionary<string, Interval>>> Validate_Numeric(List<MRBooleanExpression> Rule_For_Validation)
+        static public Dictionary<MRBooleanExpression, List<NDimension_Interval>> Validate_Numeric(List<MRBooleanExpression> Rule_For_Validation)
         {
-            Dictionary<MRBooleanExpression, List<Dictionary<string, Interval>>> result_set = new Dictionary<MRBooleanExpression, List<Dictionary<string, Interval>>>();
+            Dictionary<MRBooleanExpression, List<NDimension_Interval>> result_set = new Dictionary<MRBooleanExpression, List<NDimension_Interval>>();
 
+
+            NDimension_Interval tester = new NDimension_Interval(Rule_For_Validation[0].NumericPairs);
             //Objects from the rule: "real" in that the intervals and/or factor combos come right from the ruleset, 
             // they are not constructed (like the intervals defined below)
             List<MRBooleanExpression> tiers_with_intervals = new List<MRBooleanExpression>();
@@ -1056,32 +969,31 @@ namespace MatchRunEngine
             tiers_with_intervals_removed = BoolParamToCatParam(tiers_with_intervals_removed);
             tiers_with_intervals_removed = tiers_with_intervals_removed.OrderByDescending(item => item.CategoricalPairs.Count).ToList();
 
-            List<Dictionary<string, HashSet<string>>> covered_tiers = new List<Dictionary<string, HashSet<string>>>();
+            List<NDimension_Factor> covered_tiers = new List<NDimension_Factor>();
 
             // For each factor combo, e.g., ABO_Compat == 'I' & cand_group == 'LAS'
             // determine that the intervals present are complete and disjoint
             foreach (MRBooleanExpression factor_combo in tiers_with_intervals_removed)
             {
                 // Blank objects
-                FactorComboIntervalTiers interval_collection_holder = new FactorComboIntervalTiers();
-                List<Dictionary<string, Interval>> intervals_per_factor_combo = new List<Dictionary<string, Interval>>();
-                List<IntersectionResult> intersections_between_tiers = new List<IntersectionResult>();
-                List<IntersectionResult> intersections_between_constructed_intervals = new List<IntersectionResult>();
+              
+                List<NDimension_Interval> intervals_per_factor_combo = new List<NDimension_Interval>();
+                List<IntervalIntersectionResult> intersections_between_tiers = new List<IntervalIntersectionResult>();
+                List<IntervalIntersectionResult> intersections_between_constructed_intervals = new List<IntervalIntersectionResult>();
 
-                List<Dictionary<string, Interval>> uncovered_multid_intervals_smallest = new List<Dictionary<string, Interval>>();
-                List<Dictionary<string, Interval>> uncovered_multid_intervals = new List<Dictionary<string, Interval>>();
-                interval_collection_holder = CollectMultiDIntervalsForFactorCombo(factor_combo, tiers_with_intervals);
-
-                Dictionary<Dictionary<string, HashSet<string>>, List<Dictionary<string, Interval>>> intersecting_factors = new Dictionary<Dictionary<string, HashSet<string>>, List<Dictionary<string, Interval>>>();
-                intersecting_factors = CollectIntervalsIntersectingFactors(factor_combo.CategoricalPairs, tiers_with_intervals);
+                List<NDimension_Interval> uncovered_multid_intervals_smallest = new List<NDimension_Interval>();
+                List<NDimension_Interval> uncovered_multid_intervals = new List<NDimension_Interval>();
+              
+                Dictionary<NDimension_Factor, List<NDimension_Interval>> intersecting_factors = new Dictionary<NDimension_Factor, List<NDimension_Interval>>();
+                intersecting_factors = CollectIntervalsIntersectingFactors(new NDimension_Factor(factor_combo.CategoricalPairs), tiers_with_intervals);
 
                 Dictionary<string, HashSet<Interval>> smallest_1d_intervals = new Dictionary<string, HashSet<Interval>>();
                 List<Dictionary<string, HashSet<Interval>>> all_multid_interval_combos = new List<Dictionary<string, HashSet<Interval>>>();
-                List<Dictionary<string, Interval>> all_multid_interval_combos_list = new List<Dictionary<string, Interval>>();
+                List<NDimension_Interval> all_multid_interval_combos_list = new List<NDimension_Interval>();
 
                 if (intersecting_factors.Keys.All(item =>  item.Count <= factor_combo.CategoricalPairs.Count))
                 {
-                    foreach(Dictionary<string, HashSet<string>> combo in intersecting_factors.Keys)
+                    foreach(NDimension_Factor combo in intersecting_factors.Keys)
                     {
                         intervals_per_factor_combo.AddRange(intersecting_factors[combo]);
                     }
@@ -1092,10 +1004,10 @@ namespace MatchRunEngine
 
                     //this is not doing any meaningful operation. Just a transformation from Dictionary<string,HashSet<Interval>> -> Dictionary<string, Interval>
                     //by construction the HashSet<Interval> only has a single element, so its type can be simplified
-                    List<Dictionary<string, Interval>> outer_list_holder = new List<Dictionary<string, Interval>>();
+                    List<NDimension_Interval> outer_list_holder = new List<NDimension_Interval>();
                     foreach (Dictionary<string, HashSet<Interval>> multi_interval in all_multid_interval_combos)
                     {
-                        Dictionary<string, Interval> list_holder = new Dictionary<string, Interval>();
+                        NDimension_Interval list_holder = new NDimension_Interval();
 
                         foreach (string num_var in multi_interval.Keys)
                         {
@@ -1109,28 +1021,28 @@ namespace MatchRunEngine
                     //Now, for a given factor combo we have:
                     // - tiers from the ruleset
                     // - the dimension space implied by the tiers described in the smallest intervals: this is complete, i.e. all dimensions are covered for (-inf, inf)
-                    foreach (Dictionary<string, Interval> constructed_multid_interval in all_multid_interval_combos_list)
+                    foreach (NDimension_Interval constructed_multid_interval in all_multid_interval_combos_list)
                     {
-                        List<Dictionary<string, Interval>> decomposed_multid_interval = DecomposeRightCloseMultiDInterval(constructed_multid_interval);
+                        List<NDimension_Interval> decomposed_multid_interval = DecomposeRightCloseMultiDInterval(constructed_multid_interval);
 
-                        List<Dictionary<string, Interval>> all_tiers_plus_constructed = new List<Dictionary<string, Interval>>();
+                        List<NDimension_Interval> all_tiers_plus_constructed = new List<NDimension_Interval>();
                         all_tiers_plus_constructed.AddRange(intervals_per_factor_combo);
                         all_tiers_plus_constructed.AddRange(decomposed_multid_interval);
 
-                        List<IntersectionResult> intersection_holder = MultiDimensionFindAllIntersections(all_tiers_plus_constructed);
+                        List<IntervalIntersectionResult> intersection_holder = MultiDimensionFindAllIntersections(all_tiers_plus_constructed);
                         //again, no operations happening, just manipulating the type
-                        List<Dictionary<string, Interval>> intersection_intervals = intersection_holder.Select(item => item.Intersection_Result).ToList();
+                        List<NDimension_Interval> intersection_intervals = intersection_holder.Select(item => item.Interval_Intersection_Result).ToList();
                         intersection_intervals.RemoveAll(item => item.Keys.All(key => item[key] == null));
 
-                        List<Dictionary<string, Interval>> remaining_decomposed_intervals = new List<Dictionary<string, Interval>>();
+                        List<NDimension_Interval> remaining_decomposed_intervals = new List<NDimension_Interval>();
 
                         //for each smallest element of the decomposed consturcted interval, check that it is covered in the tiers
                         // this happens per dimension
-                        foreach (Dictionary<string, Interval> decomposed_component in decomposed_multid_interval)
+                        foreach (NDimension_Interval decomposed_component in decomposed_multid_interval)
                         {
                             bool interval_covered = false;
 
-                            foreach (Dictionary<string, Interval> covered_interval in intersection_intervals)
+                            foreach (NDimension_Interval covered_interval in intersection_intervals)
                             {
                                 bool dimension_covered = false;
                                 int dimension_n_covered = 0;
@@ -1175,14 +1087,14 @@ namespace MatchRunEngine
                     }
                     else
                     {
-                        covered_tiers.Add(factor_combo.CategoricalPairs);
+                        covered_tiers.Add(new NDimension_Factor(factor_combo.CategoricalPairs));
                     }
                 }
                 else
                 {
-                    List<Dictionary<string, HashSet<string>>> higher_dim_factors = new List<Dictionary<string, HashSet<string>>>();
+                    List<NDimension_Factor> higher_dim_factors = new List<NDimension_Factor>();
 
-                    foreach(Dictionary<string, HashSet<string>> factor_tier in intersecting_factors.Keys)
+                    foreach(NDimension_Factor factor_tier in intersecting_factors.Keys)
                     {
                         if(factor_tier.Count > factor_combo.CategoricalPairs.Count)
                         {
@@ -1190,16 +1102,16 @@ namespace MatchRunEngine
                         }
                     }
 
-                    List<Dictionary<string, HashSet<string>>> covered_higher_dim = new List<Dictionary<string, HashSet<string>>>();
+                    List<NDimension_Factor> covered_higher_dim = new List<NDimension_Factor>();
 
                     int covered_higher_dim_n = 0;
 
-                    foreach(Dictionary<string, HashSet<string>> fact_comb in higher_dim_factors)
+                    foreach(NDimension_Factor fact_comb in higher_dim_factors)
                     {
-                        foreach(Dictionary<string, HashSet<string>> covered_comb in covered_tiers)
+                        foreach(NDimension_Factor covered_comb in covered_tiers)
                         {
-                            Dictionary<string, HashSet<string>> holder = MultiDFactorIntersection(fact_comb
-                                                                                                  , covered_comb);
+                            NDimension_Factor holder = MultiDFactorIntersection(fact_comb
+                                                                                , covered_comb);
                             if(holder.Count == fact_comb.Count && holder.Keys.All(key => holder[key] != null))
                             {
                                 covered_higher_dim.Add(fact_comb);
@@ -1211,146 +1123,22 @@ namespace MatchRunEngine
 
                     if (covered_higher_dim_n == higher_dim_factors.Count)
                     {
-                        covered_tiers.Add(factor_combo.CategoricalPairs);
+                        covered_tiers.Add(new NDimension_Factor(factor_combo.CategoricalPairs));
                     }
                     else
                     {
                         result_set.Add(factor_combo, null);
                     }
                 }
-
-
-
-
-
-
-
-
-
-               //if (interval_collection_holder.expressions_at_higher_tier.Count == 0)
-               //{
-               //
-               //    intervals_per_factor_combo = interval_collection_holder.intervals_at_or_below_tier;
-               //
-               //    intersections_between_tiers.AddRange(MultiDimensionFindAllIntersections(intervals_per_factor_combo));
-               //
-               //    //Dictionary<string, HashSet<Interval>> smallest_1d_intervals = new Dictionary<string, HashSet<Interval>>();
-               //    smallest_1d_intervals = ConstructSmallestRightClosed1DIntervals(intervals_per_factor_combo);
-               //
-               //    //List<Dictionary<string, HashSet<Interval>>> all_multid_interval_combos = new List<Dictionary<string, HashSet<Interval>>>();
-               //    all_multid_interval_combos = GetCartesianProduct(smallest_1d_intervals);
-               //
-               //   // List<Dictionary<string, Interval>> all_multid_interval_combos_list = new List<Dictionary<string, Interval>>();
-               //
-               //    //this is not doing any meaningful operation. Just a transformation from Dictionary<string,HashSet<Interval>> -> Dictionary<string, Interval>
-               //    //by construction the HashSet<Interval> only has a single element, so its type can be simplified
-               //    List<Dictionary<string, Interval>> outer_list_holder = new List<Dictionary<string, Interval>>();
-               //    foreach (Dictionary<string, HashSet<Interval>> multi_interval in all_multid_interval_combos)
-               //    {
-               //        Dictionary<string, Interval> list_holder = new Dictionary<string, Interval>();
-               //
-               //        foreach (string num_var in multi_interval.Keys)
-               //        {
-               //            list_holder.Add(num_var, multi_interval[num_var].ToList()[0]);
-               //
-               //        }
-               //        outer_list_holder.Add(list_holder);
-               //    }
-               //    all_multid_interval_combos_list.AddRange(outer_list_holder);
-               //
-               //    //This intersection check should be returned if there are intersections between the tiers
-               //    //isn't used at the moment
-               //    intersections_between_constructed_intervals.AddRange(MultiDimensionFindAllIntersections(all_multid_interval_combos_list));
-               //
-               //    //Now, for a given factor combo we have:
-               //    // - tiers from the ruleset
-               //    // - the dimension space implied by the tiers described in the smallest intervals: this is complete, i.e. all dimensions are covered for (-inf, inf)
-               //    foreach (Dictionary<string, Interval> constructed_multid_interval in all_multid_interval_combos_list)
-               //    {
-               //        List<Dictionary<string, Interval>> decomposed_multid_interval = DecomposeRightCloseMultiDInterval(constructed_multid_interval);
-               //
-               //        List<Dictionary<string, Interval>> all_tiers_plus_constructed = new List<Dictionary<string, Interval>>();
-               //        all_tiers_plus_constructed.AddRange(intervals_per_factor_combo);
-               //        all_tiers_plus_constructed.AddRange(decomposed_multid_interval);
-               //
-               //        List<IntersectionResult> intersection_holder = MultiDimensionFindAllIntersections(all_tiers_plus_constructed);
-               //        //again, no operations happening, just manipulating the type
-               //        List<Dictionary<string, Interval>> intersection_intervals = intersection_holder.Select(item => item.Intersection_Result).ToList();
-               //
-               //        List<Dictionary<string, Interval>> remaining_decomposed_intervals = new List<Dictionary<string, Interval>>();
-               //
-               //        //for each smallest element of the decomposed consturcted interval, check that it is covered in the tiers
-               //        // this happens per dimension
-               //        foreach (Dictionary<string, Interval> decomposed_component in decomposed_multid_interval)
-               //        {
-               //            bool interval_covered = false;
-               //
-               //            foreach (Dictionary<string, Interval> covered_interval in intersection_intervals)
-               //            {
-               //                bool dimension_covered = false;
-               //                int dimension_n_covered = 0;
-               //                foreach (string num_var in decomposed_component.Keys)
-               //                {
-               //                    dimension_covered = decomposed_component[num_var].IsEqual(covered_interval[num_var]);
-               //                    if (dimension_covered)
-               //                    {
-               //                        dimension_n_covered++;
-               //                    }
-               //                }
-               //
-               //                if (dimension_n_covered.Equals(decomposed_component.Count))
-               //                {
-               //                    interval_covered = true;
-               //                    break;
-               //                }
-               //            }
-               //            if (!interval_covered)
-               //            {
-               //                remaining_decomposed_intervals.Add(decomposed_component);
-               //            }
-               //        }
-               //
-               //        if (remaining_decomposed_intervals.Count > 0)
-               //        {
-               //            uncovered_multid_intervals_smallest.AddRange(remaining_decomposed_intervals);
-               //        }
-               //    }
-               //
-               //    if (uncovered_multid_intervals_smallest.Count > 0)
-               //    {
-               //        uncovered_multid_intervals.AddRange(findAllUnions(uncovered_multid_intervals_smallest));
-               //    }
-               //
-               //    numeric_results result_holder = new numeric_results();
-               //    result_holder.intersecting_intervals = intersections_between_tiers;
-               //    result_holder.uncovered_intervals = uncovered_multid_intervals;
-               //    if (uncovered_multid_intervals.Count > 0 || intersections_between_tiers.Count > 0)
-               //    {
-               //        result_set.Add(factor_combo, result_holder);
-               //    }
-               //    else
-               //    {
-               //        covered_tiers.Add(factor_combo);
-               //    }
-               //}
-               //else if (interval_collection_holder.expressions_at_higher_tier.All(item => covered_tiers.Contains(item)))
-               //{
-               //    covered_tiers.Add(factor_combo);
-               //}
-               //else
-               //{
-               //    numeric_results result_holder = new numeric_results();
-               //    result_holder.higher_dim_factor_combos_with_issues.AddRange(interval_collection_holder.expressions_at_higher_tier);
-               //}
             }
             return result_set;
         }
 
         
-        static public Dictionary<multid_interval, List<Dictionary<string, HashSet<string>>>> Validate_Categorical(List<MRBooleanExpression> rule_for_validation
+        static public Dictionary<NDimension_Interval, List<NDimension_Factor>> Validate_Categorical(List<MRBooleanExpression> rule_for_validation
                                                                                                          , Dictionary<string, HashSet<string>> RequiredFieldsList)
         {
-            Dictionary<multid_interval, List<Dictionary<string, HashSet<string>>>> results = new Dictionary<multid_interval, List<Dictionary<string, HashSet<string>>>>();
+            Dictionary<NDimension_Interval, List<NDimension_Factor>> results = new Dictionary<NDimension_Interval, List<NDimension_Factor>>();
             if (rule_for_validation.Count > 1)
             {
                 List<MRBooleanExpression> category_only_tiers = MRExpressionList_ReduceFiltersByType(rule_for_validation
@@ -1366,18 +1154,18 @@ namespace MatchRunEngine
 
                 foreach (MRBooleanExpression numeric_tier in numeric_only_tiers)
                 {
-                    Dictionary<multid_interval, List<Dictionary<string, HashSet<string>>>> testing = CollectFactorsIntersectingIntervals(numeric_tier.NumericPairs
+                    Dictionary<NDimension_Interval, List<NDimension_Factor>> testing = CollectFactorsIntersectingIntervals(new NDimension_Interval(numeric_tier.NumericPairs)
                                                                                                                                                       , rule_for_validation);
 
-                    List<Dictionary<string, HashSet<string>>> category_only_list = new List<Dictionary<string, HashSet<string>>>();
+                    List<NDimension_Factor> category_only_list = new List<NDimension_Factor>();
 
                     List<string> cat_column_names = new List<string>();
 
-                    foreach(multid_interval key in testing.Keys.ToList())
+                    foreach(NDimension_Interval key in testing.Keys.ToList())
                     {
                         category_only_list.AddRange(testing[key]);
 
-                        foreach (Dictionary<string, HashSet<string>> factor_combo in testing[key])
+                        foreach (NDimension_Factor factor_combo in testing[key])
                         {
                             cat_column_names.AddRange(factor_combo.Keys.ToList());
                         }
@@ -1388,59 +1176,47 @@ namespace MatchRunEngine
 
                     List<Dictionary<string, HashSet<string>>> all_level_combos = FindAllFactorCombos(all_cat_field_levels_present.Where(item => cat_column_names.Contains(item.Key)).ToDictionary(item => item.Key, item => item.Value));
 
-                    //category_only_tiers = BoolParamToCatParam(category_only_tiers);
+                    List<NDimension_Factor> all_level_combos_holder = new List<NDimension_Factor>();
 
-                    //List<Dictionary<string, HashSet<string>>> category_only_list = CategoricalPairsToList(category_only_tiers);
+                    foreach(Dictionary<string, HashSet<string>> factor_combo in all_level_combos)
+                    {
+                        all_level_combos_holder.Add(new NDimension_Factor(factor_combo));
+                    }
 
-                  //  List<Dictionary<string, HashSet<string>>> multi_allocated = Compare_Sub_Tiers(category_only_list);
-                    List<Dictionary<string, HashSet<string>>> un_allocated = Compare_Two_Sub_Tiers_up(category_only_list, all_level_combos);
-                    List<Dictionary<string, HashSet<string>>> removed_combos = Compare_Two_Sub_Tiers_keep(category_only_list, all_level_combos);
+                    List<NDimension_Factor> un_allocated = Compare_Two_Sub_Tiers_up(category_only_list, all_level_combos_holder);
+                    List<NDimension_Factor> removed_combos = Compare_Two_Sub_Tiers_keep(category_only_list, all_level_combos_holder);
                     un_allocated = Compare_Two_Sub_Tiers_down(removed_combos, un_allocated);
                     
-                    //      results.Add("Multi Allocated", multi_allocated);
                     if (un_allocated.Count > 0)
                     {
-                        multid_interval interval_holder = new multid_interval(numeric_tier.NumericPairs);
+                        NDimension_Interval interval_holder = new NDimension_Interval(numeric_tier.NumericPairs);
                         results.Add(interval_holder, un_allocated);
                     }
                 }
             }
-
             return results;
-            
         }
 
         public class Validation_Results
         {
             public List<MRBoolean_Intersection_Result> Intersecting_Tiers { get; set; }
-            public Dictionary<MRBooleanExpression, List<Dictionary<string, Interval>>> Incomplete_Intervals { get; set; }
-            public Dictionary<multid_interval, List<Dictionary<string, HashSet<string>>>> Incomplete_Factors { get; set; }
+            public Dictionary<MRBooleanExpression, List<NDimension_Interval>> Incomplete_Intervals { get; set; }
+            public Dictionary<NDimension_Interval, List<NDimension_Factor>> Incomplete_Factors { get; set; }
         }
 
         static public Validation_Results Validate_Ruleset(List<MRBooleanExpression> Long_Rule_Set
                                                           , Dictionary<string, HashSet<string>> Required_Field_List) {
             var results = new Validation_Results();
 
-            List<MRBoolean_Intersection_Result> intersecting_tiers = find_all_intersecting_tiers(BoolParamToCatParam(Long_Rule_Set));
-
-            if(intersecting_tiers.Count > 0)
-            {
-
-                foreach(MRBoolean_Intersection_Result intersect_result in intersecting_tiers)
-                {
-                    
-                }
-            }
-
-            results.Intersecting_Tiers = find_all_intersecting_tiers(BoolParamToCatParam(Long_Rule_Set));
-            results.Incomplete_Intervals = Validate_Numeric(BoolParamToCatParam(Long_Rule_Set));
-            results.Incomplete_Factors = Validate_Categorical(BoolParamToCatParam(Long_Rule_Set)
+            results.Intersecting_Tiers = find_all_intersecting_tiers(Long_Rule_Set);
+            results.Incomplete_Intervals = Validate_Numeric(Long_Rule_Set);
+            results.Incomplete_Factors = Validate_Categorical(Long_Rule_Set
                                                                , Required_Field_List);
             return results;
         }
 
 
-        static public string Factor_Combo_To_string(Dictionary<string, HashSet<string>> factor_combo)
+        static public string Factor_Combo_To_string(NDimension_Factor factor_combo)
         {
             string out_string = "";
 
@@ -1562,31 +1338,34 @@ namespace MatchRunEngine
 
             string out_string = "";
 
-            out_string += Factor_Combo_To_string(MRBool_expression.CategoricalPairs);
-            if (!out_string.Equals(""))
-            {
-                out_string += " && ";
-            }
-            int string_length = out_string.Length;
+            out_string += "";
+            
+            out_string += Factor_Combo_To_string(new NDimension_Factor(MRBool_expression.CategoricalPairs));
 
-            out_string += Bool_Combo_To_string(MRBool_expression.BooleanPairs);
-            if (!string_length.Equals(out_string.Length))
-            {
-                out_string += " && ";
-            }
-            out_string += Interval_Combo_To_string(MRBool_expression.NumericPairs);
+            string bc_string = Bool_Combo_To_string(MRBool_expression.BooleanPairs);
 
+            if (!out_string.Equals("") && bc_string.Length > 0)
+            {
+                out_string += " && " + bc_string;
+            }
+           
+            string ic_string = Interval_Combo_To_string(MRBool_expression.NumericPairs);
+
+            if (!out_string.Equals("") && ic_string.Length > 0)
+            {
+                out_string += " && " + ic_string;
+            }
             return out_string;
         }
 
-        static public string Incomplete_Factors_To_String(Dictionary<multid_interval, List<Dictionary<string, HashSet<string>>>> Incomplete_Factors)
+        static public string Incomplete_Factors_To_String(Dictionary<NDimension_Interval, List<NDimension_Factor>> Incomplete_Factors)
         {
             string out_string = "There are incomplete factor combinations:\n";
 
-            foreach(multid_interval interval_key in Incomplete_Factors.Keys)
+            foreach(NDimension_Interval interval_key in Incomplete_Factors.Keys)
             {
-                out_string += "    For the interval: " + Interval_Combo_To_string(interval_key.intervals) + "\n";
-                foreach(Dictionary<string, HashSet<string>> factor_combos in Incomplete_Factors[interval_key])
+                out_string += "    For the interval: " + Interval_Combo_To_string(interval_key) + "\n";
+                foreach(NDimension_Factor factor_combos in Incomplete_Factors[interval_key])
                 {
                     out_string += "        " + Factor_Combo_To_string(factor_combos) + "\n";
                 }
@@ -1594,13 +1373,13 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string Incomplete_Intervals_To_String(Dictionary<MRBooleanExpression, List<Dictionary<string, Interval>>> Incomplete_Intervals)
+        static public string Incomplete_Intervals_To_String(Dictionary<MRBooleanExpression, List<NDimension_Interval>> Incomplete_Intervals)
         {
             string out_string = "There are incomplete intervals:\n";
 
             foreach (MRBooleanExpression factor_key in Incomplete_Intervals.Keys)
             {
-                out_string += "    For the factor combination: " + Factor_Combo_To_string(factor_key.CategoricalPairs) + "\n";
+                out_string += "    For the factor combination: " + Factor_Combo_To_string(new NDimension_Factor(factor_key.CategoricalPairs)) + "\n";
                 if (Incomplete_Intervals[factor_key] != null)
                 {
                     foreach (Dictionary<string, Interval> NDim_Interval in Incomplete_Intervals[factor_key])
@@ -1679,7 +1458,7 @@ namespace MatchRunEngine
             }
 
             results_list.Add("Donor Filters"
-                             ,Validate_Ruleset(donor_filters
+                             ,Validate_Ruleset(BoolParamToCatParam(donor_filters)
                                                , Required_Field_List));
 
             //List<MRBooleanExpression> long_expression_list_OR = new List<MRBooleanExpression>();
@@ -1710,10 +1489,8 @@ namespace MatchRunEngine
                     }
                 }
 
-                string tester = MRBoolExp_To_String(long_expression_list_OR[3]);
-
                 results_list.Add(rule_class.Name
-                                 , Validate_Ruleset(long_expression_list_OR
+                                 , Validate_Ruleset(BoolParamToCatParam(long_expression_list_OR)
                                                     , Required_Field_List));
             }
 

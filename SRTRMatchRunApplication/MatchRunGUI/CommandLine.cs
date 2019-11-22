@@ -77,10 +77,10 @@ namespace MatchRunGUI
 
                 var policy_required = new Dictionary<string, HashSet<string>>();
 
-                AddPolicyRequiredFields(Policy
+                AddPolicyRequiredFields(tester_policy
                                         , policy_required);
 
-                string validation_results = Validate_Policy_File(Policy
+                string validation_results = Validate_Policy_File(tester_policy
                                                                 , policy_required);
 
                 Console.WriteLine(validation_results);
