@@ -313,7 +313,7 @@ namespace MatchRunEngine
                     NumEquivalencies = num_matches;
                     break;
                 default:
-                    throw new ArgumentException("type for !hlacheck derived field must be mismatch or screening");
+                    throw new ArgumentException("!hlacheck fields require a Type parameter of mismatch or screening");
             }        
         }
     }    
