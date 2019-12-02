@@ -6,6 +6,7 @@ using Xunit.Abstractions;
 using System.Data;
 using System.Linq;
 using MatchRunEngine;
+using static MatchRunEngine.HLACheckFieldDescriptor;
 
 namespace MatchRunTests
 {
@@ -90,7 +91,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_mismatches", "mismatch", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_mismatches", HLAType.mismatch, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 0);
         }
@@ -167,7 +168,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_mismatches", "mismatch", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_mismatches", HLAType.mismatch, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 1);
         }
@@ -244,7 +245,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_mismatches", "mismatch", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_mismatches", HLAType.mismatch, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 2);
         }
@@ -321,9 +322,9 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field1 = new HLACheckField("num_mismatches1", "mismatch", datatable1, datatable2, datatable3);
-            HLACheckField field2 = new HLACheckField("num_mismatches2", "mismatch", datatable2, datatable3, datatable1);
-            HLACheckField field3 = new HLACheckField("num_mismatches3", "mismatch", datatable3, datatable2, datatable1);
+            HLACheckField field1 = new HLACheckField("num_mismatches1", HLAType.mismatch, datatable1, datatable2, datatable3);
+            HLACheckField field2 = new HLACheckField("num_mismatches2", HLAType.mismatch, datatable2, datatable3, datatable1);
+            HLACheckField field3 = new HLACheckField("num_mismatches3", HLAType.mismatch, datatable3, datatable2, datatable1);
 
             Assert.True(field1.NumEquivalencies[("10b", "1a")] == field2.NumEquivalencies[("10b", "1a")] && field2.NumEquivalencies[("10b", "1a")] == field3.NumEquivalencies[("10b", "1a")]);
         }
@@ -417,7 +418,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_mismatches", "mismatch", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_mismatches", HLAType.mismatch, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 2);
         }
@@ -511,7 +512,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_mismatches", "mismatch", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_mismatches", HLAType.mismatch, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 0);
         }
@@ -605,7 +606,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_mismatches", "mismatch", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_mismatches", HLAType.mismatch, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 6);
         }
@@ -699,7 +700,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_mismatches", "mismatch", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_mismatches", HLAType.mismatch, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 1 && field.NumEquivalencies[("10b", "default")] == 3);
         }
@@ -791,7 +792,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_mismatches", "mismatch", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_mismatches", HLAType.mismatch, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 1 && field.NumEquivalencies[("10b", "default")] == 4);
         }
@@ -892,7 +893,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_mismatches", "mismatch", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_mismatches", HLAType.mismatch, datatable1, datatable2, datatable3);
 
             int NumUniqueDonHLA = field.NumEquivalencies[("10b", "default")];
             int MismatchWith1a = field.NumEquivalencies[("10b", "1a")];
@@ -993,7 +994,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_mismatches", "mismatch", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_mismatches", HLAType.mismatch, datatable1, datatable2, datatable3);
 
             int Default10b = field.NumEquivalencies[("10b", "default")];
             int Default11b = field.NumEquivalencies[("11b", "default")];
@@ -1092,7 +1093,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_screened", "screening", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_screened", HLAType.screening, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 6);
         }
@@ -1186,7 +1187,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_screened", "screening", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_screened", HLAType.screening, datatable1, datatable2, datatable3);
 
             Assert.True(!field.NumEquivalencies.ContainsKey(("10b", "1a")) && field.NumEquivalencies[("10b", "default")] == 0);
         }
@@ -1263,9 +1264,9 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field1 = new HLACheckField("num_screened1", "screening", datatable1, datatable2, datatable3);
-            HLACheckField field2 = new HLACheckField("num_screened2", "screening", datatable2, datatable3, datatable1);
-            HLACheckField field3 = new HLACheckField("num_screened3", "screening", datatable3, datatable2, datatable1);
+            HLACheckField field1 = new HLACheckField("num_screened1", HLAType.screening, datatable1, datatable2, datatable3);
+            HLACheckField field2 = new HLACheckField("num_screened2", HLAType.screening, datatable2, datatable3, datatable1);
+            HLACheckField field3 = new HLACheckField("num_screened3", HLAType.screening, datatable3, datatable2, datatable1);
 
             Assert.True(field1.NumEquivalencies[("10b", "1a")] == field2.NumEquivalencies[("10b", "1a")] && field2.NumEquivalencies[("10b", "1a")] == field3.NumEquivalencies[("10b", "1a")]);
         }
@@ -1359,7 +1360,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_screened", "screening", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_screened", HLAType.screening, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 2 && field.NumEquivalencies[("10b", "default")] == 0);
         }
@@ -1451,7 +1452,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_screened", "screening", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_screened", HLAType.screening, datatable1, datatable2, datatable3);
 
             Assert.True(field.NumEquivalencies[("10b", "1a")] == 3 && field.NumEquivalencies[("10b", "default")] == 0);
         }
@@ -1547,7 +1548,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_screened", "screening", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_screened", HLAType.screening, datatable1, datatable2, datatable3);
 
             int Default10b = field.NumEquivalencies[("10b", "default")];
             int Default11b = field.NumEquivalencies[("11b", "default")];
@@ -1653,7 +1654,7 @@ namespace MatchRunTests
                 datatable3.Rows.Add(row);
             }
 
-            HLACheckField field = new HLACheckField("num_screened", "screening", datatable1, datatable2, datatable3);
+            HLACheckField field = new HLACheckField("num_screened", HLAType.screening, datatable1, datatable2, datatable3);
 
             int Default = field.NumEquivalencies[("10b", "default")];
             int Screened1a = field.NumEquivalencies[("10b", "1a")];
