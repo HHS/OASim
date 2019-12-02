@@ -40,6 +40,8 @@ namespace MatchRunGUI
                     textbox.SetValue(ToolTip.TipProperty, value);
 
                 MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button);
+
+                DisplayUnsavedChanges();
             }
         }
 
@@ -76,6 +78,15 @@ namespace MatchRunGUI
             profiles = DeseralizeProfiles();
             SetUpInput(profiles[0]);
             CheckMRStatus(MainWindow.runmr_button);
+        }
+
+        private static void DisplayUnsavedChanges()
+        {
+            if (defaultprofile != MainWindow.profileSelector?.SelectedItem?.ToString())
+            {
+                MainWindow.unsavedprofile.IsVisible = true;
+                MainWindow.unsavedprofile.Text = "Unsaved changes to profile";
+            }
         }
 
         public void CheckMRStatus(Button run_button)
@@ -274,7 +285,6 @@ namespace MatchRunGUI
             var file_text = this.FindControl<TextBox>(type + "_text");
             var file_button = this.FindControl<Button>(type + "_button");
 
-
             var file_checked = this.FindControl<RadioButton>(type + "_file").IsChecked;
             var db_checked = this.FindControl<RadioButton>(type + "_db");
 
@@ -303,6 +313,7 @@ namespace MatchRunGUI
                 db_checked.IsChecked = true;
             }
             CheckMRStatus(MainWindow.runmr_button);
+            DisplayUnsavedChanges();
         }
 
         public void CreateTableDescriptors()

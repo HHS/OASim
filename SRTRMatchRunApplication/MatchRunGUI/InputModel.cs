@@ -58,5 +58,12 @@ namespace MatchRunGUI
             var serealizedprofiles = JsonConvert.SerializeObject(profilestoread);
             File.WriteAllText(profiles.FullName, serealizedprofiles);
         }
+
+        public static void BackupProfile()
+        {
+            var backup = string.Concat(profiles.FullName, ".backup");
+            File.Move(profiles.FullName, backup);
+            profiles.Refresh();
+        }
     }
 }
