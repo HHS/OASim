@@ -38,7 +38,8 @@ namespace MatchRunEngine
     public class HLACheckFieldDescriptor : IDerivedFieldDescriptor
     {
         public string Name { get; set; }
-        public string Type { get; set; }
+        public enum HLAType { unspecified, mismatch, screening };
+        public HLAType Type { get; set; }
         public string Table1 { get; set; }
         public string Table2 { get; set; }
         public string Table3 { get; set; }

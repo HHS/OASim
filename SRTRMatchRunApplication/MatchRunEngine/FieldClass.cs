@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using static MatchRunEngine.AggrFieldDescriptor;
+using static MatchRunEngine.HLACheckFieldDescriptor;
 
 namespace MatchRunEngine
 {
@@ -67,15 +68,17 @@ namespace MatchRunEngine
     public class HLACheckField : IField
     {
         public string Name { get; set; }
+        public HLAType Type { get; set; }
         public Dictionary<(string don_id, string cand_id), int> NumEquivalencies { get; set; }
         
         public HLACheckField(string name
-                             , string type
+                             , HLAType type
                              , DataTable datatable1
                              , DataTable datatable2
                              , DataTable datatable3)
         {
             Name = name;
+            Type = type;
 
             DataTable cand_table = null;
             DataTable equiv_table = null;
@@ -301,9 +304,17 @@ namespace MatchRunEngine
                 num_matches[(don_id, "default")] = 0;
             }
 
-            if (type == null) throw new ArgumentException("must specify a type for !hlacheck derived fields");
-            if (type.Trim() == "mismatch") NumEquivalencies = num_mismatches;
-            else NumEquivalencies = num_matches;
+            switch (Type)
+            {
+                case HLAType.mismatch:
+                    NumEquivalencies = num_mismatches;
+                    break;
+                case HLAType.screening:
+                    NumEquivalencies = num_matches;
+                    break;
+                default:
+                    throw new ArgumentException("type for !hlacheck derived field must be mismatch or screening");
+            }        
         }
     }    
 }
