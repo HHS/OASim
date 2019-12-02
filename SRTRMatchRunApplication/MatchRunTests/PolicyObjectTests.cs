@@ -95,6 +95,9 @@ namespace MatchRunTests
 
             PolicyClass DeserializedPolicy = DeseralizePolicy(FilePath);
 
+            DeserializedPolicy.RuleList[0].Should().BeEquivalentTo(ManualPolicy.RuleList[0]);
+            DeserializedPolicy.RuleList[1].Should().BeEquivalentTo(ManualPolicy.RuleList[1]);
+
             DeserializedPolicy.Should().BeEquivalentTo(ManualPolicy);
         }
     }

@@ -31,7 +31,7 @@ namespace MatchRunEngine
                                 , bool CheckForCorrectType = false)
         {
             HashSet<string> CandsWithNulls = new HashSet<string>();
-            return evaluate<T>(Donor, Candidate, Fields, ref CandsWithNulls, CheckForCorrectType);
+            return evaluate<T>(Donor, Candidate, Fields, null, ref CandsWithNulls, CheckForCorrectType);
         }
 
         /// <summary>
@@ -47,6 +47,7 @@ namespace MatchRunEngine
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
                                 , Dictionary<string, IField> Fields
+                                , List<DataClasses.CandidateClass> GroupForSorting
                                 , ref HashSet<string> CandsWithNulls
                                 , bool CheckForCorrectType = false)
         {            
@@ -55,6 +56,7 @@ namespace MatchRunEngine
             string[] sub_exps = new string[SubExpressions.Count];
             Expression expression = null;
 
+            
             // substitute new strings for each subexpression in the ParserExpression
             // so that "age < 100 && bloodtype == 'A'" becomes "subexpression_0 && subexpression_1"
             // where subexpression_0 = "age < 100" and subexpression_1 = "bloodtype == 'A'"
@@ -74,7 +76,7 @@ namespace MatchRunEngine
                 for (int i = 0; i < sub_exps.Length; i++)
                 {
                     MRBooleanExpression sub_exp = new MRBooleanExpression(SubExpressions.ElementAt(i));
-                    expression.Parameters[sub_exps[i]] = sub_exp.Evaluate(Donor, Candidate, Fields, ref CandsWithNulls);
+                    expression.Parameters[sub_exps[i]] = sub_exp.Evaluate(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
                 }
 
                 if (sub_exps.Length > 0)
@@ -82,7 +84,7 @@ namespace MatchRunEngine
                     return (T)expression.Evaluate();
                 }
             }
-                            
+
             // define all the parameters in the expression
             foreach (string param in FieldNames)
             {
@@ -100,32 +102,43 @@ namespace MatchRunEngine
 
                 IField current_field = Fields[param];
 
-                if (MRFunction.CandDonValues.TryGetValue(param, out object result))
+                // create key to look up in dictionary
+                var fieldtype = current_field.GetType();
+                var key = string.Join(MRFunction.delimiter, new string[] { param, Candidate?.id, Donor?.id });
+                if (fieldtype.Equals(typeof(AggrField)))
+                    key = string.Join(MRFunction.delimiter, new string[] { param, "_aggr_", Donor?.id});
+
+                if (MRFunction.CandDonValues.TryGetValue(key, out object result))
                     ParserExpression.Parameters[param] = result;
                 else
                 {
-                    if (current_field.GetType().Equals(typeof(InputField)))
+                    if (fieldtype.Equals(typeof(InputField)))
                     {
                         InputField my_field = current_field as InputField;
                         InputFieldEval(param, my_field);
                     }
-                    else if (current_field.GetType().Equals(typeof(ExpressionField)))
+                    else if (fieldtype.Equals(typeof(ExpressionField)))
                     {
                         ExpressionField my_field = current_field as ExpressionField;
                         ExpressionFieldEval(param, my_field, ref CandsWithNulls);
                     }
-                    else if (current_field.GetType().Equals(typeof(LookupField)))
+                    else if (fieldtype.Equals(typeof(LookupField)))
                     {
                         LookupField my_field = current_field as LookupField;
                         LookupFieldEval(param, my_field, ref CandsWithNulls);
                     }
-                    else
+                    else if (fieldtype.Equals(typeof(HLACheckField)))
                     {
                         HLACheckField my_field = current_field as HLACheckField;
                         HLACheckFieldEval(param, my_field);
                     }
+                    else
+                    {
+                        AggrField my_field = current_field as AggrField;
+                        AggrFieldEval(param, my_field, ref CandsWithNulls);
+                    }
 
-                    MRFunction.CandDonValues.Add(param, ParserExpression.Parameters[param]);
+                    MRFunction.CandDonValues.Add(key, ParserExpression.Parameters[param]);
                 }
                 // log the resuls of the evaluation
                 var evalresults = new { cand_id = Candidate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
@@ -192,7 +205,7 @@ namespace MatchRunEngine
             // evaluate a derived field
             void ExpressionFieldEval(string param, ExpressionField my_field, ref HashSet<string> cands_with_nulls)
             {
-                object Result = my_field.Expression.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
+                object Result = my_field.Expression.Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
                 ParserExpression.Parameters[param] = Result;
             }
 
@@ -213,7 +226,7 @@ namespace MatchRunEngine
                 foreach (string name in column_names)
                 {
                     NameExp = new MRGenericExpression(name);
-                    result = NameExp.Evaluate(Donor, Candidate, Fields, ref cands_with_nulls);
+                    result = NameExp.Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
                     if (result != null)
                         type = result.GetType();
                     else
@@ -280,6 +293,28 @@ namespace MatchRunEngine
                     ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.id, Candidate?.id)];
                 else
                     ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.id, "default")];
+            }
+
+            void AggrFieldEval(string param, AggrField my_field, ref HashSet<string> cands_with_nulls)
+            {
+                List<double> results = new List<double>();
+
+                foreach (DataClasses.CandidateClass cand in GroupForSorting)
+                    results.Add(my_field.Expression.Evaluate(Donor, cand, Fields, GroupForSorting, ref cands_with_nulls));
+
+                results.Sort();
+
+                if (my_field.Type == AggrFieldDescriptor.AgrrType.max)
+                    ParserExpression.Parameters[param] = results.Max();
+                else if (my_field.Type == AggrFieldDescriptor.AgrrType.mean)
+                    ParserExpression.Parameters[param] = results.Average();
+                else if (my_field.Type == AggrFieldDescriptor.AgrrType.median)
+                    ParserExpression.Parameters[param] = results[Convert.ToInt32(Math.Ceiling(Convert.ToDouble(results.Count / 2)))]; // median will be defined as the lower of the two midpoints in a list with an even number of entries
+                else if (my_field.Type == AggrFieldDescriptor.AgrrType.min)
+                    ParserExpression.Parameters[param] = results.Min();
+                else if (my_field.Type == AggrFieldDescriptor.AgrrType.sum)
+                    ParserExpression.Parameters[param] = results.Sum();
+                else throw new Exception("aggregate type not defined: " + my_field.Type.ToString());
             }
         }
 
@@ -445,9 +480,10 @@ namespace MatchRunEngine
         public object Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
                                , Dictionary<string, IField> Fields
+                               , List<DataClasses.CandidateClass> GroupForSorting
                                , ref HashSet<string> CandsWithNulls)
         {
-            return evaluate<object>(Donor, Candidate, Fields, ref CandsWithNulls);
+            return evaluate<object>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
         }
 
         protected override void FindLevels(string expression)
@@ -508,9 +544,10 @@ namespace MatchRunEngine
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
                              , Dictionary<string, IField> Fields
+                             , List<DataClasses.CandidateClass> GroupForSorting
                              , ref HashSet<string> CandsWithNulls)
         {
-            var result = evaluate<bool>(Donor, Candidate, Fields, ref CandsWithNulls);
+            var result = evaluate<bool>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
                 var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
@@ -910,9 +947,10 @@ namespace MatchRunEngine
         public double Evaluate(DataClasses.DonorClass Donor
                                , DataClasses.CandidateClass Candidate
                                , Dictionary<string, IField> Fields
+                               , List<DataClasses.CandidateClass> GroupForSorting
                                , ref HashSet<string> CandsWithNulls)
         {
-            var result = evaluate<double>(Donor, Candidate, Fields, ref CandsWithNulls);
+            var result = evaluate<double>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
                 var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
