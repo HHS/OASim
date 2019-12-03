@@ -19,6 +19,7 @@ using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using System.Threading;
+using System.Diagnostics;
 
 namespace MatchRunGUI
 {
@@ -180,6 +181,9 @@ namespace MatchRunGUI
             SetupRun();
             try
             {
+                var stopwatch = new Stopwatch();
+                stopwatch.Start();
+
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading policy file...");
                 var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
@@ -217,7 +221,8 @@ namespace MatchRunGUI
                 CancelOrWriteNextStep("Running matchrun function...");
                 await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
 
-                WriteToInfoBox("Matchrun completed on " + DateTime.Now.ToString());
+                stopwatch.Stop();
+                WriteToInfoBox(string.Format("Matchrun completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
                 if (inputpanel.log_level != "0")
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
