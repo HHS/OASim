@@ -7,7 +7,7 @@
         x:Class="MatchRunGUI.MainWindow"
         Title="MatchRunGUI"
         Width="1330"
-        Height="700"
+        Height="750"
         Icon="/Assets/srtr.ico">
   <DockPanel>
     <Menu DockPanel.Dock="Top">
@@ -19,6 +19,13 @@
       </MenuItem>
     </Menu>
     <StackPanel Orientation="Vertical" Margin="15">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0 0 15 0" Spacing="5">
+      <TextBlock Name="unsavedProfile" Foreground="Red" VerticalAlignment="Center" Margin="0 0 15 0"></TextBlock>
+      <ComboBox Name="profileSelector" Width="200" Items="{Binding}"></ComboBox>
+      <Button Name="create" Click="CreateProfile">add profile</Button>  
+      <Button Name="save" Click="SaveProfile" IsVisible="False">save</Button>
+      <Button Name="delete" Click="DeleteProfile" IsVisible="False">delete</Button>
+      </StackPanel>
       <StackPanel Orientation="Horizontal" Spacing="15" Margin="10">
         <views:InputControl Name="Inputs"/>
         <TextBox Classes="infopanel" Name="infotext"></TextBox>
