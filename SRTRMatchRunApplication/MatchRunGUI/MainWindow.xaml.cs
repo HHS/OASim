@@ -77,7 +77,6 @@ namespace MatchRunGUI
             try
             {
                 inputpanel.SetUpInputControl();
-                unsavedprofile.IsVisible = false;
             }
             catch (Exception)
             {
@@ -85,6 +84,7 @@ namespace MatchRunGUI
                 inputpanel.SetUpInputControl();
                 WriteToInfoBox("Error reading profiles.json file. It has been backed up the AppData directory");
             }
+            unsavedprofile.IsVisible = false;
 
             profileSelector = this.FindControl<ComboBox>("profileSelector");
             profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
