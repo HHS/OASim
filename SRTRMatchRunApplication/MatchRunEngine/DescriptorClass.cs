@@ -6,7 +6,7 @@ using YamlDotNet.Serialization;
 
 namespace MatchRunEngine
 {
-    public interface IDerivedFieldDescriptor
+    public interface IDerivedFieldDescriptor : IDisposable
     {
         string Name { get; }
     }
@@ -16,6 +16,13 @@ namespace MatchRunEngine
         public string Name { get; set; }
         public string Expression { get; set; }
         public override string ToString() => $"name={Name}, expr={Expression}";
+        
+        public void Dispose()
+        {
+            Name = string.Empty;
+            Expression = string.Empty;
+        }
+        
     }
 
     public class LookupFieldDescriptor : IDerivedFieldDescriptor
@@ -24,6 +31,14 @@ namespace MatchRunEngine
         public string Table { get; set; }
         public string Column { get; set; }
         public override string ToString() => $"name={Name}, table={Table}, column={Column}";
+        
+        public void Dispose()
+        {
+            Name = string.Empty;
+            Table = string.Empty;
+            Column = string.Empty;
+        }
+        
     }
 
     public class AggrFieldDescriptor: IDerivedFieldDescriptor
@@ -33,6 +48,14 @@ namespace MatchRunEngine
         public AgrrType Type { get; set; }
         public string Expression { get; set; }
         public override string ToString() => $"name={Name}, type={Type}, expression={Expression}";
+        
+        public void Dispose()
+        {
+            Name = string.Empty;
+            Type = AgrrType.max;
+            Expression = string.Empty;
+        }
+        
     }
 
     public class HLACheckFieldDescriptor : IDerivedFieldDescriptor
@@ -42,9 +65,18 @@ namespace MatchRunEngine
         public string Table2 { get; set; }
         public string Table3 { get; set; }
         public override string ToString() => $"name={Name}";
+        
+        public void Dispose()
+        {
+            Name = string.Empty;
+            Table1 = string.Empty;
+            Table2 = string.Empty;
+            Table3 = string.Empty;
+        }
+        
     }
 
-    public interface ITableDescriptor
+    public interface ITableDescriptor : IDisposable
     {
         string Name { get; }
     }
@@ -61,6 +93,12 @@ namespace MatchRunEngine
 
         public string Name { get; set; }
         public string Path { get; set; }
+
+        public void Dispose()
+        {
+            Name = string.Empty;
+            Path = string.Empty;
+        }
     }
 
     public class DbTableDescriptor : ITableDescriptor
@@ -77,12 +115,20 @@ namespace MatchRunEngine
         public string Name { get; set; }
         public string DsnPath { get; set; }
         public string QueryPath { get; set; }
+
+        public void Dispose()
+        {
+            Name = string.Empty;
+            DsnPath = string.Empty;
+            QueryPath = string.Empty;
+        }
     }
 
     public class DescriptorClass
     {
         public static List<IDerivedFieldDescriptor> DeseralizeDerivedInput(string input)
         {
+            var fields = new List<IDerivedFieldDescriptor>();
             var derived_input = new StreamReader(input);
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
@@ -90,7 +136,7 @@ namespace MatchRunEngine
                 .WithTagMapping("!aggr", typeof(AggrFieldDescriptor))
                 .WithTagMapping("!hlacheck", typeof(HLACheckFieldDescriptor))
                 .Build();
-            var fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
+            fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
             derived_input.Close();
             // create empty list if nothing is deserialized
             if (fields == null)
@@ -100,11 +146,12 @@ namespace MatchRunEngine
 
         public static List<ExpressionFieldDescriptor> DeseralizeScreenedInput(string input)
         {
+            var fields = new List<ExpressionFieldDescriptor>();
             var derived_input = new StreamReader(input);
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
                 .Build();
-            var fields = derived_deserializer.Deserialize<List<ExpressionFieldDescriptor>>(derived_input);
+            fields = derived_deserializer.Deserialize<List<ExpressionFieldDescriptor>>(derived_input);
             derived_input.Close();
             // create empty list if nothing is deserialized
             if (fields == null)
@@ -114,13 +161,14 @@ namespace MatchRunEngine
 
         public static List<ITableDescriptor> DeseralizeTableInput(string input)
         {
+            var fields = new List<ITableDescriptor>();
             var derived_input = new StreamReader(input);
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!file", typeof(FileTableDescriptor))
                 .WithTagMapping("!db", typeof(DbTableDescriptor))
                 .Build();
 
-            var fields = derived_deserializer.Deserialize<List<ITableDescriptor>>(derived_input);
+            fields = derived_deserializer.Deserialize<List<ITableDescriptor>>(derived_input);
             derived_input.Close();
             // create empty list if nothing is deserialized
             if (fields == null)
