@@ -941,8 +941,8 @@ namespace MatchRunEngine
                 }
                 else if (first_min > second_min)
                 {
-                    my_interval.Minimum = first_interval.Minimum;
-                    my_interval.LeftType = first_interval.LeftType;
+                    my_interval.Minimum = second_interval.Minimum;
+                    my_interval.LeftType = second_interval.LeftType;
                 }
                 else
                 {
