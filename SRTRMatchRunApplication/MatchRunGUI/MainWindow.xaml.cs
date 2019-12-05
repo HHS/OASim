@@ -18,8 +18,8 @@ using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
-using System.ComponentModel;
 using System.Threading;
+using System.Diagnostics;
 
 namespace MatchRunGUI
 {
@@ -29,11 +29,18 @@ namespace MatchRunGUI
         public static InputControl inputpanel;
         public static Button runmr_button;
         public static Button stopmr_button;
+        public static ComboBox profileSelector;
+        public static Button newprofile;
+        public static Button saveprofile;
+        public static Button deleteprofile;
+        public static TextBlock unsavedprofile;
+
         TextBox infobox;
         public CancellationTokenSource cancelToken;
 
         public MainWindow()
         {
+            
             InitializeComponent();
 #if DEBUG
             this.AttachDevTools();
@@ -41,16 +48,22 @@ namespace MatchRunGUI
         }
 
         private void InitializeComponent()
-        {          
+        {
             AvaloniaXamlLoader.Load(this);
 
             CanResize = false;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
             infobox = this.FindControl<TextBox>("infotext");
+            newprofile = this.FindControl<Button>("create");
+            saveprofile = this.FindControl<Button>("save");
+            deleteprofile = this.FindControl<Button>("delete");
+            unsavedprofile = this.FindControl<TextBlock>("unsavedProfile");
             inputpanel = this.FindControl<InputControl>("Inputs");
-            inputpanel.SetUpInputControl();
+
+            Closing += SaveInput;
 
             this.FindControl<MenuItem>("Exit").GetObservable(MenuItem.ClickEvent).Subscribe(x => ExitMenuItem());
             this.FindControl<MenuItem>("About").GetObservable(MenuItem.ClickEvent).Subscribe(x => AboutMenuItemAsync());
@@ -61,6 +74,99 @@ namespace MatchRunGUI
             string MRRassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MatchRunReader.FileReader)).GetName().Version.ToString();
             WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} and MatchRunReader Version {MRRassemblyVersion}");
             WriteToInfoBox(linebreak);
+
+            try
+            {
+                inputpanel.SetUpInputControl();
+            }
+            catch (Exception)
+            {
+                InputModel.BackupProfile();
+                inputpanel.SetUpInputControl();
+                WriteToInfoBox("Error reading profiles.json file. It has been backed up the AppData directory");
+            }
+            unsavedprofile.IsVisible = false;
+
+            profileSelector = this.FindControl<ComboBox>("profileSelector");
+            profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
+            profileSelector.SelectedItem = InputModel.defaultprofile;
+            profileSelector.SelectionChanged += ProfileChanged;
+
+        }
+
+        private void ProfileChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateProfiles(InputModel.defaultprofile);
+            var name = profileSelector.SelectedItem.ToString();
+            var profile = inputpanel.profiles.Single(x => x.name == name);
+            inputpanel.SetUpInput(profile);
+
+            if (profile.name == InputModel.defaultprofile)
+            {
+                newprofile.IsVisible = true;
+                saveprofile.IsVisible = false;
+                deleteprofile.IsVisible = false;
+                name = "default";
+            }
+            else
+            {
+                newprofile.IsVisible = false;
+                saveprofile.IsVisible = true;
+                deleteprofile.IsVisible = true;
+            }
+
+            unsavedprofile.IsVisible = false;
+
+            // SelectionChanged fires twice so avoid writing message twice
+            var message = string.Format("Profile {0} selected", name);
+            var lastupdate = infobox.Text.Split(Environment.NewLine).SkipLast(1).LastOrDefault();
+            if (message != lastupdate)
+                WriteToInfoBox(message);
+        }
+
+        private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            UpdateProfiles(InputModel.defaultprofile);
+        }
+
+        public async void CreateProfile(object sender, RoutedEventArgs e)
+        {
+            var selectedname = await MessageBox.ShowProfileSelector(this, "Save Profile As...", 400, 150);
+            if (selectedname.res == MessageBox.MessageBoxResult.Ok)
+            {
+                UpdateProfiles(selectedname.text);
+                WriteToInfoBox(string.Format("Profile {0} created", selectedname.text));
+                profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
+                profileSelector.SelectedItem = selectedname.text;
+            }
+        }
+
+        public void SaveProfile(object sender, RoutedEventArgs e)
+        {
+            UpdateProfiles(profileSelector.SelectedItem.ToString());
+            unsavedprofile.IsVisible = false;
+            WriteToInfoBox(string.Format("Profile {0} saved", profileSelector.SelectedItem.ToString()));
+        }
+
+        private void UpdateProfiles(string name)
+        {
+            inputpanel.SaveProfile(name);
+            InputModel.WriteProfiles(inputpanel.profiles);
+        }
+
+        public void DeleteProfile(object sender, RoutedEventArgs e)
+        {
+            if ((inputpanel.profiles.Count > 0) && (profileSelector.SelectedItem.ToString() != InputModel.defaultprofile))
+            {
+                var profile = inputpanel.profiles.Single(x => x.name == profileSelector.SelectedItem.ToString());
+                var oldname = profile.name;
+                inputpanel.profiles.Remove(profile);
+                UpdateProfiles(InputModel.defaultprofile);
+
+                profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
+                profileSelector.SelectedItem = InputModel.defaultprofile;
+                WriteToInfoBox(string.Format("Profile {0} deleted", oldname));
+            }
         }
 
         public void StopMatchRun(object sender, RoutedEventArgs e)
@@ -75,6 +181,9 @@ namespace MatchRunGUI
             SetupRun();
             try
             {
+                var stopwatch = new Stopwatch();
+                stopwatch.Start();
+
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading policy file...");
                 var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
@@ -112,7 +221,8 @@ namespace MatchRunGUI
                 CancelOrWriteNextStep("Running matchrun function...");
                 await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
 
-                WriteToInfoBox("Matchrun completed on " + DateTime.Now.ToString());
+                stopwatch.Stop();
+                WriteToInfoBox(string.Format("Matchrun completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
                 if (inputpanel.log_level != "0")
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
@@ -313,6 +423,7 @@ namespace MatchRunGUI
         private void ClearFormMenuItem()
         {
             inputpanel.ClearForm();
+            profileSelector.SelectedItem = InputModel.defaultprofile;
         }
     }
 }

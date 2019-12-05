@@ -11,6 +11,7 @@ using System.Reactive.Linq;
 using System.IO;
 using System.Collections.Generic;
 using static MatchRunEngine.DescriptorClass;
+using static MatchRunGUI.InputModel;
 
 namespace MatchRunGUI
 {
@@ -38,8 +39,9 @@ namespace MatchRunGUI
                 else
                     textbox.SetValue(ToolTip.TipProperty, value);
 
-                AddUpdateAppSettings(textbox.Name.Replace("_text", ""), value);
                 MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button);
+
+                DisplayUnsavedChanges();
             }
         }
 
@@ -63,6 +65,8 @@ namespace MatchRunGUI
         public RadioButton cand_file_checker { get; set; }
         public RadioButton don_file_checker { get; set; }
 
+        public List<Input> profiles { get; set; }
+
         public InputControl()
         {
             AvaloniaXamlLoader.Load(this);
@@ -71,8 +75,18 @@ namespace MatchRunGUI
         public void SetUpInputControl()
         {
             SetUpForm();
-            ReadSavedInput();
+            profiles = DeseralizeProfiles();
+            SetUpInput(profiles[0]);
             CheckMRStatus(MainWindow.runmr_button);
+        }
+
+        private static void DisplayUnsavedChanges()
+        {
+            if (defaultprofile != MainWindow.profileSelector?.SelectedItem?.ToString())
+            {
+                MainWindow.unsavedprofile.IsVisible = true;
+                MainWindow.unsavedprofile.Text = "Unsaved changes to profile";
+            }
         }
 
         public void CheckMRStatus(Button run_button)
@@ -101,34 +115,75 @@ namespace MatchRunGUI
             run_button.IsEnabled = button_on;
         }
 
-        private void ReadSavedInput()
+        public void SetUpInput(Input profile)
         {
             try
             {
-                var appSettings = ConfigurationManager.AppSettings;
+                policy_file.textbox.Text = profile.policy;
+                derived_file.textbox.Text = profile.derived;
+                screened_file.textbox.Text = profile.screened;
+                tables_file.textbox.Text = profile.tables;
+                candidate_file.textbox.Text = profile.candidate_file;
+                candidate_query.textbox.Text = profile.candidate_query;
+                candidate_dsn.textbox.Text = profile.candidate_dsn;
+                donor_file.textbox.Text = profile.donor_file;
+                donor_query.textbox.Text = profile.donor_query;
+                donor_dsn.textbox.Text = profile.donor_dsn;
+                output_file.textbox.Text = profile.output_file;
 
-                policy_file.textbox.Text = appSettings["policy"];
-                derived_file.textbox.Text = appSettings["derived"];
-                screened_file.textbox.Text = appSettings["screened"];
-                tables_file.textbox.Text = appSettings["tables"];
-                candidate_file.textbox.Text = appSettings["candidate"];
-                candidate_query.textbox.Text = appSettings["candidate_query"];
-                candidate_dsn.textbox.Text = appSettings["candidate_dsn"];
-                donor_file.textbox.Text = appSettings["donor"];
-                donor_query.textbox.Text = appSettings["donor_query"];
-                donor_dsn.textbox.Text = appSettings["donor_dsn"];
-                output_file.textbox.Text = appSettings["output"];
-
-                if (appSettings["candidate_type"] == "query")
-                    this.FindControl<RadioButton>("candidate" + "_db").IsChecked = true;
+                if (profile.candidate_type == datatype.dsn)
+                    cand_file_checker.IsChecked = false;
+                else
+                    cand_file_checker.IsChecked = true;
                 ShowCorrectSelector("candidate");
-                if (appSettings["donor_type"] == "query")
-                    this.FindControl<RadioButton>("donor" + "_db").IsChecked = true;
+                if (profile.donor_type == datatype.dsn)
+                    don_file_checker.IsChecked = false;
+                else
+                    don_file_checker.IsChecked = true;
                 ShowCorrectSelector("donor");
             }
             catch (Exception e)
             {
                 Console.WriteLine("Error reading app settings " + e.Message);
+            }
+        }
+
+        public void SaveProfile(string name)
+        {
+            try
+            {
+                var profile = new Input();
+                if (profiles.Any(x => x.name == name))
+                    profile = profiles.Single(x => x.name == name);
+                else
+                    profiles.Add(profile);
+
+                profile.name = name;
+                profile.policy = policy_file.textbox.Text;
+                profile.derived = derived_file.textbox.Text;
+                profile.screened = screened_file.textbox.Text;
+                profile.tables = tables_file.textbox.Text;
+                profile.candidate_file = candidate_file.textbox.Text;
+                profile.candidate_query = candidate_query.textbox.Text;
+                profile.candidate_dsn = candidate_dsn.textbox.Text;
+                profile.donor_file = donor_file.textbox.Text;
+                profile.donor_query = donor_query.textbox.Text;
+                profile.donor_dsn = donor_dsn.textbox.Text;
+                profile.output_file = output_file.textbox.Text;
+
+                if (cand_file_checker.IsChecked == true)
+                    profile.candidate_type = datatype.file;
+                else
+                    profile.candidate_type = datatype.dsn;
+
+                if (don_file_checker.IsChecked == true)
+                    profile.donor_type = datatype.file;
+                else
+                    profile.donor_type = datatype.dsn;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error writing app settings " + e.Message);
             }
         }
 
@@ -171,29 +226,6 @@ namespace MatchRunGUI
             don_file_checker.IsChecked = true;
             ShowCorrectSelector("candidate");
             ShowCorrectSelector("donor");
-        }
-
-        public static void AddUpdateAppSettings(string key, string value)
-        {
-            try
-            {
-                var configFile = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
-                var settings = configFile.AppSettings.Settings;
-                if (settings[key] == null)
-                {
-                    settings.Add(key, value);
-                }
-                else
-                {
-                    settings[key].Value = value;
-                }
-                configFile.Save(ConfigurationSaveMode.Modified);
-                ConfigurationManager.RefreshSection(configFile.AppSettings.SectionInformation.Name);
-            }
-            catch (ConfigurationErrorsException)
-            {
-                Console.WriteLine("Error writing app settings");
-            }
         }
 
         public async void OnButtonClick(object sender, RoutedEventArgs e)
@@ -253,8 +285,8 @@ namespace MatchRunGUI
             var file_text = this.FindControl<TextBox>(type + "_text");
             var file_button = this.FindControl<Button>(type + "_button");
 
-
             var file_checked = this.FindControl<RadioButton>(type + "_file").IsChecked;
+            var db_checked = this.FindControl<RadioButton>(type + "_db");
 
             if (file_checked == true)
             {
@@ -266,8 +298,6 @@ namespace MatchRunGUI
                 query_button.IsVisible = false;
                 file_text.IsVisible = true;
                 file_button.IsVisible = true;
-
-                AddUpdateAppSettings(type + "_type", "file");
             }
             else
             {
@@ -280,9 +310,10 @@ namespace MatchRunGUI
                 file_text.IsVisible = false;
                 file_button.IsVisible = false;
 
-                AddUpdateAppSettings(type + "_type", "query");
+                db_checked.IsChecked = true;
             }
             CheckMRStatus(MainWindow.runmr_button);
+            DisplayUnsavedChanges();
         }
 
         public void CreateTableDescriptors()
