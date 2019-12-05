@@ -6,7 +6,6 @@ using Avalonia.VisualTree;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Configuration;
 using System.Reactive.Linq;
 using System.IO;
 using System.Collections.Generic;
@@ -41,7 +40,7 @@ namespace MatchRunGUI
 
                 MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button);
 
-                DisplayUnsavedChanges();
+                Profiles.DisplayUnsavedChanges();
             }
         }
 
@@ -65,28 +64,10 @@ namespace MatchRunGUI
         public RadioButton cand_file_checker { get; set; }
         public RadioButton don_file_checker { get; set; }
 
-        public List<Input> profiles { get; set; }
-
         public InputControl()
         {
             AvaloniaXamlLoader.Load(this);
-        }
-
-        public void SetUpInputControl()
-        {
             SetUpForm();
-            profiles = DeseralizeProfiles();
-            SetUpInput(profiles[0]);
-            CheckMRStatus(MainWindow.runmr_button);
-        }
-
-        private static void DisplayUnsavedChanges()
-        {
-            if (defaultprofile != MainWindow.profileSelector?.SelectedItem?.ToString())
-            {
-                MainWindow.unsavedprofile.IsVisible = true;
-                MainWindow.unsavedprofile.Text = "Unsaved changes to profile";
-            }
         }
 
         public void CheckMRStatus(Button run_button)
@@ -147,46 +128,7 @@ namespace MatchRunGUI
                 Console.WriteLine("Error reading app settings " + e.Message);
             }
         }
-
-        public void SaveProfile(string name)
-        {
-            try
-            {
-                var profile = new Input();
-                if (profiles.Any(x => x.name == name))
-                    profile = profiles.Single(x => x.name == name);
-                else
-                    profiles.Add(profile);
-
-                profile.name = name;
-                profile.policy = policy_file.textbox.Text;
-                profile.derived = derived_file.textbox.Text;
-                profile.screened = screened_file.textbox.Text;
-                profile.tables = tables_file.textbox.Text;
-                profile.candidate_file = candidate_file.textbox.Text;
-                profile.candidate_query = candidate_query.textbox.Text;
-                profile.candidate_dsn = candidate_dsn.textbox.Text;
-                profile.donor_file = donor_file.textbox.Text;
-                profile.donor_query = donor_query.textbox.Text;
-                profile.donor_dsn = donor_dsn.textbox.Text;
-                profile.output_file = output_file.textbox.Text;
-
-                if (cand_file_checker.IsChecked == true)
-                    profile.candidate_type = datatype.file;
-                else
-                    profile.candidate_type = datatype.dsn;
-
-                if (don_file_checker.IsChecked == true)
-                    profile.donor_type = datatype.file;
-                else
-                    profile.donor_type = datatype.dsn;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("Error writing app settings " + e.Message);
-            }
-        }
-
+       
         private void SetUpForm()
         {
             policy_file = new InputFile(this.FindControl<TextBox>("policy_text"), "");
@@ -313,7 +255,7 @@ namespace MatchRunGUI
                 db_checked.IsChecked = true;
             }
             CheckMRStatus(MainWindow.runmr_button);
-            DisplayUnsavedChanges();
+            Profiles.DisplayUnsavedChanges();
         }
 
         public void CreateTableDescriptors()

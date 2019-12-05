@@ -9,11 +9,6 @@ namespace MatchRunGUI
     {
         public enum datatype { file, dsn };
 
-        private static readonly FileInfo profiles = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), 
-            "SRTR", "MatchRunGUI", "profiles.json"));
-
-        public static string defaultprofile = " ";
-
         public class Input
         {
             public string name { get; set; }
@@ -30,40 +25,6 @@ namespace MatchRunGUI
             public string donor_dsn { get; set; }
             public datatype donor_type { get; set; }
             public string output_file { get; set; }
-        }
-
-        public static List<Input> DeseralizeProfiles()
-        {
-            if (!profiles.Exists)
-            {
-                Directory.CreateDirectory(profiles.DirectoryName);
-                var lastused = new Input
-                {
-                    name = defaultprofile
-                };
-                var profilelist = new List<Input>
-                {
-                    lastused
-                };
-                string modelstring = JsonConvert.SerializeObject(profilelist);
-
-                File.WriteAllText(profiles.FullName, modelstring);
-            }
-            List<Input> settings = JsonConvert.DeserializeObject<List<Input>>(File.ReadAllText(profiles.FullName));
-            return settings;
-        }
-
-        public static void WriteProfiles(List<Input> profilestoread)
-        {
-            var serealizedprofiles = JsonConvert.SerializeObject(profilestoread);
-            File.WriteAllText(profiles.FullName, serealizedprofiles);
-        }
-
-        public static void BackupProfile()
-        {
-            var backup = string.Concat(profiles.FullName, ".backup");
-            File.Move(profiles.FullName, backup);
-            profiles.Refresh();
         }
     }
 }
