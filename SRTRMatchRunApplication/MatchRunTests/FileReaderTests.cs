@@ -12,7 +12,7 @@ using static MatchRunEngine.PolicyClass;
 
 namespace MatchRunTests
 {
-    public class FileReaderTests
+    public class FileReaderTests : IDisposable
     {
         // An Xunit-specific way of getting output to the console when tests are run
         private readonly ITestOutputHelper output;
@@ -20,6 +20,11 @@ namespace MatchRunTests
         public FileReaderTests(ITestOutputHelper output)
         {
             this.output = output;
+        }
+
+        public void Dispose()
+        {
+            loaded_tables.Clear();
         }
 
         string policy_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml";
