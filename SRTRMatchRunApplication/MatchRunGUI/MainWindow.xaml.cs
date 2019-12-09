@@ -20,6 +20,7 @@ using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using System.Threading;
 using System.Diagnostics;
+using static MatchRunEngine.ValidationFunctions;
 
 namespace MatchRunGUI
 {
@@ -187,6 +188,8 @@ namespace MatchRunGUI
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading policy file...");
                 var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
+                // Validate the Policy
+                await ValidatePolicyAsync(Policy);
                 CancelOrWriteNextStep("Reading derived fields file...");
                 var derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
                 CancelOrWriteNextStep("Reading screened fields file...");
@@ -373,6 +376,42 @@ namespace MatchRunGUI
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
             await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, inputpanel.output_file.value));
+        }
+
+        /// <summary>
+        /// Runs validation on policy, prints out any errors found and asks if the user wants to continue
+        /// </summary>
+        private async Task ValidatePolicyAsync(PolicyClass policy)
+        {
+            WriteToInfoBox("Validating that the policy is complete and disjoint...");
+
+            var policy_required = new Dictionary<string, HashSet<string>>();
+            AddPolicyRequiredFields(policy, policy_required);
+            var validation_results = await Task.Run(() => Validate_Policy_File(policy, policy_required));
+
+            if (!validation_results.All_Rules_Valid)
+            {
+                var directory = Path.Combine(new FileInfo(inputpanel.policy_file.value).Directory.ToString(), "policy_validation");
+                Directory.CreateDirectory(directory);
+                var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
+                File.WriteAllLines(policydoc, validation_results.Messages);
+
+                if (validation_results.Messages.Count <= 25)
+                    WriteToInfoBox(string.Join(Environment.NewLine, validation_results.Messages));
+                else
+                {
+                    WriteToInfoBox(string.Join(Environment.NewLine, validation_results.Messages.Take(24)));
+                    WriteToInfoBox("...more than 25 lines in policy validation report.");
+                }
+                WriteToInfoBox(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
+
+                var lastinfo = infobox.Text.Split(Environment.NewLine).SkipLast(1).TakeLast(1).First() + Environment.NewLine + Environment.NewLine;
+                var answer = await MessageBox.Show(this, lastinfo + "Continue Matchrun?", "Error:", MessageBox.MessageBoxButtons.YesNo, MessageBox.MessageBoxType.Error, 500, 350);
+                if (answer == MessageBox.MessageBoxResult.No)
+                {
+                    cancelToken.Cancel();
+                }
+            }
         }
 
         private void SetupRun()
