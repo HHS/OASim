@@ -287,7 +287,7 @@ namespace MatchRunReader
                             throw new Exception("table not defined: " + fieldoftype.Table3);
                         }
                         loaded_tables.TryGetValue(tabledesc3.Name, out Table table3);
-                        Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, table1.Values, table2.Values, table3.Values));
+                        Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, fieldoftype.Type, table1.Values, table2.Values, table3.Values));
                     }
                 }
                 else
