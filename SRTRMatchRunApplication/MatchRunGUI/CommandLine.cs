@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using CommandLine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunReader.FileReader;
@@ -9,9 +8,9 @@ using static MatchRunEngine.PolicyClass;
 using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.ValidationFunctions;
-using MatchRunGUI;
 using System.IO;
 using System.Linq;
+using MatchRunEngine;
 
 namespace MatchRunGUI
 {
@@ -60,9 +59,9 @@ namespace MatchRunGUI
             {
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading policy file...");
-                var tester_policy = DeseralizePolicy("..\\..\\..\\..\\..\\..\\testing\\Policy_Validation_Scenarios\\lower_dim_test.txt");
                 var Policy = DeseralizePolicy(options.policy_file);
-                
+                if (!ValidatePolicy(Policy, options.policy_file))
+                    return;
                 // read the derived fields file
                 Console.WriteLine("Reading derived fields file...");
                 var derivedfile_list = DeseralizeDerivedInput(options.derived_file);
@@ -74,16 +73,6 @@ namespace MatchRunGUI
                 Console.WriteLine("Creating list of required fields and levels...");
                 var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
                 WriteTableCreateInfo();
-
-                var policy_required = new Dictionary<string, HashSet<string>>();
-
-                AddPolicyRequiredFields(Policy
-                                        , policy_required);
-
-                Validation_Results_Output validation_results = Validate_Policy_File(Policy
-                                                                , policy_required);
-
-                
 
                 // read the candidate and donor file headers to check if they have all the required fields
                 Console.WriteLine("Creating candidate table...");
@@ -142,6 +131,42 @@ namespace MatchRunGUI
             }
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
+        }
+
+
+        public static bool ValidatePolicy(PolicyClass Policy, string policyfile)
+        {
+            Console.WriteLine("Validating that the policy is complete and disjoint...");
+            var policy_required = new Dictionary<string, HashSet<string>>();
+            AddPolicyRequiredFields(Policy, policy_required);
+            var validation_results = Validate_Policy_File(Policy, policy_required);
+            if (!validation_results.All_Rules_Valid)
+            {
+                var directory = Path.Combine(new FileInfo(policyfile).Directory.ToString(), "policy_validation");
+                Directory.CreateDirectory(directory);
+                var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
+                File.WriteAllLines(policydoc, validation_results.Messages);
+
+                Console.WriteLine(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
+
+                bool waitforresponse = true;
+                Console.WriteLine("Continue matchun? Y/N");
+                while (waitforresponse)
+                {
+                    var answer = Console.ReadLine().ToUpper();
+                    if (answer == "N")
+                        return false;
+                    else if (answer == "Y")
+                    {
+                        waitforresponse = false;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Continue matchun? Y/N");
+                    }
+                }
+            }
+            return true;
         }
 
 
