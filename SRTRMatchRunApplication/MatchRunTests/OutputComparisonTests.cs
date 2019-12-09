@@ -10,10 +10,15 @@ using System.Linq;
 
 namespace MatchRunTests
 {
-    public class OutputComparisonTests
+    public class OutputComparisonTests : IDisposable
     {
         static readonly string policy_implementation_path = Path.Combine("..", "..", "..", "..", "..", "..", "Policy_Implementation");
         static readonly string output_path = Path.Combine(policy_implementation_path, "Output");
+
+        public void Dispose()
+        {
+            loaded_tables.Clear();
+        }
 
         [Theory]
         [InlineData("Heart","1115116")]
@@ -59,7 +64,6 @@ namespace MatchRunTests
             new_output.Should().BeEquivalentTo(standard_output);
 
             File.Delete(temp_output_path);
-            loaded_tables.Clear();
         }
     }
 }
