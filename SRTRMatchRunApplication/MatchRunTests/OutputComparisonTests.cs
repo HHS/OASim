@@ -17,7 +17,7 @@ namespace MatchRunTests
 
         public void Dispose()
         {
-            loaded_tables.Clear();
+            //loaded_tables.Clear();
         }
 
         [Theory]
@@ -64,6 +64,7 @@ namespace MatchRunTests
             new_output.Should().BeEquivalentTo(standard_output);
 
             File.Delete(temp_output_path);
+            loaded_tables.Clear();
         }
     }
 }
