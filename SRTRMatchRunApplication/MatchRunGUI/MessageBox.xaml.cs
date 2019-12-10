@@ -1,12 +1,16 @@
-﻿using System.IO;
+﻿using System;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Styling;
 
 namespace MatchRunGUI
@@ -101,6 +105,61 @@ namespace MatchRunGUI
             if (buttons == MessageBoxButtons.OkCancel || buttons == MessageBoxButtons.YesNoCancel)
                 AddButton("Cancel", MessageBoxResult.Cancel, true);
 
+
+            var tcs = new TaskCompletionSource<MessageBoxResult>();
+            msgbox.Closed += delegate { tcs.TrySetResult(res); };
+            msgbox.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            if (parent != null)
+                msgbox.ShowDialog(parent);
+            else msgbox.Show();
+            return tcs.Task;
+        }
+
+        /// <summary>
+        /// Main message box, lets you select type and buttons
+        /// </summary>
+        public static Task<MessageBoxResult> ShowAbout(Window parent, string text, string title, MessageBoxButtons buttons, MessageBoxType type, int width, int height)
+        {
+            var msgbox = new MessageBox()
+            {
+                Title = title
+            };
+            msgbox.Width = width;
+            msgbox.Height = height;
+            var msgtext = msgbox.FindControl<TextBlock>("Text");
+            msgtext.Text = text;
+            msgtext.Width = width * 0.8;
+            msgtext.Height = height * 0.8;
+
+            var buttonPanel = msgbox.FindControl<StackPanel>("Buttons");
+
+            var input = msgbox.FindControl<TextBox>("Input");
+            input.IsVisible = false;
+
+            var credits = Path.Combine(Directory.GetCurrentDirectory(), "Assets", "credits.html");
+
+            var res = MessageBoxResult.Ok;
+
+            void AddButton(string caption, MessageBoxResult r, bool def = false)
+            {
+                var btn = new Button { Content = caption };
+                btn.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+                btn.Width = width * 0.5;
+                btn.Classes.Add("message");
+                btn.Click += (_, __) => {
+                    res = r;
+                    if (File.Exists(credits))
+                    {
+                        Process.Start(new ProcessStartInfo(credits) { UseShellExecute = true });
+                    }
+
+                };
+                buttonPanel.Children.Add(btn);
+                if (def)
+                    res = r;
+            }
+
+            AddButton("Open Source Credits", MessageBoxResult.Ok, true);
 
             var tcs = new TaskCompletionSource<MessageBoxResult>();
             msgbox.Closed += delegate { tcs.TrySetResult(res); };

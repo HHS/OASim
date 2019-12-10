@@ -91,7 +91,6 @@ namespace MatchRunGUI
             profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
             profileSelector.SelectedItem = InputModel.defaultprofile;
             profileSelector.SelectionChanged += ProfileChanged;
-
         }
 
         private void ProfileChanged(object sender, SelectionChangedEventArgs e)
@@ -417,7 +416,7 @@ namespace MatchRunGUI
             message += "The simulated allocation models (SAMs) make up a family of computer simulation programs developed by SRTR to simulate allocation of organs and outcomes of candidates on the waiting list and posttransplant.";
             message += Environment.NewLine + Environment.NewLine;
             message += "The program family consists of the liver simulated allocation model (LSAM), the thoracic simulated allocation model (TSAM), and the kidney-pancreas simulated allocation model (KPSAM).";
-            await MessageBox.Show(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
+            await MessageBox.ShowAbout(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
         }
 
         private void ClearFormMenuItem()
