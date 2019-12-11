@@ -8,6 +8,8 @@ using System.IO;
 using FluentAssertions;
 using System.Linq;
 
+[assembly: CollectionBehavior(CollectionBehavior.CollectionPerAssembly)]
+
 namespace MatchRunTests
 {
     public class OutputComparisonTests : IDisposable
@@ -17,7 +19,7 @@ namespace MatchRunTests
 
         public void Dispose()
         {
-            //loaded_tables.Clear();
+            loaded_tables.Clear();
         }
 
         [Theory]
@@ -38,9 +40,9 @@ namespace MatchRunTests
 
             var Policy = MatchRunEngine.PolicyClass.DeseralizePolicy(policy_file);
 
-            var DerivedFields = new List<MatchRunEngine.IDerivedFieldDescriptor>(MatchRunEngine.DescriptorClass.DeseralizeDerivedInput(derived_file));
-            var ScreenedFields = new List<MatchRunEngine.ExpressionFieldDescriptor>(MatchRunEngine.DescriptorClass.DeseralizeScreenedInput(screened_file));
-            var Tables = new List<MatchRunEngine.ITableDescriptor>(MatchRunEngine.DescriptorClass.DeseralizeTableInput(tables_file));
+            var DerivedFields = MatchRunEngine.DescriptorClass.DeseralizeDerivedInput(derived_file);
+            var ScreenedFields = MatchRunEngine.DescriptorClass.DeseralizeScreenedInput(screened_file);
+            var Tables = MatchRunEngine.DescriptorClass.DeseralizeTableInput(tables_file);
             var RequiredFields = MatchRunReader.FileReader.GetRequiredFields(Policy, DerivedFields, ScreenedFields, Tables);
             var CandData = MatchRunEngine.Table.BuildTableFromDescriptor(MatchRunEngine.DescriptorClass.ReturnTableDescriptor("candidate", cand_data));
             var DonData = MatchRunEngine.Table.BuildTableFromDescriptor(MatchRunEngine.DescriptorClass.ReturnTableDescriptor("donor", don_data));
@@ -64,7 +66,6 @@ namespace MatchRunTests
             new_output.Should().BeEquivalentTo(standard_output);
 
             File.Delete(temp_output_path);
-            loaded_tables.Clear();
         }
     }
 }

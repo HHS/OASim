@@ -101,7 +101,6 @@ namespace MatchRunTests
                 valid_field_check.valid.Should().Be(true);
                 valid_field_check.missingfields.Count.Should().Be(0);
 
-                loaded_tables.Clear();
                 var bad_candtable = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", bad_cand_file));
                 var bad_candheader = ReturnTableColumns(bad_candtable);
                 var bad_field_check = ValidateFields(bad_candheader, don_headers, RequiredFieldsList, derived_list);
