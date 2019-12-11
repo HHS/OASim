@@ -306,7 +306,7 @@ namespace MatchRunReader
                     else if (don_headers.Contains(req_field.Key) && req_field.Value.Count == 0)
                         type = InputField.InputType.don_numeric;
                     else
-                        throw new Exception("Invalid type of required input field" + req_field.Key);
+                        throw new Exception("Invalid type of required input field: " + req_field.Key);
 
                     Fields.Add(req_field.Key, new InputField(req_field.Key, type));
                 }
