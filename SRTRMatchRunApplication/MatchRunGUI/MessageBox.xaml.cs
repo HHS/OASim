@@ -142,7 +142,7 @@ namespace MatchRunGUI
                     {
                         msgtext.Text = "Please enter a valid name for your profile";
                     }
-                    else if (MainWindow.inputpanel.profiles.Select(x => x.name).Contains(input.Text))
+                    else if (MainWindow.profilespanel.profiles.Select(x => x.name).Contains(input.Text))
                     {
                         msgtext.Text = "Profile with that name already exists";
                     }
@@ -168,7 +168,7 @@ namespace MatchRunGUI
                         {
                             msgtext.Text = "Please enter a valid name for your profile";
                         }
-                        else if (MainWindow.inputpanel.profiles.Select(x => x.name).Contains(input.Text))
+                        else if (MainWindow.profilespanel.profiles.Select(x => x.name).Contains(input.Text))
                         {
                             msgtext.Text = "Profile with that name already exists";
                         }
