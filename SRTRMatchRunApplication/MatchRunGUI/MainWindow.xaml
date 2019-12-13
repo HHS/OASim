@@ -24,12 +24,8 @@
         </MenuItem>
       </Menu>
       <StackPanel Orientation="Vertical" Margin="15 -15 15 15">
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0 0 15 0" Spacing="5">
-          <TextBlock Name="unsavedProfile" Foreground="Red" VerticalAlignment="Center" Margin="0 0 15 0"></TextBlock>
-          <ComboBox Name="profileSelector" Width="200" Items="{Binding}"></ComboBox>
-          <Button Name="create" Click="CreateProfile">add profile</Button>
-          <Button Name="save" Click="SaveProfile" IsVisible="False">save</Button>
-          <Button Name="delete" Click="DeleteProfile" IsVisible="False">delete</Button>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0 0 -15 0" Spacing="5">
+        <views:Profiles Name="Profiles"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="15" Margin="10">
           <views:InputControl Name="Inputs"/>

@@ -27,15 +27,11 @@ namespace MatchRunGUI
     {
         readonly string linebreak = new string('-', 124);
         public static InputControl inputpanel;
+        public static Profiles profilespanel;
         public static Button runmr_button;
         public static Button stopmr_button;
-        public static ComboBox profileSelector;
-        public static Button newprofile;
-        public static Button saveprofile;
-        public static Button deleteprofile;
-        public static TextBlock unsavedprofile;
+        public static TextBox infobox;
 
-        TextBox infobox;
         public CancellationTokenSource cancelToken;
 
         public MainWindow()
@@ -56,12 +52,9 @@ namespace MatchRunGUI
 
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
-            infobox = this.FindControl<TextBox>("infotext");
-            newprofile = this.FindControl<Button>("create");
-            saveprofile = this.FindControl<Button>("save");
-            deleteprofile = this.FindControl<Button>("delete");
-            unsavedprofile = this.FindControl<TextBlock>("unsavedProfile");
+            infobox = this.FindControl<TextBox>("infotext");          
             inputpanel = this.FindControl<InputControl>("Inputs");
+            profilespanel = this.FindControl<Profiles>("Profiles");
 
             Closing += SaveInput;
 
@@ -77,96 +70,20 @@ namespace MatchRunGUI
 
             try
             {
-                inputpanel.SetUpInputControl();
+                profilespanel.SetUpProfiles();
             }
             catch (Exception)
             {
-                InputModel.BackupProfile();
-                inputpanel.SetUpInputControl();
+                Profiles.BackupProfile();
+                profilespanel.SetUpProfiles();
                 WriteToInfoBox("Error reading profiles.json file. It has been backed up the AppData directory");
             }
-            unsavedprofile.IsVisible = false;
-
-            profileSelector = this.FindControl<ComboBox>("profileSelector");
-            profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
-            profileSelector.SelectedItem = InputModel.defaultprofile;
-            profileSelector.SelectionChanged += ProfileChanged;
-
+            inputpanel.CheckMRStatus(runmr_button);
         }
-
-        private void ProfileChanged(object sender, SelectionChangedEventArgs e)
-        {
-            UpdateProfiles(InputModel.defaultprofile);
-            var name = profileSelector.SelectedItem.ToString();
-            var profile = inputpanel.profiles.Single(x => x.name == name);
-            inputpanel.SetUpInput(profile);
-
-            if (profile.name == InputModel.defaultprofile)
-            {
-                newprofile.IsVisible = true;
-                saveprofile.IsVisible = false;
-                deleteprofile.IsVisible = false;
-                name = "default";
-            }
-            else
-            {
-                newprofile.IsVisible = false;
-                saveprofile.IsVisible = true;
-                deleteprofile.IsVisible = true;
-            }
-
-            unsavedprofile.IsVisible = false;
-
-            // SelectionChanged fires twice so avoid writing message twice
-            var message = string.Format("Profile {0} selected", name);
-            var lastupdate = infobox.Text.Split(Environment.NewLine).SkipLast(1).LastOrDefault();
-            if (message != lastupdate)
-                WriteToInfoBox(message);
-        }
-
+    
         private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            UpdateProfiles(InputModel.defaultprofile);
-        }
-
-        public async void CreateProfile(object sender, RoutedEventArgs e)
-        {
-            var selectedname = await MessageBox.ShowProfileSelector(this, "Save Profile As...", 400, 150);
-            if (selectedname.res == MessageBox.MessageBoxResult.Ok)
-            {
-                UpdateProfiles(selectedname.text);
-                WriteToInfoBox(string.Format("Profile {0} created", selectedname.text));
-                profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
-                profileSelector.SelectedItem = selectedname.text;
-            }
-        }
-
-        public void SaveProfile(object sender, RoutedEventArgs e)
-        {
-            UpdateProfiles(profileSelector.SelectedItem.ToString());
-            unsavedprofile.IsVisible = false;
-            WriteToInfoBox(string.Format("Profile {0} saved", profileSelector.SelectedItem.ToString()));
-        }
-
-        private void UpdateProfiles(string name)
-        {
-            inputpanel.SaveProfile(name);
-            InputModel.WriteProfiles(inputpanel.profiles);
-        }
-
-        public void DeleteProfile(object sender, RoutedEventArgs e)
-        {
-            if ((inputpanel.profiles.Count > 0) && (profileSelector.SelectedItem.ToString() != InputModel.defaultprofile))
-            {
-                var profile = inputpanel.profiles.Single(x => x.name == profileSelector.SelectedItem.ToString());
-                var oldname = profile.name;
-                inputpanel.profiles.Remove(profile);
-                UpdateProfiles(InputModel.defaultprofile);
-
-                profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
-                profileSelector.SelectedItem = InputModel.defaultprofile;
-                WriteToInfoBox(string.Format("Profile {0} deleted", oldname));
-            }
+            profilespanel.UpdateProfiles(Profiles.defaultprofile);
         }
 
         public void StopMatchRun(object sender, RoutedEventArgs e)
@@ -399,7 +316,7 @@ namespace MatchRunGUI
             WriteToInfoBox(linebreak);
         }
 
-        public void WriteToInfoBox(string text)
+        public static void WriteToInfoBox(string text)
         {
             infobox.Text += text;
             infobox.Text += Environment.NewLine;
@@ -417,13 +334,13 @@ namespace MatchRunGUI
             message += "The simulated allocation models (SAMs) make up a family of computer simulation programs developed by SRTR to simulate allocation of organs and outcomes of candidates on the waiting list and posttransplant.";
             message += Environment.NewLine + Environment.NewLine;
             message += "The program family consists of the liver simulated allocation model (LSAM), the thoracic simulated allocation model (TSAM), and the kidney-pancreas simulated allocation model (KPSAM).";
-            await MessageBox.Show(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
+            await MessageBox.ShowAbout(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
         }
 
         private void ClearFormMenuItem()
         {
             inputpanel.ClearForm();
-            profileSelector.SelectedItem = InputModel.defaultprofile;
+            Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
         }
     }
 }
