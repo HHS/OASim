@@ -28,9 +28,15 @@
     <AvaloniaResource Remove="Profiles.xaml" />
   </ItemGroup>
   <ItemGroup>
+    <None Remove="Assets\credits.html" />
     <None Remove="InputControl.xaml" />
     <None Remove="MessageBox.xaml" />
     <None Remove="Profiles.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\credits.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="0.8.1" />
