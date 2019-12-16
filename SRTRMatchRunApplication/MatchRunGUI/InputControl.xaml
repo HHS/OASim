@@ -5,7 +5,8 @@
              mc:Ignorable="d" d:DesignWidth="750" d:DesignHeight="500"
              Width="750"
              Height="570"
-             x:Class="MatchRunGUI.InputControl">
+             x:Class="MatchRunGUI.InputControl"
+             FontFamily="Open Sans">
     <Border
         BorderBrush="{DynamicResource srtr_blue}"
         BorderThickness="1"
@@ -53,7 +54,7 @@
             <Button Classes="inputselect" Name="candidate_query_button"  IsVisible="False" Click="OnButtonClick">SELECT</Button>
         </StackPanel>
           <StackPanel Classes="inputline" Margin="125 0 0 0">
-            <TextBlock Name="candidate_dsn_label" Margin="0 10 -30 0" Classes="input_label" IsVisible="False">DSN File: </TextBlock>
+            <TextBlock Name="candidate_dsn_label" Margin="3 10 -30 0" Classes="input_label" IsVisible="False">DSN File: </TextBlock>
             <TextBox Name="candidate_dsn_text" Classes="data_text" IsVisible="False"/>
             <Button Classes="inputselect" Name="candidate_dsn_button" Click="OnButtonClick" IsVisible="False">SELECT</Button>
           </StackPanel>
@@ -67,13 +68,13 @@
             <Button Classes="inputselect" Name="donor_query_button"  IsVisible="False" Click="OnButtonClick">SELECT</Button>
           </StackPanel>
           <StackPanel Classes="inputline" Margin="125 0 0 0">
-            <TextBlock Name="donor_dsn_label" Margin="0 10 -30 0" Classes="input_label" IsVisible="False">DSN File: </TextBlock>
+            <TextBlock Name="donor_dsn_label" Margin="3 10 -30 0" Classes="input_label" IsVisible="False">DSN File: </TextBlock>
             <TextBox Name="donor_dsn_text" Classes="data_text" IsVisible="False"/>
             <Button Classes="inputselect" Name="donor_dsn_button" Click="OnButtonClick" IsVisible="False">SELECT</Button>
           </StackPanel>
       <StackPanel Classes="inputline">
         <TextBlock Name="output_label" Classes="input_label">Output: </TextBlock>
-        <TextBox Name="output_text"  Classes="input_text" />
+        <TextBox Name="output_text" Margin="3 0 0 0" Classes="input_text" />
         <Button Classes="inputselect" Name="output_button" Click="OnDirectoryClick">SELECT</Button>
       </StackPanel>
         </StackPanel>
