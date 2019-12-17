@@ -196,7 +196,8 @@ namespace MatchRunReader
                     var table_levels = new HashSet<string>(distinctrow);
                     table_dictionary.Add(table_field, table_levels);
                 }
-                AddRequiredFields(requiredfields, table_field, table_dictionary);
+                if (table_field != column)
+                    AddRequiredFields(requiredfields, table_field, table_dictionary);
             }
             return FieldNames;
         }
