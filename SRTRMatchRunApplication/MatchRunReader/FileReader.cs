@@ -185,7 +185,7 @@ namespace MatchRunReader
                 table = Table.BuildTableFromDescriptor(tabledesc, column, cancelToken);
                 loaded_tables.Add(table.Name, table);
             }
-            FieldNames = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+            FieldNames = table.Values.Columns.Cast<DataColumn>().Where(x => x.ColumnName != column).Select(x => x.ColumnName).ToList();
             foreach (var table_field in FieldNames)
             {
                 var columnindex = table.Values.Columns.IndexOf(table_field);
@@ -196,8 +196,7 @@ namespace MatchRunReader
                     var table_levels = new HashSet<string>(distinctrow);
                     table_dictionary.Add(table_field, table_levels);
                 }
-                if (table_field != column)
-                    AddRequiredFields(requiredfields, table_field, table_dictionary);
+                AddRequiredFields(requiredfields, table_field, table_dictionary);
             }
             return FieldNames;
         }
