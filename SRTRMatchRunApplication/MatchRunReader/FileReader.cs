@@ -130,7 +130,7 @@ namespace MatchRunReader
                     // Column field
                     else if (field is LookupFieldDescriptor)
                     {
-                        var tabledesc = tables_list.Find(x => x.Name == (field as LookupFieldDescriptor).Table);
+                        var tabledesc = GetTableDescriptor((field as LookupFieldDescriptor).Table, tables_list);
                         var columnname = (field as LookupFieldDescriptor).Column;
                         FieldNames = AddTableFields(tabledesc, requiredfields, columnname);
                     }
@@ -154,13 +154,13 @@ namespace MatchRunReader
         {
             List<string> FieldNames = null;
 
-            var tabledesc = tables_list.Find(x => x.Name == hlafield.Table1);
+            var tabledesc = GetTableDescriptor(hlafield.Table1, tables_list);
             FieldNames = AddTableFields(tabledesc, requiredfields);
 
-            tabledesc = tables_list.Find(x => x.Name == hlafield.Table2);
+            tabledesc = GetTableDescriptor(hlafield.Table2, tables_list);
             FieldNames.AddRange(AddTableFields(tabledesc, requiredfields));
-            
-            tabledesc = tables_list.Find(x => x.Name == hlafield.Table3);
+
+            tabledesc = GetTableDescriptor(hlafield.Table3, tables_list);
             FieldNames.AddRange(AddTableFields(tabledesc, requiredfields));
 
             var uniquefields = FieldNames.GroupBy(x => x).Where(x => x.Count() == 1).Select(x => x.First()).ToList();
@@ -199,6 +199,16 @@ namespace MatchRunReader
                 AddRequiredFields(requiredfields, table_field, table_dictionary);
             }
             return FieldNames;
+        }
+
+        private static ITableDescriptor GetTableDescriptor(string table, List<ITableDescriptor> tables_list)
+        {
+            var tabledesc = tables_list.Find(x => x.Name == table);
+            if (tabledesc == null)
+                throw new Exception(string.Format("Table {0} not found", table));
+            else
+                return tabledesc;
+              
         }
 
         /// <summary>

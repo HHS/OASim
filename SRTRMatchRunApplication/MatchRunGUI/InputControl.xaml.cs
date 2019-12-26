@@ -28,18 +28,21 @@ namespace MatchRunGUI
                 this.value = value;
 
                 this.textbox.GetObservable(TextBox.TextProperty).Skip(1).Subscribe(input => UpdateValue(input));
+                this.textbox.PointerEnter += SetTooltip;
+            }
+
+            private void SetTooltip(object sender, RoutedEventArgs e)
+            {
+                if (value == "")
+                    textbox.SetValue(ToolTip.TipProperty, null);
+                else
+                    textbox.SetValue(ToolTip.TipProperty, value);
             }
 
             private void UpdateValue(string input)
             {
                 value = input;
-                if (value == "")
-                    textbox.SetValue(ToolTip.TipProperty, null);
-                else
-                    textbox.SetValue(ToolTip.TipProperty, value);
-
                 MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button);
-
                 Profiles.DisplayUnsavedChanges();
             }
         }
@@ -75,12 +78,6 @@ namespace MatchRunGUI
             bool button_on = true;
 
             if (policy_file.value == "")
-                button_on = false;
-            else if (derived_file.value == "")
-                button_on = false;
-            else if (screened_file.value == "")
-                button_on = false;
-            else if (tables_file.value == "")
                 button_on = false;
             else if ((cand_file_checker.IsChecked == true) && (candidate_file.value == ""))
                 button_on = false;
