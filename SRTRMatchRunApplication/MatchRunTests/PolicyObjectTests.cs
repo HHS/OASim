@@ -8,7 +8,7 @@ using System.Text;
 using System.Reflection;
 using System.Linq;
 using FluentAssertions;
-using static MatchRunReader.FileReader;
+using static MatchRunReader.FieldReader;
 using static MatchRunEngine.PolicyClass;
 
 namespace MatchRunTests

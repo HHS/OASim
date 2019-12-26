@@ -8,9 +8,9 @@ using System.Data;
 using System.Threading.Tasks;
 using System.Threading;
 
-namespace MatchRunReader
+namespace MatchRunEngine
 {
-    public class FileReader
+    public class FieldReader
     {
         private static readonly string donid = "don_id";
         private static readonly string candid = "cand_id";

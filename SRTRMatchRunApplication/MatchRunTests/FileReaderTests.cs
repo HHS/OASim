@@ -5,7 +5,7 @@ using MatchRunEngine;
 using System.IO;
 using FluentAssertions;
 using MatchRunReader;
-using static MatchRunReader.FileReader;
+using static MatchRunReader.FieldReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.PolicyClass;
