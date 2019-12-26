@@ -131,6 +131,7 @@ namespace MatchRunReader
                     else if (field is LookupFieldDescriptor)
                     {
                         var tabledesc = tables_list.Find(x => x.Name == (field as LookupFieldDescriptor).Table);
+                        if (tabledesc == null) throw new Exception(string.Format("Table {0} not found", (field as LookupFieldDescriptor).Table));
                         var columnname = (field as LookupFieldDescriptor).Column;
                         FieldNames = AddTableFields(tabledesc, requiredfields, columnname);
                     }
@@ -155,12 +156,15 @@ namespace MatchRunReader
             List<string> FieldNames = null;
 
             var tabledesc = tables_list.Find(x => x.Name == hlafield.Table1);
+            if (tabledesc == null) throw new Exception(string.Format("Table {0} not found", hlafield.Table1));
             FieldNames = AddTableFields(tabledesc, requiredfields);
 
             tabledesc = tables_list.Find(x => x.Name == hlafield.Table2);
+            if (tabledesc == null) throw new Exception(string.Format("Table {0} not found", hlafield.Table2));
             FieldNames.AddRange(AddTableFields(tabledesc, requiredfields));
             
             tabledesc = tables_list.Find(x => x.Name == hlafield.Table3);
+            if (tabledesc == null) throw new Exception(string.Format("Table {0} not found", hlafield.Table3));
             FieldNames.AddRange(AddTableFields(tabledesc, requiredfields));
 
             var uniquefields = FieldNames.GroupBy(x => x).Where(x => x.Count() == 1).Select(x => x.First()).ToList();
