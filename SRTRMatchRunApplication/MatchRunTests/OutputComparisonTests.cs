@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Xunit;
 using Xunit.Abstractions;
-using static MatchRunReader.FieldReader;
+using static MatchRunEngine.FieldReader;
 using System.IO;
 using FluentAssertions;
 using MatchRunEngine;
