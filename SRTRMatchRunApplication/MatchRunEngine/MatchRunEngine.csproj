@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="CoreCLR-NCalc" Version="2.2.51" />
-    <PackageReference Include="GenericParsing" Version="1.2.0" />
+    <PackageReference Include="GenericParsing" Version="1.2.1" />
     <PackageReference Include="Serilog" Version="2.8.0" />
     <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
     <PackageReference Include="System.Data.Odbc" Version="4.5.0" />
