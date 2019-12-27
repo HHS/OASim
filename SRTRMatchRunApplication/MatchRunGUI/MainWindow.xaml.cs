@@ -14,10 +14,10 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
+using static MatchRunEngine.FieldReader;
 using System.Threading;
 using System.Diagnostics;
 
@@ -64,8 +64,7 @@ namespace MatchRunGUI
 
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
-            string MRRassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MatchRunReader.FileReader)).GetName().Version.ToString();
-            WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} and MatchRunReader Version {MRRassemblyVersion}");
+            WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion}");
             WriteToInfoBox(linebreak);
 
             try

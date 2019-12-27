@@ -8,9 +8,9 @@ using System.Data;
 using System.Threading.Tasks;
 using System.Threading;
 
-namespace MatchRunReader
+namespace MatchRunEngine
 {
-    public class FileReader
+    public class FieldReader
     {
         private static readonly string donid = "don_id";
         private static readonly string candid = "cand_id";
@@ -185,7 +185,7 @@ namespace MatchRunReader
                 table = Table.BuildTableFromDescriptor(tabledesc, column, cancelToken);
                 loaded_tables.Add(table.Name, table);
             }
-            FieldNames = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+            FieldNames = table.Values.Columns.Cast<DataColumn>().Where(x => x.ColumnName != column).Select(x => x.ColumnName).ToList();
             foreach (var table_field in FieldNames)
             {
                 var columnindex = table.Values.Columns.IndexOf(table_field);
