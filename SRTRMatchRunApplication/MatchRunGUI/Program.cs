@@ -27,6 +27,6 @@ namespace MatchRunGUI
 
         // This method is needed for IDE previewer infrastructure
         public static AppBuilder BuildAvaloniaApp()
-          => AppBuilder.Configure<App>().UsePlatformDetect();
+          => AppBuilder.Configure<App>().LogToDebug().UsePlatformDetect();
     }
 }
