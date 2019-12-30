@@ -9,6 +9,7 @@ using static MatchRunGUI.MainWindow;
 using static MatchRunGUI.InputModel;
 using Avalonia.Interactivity;
 using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 
 namespace MatchRunGUI
 {
@@ -164,7 +165,8 @@ namespace MatchRunGUI
 
         public async void CreateProfile(object sender, RoutedEventArgs e)
         {
-            var selectedname = await MessageBox.ShowProfileSelector(Application.Current.MainWindow, "Save Profile As...", 400, 150);
+            var mainWindow = (Application.Current.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime).MainWindow;
+            var selectedname = await MessageBox.ShowProfileSelector(mainWindow, "Save Profile As...", 400, 150);
             if (selectedname.res == MessageBox.MessageBoxResult.Ok)
             {
                 UpdateProfiles(selectedname.text);
