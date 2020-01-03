@@ -59,7 +59,7 @@ namespace MatchRunEngine
                     foreach (var Sort in Tier.SortFields)
                     {
                         // parse the SortNumber numeric fields and add them to the required field list
-                        foreach (var numericfield in Sort.SortNumber.FieldNames)
+                        foreach (var numericfield in Sort.SortNumber.FieldRefs.Keys)
                         {
                             AddRequiredFields(requiredfields, numericfield, FieldType.numeric, (false, null));
                         }
@@ -106,7 +106,7 @@ namespace MatchRunEngine
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
                         var req_expression = new MRGenericExpression(expression);
-                        FieldNames = req_expression.FieldNames.ToList();
+                        FieldNames = req_expression.FieldRefs.Keys.ToList();
                         AddExpressionFields(req_expression, requiredfields);
                     }
                     // Column field

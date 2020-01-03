@@ -21,7 +21,8 @@ namespace MatchRunEngine
         public enum NegationEnum { negated, not_negated }
         public Expression ParserExpression { get; set; }
         public HashSet<string> SubExpressions { get; protected set; }
-        public HashSet<string> FieldNames { get; protected set; }
+        //public HashSet<string> FieldNames { get; protected set; }
+        public Dictionary<string, ValueType> FieldRefs { get; protected set; }
 
         protected virtual void FindLevels(string expression) { }
 
@@ -86,7 +87,7 @@ namespace MatchRunEngine
             }
 
             // define all the parameters in the expression
-            foreach (string param in FieldNames)
+            foreach (string param in FieldRefs.Keys)
             {
                 // fill in all values with a 1 just to find what return type it has (bool or numeric)
                 if (CheckForCorrectType)
@@ -426,7 +427,7 @@ namespace MatchRunEngine
                                         , bool IsBoolean = false
                                         , bool IsGeneric = false)
         {
-            FieldNames = new HashSet<string>();
+            FieldRefs = new Dictionary<string, ValueType>();
             SubExpressions = new HashSet<string>();
 
             FindFieldNames();
@@ -457,7 +458,7 @@ namespace MatchRunEngine
                 LogicalExpression exp = Expression.Compile(ExpressionString, false);
                 ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
                 exp.Accept(visitor);
-                FieldNames = visitor.Parameters;
+                foreach (string param in visitor.Parameters) FieldRefs.Add(param, ValueType.defaultvalue);
             }
         }
     }
@@ -475,6 +476,16 @@ namespace MatchRunEngine
         {
             CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
             DeclareProperties(ExpressionString, false, true);
+
+            if (FieldRefs.ContainsValue(ValueType.defaultvalue))
+            {
+                string UndefinedFields = "";
+                foreach (KeyValuePair<string, ValueType> element in FieldRefs)
+                {
+                    if (element.Value == ValueType.defaultvalue) UndefinedFields += element.Key + ", ";
+                }
+                throw new Exception("type could not be identified for field(s): " + UndefinedFields);
+            }
         }
 
         public object Evaluate(DataClasses.DonorClass Donor
@@ -524,14 +535,33 @@ namespace MatchRunEngine
             // found by taking all the field names that don't show up in the keys of any of the
             // dictionaries at the end of the DeclareProperties call and putting them in BooleanPairs
             List<string> all_keys = BooleanPairs.Keys.Concat(CategoricalPairs.Keys.Concat(NumericPairs.Keys)).ToList();
-            List<string> field_names_not_covered = FieldNames.Except(all_keys).ToList();
+            List<string> field_names_not_covered = FieldRefs.Keys.Except(all_keys).ToList();
 
             foreach (string name in field_names_not_covered)
             {
                 BooleanPairs.Add(name, NegationEnum.negated);
+                if (FieldRefs.ContainsKey(name))
+                {
+                    if (FieldRefs[name] != ValueType.defaultvalue && FieldRefs[name] != ValueType.boolean)
+                    {
+                        throw new Exception("field cannot be treated as two different types: " + name);
+                    }
+                    FieldRefs[name] = ValueType.boolean;
+                }
+                else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
             }
 
             SubExpressions.UnionWith(BooleanPairs.Keys);
+
+            if (FieldRefs.ContainsValue(ValueType.defaultvalue))
+            {
+                string UndefinedFields = "";
+                foreach (KeyValuePair<string, ValueType> element in FieldRefs)
+                {
+                    if (element.Value == ValueType.defaultvalue) UndefinedFields += element.Key + ", ";
+                }
+                throw new Exception("type could not be identified for field(s): " + UndefinedFields);
+            }
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
@@ -677,7 +707,18 @@ namespace MatchRunEngine
                 if (exp_type == "And" || exp_type == "Or")
                 {
                     if (!BooleanPairs.ContainsKey(sub_exp_string))
+                    {
                         BooleanPairs.Add(sub_exp_string, NegationEnum.not_negated);
+                        if (FieldRefs.ContainsKey(sub_exp_string))
+                        {
+                            if (FieldRefs[sub_exp_string] != ValueType.defaultvalue && FieldRefs[sub_exp_string] != ValueType.boolean)
+                            {
+                                throw new Exception("field cannot be treated as two different types: " + sub_exp_string);
+                            }
+                            FieldRefs[sub_exp_string] = ValueType.boolean;
+                        }
+                        else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+                    }
                     return;
                 }
 
@@ -693,7 +734,7 @@ namespace MatchRunEngine
                 string rightexptostring = RightExp.ToString().Trim('[',']').Trim();
                 // check if the right side is a number (as opposed to a level)
                 // and check if it's something of the form "don_abo == cand_abo", which should be categorical
-                if (!(RightExpResult is string) && !(FieldNames.Contains(rightexptostring) && (exp_type == "Equal" || exp_type == "NotEqual")))
+                if (!(RightExpResult is string) && !(FieldRefs.ContainsKey(rightexptostring) && (exp_type == "Equal" || exp_type == "NotEqual")))
                 {
                     RightExpIsNumeric = true;
                 }
@@ -723,9 +764,19 @@ namespace MatchRunEngine
                         };
                         if (exp_type == "NotEqual") CategoricalPairs.Add(LeftExpKey, (false, Level));
                         else CategoricalPairs.Add(LeftExpKey, (true, Level));
+
+                        if (FieldRefs.ContainsKey(LeftExpKey))
+                        {
+                            if (FieldRefs[LeftExpKey] != ValueType.defaultvalue && FieldRefs[LeftExpKey] != ValueType.categorical)
+                            {
+                                throw new Exception("field cannot be treated as two different types: " + LeftExpKey);
+                            }
+                            FieldRefs[LeftExpKey] = ValueType.categorical;
+                        }
+                        else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
                     }
 
-                    if ((FieldNames.Contains(rightexptostring) || (exp_type == "Equal" || exp_type == "NotEqual")) && !rightexptostring.Contains("'"))
+                    if ((FieldRefs.ContainsKey(rightexptostring) || (exp_type == "Equal" || exp_type == "NotEqual")) && !rightexptostring.Contains("'"))
                     {
                         if (CategoricalPairs.ContainsKey(rightexptostring))
                         {
@@ -740,6 +791,16 @@ namespace MatchRunEngine
                             };
                             if (exp_type == "NotEqual") CategoricalPairs.Add(rightexptostring, (false, Level));
                             else CategoricalPairs.Add(rightexptostring, (true, Level));
+
+                            if (FieldRefs.ContainsKey(rightexptostring))
+                            {
+                                if (FieldRefs[rightexptostring] != ValueType.defaultvalue && FieldRefs[rightexptostring] != ValueType.categorical)
+                                {
+                                    throw new Exception("field cannot be treated as two different types: " + rightexptostring);
+                                }
+                                FieldRefs[rightexptostring] = ValueType.categorical;
+                            }
+                            else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
                         }
                     }
 
@@ -765,7 +826,7 @@ namespace MatchRunEngine
                 // this will allow expressions like "age < 5" or "cand_age < don_age"
                 // but will throw an error for expressions like "age < 'A'"
                 double right_value;
-                if (!double.TryParse(RightExpString, out right_value) && !FieldNames.Contains(RightExpString))
+                if (!double.TryParse(RightExpString, out right_value) && !FieldRefs.ContainsKey(RightExpString))
                     throw new ArgumentException("unparsable value in expression: " + expression.ToString());
 
                 bool is_parameter = false;
@@ -850,6 +911,16 @@ namespace MatchRunEngine
                     }
 
                     NumericPairs.Add(LeftExpKey, interval);
+
+                    if (FieldRefs.ContainsKey(LeftExpKey))
+                    {
+                        if (FieldRefs[LeftExpKey] != ValueType.defaultvalue && FieldRefs[LeftExpKey] != ValueType.numeric)
+                        {
+                            throw new Exception("field cannot be treated as two different types: " + LeftExpKey);
+                        }
+                        FieldRefs[LeftExpKey] = ValueType.numeric;
+                    }
+                    else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
                 }
 
                 if (is_parameter)
@@ -928,6 +999,16 @@ namespace MatchRunEngine
                         }
 
                         NumericPairs.Add(LeftExpKey, interval);
+
+                        if (FieldRefs.ContainsKey(LeftExpKey))
+                        {
+                            if (FieldRefs[LeftExpKey] != ValueType.defaultvalue && FieldRefs[LeftExpKey] != ValueType.numeric)
+                            {
+                                throw new Exception("field cannot be treated as two different types: " + LeftExpKey);
+                            }
+                            FieldRefs[LeftExpKey] = ValueType.numeric;
+                        }
+                        else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
                     }
                 }
             }
@@ -939,6 +1020,15 @@ namespace MatchRunEngine
         public MRNumericExpression(string ExpressionString)
         {
             DeclareProperties(ExpressionString);
+            if (FieldRefs.ContainsValue(ValueType.defaultvalue))
+            {
+                string UndefinedFields = "";
+                foreach (KeyValuePair<string, ValueType> element in FieldRefs)
+                {
+                    if (element.Value == ValueType.defaultvalue) UndefinedFields += element.Key + ", ";
+                }
+                //throw new Exception("type could not be identified for field(s): " + UndefinedFields);
+            }
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
