@@ -67,14 +67,6 @@
     <ProjectReference Include="..\MatchRunEngine\MatchRunEngine.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="mscorlib">
-      <HintPath>mscorlib</HintPath>
-    </Reference>
-    <Reference Include="System">
-      <HintPath>System</HintPath>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
     <Compile Update="Profiles.xaml.cs">
       <DependentUpon>Profiles.xaml</DependentUpon>
     </Compile>
