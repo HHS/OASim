@@ -288,7 +288,7 @@ namespace MatchRunGUI
                                                       , Dictionary<string,IField> FieldList
                                                       , Dictionary<string,ExpressionField> screened_list)
         {
-            var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list));
+            var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
             // if any candidates couldn't be matched because of null values, output them to file
             if (mr_result.null_cand_ids.Count > 0)
