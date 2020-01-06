@@ -439,11 +439,12 @@ namespace MatchRunEngine
                 CheckForCorrectType(!IsBoolean, ExpressionString);
             }
 
-            if (IsBoolean || IsGeneric)
-            {
+            //if (IsBoolean || IsGeneric)
+            //{
                 // find the levels associated with the different field names in the expression
                 FindLevels(ExpressionString);
-            }
+            Console.WriteLine();
+            //}
 
             void FindFieldNames()
             {
@@ -484,6 +485,7 @@ namespace MatchRunEngine
                 {
                     if (element.Value == ValueType.defaultvalue) UndefinedFields += element.Key + ", ";
                 }
+                UndefinedFields = UndefinedFields.Remove(UndefinedFields.Length - 2);
                 throw new Exception("type could not be identified for field(s): " + UndefinedFields);
             }
         }
@@ -560,6 +562,7 @@ namespace MatchRunEngine
                 {
                     if (element.Value == ValueType.defaultvalue) UndefinedFields += element.Key + ", ";
                 }
+                UndefinedFields = UndefinedFields.Remove(UndefinedFields.Length - 2);
                 throw new Exception("type could not be identified for field(s): " + UndefinedFields);
             }
         }
@@ -1027,7 +1030,8 @@ namespace MatchRunEngine
                 {
                     if (element.Value == ValueType.defaultvalue) UndefinedFields += element.Key + ", ";
                 }
-                //throw new Exception("type could not be identified for field(s): " + UndefinedFields);
+                UndefinedFields = UndefinedFields.Remove(UndefinedFields.Length - 2);
+                throw new Exception("type could not be identified for field(s): " + UndefinedFields);
             }
         }
 
@@ -1051,6 +1055,95 @@ namespace MatchRunEngine
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;
+        }
+
+        protected override void FindLevels(string ExpressionString)
+        {
+            LogicalExpression expression = Expression.Compile(ExpressionString, false);
+
+            Type expression_type = expression.GetType();
+
+            if (expression_type == typeof(Identifier))
+            {
+                ExpressionString = ExpressionString.Trim('[', ']');
+                if (FieldRefs.ContainsKey(ExpressionString))
+                {
+                    if (FieldRefs[ExpressionString] != ValueType.defaultvalue && FieldRefs[ExpressionString] != ValueType.numeric)
+                    {
+                        throw new Exception("field cannot be treated as two different types: " + ExpressionString);
+                    }
+                    FieldRefs[ExpressionString] = ValueType.numeric;
+                }
+                else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+            }
+            
+            else if (expression_type == typeof(Function))
+            {
+                List<LogicalExpression> parameters = (expression as Function).Expressions.ToList();
+
+                if ((expression as Function).Identifier.ToString().Trim('[', ']') == "if")
+                {
+                    if (parameters[0].GetType() == typeof(Identifier))
+                    {
+                        string key = parameters[0].ToString().Trim('[', ']');
+                        if (FieldRefs.ContainsKey(key))
+                        {
+                            if (FieldRefs[key] != ValueType.defaultvalue && FieldRefs[key] != ValueType.boolean)
+                            {
+                                throw new Exception("field cannot be treated as two different types: " + key);
+                            }
+                            FieldRefs[key] = ValueType.boolean;
+                        }
+                        else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+
+                        parameters.Remove(parameters[0]);
+                    }
+                }
+
+                foreach (LogicalExpression param in parameters)
+                {
+                    FindLevels(param.ToString());
+                }
+            }
+
+            else if (expression_type == typeof(BinaryExpression))
+            {
+                LogicalExpression LeftExp = ((BinaryExpression)expression).LeftExpression;
+                LogicalExpression RightExp = ((BinaryExpression)expression).RightExpression;
+
+                // if one side is an identifier and the other side is a value, then it's a numeric or categorical expression like "cat == 'A'" or "num > 0"
+                if (LeftExp.GetType() == typeof(Identifier) && RightExp.GetType() == typeof(ValueExpression) || LeftExp.GetType() == typeof(ValueExpression) && RightExp.GetType() == typeof(Identifier))
+                {
+                    string IdentifierString;
+                    if (LeftExp.GetType() == typeof(Identifier)) IdentifierString = LeftExp.ToString().Trim('[', ']');
+                    else IdentifierString = RightExp.ToString().Trim('[', ']');
+
+                    string expression_operator = (expression as BinaryExpression).Type.ToString().Trim();
+
+                    ValueType value_type = ValueType.defaultvalue;
+
+                    if (expression_operator == "Equal" || expression_operator == "NotEqual")
+                        value_type = ValueType.categorical;
+                    else if (expression_operator == "Greater" || expression_operator == "GreaterOrEqual" || expression_operator == "Lesser" || expression_operator == "LesserOrEqual")
+                        value_type = ValueType.numeric;
+
+                    if (FieldRefs.ContainsKey(IdentifierString))
+                    {
+                        if (FieldRefs[IdentifierString] != ValueType.defaultvalue && FieldRefs[IdentifierString] != value_type)
+                        {
+                            throw new Exception("field cannot be treated as two different types: " + IdentifierString);
+                        }
+                        FieldRefs[IdentifierString] = value_type;
+                    }
+                    else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+                }
+
+                else
+                {
+                    FindLevels(LeftExp.ToString());
+                    FindLevels(RightExp.ToString());
+                }
+            }
         }
     }
 }
