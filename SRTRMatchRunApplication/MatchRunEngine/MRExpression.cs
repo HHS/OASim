@@ -462,6 +462,19 @@ namespace MatchRunEngine
                 foreach (string param in visitor.Parameters) FieldRefs.Add(param, ValueType.defaultvalue);
             }
         }
+
+        protected void AddToFieldRefs(string name, ValueType value_type)
+        {
+            if (FieldRefs.ContainsKey(name))
+            {
+                if (FieldRefs[name] != ValueType.defaultvalue && FieldRefs[name] != value_type)
+                {
+                    throw new Exception("field cannot be treated as two different types: " + name);
+                }
+                FieldRefs[name] = value_type;
+            }
+            else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+        }
     }
 
     /// <summary>
@@ -542,15 +555,7 @@ namespace MatchRunEngine
             foreach (string name in field_names_not_covered)
             {
                 BooleanPairs.Add(name, NegationEnum.negated);
-                if (FieldRefs.ContainsKey(name))
-                {
-                    if (FieldRefs[name] != ValueType.defaultvalue && FieldRefs[name] != ValueType.boolean)
-                    {
-                        throw new Exception("field cannot be treated as two different types: " + name);
-                    }
-                    FieldRefs[name] = ValueType.boolean;
-                }
-                else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+                AddToFieldRefs(name, ValueType.boolean);
             }
 
             SubExpressions.UnionWith(BooleanPairs.Keys);
@@ -712,15 +717,7 @@ namespace MatchRunEngine
                     if (!BooleanPairs.ContainsKey(sub_exp_string))
                     {
                         BooleanPairs.Add(sub_exp_string, NegationEnum.not_negated);
-                        if (FieldRefs.ContainsKey(sub_exp_string))
-                        {
-                            if (FieldRefs[sub_exp_string] != ValueType.defaultvalue && FieldRefs[sub_exp_string] != ValueType.boolean)
-                            {
-                                throw new Exception("field cannot be treated as two different types: " + sub_exp_string);
-                            }
-                            FieldRefs[sub_exp_string] = ValueType.boolean;
-                        }
-                        else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+                        AddToFieldRefs(sub_exp_string, ValueType.boolean);
                     }
                     return;
                 }
@@ -768,15 +765,7 @@ namespace MatchRunEngine
                         if (exp_type == "NotEqual") CategoricalPairs.Add(LeftExpKey, (false, Level));
                         else CategoricalPairs.Add(LeftExpKey, (true, Level));
 
-                        if (FieldRefs.ContainsKey(LeftExpKey))
-                        {
-                            if (FieldRefs[LeftExpKey] != ValueType.defaultvalue && FieldRefs[LeftExpKey] != ValueType.categorical)
-                            {
-                                throw new Exception("field cannot be treated as two different types: " + LeftExpKey);
-                            }
-                            FieldRefs[LeftExpKey] = ValueType.categorical;
-                        }
-                        else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+                        AddToFieldRefs(LeftExpKey, ValueType.categorical);
                     }
 
                     if ((FieldRefs.ContainsKey(rightexptostring) || (exp_type == "Equal" || exp_type == "NotEqual")) && !rightexptostring.Contains("'"))
@@ -795,15 +784,7 @@ namespace MatchRunEngine
                             if (exp_type == "NotEqual") CategoricalPairs.Add(rightexptostring, (false, Level));
                             else CategoricalPairs.Add(rightexptostring, (true, Level));
 
-                            if (FieldRefs.ContainsKey(rightexptostring))
-                            {
-                                if (FieldRefs[rightexptostring] != ValueType.defaultvalue && FieldRefs[rightexptostring] != ValueType.categorical)
-                                {
-                                    throw new Exception("field cannot be treated as two different types: " + rightexptostring);
-                                }
-                                FieldRefs[rightexptostring] = ValueType.categorical;
-                            }
-                            else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+                            AddToFieldRefs(rightexptostring, ValueType.categorical);
                         }
                     }
 
@@ -915,15 +896,7 @@ namespace MatchRunEngine
 
                     NumericPairs.Add(LeftExpKey, interval);
 
-                    if (FieldRefs.ContainsKey(LeftExpKey))
-                    {
-                        if (FieldRefs[LeftExpKey] != ValueType.defaultvalue && FieldRefs[LeftExpKey] != ValueType.numeric)
-                        {
-                            throw new Exception("field cannot be treated as two different types: " + LeftExpKey);
-                        }
-                        FieldRefs[LeftExpKey] = ValueType.numeric;
-                    }
-                    else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+                    AddToFieldRefs(LeftExpKey, ValueType.numeric);
                 }
 
                 if (is_parameter)
@@ -1003,15 +976,7 @@ namespace MatchRunEngine
 
                         NumericPairs.Add(LeftExpKey, interval);
 
-                        if (FieldRefs.ContainsKey(LeftExpKey))
-                        {
-                            if (FieldRefs[LeftExpKey] != ValueType.defaultvalue && FieldRefs[LeftExpKey] != ValueType.numeric)
-                            {
-                                throw new Exception("field cannot be treated as two different types: " + LeftExpKey);
-                            }
-                            FieldRefs[LeftExpKey] = ValueType.numeric;
-                        }
-                        else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+                        AddToFieldRefs(LeftExpKey, ValueType.numeric);
                     }
                 }
             }
@@ -1065,16 +1030,7 @@ namespace MatchRunEngine
 
             if (expression_type == typeof(Identifier))
             {
-                ExpressionString = ExpressionString.Trim('[', ']');
-                if (FieldRefs.ContainsKey(ExpressionString))
-                {
-                    if (FieldRefs[ExpressionString] != ValueType.defaultvalue && FieldRefs[ExpressionString] != ValueType.numeric)
-                    {
-                        throw new Exception("field cannot be treated as two different types: " + ExpressionString);
-                    }
-                    FieldRefs[ExpressionString] = ValueType.numeric;
-                }
-                else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+                AddToFieldRefs(ExpressionString.Trim('[', ']'), ValueType.numeric);
             }
             
             else if (expression_type == typeof(Function))
@@ -1085,18 +1041,7 @@ namespace MatchRunEngine
                 {
                     if (parameters[0].GetType() == typeof(Identifier))
                     {
-                        string key = parameters[0].ToString().Trim('[', ']');
-                        if (FieldRefs.ContainsKey(key))
-                        {
-                            if (FieldRefs[key] != ValueType.defaultvalue && FieldRefs[key] != ValueType.boolean)
-                            {
-                                throw new Exception("field cannot be treated as two different types: " + key);
-                            }
-                            FieldRefs[key] = ValueType.boolean;
-                        }
-                        else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
-
-                        parameters.Remove(parameters[0]);
+                        AddToFieldRefs(parameters[0].ToString().Trim('[', ']'), ValueType.boolean);
                     }
                 }
 
@@ -1127,15 +1072,7 @@ namespace MatchRunEngine
                     else if (expression_operator == "Greater" || expression_operator == "GreaterOrEqual" || expression_operator == "Lesser" || expression_operator == "LesserOrEqual")
                         value_type = ValueType.numeric;
 
-                    if (FieldRefs.ContainsKey(IdentifierString))
-                    {
-                        if (FieldRefs[IdentifierString] != ValueType.defaultvalue && FieldRefs[IdentifierString] != value_type)
-                        {
-                            throw new Exception("field cannot be treated as two different types: " + IdentifierString);
-                        }
-                        FieldRefs[IdentifierString] = value_type;
-                    }
-                    else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
+                    AddToFieldRefs(IdentifierString, value_type);
                 }
 
                 else
