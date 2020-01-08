@@ -530,7 +530,7 @@ namespace MatchRunEngine
 
                 bool should_go_into_dictionary = false;
                 bool both_are_identifiers = false;
-                if (LeftExpType == typeof(Identifier) && RightExpType == typeof(ValueExpression) || LeftExpType == typeof(ValueExpression) && RightExpType == typeof(Identifier))
+                if ((LeftExpType == typeof(Identifier) && RightExpType == typeof(ValueExpression) || LeftExpType == typeof(ValueExpression) && RightExpType == typeof(Identifier)) && expression_operator != "Plus" && expression_operator != "Minus" && expression_operator != "Times" && expression_operator != "Div")
                 {
                     should_go_into_dictionary = true;
                 }
@@ -650,6 +650,20 @@ namespace MatchRunEngine
                 else NumericPairs[key] = interval;
             }
         }
+
+        protected void CheckFieldTypes()
+        {
+            if (FieldRefs.ContainsValue(null))
+            {
+                string UndefinedFields = "";
+                foreach (KeyValuePair<string, ValueType?> element in FieldRefs)
+                {
+                    if (element.Value == null) UndefinedFields += element.Key + ", ";
+                }
+                UndefinedFields = UndefinedFields.Remove(UndefinedFields.Length - 2);
+                throw new Exception("type could not be identified for field(s): " + UndefinedFields);
+            }
+        }
     }
 
     /// <summary>
@@ -661,17 +675,7 @@ namespace MatchRunEngine
         {
             CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
             DeclareProperties(ExpressionString, false, true);
-
-            if (FieldRefs.ContainsValue(null))
-            {
-                string UndefinedFields = "";
-                foreach (KeyValuePair<string, ValueType?> element in FieldRefs)
-                {
-                    if (element.Value == null) UndefinedFields += element.Key + ", ";
-                }
-                UndefinedFields = UndefinedFields.Remove(UndefinedFields.Length - 2);
-                throw new Exception("type could not be identified for field(s): " + UndefinedFields);
-            }
+            CheckFieldTypes();
         }
 
         public object Evaluate(DataClasses.DonorClass Donor
@@ -692,32 +696,7 @@ namespace MatchRunEngine
             CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
             NumericPairs = new Dictionary<string, Interval>();
             DeclareProperties(ExpressionString, true);
-
-            // negated stand-alone booleans are found in the ParameterExtractionVisitor class,
-            // which doesn't have access to MRExpression properties, so the negated booleans are
-            // found by taking all the field names that don't show up in the keys of any of the
-            // dictionaries at the end of the DeclareProperties call and putting them in BooleanPairs
-            List<string> all_keys = BooleanPairs.Keys.Concat(CategoricalPairs.Keys.Concat(NumericPairs.Keys)).ToList();
-            List<string> field_names_not_covered = FieldRefs.Keys.Except(all_keys).ToList();
-
-            foreach (string name in field_names_not_covered)
-            {
-                BooleanPairs.Add(name, NegationEnum.negated);
-                //AddToFieldRefs(name, ValueType.boolean);
-            }
-
-            SubExpressions.UnionWith(BooleanPairs.Keys);
-
-            if (FieldRefs.ContainsValue(null))
-            {
-                string UndefinedFields = "";
-                foreach (KeyValuePair<string, ValueType?> element in FieldRefs)
-                {
-                    if (element.Value == null) UndefinedFields += element.Key + ", ";
-                }
-                UndefinedFields = UndefinedFields.Remove(UndefinedFields.Length - 2);
-                throw new Exception("type could not be identified for field(s): " + UndefinedFields);
-            }
+            CheckFieldTypes();
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
@@ -748,16 +727,7 @@ namespace MatchRunEngine
         public MRNumericExpression(string ExpressionString)
         {
             DeclareProperties(ExpressionString);
-            if (FieldRefs.ContainsValue(null))
-            {
-                string UndefinedFields = "";
-                foreach (KeyValuePair<string, ValueType?> element in FieldRefs)
-                {
-                    if (element.Value == null) UndefinedFields += element.Key + ", ";
-                }
-                UndefinedFields = UndefinedFields.Remove(UndefinedFields.Length - 2);
-                throw new Exception("type could not be identified for field(s): " + UndefinedFields);
-            }
+            CheckFieldTypes();
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
