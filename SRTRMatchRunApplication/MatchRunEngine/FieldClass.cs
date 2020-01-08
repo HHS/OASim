@@ -6,8 +6,8 @@ using static MatchRunEngine.AggrFieldDescriptor;
 
 namespace MatchRunEngine
 {
-    public enum InputSource { defaultvalue, candidate, donor };
-    public enum ValueType { defaultvalue, categorical, numeric, boolean };
+    public enum InputSource { candidate, donor };
+    public enum ValueType { categorical, numeric, boolean };
 
     public interface IField
     {

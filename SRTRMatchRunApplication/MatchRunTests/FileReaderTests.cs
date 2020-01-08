@@ -9,6 +9,7 @@ using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.RequiredField;
 
 namespace MatchRunTests
 {

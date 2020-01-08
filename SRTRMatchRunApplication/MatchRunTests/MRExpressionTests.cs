@@ -105,7 +105,7 @@ namespace MatchRunTests
                 , "height"
             };
 
-            Assert.Equal(Parameters, Expression.FieldNames);
+            Assert.Equal(Parameters, Expression.FieldRefs.Keys);
         }
 
         [Fact]
