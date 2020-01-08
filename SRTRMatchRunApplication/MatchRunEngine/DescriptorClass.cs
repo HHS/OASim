@@ -36,10 +36,12 @@ namespace MatchRunEngine
     public class HLACheckFieldDescriptor : IDerivedFieldDescriptor
     {
         public string Name { get; set; }
+        public enum HLAType { unspecified, mismatch, screening };
+        public HLAType Type { get; set; }
         public string Table1 { get; set; }
         public string Table2 { get; set; }
         public string Table3 { get; set; }
-        public override string ToString() => $"name={Name}";
+        public override string ToString() => $"name={Name}, type={Type}";
     }
 
     public interface ITableDescriptor
@@ -81,6 +83,7 @@ namespace MatchRunEngine
     {
         public static List<IDerivedFieldDescriptor> DeseralizeDerivedInput(string input)
         {
+            var fields = new List<IDerivedFieldDescriptor>();
             var derived_input = new StreamReader(input);
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
@@ -88,7 +91,7 @@ namespace MatchRunEngine
                 .WithTagMapping("!aggr", typeof(AggrFieldDescriptor))
                 .WithTagMapping("!hlacheck", typeof(HLACheckFieldDescriptor))
                 .Build();
-            var fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
+            fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
             derived_input.Close();
             // create empty list if nothing is deserialized
             if (fields == null)

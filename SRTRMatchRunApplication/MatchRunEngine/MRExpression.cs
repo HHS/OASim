@@ -220,7 +220,7 @@ namespace MatchRunEngine
                 DataTable my_table = my_field.Table.Values;
 
                 column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
-                column_names.Remove(param);
+                column_names.Remove(my_field.Column) ;
 
                 // find the correct values for the given candidate/donor parameters
                 List<object> EvaluatedRow = new List<object>();
@@ -251,7 +251,7 @@ namespace MatchRunEngine
                 string TableResult;
                 if (FindRow != null)
                 {
-                    TableResult = FindRow[param] as string;
+                    TableResult = FindRow[my_field.Column] as string;
                 }
                 else
                 {
@@ -291,10 +291,10 @@ namespace MatchRunEngine
 
             void HLACheckFieldEval(string param, HLACheckField my_field)
             {
-                //List<(string, string, string, string, string, string)> my_list = my_field.ResultOfJoin.Where(x => x.cand_id == Candidate?.id && x.don_id == Donor?.id).ToList();
-                //ParserExpression.Parameters[param] = my_list.Count;
-                var my_list_count = my_field.ResultOfJoin.Where(x => x.cand_id == Candidate?.id && x.don_id == Donor?.id).Count();
-                ParserExpression.Parameters[param] = my_list_count;
+                if (my_field.NumEquivalencies.ContainsKey((Donor?.id, Candidate?.id)))
+                    ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.id, Candidate?.id)];
+                else
+                    ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.id, "default")];
             }
 
             void AggrFieldEval(string param, AggrField my_field, ref HashSet<string> cands_with_nulls)

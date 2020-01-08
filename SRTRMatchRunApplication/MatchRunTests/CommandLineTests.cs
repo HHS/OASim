@@ -6,7 +6,7 @@ using System.IO;
 using CommandLine;
 using static MatchRunGUI.CommandLine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunReader.FileReader;
+using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using FluentAssertions;

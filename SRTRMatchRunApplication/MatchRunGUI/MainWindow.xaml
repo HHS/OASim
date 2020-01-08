@@ -7,26 +7,35 @@
         x:Class="MatchRunGUI.MainWindow"
         Title="MatchRunGUI"
         Width="1330"
-        Height="700"
-        Icon="/Assets/srtr.ico">
-  <DockPanel>
-    <Menu DockPanel.Dock="Top">
-      <MenuItem Header="File">
-        <MenuItem Header="About" Name="About"/>
-        <MenuItem Header="Clear Form" Name="ClearForm"/>
-        <Separator/>
-        <MenuItem Header="Exit" Name="Exit"/>
-      </MenuItem>
-    </Menu>
-    <StackPanel Orientation="Vertical" Margin="15">
-      <StackPanel Orientation="Horizontal" Spacing="15" Margin="10">
-        <views:InputControl Name="Inputs"/>
-        <TextBox Classes="infopanel" Name="infotext"></TextBox>
+        Height="750"
+        Icon="/Assets/srtr.ico"
+        FontFamily="Open Sans">
+  <Border
+    BorderBrush="{DynamicResource BackgroundGradient}"
+    BorderThickness="0 0 0 15"
+    Padding="1">
+    <DockPanel>
+      <Menu DockPanel.Dock="Top">
+        <MenuItem Header="File">
+          <MenuItem Header="About" Name="About"/>
+          <MenuItem Header="Clear Form" Name="ClearForm"/>
+          <Separator/>
+          <MenuItem Header="Exit" Name="Exit"/>
+        </MenuItem>
+      </Menu>
+      <StackPanel Orientation="Vertical" Margin="15 -15 15 15">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <views:Profiles Name="Profiles"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="15" Margin="10">
+          <views:InputControl Name="Inputs"/>
+          <TextBox Classes="infopanel" Name="infotext"></TextBox>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" Click="RunMatchRun">GO!</Button>
+          <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" Click="StopMatchRun">STOP</Button>
+        </StackPanel>
       </StackPanel>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-        <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" Click="RunMatchRun">GO!</Button>
-        <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" Click="StopMatchRun">STOP</Button>
-      </StackPanel>
-    </StackPanel>
-  </DockPanel>
+    </DockPanel>
+  </Border>
   </Window>

@@ -6,11 +6,11 @@ using Avalonia.VisualTree;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Configuration;
 using System.Reactive.Linq;
 using System.IO;
 using System.Collections.Generic;
 using static MatchRunEngine.DescriptorClass;
+using static MatchRunGUI.InputModel;
 
 namespace MatchRunGUI
 {
@@ -28,18 +28,22 @@ namespace MatchRunGUI
                 this.value = value;
 
                 this.textbox.GetObservable(TextBox.TextProperty).Skip(1).Subscribe(input => UpdateValue(input));
+                this.textbox.PointerEnter += SetTooltip;
+            }
+
+            private void SetTooltip(object sender, RoutedEventArgs e)
+            {
+                if (value == "")
+                    textbox.SetValue(ToolTip.TipProperty, null);
+                else
+                    textbox.SetValue(ToolTip.TipProperty, value);
             }
 
             private void UpdateValue(string input)
             {
                 value = input;
-                if (value == "")
-                    textbox.SetValue(ToolTip.TipProperty, null);
-                else
-                    textbox.SetValue(ToolTip.TipProperty, value);
-
-                AddUpdateAppSettings(textbox.Name.Replace("_text", ""), value);
                 MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button);
+                Profiles.DisplayUnsavedChanges();
             }
         }
 
@@ -66,13 +70,7 @@ namespace MatchRunGUI
         public InputControl()
         {
             AvaloniaXamlLoader.Load(this);
-        }
-
-        public void SetUpInputControl()
-        {
             SetUpForm();
-            ReadSavedInput();
-            CheckMRStatus(MainWindow.runmr_button);
         }
 
         public void CheckMRStatus(Button run_button)
@@ -80,12 +78,6 @@ namespace MatchRunGUI
             bool button_on = true;
 
             if (policy_file.value == "")
-                button_on = false;
-            else if (derived_file.value == "")
-                button_on = false;
-            else if (screened_file.value == "")
-                button_on = false;
-            else if (tables_file.value == "")
                 button_on = false;
             else if ((cand_file_checker.IsChecked == true) && (candidate_file.value == ""))
                 button_on = false;
@@ -101,29 +93,31 @@ namespace MatchRunGUI
             run_button.IsEnabled = button_on;
         }
 
-        private void ReadSavedInput()
+        public void SetUpInput(Input profile)
         {
             try
             {
-                var appSettings = ConfigurationManager.AppSettings;
+                policy_file.textbox.Text = profile.policy;
+                derived_file.textbox.Text = profile.derived;
+                screened_file.textbox.Text = profile.screened;
+                tables_file.textbox.Text = profile.tables;
+                candidate_file.textbox.Text = profile.candidate_file;
+                candidate_query.textbox.Text = profile.candidate_query;
+                candidate_dsn.textbox.Text = profile.candidate_dsn;
+                donor_file.textbox.Text = profile.donor_file;
+                donor_query.textbox.Text = profile.donor_query;
+                donor_dsn.textbox.Text = profile.donor_dsn;
+                output_file.textbox.Text = profile.output_file;
 
-                policy_file.textbox.Text = appSettings["policy"];
-                derived_file.textbox.Text = appSettings["derived"];
-                screened_file.textbox.Text = appSettings["screened"];
-                tables_file.textbox.Text = appSettings["tables"];
-                candidate_file.textbox.Text = appSettings["candidate"];
-                candidate_query.textbox.Text = appSettings["candidate_query"];
-                candidate_dsn.textbox.Text = appSettings["candidate_dsn"];
-                donor_file.textbox.Text = appSettings["donor"];
-                donor_query.textbox.Text = appSettings["donor_query"];
-                donor_dsn.textbox.Text = appSettings["donor_dsn"];
-                output_file.textbox.Text = appSettings["output"];
-
-                if (appSettings["candidate_type"] == "query")
-                    this.FindControl<RadioButton>("candidate" + "_db").IsChecked = true;
+                if (profile.candidate_type == datatype.dsn)
+                    cand_file_checker.IsChecked = false;
+                else
+                    cand_file_checker.IsChecked = true;
                 ShowCorrectSelector("candidate");
-                if (appSettings["donor_type"] == "query")
-                    this.FindControl<RadioButton>("donor" + "_db").IsChecked = true;
+                if (profile.donor_type == datatype.dsn)
+                    don_file_checker.IsChecked = false;
+                else
+                    don_file_checker.IsChecked = true;
                 ShowCorrectSelector("donor");
             }
             catch (Exception e)
@@ -131,7 +125,7 @@ namespace MatchRunGUI
                 Console.WriteLine("Error reading app settings " + e.Message);
             }
         }
-
+       
         private void SetUpForm()
         {
             policy_file = new InputFile(this.FindControl<TextBox>("policy_text"), "");
@@ -171,29 +165,6 @@ namespace MatchRunGUI
             don_file_checker.IsChecked = true;
             ShowCorrectSelector("candidate");
             ShowCorrectSelector("donor");
-        }
-
-        public static void AddUpdateAppSettings(string key, string value)
-        {
-            try
-            {
-                var configFile = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
-                var settings = configFile.AppSettings.Settings;
-                if (settings[key] == null)
-                {
-                    settings.Add(key, value);
-                }
-                else
-                {
-                    settings[key].Value = value;
-                }
-                configFile.Save(ConfigurationSaveMode.Modified);
-                ConfigurationManager.RefreshSection(configFile.AppSettings.SectionInformation.Name);
-            }
-            catch (ConfigurationErrorsException)
-            {
-                Console.WriteLine("Error writing app settings");
-            }
         }
 
         public async void OnButtonClick(object sender, RoutedEventArgs e)
@@ -253,8 +224,8 @@ namespace MatchRunGUI
             var file_text = this.FindControl<TextBox>(type + "_text");
             var file_button = this.FindControl<Button>(type + "_button");
 
-
             var file_checked = this.FindControl<RadioButton>(type + "_file").IsChecked;
+            var db_checked = this.FindControl<RadioButton>(type + "_db");
 
             if (file_checked == true)
             {
@@ -266,8 +237,6 @@ namespace MatchRunGUI
                 query_button.IsVisible = false;
                 file_text.IsVisible = true;
                 file_button.IsVisible = true;
-
-                AddUpdateAppSettings(type + "_type", "file");
             }
             else
             {
@@ -280,9 +249,10 @@ namespace MatchRunGUI
                 file_text.IsVisible = false;
                 file_button.IsVisible = false;
 
-                AddUpdateAppSettings(type + "_type", "query");
+                db_checked.IsChecked = true;
             }
             CheckMRStatus(MainWindow.runmr_button);
+            Profiles.DisplayUnsavedChanges();
         }
 
         public void CreateTableDescriptors()

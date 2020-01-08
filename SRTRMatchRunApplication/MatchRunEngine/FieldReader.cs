@@ -5,9 +5,9 @@ using System.Linq;
 using System.Data;
 using static MatchRunEngine.RequiredField;
 
-namespace MatchRunReader
+namespace MatchRunEngine
 {
-    public class FileReader
+    public class FieldReader
     {
         private static readonly string donid = "don_id";
         private static readonly string candid = "cand_id";
@@ -98,7 +98,7 @@ namespace MatchRunReader
                             throw new Exception("table not defined: " + fieldoftype.Table3);
                         }
                         loaded_tables.TryGetValue(tabledesc3.Name, out Table table3);
-                        Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, table1.Values, table2.Values, table3.Values));
+                        Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, fieldoftype.Type, table1.Values, table2.Values, table3.Values));
                     }
                 }
                 else

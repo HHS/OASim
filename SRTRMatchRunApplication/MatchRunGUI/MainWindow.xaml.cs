@@ -14,26 +14,30 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
+using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using System.Threading;
+using System.Diagnostics;
 
 namespace MatchRunGUI
 {
     public class MainWindow : Window
     {
-        readonly string linebreak = new string('-', 100);
+        readonly string linebreak = new string('-', 120);
         public static InputControl inputpanel;
+        public static Profiles profilespanel;
         public static Button runmr_button;
         public static Button stopmr_button;
-        TextBox infobox;
+        public static TextBox infobox;
+
         public CancellationTokenSource cancelToken;
 
         public MainWindow()
         {
+            
             InitializeComponent();
 #if DEBUG
             this.AttachDevTools();
@@ -41,16 +45,19 @@ namespace MatchRunGUI
         }
 
         private void InitializeComponent()
-        {          
+        {
             AvaloniaXamlLoader.Load(this);
 
             CanResize = false;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
-            infobox = this.FindControl<TextBox>("infotext");
+            infobox = this.FindControl<TextBox>("infotext");          
             inputpanel = this.FindControl<InputControl>("Inputs");
-            inputpanel.SetUpInputControl();
+            profilespanel = this.FindControl<Profiles>("Profiles");
+
+            Closing += SaveInput;
 
             this.FindControl<MenuItem>("Exit").GetObservable(MenuItem.ClickEvent).Subscribe(x => ExitMenuItem());
             this.FindControl<MenuItem>("About").GetObservable(MenuItem.ClickEvent).Subscribe(x => AboutMenuItemAsync());
@@ -58,9 +65,25 @@ namespace MatchRunGUI
 
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
-            string MRRassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MatchRunReader.FileReader)).GetName().Version.ToString();
-            WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} and MatchRunReader Version {MRRassemblyVersion}");
+            WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion}");
             WriteToInfoBox(linebreak);
+
+            try
+            {
+                profilespanel.SetUpProfiles();
+            }
+            catch (Exception)
+            {
+                Profiles.BackupProfile();
+                profilespanel.SetUpProfiles();
+                WriteToInfoBox("Error reading profiles.json file. It has been backed up the AppData directory");
+            }
+            inputpanel.CheckMRStatus(runmr_button);
+        }
+    
+        private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            profilespanel.UpdateProfiles(Profiles.defaultprofile);
         }
 
         public void StopMatchRun(object sender, RoutedEventArgs e)
@@ -75,15 +98,30 @@ namespace MatchRunGUI
             SetupRun();
             try
             {
+                var stopwatch = new Stopwatch();
+                stopwatch.Start();
+
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading policy file...");
                 var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                CancelOrWriteNextStep("Reading derived fields file...");
-                var derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
-                CancelOrWriteNextStep("Reading screened fields file...");
-                var screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                CancelOrWriteNextStep("Reading tables file...");
-                var tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
+                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
+                {
+                    CancelOrWriteNextStep("Reading derived fields file...");
+                    derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
+                }
+                var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
+                {
+                    CancelOrWriteNextStep("Reading screened fields file...");
+                    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
+                }
+                var tablesfile_list = new List<ITableDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
+                {
+                    CancelOrWriteNextStep("Reading tables file...");
+                    tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
+                }
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
                 var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, cancelToken.Token));
                 CancelOrWriteTableInfo();
@@ -112,7 +150,8 @@ namespace MatchRunGUI
                 CancelOrWriteNextStep("Running matchrun function...");
                 await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
 
-                WriteToInfoBox("Matchrun completed on " + DateTime.Now.ToString());
+                stopwatch.Stop();
+                WriteToInfoBox(string.Format("Matchrun completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
                 if (inputpanel.log_level != "0")
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
@@ -289,7 +328,7 @@ namespace MatchRunGUI
             WriteToInfoBox(linebreak);
         }
 
-        public void WriteToInfoBox(string text)
+        public static void WriteToInfoBox(string text)
         {
             infobox.Text += text;
             infobox.Text += Environment.NewLine;
@@ -307,12 +346,13 @@ namespace MatchRunGUI
             message += "The simulated allocation models (SAMs) make up a family of computer simulation programs developed by SRTR to simulate allocation of organs and outcomes of candidates on the waiting list and posttransplant.";
             message += Environment.NewLine + Environment.NewLine;
             message += "The program family consists of the liver simulated allocation model (LSAM), the thoracic simulated allocation model (TSAM), and the kidney-pancreas simulated allocation model (KPSAM).";
-            await MessageBox.Show(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
+            await MessageBox.ShowAbout(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
         }
 
         private void ClearFormMenuItem()
         {
             inputpanel.ClearForm();
+            Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
         }
     }
 }
