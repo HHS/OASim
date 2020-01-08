@@ -95,7 +95,7 @@ namespace MatchRunTests
         {
             MRFunction.CandDonValues.Clear();
 
-            string ExpressionString = "(age + weight) > 5 && height < 12 && height > 2";
+            string ExpressionString = "(age + weight)/3 * h + 2 > 5 + c && height < 12 && height > 2";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
             HashSet<string> Parameters = new HashSet<string>
@@ -103,9 +103,11 @@ namespace MatchRunTests
                 "age"
                 , "weight"
                 , "height"
+                , "c"
+                , "h"
             };
 
-            Assert.Equal(Parameters, Expression.FieldRefs.Keys);
+            Parameters.Should().BeEquivalentTo(Expression.FieldRefs.Keys);
         }
 
         [Fact]

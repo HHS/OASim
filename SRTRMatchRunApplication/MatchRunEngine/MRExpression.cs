@@ -530,6 +530,9 @@ namespace MatchRunEngine
 
                 bool should_go_into_dictionary = false;
                 bool both_are_identifiers = false;
+                bool is_numeric_comparison = expression_operator == "Greater" || expression_operator == "GreaterOrEqual" || expression_operator == "Lesser" || expression_operator == "LesserOrEqual";
+                bool is_complicated_numeric_comparison = false;
+
                 if ((LeftExpType == typeof(Identifier) && RightExpType == typeof(ValueExpression) || LeftExpType == typeof(ValueExpression) && RightExpType == typeof(Identifier)) && expression_operator != "Plus" && expression_operator != "Minus" && expression_operator != "Times" && expression_operator != "Div")
                 {
                     should_go_into_dictionary = true;
@@ -539,8 +542,19 @@ namespace MatchRunEngine
                     should_go_into_dictionary = true;
                     both_are_identifiers = true;
                 }
+                if (is_numeric_comparison && (LeftExpType != typeof(Identifier) && LeftExpType != typeof(ValueExpression) || RightExpType != typeof(Identifier) && RightExpType != typeof(ValueExpression)))
+                {
+                    is_complicated_numeric_comparison = true;
+                }
 
-                if (should_go_into_dictionary)
+                if (is_complicated_numeric_comparison)
+                {
+                    ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
+                    expression.Accept(visitor);
+                    foreach (string param in visitor.Parameters) FieldRefs[param] = ValueType.numeric;
+                }
+
+                else if (should_go_into_dictionary)
                 {
                     string IdentifierString;
                     string ValueString;
@@ -563,7 +577,7 @@ namespace MatchRunEngine
                         AddCategoricalToDictionary(IdentifierString, (expression_operator == "Equal", ValueString));
                         if (both_are_identifiers) AddCategoricalToDictionary(ValueString, (expression_operator == "Equal", IdentifierString));
                     }
-                    else if (expression_operator == "Greater" || expression_operator == "GreaterOrEqual" || expression_operator == "Lesser" || expression_operator == "LesserOrEqual")
+                    else if (is_numeric_comparison)
                     {
                         value_type = ValueType.numeric;
                         AddNumericToDictionary(IdentifierString, expression_operator, ValueString, IdentifierString == LeftExp.ToString().Trim('[', ']'));
