@@ -27,7 +27,7 @@ namespace MatchRunTests
             Expression e = new Expression(id);
             e.Invoking(y => y.Evaluate())
                 .Should().Throw<ArgumentException>()
-                .WithMessage($"Parameter was not defined\nParameter name: {id}");
+                .WithMessage($"Parameter was not defined (Parameter '{id}')");
             
         }
 
@@ -53,7 +53,7 @@ namespace MatchRunTests
             e.Parameters["test"] = 1;
             e.Invoking(y => y.Evaluate())
                 .Should().Throw<ArgumentException>()
-                .WithMessage("Parameter was not defined\nParameter name: Test");
+                .WithMessage("Parameter was not defined (Parameter 'Test')");
         }
 
         // Verify that identifiers can share names with built-in functions

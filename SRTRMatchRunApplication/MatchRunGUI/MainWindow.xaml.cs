@@ -25,7 +25,7 @@ namespace MatchRunGUI
 {
     public class MainWindow : Window
     {
-        readonly string linebreak = new string('-', 124);
+        readonly string linebreak = new string('-', 120);
         public static InputControl inputpanel;
         public static Profiles profilespanel;
         public static Button runmr_button;
