@@ -551,6 +551,7 @@ namespace MatchRunEngine
                     ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
                     expression.Accept(visitor);
                     foreach (string param in visitor.Parameters) FieldRefs[param] = ValueType.numeric;
+                    // still need to add to this because it won't work if one or both sides of the inequality have an if function
                 }
 
                 else if (should_go_into_dictionary)
@@ -676,28 +677,6 @@ namespace MatchRunEngine
                 UndefinedFields = UndefinedFields.Remove(UndefinedFields.Length - 2);
                 throw new Exception("type could not be identified for field(s): " + UndefinedFields);
             }
-        }
-    }
-
-    /// <summary>
-    /// to be used when you don't know if the return type will be numeric or boolean
-    /// </summary>
-    public class MRGenericExpression : MRExpression
-    {
-        public MRGenericExpression(string ExpressionString)
-        {
-            CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
-            DeclareProperties(ExpressionString, false, true);
-            //CheckFieldTypes();
-        }
-
-        public object Evaluate(DataClasses.DonorClass Donor
-                               , DataClasses.CandidateClass Candidate
-                               , Dictionary<string, IField> Fields
-                               , List<DataClasses.CandidateClass> GroupForSorting
-                               , ref HashSet<string> CandsWithNulls)
-        {
-            return evaluate<object>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
         }
     }
 
