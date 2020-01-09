@@ -122,6 +122,11 @@ namespace MatchRunEngine
                         BooleanExpressionField my_field = current_field as BooleanExpressionField;
                         BooleanExpressionFieldEval(param, my_field, ref CandsWithNulls);
                     }
+                    else if (fieldtype.Equals(typeof(CategoricalExpressionField)))
+                    {
+                        CategoricalExpressionField my_field = current_field as CategoricalExpressionField;
+                        CategoricalExpressionFieldEval(param, my_field, ref CandsWithNulls);
+                    }
                     else if (fieldtype.Equals(typeof(NumericExpressionField)))
                     {
                         NumericExpressionField my_field = current_field as NumericExpressionField;
@@ -211,6 +216,13 @@ namespace MatchRunEngine
             void BooleanExpressionFieldEval(string param, BooleanExpressionField my_field, ref HashSet<string> cands_with_nulls)
             {
                 bool Result = my_field.Expression.Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
+                ParserExpression.Parameters[param] = Result;
+            }
+
+            // evaluate a categorical derived field
+            void CategoricalExpressionFieldEval(string param, CategoricalExpressionField my_field, ref HashSet<string> cands_with_nulls)
+            {
+                string Result = my_field.Expression.Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
                 ParserExpression.Parameters[param] = Result;
             }
 
