@@ -27,41 +27,17 @@ namespace MatchRunEngine
         }
     }
 
-    public class BooleanExpressionField : IField
+    public class ExpressionField : IField
     {
         public string Name { get; set; }
-        public MRBooleanExpression Expression { get; set; }
+        public MRExpression Expression { get; set; }
         public string ExpressionText { get; set; }
-        public BooleanExpressionField(string name, string expression)
+        public ExpressionField(string name, string expression, ValueType valuetype)
         {
             Name = name;
-            Expression = new MRBooleanExpression(expression);
-            ExpressionText = expression;
-        }
-    }
-
-    public class CategoricalExpressionField : IField
-    {
-        public string Name { get; set; }
-        public MRCategoricalExpression Expression { get; set; }
-        public string ExpressionText { get; set; }
-        public CategoricalExpressionField(string name, string expression)
-        {
-            Name = name;
-            Expression = new MRCategoricalExpression(expression);
-            ExpressionText = expression;
-        }
-    }
-
-    public class NumericExpressionField : IField
-    {
-        public string Name { get; set; }
-        public MRNumericExpression Expression { get; set; }
-        public string ExpressionText { get; set; }
-        public NumericExpressionField(string name, string expression)
-        {
-            Name = name;
-            Expression = new MRNumericExpression(expression);
+            if (valuetype == ValueType.boolean) Expression = new MRBooleanExpression(expression);
+            else if (valuetype == ValueType.categorical) Expression = new MRCategoricalExpression(expression);
+            else Expression = new MRNumericExpression(expression);
             ExpressionText = expression;
         }
     }
