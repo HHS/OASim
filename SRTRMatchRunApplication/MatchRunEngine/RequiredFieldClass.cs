@@ -109,6 +109,8 @@ namespace MatchRunEngine
                         var type = requiredfields[field.Name].Type;
                         if (type is FieldType.numeric)
                             MRExpr = new MRNumericExpression(expression);
+                        else if (type is FieldType.categorical)
+                            MRExpr = new MRCategoricalExpression(expression);
                         else
                             MRExpr = new MRBooleanExpression(expression);
                         FieldNames = MRExpr.FieldRefs.Keys.ToList();
