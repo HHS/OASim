@@ -430,6 +430,9 @@ namespace MatchRunEngine
         {
             FieldRefs = new Dictionary<string, ValueType?>();
             SubExpressions = new HashSet<string>();
+            BooleanPairs = new Dictionary<string, NegationEnum>();
+            CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
+            NumericPairs = new Dictionary<string, Interval>();
 
             FindFieldNames();
 
@@ -440,12 +443,8 @@ namespace MatchRunEngine
                 CheckForCorrectType(!IsBoolean, ExpressionString);
             }
 
-            //if (IsBoolean || IsGeneric)
-            //{
-            // find the levels associated with the different field names in the expression
-            FindLevels(ExpressionString);
-            Console.WriteLine();
-            //}
+            // find the types and levels associated with the different field names in the expression
+            FindFieldTypesAndLevels(ExpressionString);
 
             void FindFieldNames()
             {
@@ -476,8 +475,8 @@ namespace MatchRunEngine
             }
             else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
         }
-
-        protected void FindLevels(string ExpressionString)
+        
+        protected void FindFieldTypesAndLevels(string ExpressionString)
         {
             LogicalExpression expression = Expression.Compile(ExpressionString, false);
 
@@ -516,7 +515,7 @@ namespace MatchRunEngine
 
                 foreach (LogicalExpression param in parameters)
                 {
-                    FindLevels(param.ToString());
+                    FindFieldTypesAndLevels(param.ToString());
                 }
             }
 
@@ -590,8 +589,8 @@ namespace MatchRunEngine
 
                 else
                 {
-                    FindLevels(LeftExp.ToString());
-                    FindLevels(RightExp.ToString());
+                    FindFieldTypesAndLevels(LeftExp.ToString());
+                    FindFieldTypesAndLevels(RightExp.ToString());
                 }
             }
 
@@ -689,7 +688,7 @@ namespace MatchRunEngine
         {
             CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
             DeclareProperties(ExpressionString, false, true);
-            CheckFieldTypes();
+            //CheckFieldTypes();
         }
 
         public object Evaluate(DataClasses.DonorClass Donor
