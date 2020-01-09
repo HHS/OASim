@@ -63,7 +63,7 @@ namespace MatchRunEngine
                     if (field is ExpressionFieldDescriptor)
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
-                        Fields.Add(field.Name, new ExpressionField(field.Name, expression));
+                        Fields.Add(field.Name, new BooleanExpressionField(field.Name, expression));
                     }
                     else if (field is LookupFieldDescriptor)
                     {
@@ -127,13 +127,13 @@ namespace MatchRunEngine
             return Fields;
         }
 
-        public static Dictionary<string, ExpressionField> CreateScreenedFields(List<ExpressionFieldDescriptor> screened_descriptors)
+        public static Dictionary<string, BooleanExpressionField> CreateScreenedFields(List<ExpressionFieldDescriptor> screened_descriptors)
         {
-            var ScreenedFields = new Dictionary<string, ExpressionField>();
+            var ScreenedFields = new Dictionary<string, BooleanExpressionField>();
             foreach (var screen in screened_descriptors)
             {
                 var expression = screen.Expression;
-                ScreenedFields.Add(screen.Name, new ExpressionField(screen.Name, expression));
+                ScreenedFields.Add(screen.Name, new BooleanExpressionField(screen.Name, expression));
             }
             return ScreenedFields;
         }

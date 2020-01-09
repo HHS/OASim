@@ -8,7 +8,7 @@ namespace MatchRunEngine
 
     public class RequiredField
     {
-        public enum FieldType { numeric, categorical };
+        public enum FieldType { numeric, categorical, boolean };
         public FieldType Type { get; set; }
         public bool checkLevels { get; set; }
         public string Name { get; set; }
@@ -47,13 +47,13 @@ namespace MatchRunEngine
             foreach (var Rule in Policy.RuleList)
             {
                 // parse the fields in donorfilter
-                var genericexpr = new MRGenericExpression(Rule.DonorFilter.ParserExpression.ParsedExpression.ToString());
+                var genericexpr = new MRBooleanExpression(Rule.DonorFilter.ParserExpression.ParsedExpression.ToString());
                 AddExpressionFields(genericexpr, requiredfields);
                 // parse the Tier list
                 foreach (var Tier in Rule.TierList)
                 {
                     // parse the fields in the candidatefilter
-                    genericexpr = new MRGenericExpression(Tier.CandidateFilter.ParserExpression.ParsedExpression.ToString());
+                    genericexpr = new MRBooleanExpression(Tier.CandidateFilter.ParserExpression.ParsedExpression.ToString());
                     AddExpressionFields(genericexpr, requiredfields);
                     // parse the SortNumber field
                     foreach (var Sort in Tier.SortFields)
@@ -70,7 +70,7 @@ namespace MatchRunEngine
             // add all the fields and levels used in screened fields to required fields
             foreach (var field in screened_list)
             {
-                var screened_expression = new MRGenericExpression(field.Expression);
+                var screened_expression = new MRBooleanExpression(field.Expression);
                 AddExpressionFields(screened_expression, requiredfields);
             }
 
@@ -105,9 +105,14 @@ namespace MatchRunEngine
                     if (field is ExpressionFieldDescriptor)
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
-                        var req_expression = new MRGenericExpression(expression);
-                        FieldNames = req_expression.FieldRefs.Keys.ToList();
-                        AddExpressionFields(req_expression, requiredfields);
+                        MRExpression MRExpr;
+                        var type = requiredfields[field.Name].Type;
+                        if (type is FieldType.numeric)
+                            MRExpr = new MRNumericExpression(expression);
+                        else
+                            MRExpr = new MRBooleanExpression(expression);
+                        FieldNames = MRExpr.FieldRefs.Keys.ToList();
+                        AddExpressionFields(MRExpr, requiredfields);
                     }
                     // Column field
                     else if (field is LookupFieldDescriptor)
@@ -183,21 +188,17 @@ namespace MatchRunEngine
             return FieldNames;
         }
 
-        public static void AddExpressionFields(MRGenericExpression expression, Dictionary<string, RequiredField> requiredfields)
+        public static void AddExpressionFields(MRExpression expression, Dictionary<string, RequiredField> requiredfields)
         {
-            if (expression.NumericPairs != null)
+            foreach (var field in expression.FieldRefs)
             {
-                foreach (var numfield in expression.NumericPairs)
-                {
-                    AddRequiredFields(requiredfields, numfield.Key, FieldType.numeric, (false, null));
-                }
-            }
-            if (expression.CategoricalPairs != null)
-            {
-                foreach (var catfield in expression.CategoricalPairs)
-                {
-                    AddRequiredFields(requiredfields, catfield.Key, FieldType.categorical, expression.CategoricalPairs[catfield.Key]);
-                }
+                if (field.Value is ValueType.numeric)
+                    AddRequiredFields(requiredfields, field.Key, FieldType.numeric, (false, null));
+                else if (field.Value is ValueType.categorical)
+                    AddRequiredFields(requiredfields, field.Key, FieldType.categorical, expression.CategoricalPairs[field.Key]);
+                else
+                    AddRequiredFields(requiredfields, field.Key, FieldType.boolean, (false, null));
+
             }
         }
 
@@ -207,7 +208,7 @@ namespace MatchRunEngine
         /// </summary>
         public static void AddRequiredFields(Dictionary<string, RequiredField> requiredfields
                                               , string fieldname
-                                              , RequiredField.FieldType type
+                                              , FieldType type
                                               , (bool needs_validation, HashSet<string> levels) levelset)
         {
             // if it's a new field, add to required fields

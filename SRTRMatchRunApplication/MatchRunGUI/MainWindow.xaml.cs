@@ -287,7 +287,7 @@ namespace MatchRunGUI
                                                       , List<DataClasses.CandidateClass> candidates
                                                       , DataClasses.DonorClass donor
                                                       , Dictionary<string,IField> FieldList
-                                                      , Dictionary<string,ExpressionField> screened_list)
+                                                      , Dictionary<string, BooleanExpressionField> screened_list)
         {
             var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list));
             cancelToken.Token.ThrowIfCancellationRequested();

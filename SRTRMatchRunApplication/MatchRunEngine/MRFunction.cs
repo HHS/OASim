@@ -81,7 +81,7 @@ namespace MatchRunEngine
                                                                                                         , List<DataClasses.CandidateClass> candidates
                                                                                                         , DataClasses.DonorClass donor
                                                                                                         , Dictionary<string, IField> FieldList
-                                                                                                        , Dictionary<string, ExpressionField> screened_list)
+                                                                                                        , Dictionary<string, BooleanExpressionField> screened_list)
         {
             var parsed_candidates = new List<MRCandidate>();
             var removed_candidates = new List<MRCandidate>();
@@ -106,7 +106,7 @@ namespace MatchRunEngine
                 foreach (var field in screened_list.Values)
                 {
                     var candinfo = new { candidate.id, field.Name };
-                    if (Convert.ToBoolean(field.Expression.Evaluate(donor, candidate, FieldList, null, ref null_cand_ids)))
+                    if (field.Expression.Evaluate(donor, candidate, FieldList, null, ref null_cand_ids))
                     {
                         //screening_counts[field.Key].Add(candidate.id);
                         screening_counts[field.Name] += 1;
