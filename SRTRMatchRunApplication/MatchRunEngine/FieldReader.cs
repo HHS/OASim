@@ -64,11 +64,11 @@ namespace MatchRunEngine
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
                         if (req_field.Type is FieldType.numeric)
-                            Fields.Add(field.Name, new NumericExpressionField(field.Name, expression));
+                            Fields.Add(field.Name, new ExpressionField(field.Name, expression, ValueType.numeric));
                         else if (req_field.Type is FieldType.categorical)
-                            Fields.Add(field.Name, new CategoricalExpressionField(field.Name, expression));
+                            Fields.Add(field.Name, new ExpressionField(field.Name, expression, ValueType.categorical));
                         else
-                            Fields.Add(field.Name, new BooleanExpressionField(field.Name, expression));
+                            Fields.Add(field.Name, new ExpressionField(field.Name, expression, ValueType.boolean));
                     }
                     else if (field is LookupFieldDescriptor)
                     {
@@ -132,13 +132,13 @@ namespace MatchRunEngine
             return Fields;
         }
 
-        public static Dictionary<string, BooleanExpressionField> CreateScreenedFields(List<ExpressionFieldDescriptor> screened_descriptors)
+        public static Dictionary<string, ExpressionField> CreateScreenedFields(List<ExpressionFieldDescriptor> screened_descriptors)
         {
-            var ScreenedFields = new Dictionary<string, BooleanExpressionField>();
+            var ScreenedFields = new Dictionary<string, ExpressionField>();
             foreach (var screen in screened_descriptors)
             {
                 var expression = screen.Expression;
-                ScreenedFields.Add(screen.Name, new BooleanExpressionField(screen.Name, expression));
+                ScreenedFields.Add(screen.Name, new ExpressionField(screen.Name, expression, ValueType.boolean));
             }
             return ScreenedFields;
         }
