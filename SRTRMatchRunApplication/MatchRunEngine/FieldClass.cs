@@ -40,6 +40,19 @@ namespace MatchRunEngine
         }
     }
 
+    public class CategoricalExpressionField : IField
+    {
+        public string Name { get; set; }
+        public MRCategoricalExpression Expression { get; set; }
+        public string ExpressionText { get; set; }
+        public CategoricalExpressionField(string name, string expression)
+        {
+            Name = name;
+            Expression = new MRCategoricalExpression(expression);
+            ExpressionText = expression;
+        }
+    }
+
     public class NumericExpressionField : IField
     {
         public string Name { get; set; }
