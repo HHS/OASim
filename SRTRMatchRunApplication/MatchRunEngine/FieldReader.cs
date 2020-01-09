@@ -65,6 +65,8 @@ namespace MatchRunEngine
                         var expression = (field as ExpressionFieldDescriptor).Expression;
                         if (req_field.Type is FieldType.numeric)
                             Fields.Add(field.Name, new NumericExpressionField(field.Name, expression));
+                        else if (req_field.Type is FieldType.categorical)
+                            Fields.Add(field.Name, new CategoricalExpressionField(field.Name, expression));
                         else
                             Fields.Add(field.Name, new BooleanExpressionField(field.Name, expression));
                     }
