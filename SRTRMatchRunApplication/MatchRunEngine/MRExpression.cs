@@ -153,37 +153,27 @@ namespace MatchRunEngine
                     if (typeof(T) != typeof(double))
                     {
                         if (ParserExpression.ParsedExpression.ToString().Contains("!="))
-                        {
                             return (T)(object)true;
-                        }
                         else
                         {
                             CandsWithNulls.Add(Candidate.id);
                             return (T)(object)false;
                         }
                     }
-                    else
-                    {
-                        return (T)(object)double.NaN;
-                    }
+                    else return (T)(object)double.NaN;
                 }
             }
             
+            // this will catch type mismatches that shouldn't exist
+            // i.e. an MRBooleanExpression trying to return a 1/0 instead of true/false
+            // or an MRCategoricalExpression trying to return a char instead of a string
+            // or an MRNumericExpression trying to return an int instead of a double
             if (typeof(T) == typeof(bool) && !(ParserExpression.Evaluate() is bool))
-            {
-                T result = (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
-                return result;
-            }
-            if (typeof(T) == typeof(bool) && !(ParserExpression.Evaluate() is string))
-            {
-                T result = (T)(object)Convert.ToString(ParserExpression.Evaluate());
-                return result;
-            }
+                return (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
+            if (typeof(T) == typeof(string) && !(ParserExpression.Evaluate() is string))
+                return (T)(object)Convert.ToString(ParserExpression.Evaluate());
             if (typeof(T) == typeof(double) && !(ParserExpression.Evaluate() is double))
-            {
-                T result = (T)(object)Convert.ToDouble(ParserExpression.Evaluate());
-                return result;
-            }
+                return (T)(object)Convert.ToDouble(ParserExpression.Evaluate());
 
             return (T)ParserExpression.Evaluate();
 
