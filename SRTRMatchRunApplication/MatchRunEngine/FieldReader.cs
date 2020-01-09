@@ -63,7 +63,10 @@ namespace MatchRunEngine
                     if (field is ExpressionFieldDescriptor)
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
-                        Fields.Add(field.Name, new BooleanExpressionField(field.Name, expression));
+                        if (req_field.Type is FieldType.numeric)
+                            Fields.Add(field.Name, new NumericExpressionField(field.Name, expression));
+                        else
+                            Fields.Add(field.Name, new BooleanExpressionField(field.Name, expression));
                     }
                     else if (field is LookupFieldDescriptor)
                     {
