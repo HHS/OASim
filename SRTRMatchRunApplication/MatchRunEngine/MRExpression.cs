@@ -178,30 +178,15 @@ namespace MatchRunEngine
                     }
                 }
             }
-            /*
-            // if a numeric expression has boolean parameters, 
-            // that means that it's a derived field with errors that should return null
-            bool has_boolean_param = false;
-            foreach (KeyValuePair<string, object> my_param in ParserExpression.Parameters)
-            {
-                if (my_param.Value is bool)
-                {
-                    has_boolean_param = true;
-                }
-            }
-            if (has_boolean_param)
-            {
-                object my_result = evaluate<object>(null, null, null, true);
-                if (double.TryParse(Convert.ToString(my_result), out double n))
-                {
-                    if (n != 1 && n != 0) // to do: update this when boolean stuff is all implemented
-                        return (T)(object)null;
-                }
-            }
-            */
+            
             if (typeof(T) == typeof(bool) && !(ParserExpression.Evaluate() is bool))
             {
                 T result = (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
+                return result;
+            }
+            if (typeof(T) == typeof(bool) && !(ParserExpression.Evaluate() is string))
+            {
+                T result = (T)(object)Convert.ToString(ParserExpression.Evaluate());
                 return result;
             }
             if (typeof(T) == typeof(double) && !(ParserExpression.Evaluate() is double))
@@ -343,6 +328,16 @@ namespace MatchRunEngine
         protected void CheckForCorrectType(bool IsNumeric
                                            , string ExpressionString)
         {
+            LogicalExpression exp = Expression.Compile(ExpressionString, false);
+            ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
+            exp.Accept(visitor);
+
+            // cannot check the return type of an if function
+            if (exp.GetType() == typeof(Function) && (exp as Function).Identifier.ToString().Trim('[', ']') == "if")
+            {
+                return;
+            }
+
             object result = evaluate<object>(null, null, null, true);
             if (IsNumeric)
             {
