@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using CommandLine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.DescriptorClass;
@@ -8,7 +7,6 @@ using static MatchRunEngine.PolicyClass;
 using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
-using MatchRunGUI;
 using System.IO;
 using System.Linq;
 using MatchRunEngine;
@@ -19,7 +17,7 @@ namespace MatchRunGUI
     {
         public class Options
         {
-            [Option("policy", Required = true, HelpText = "This is the policy file in yaml format.")]
+            [Option("allocation", Required = true, HelpText = "This is the allocation file in yaml format.")]
             public string policy_file { get; set; }
 
             [Option("derived", Required = false, HelpText = "This is the derived fields file in yaml format.")]
@@ -59,7 +57,7 @@ namespace MatchRunGUI
             try
             {
                 // create the Policy object from the policy_file
-                Console.WriteLine("Reading policy file...");
+                Console.WriteLine("Reading allocation file...");
                 var Policy = DeseralizePolicy(options.policy_file);
 
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
