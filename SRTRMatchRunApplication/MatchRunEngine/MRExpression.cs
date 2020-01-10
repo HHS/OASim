@@ -20,7 +20,7 @@ namespace MatchRunEngine
     {
         public enum NegationEnum { negated, not_negated }
         public Expression ParserExpression { get; set; }
-        public Dictionary<string, ValueType?> FieldRefs { get; protected set; }
+        public Dictionary<string, DataType?> FieldRefs { get; protected set; }
         public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
         public Dictionary<string, (bool needs_validation, HashSet<string> levels)> CategoricalPairs { get; protected set; }
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
@@ -196,17 +196,17 @@ namespace MatchRunEngine
             {
                 if (my_field.Source == InputSource.candidate)
                 {
-                    if (my_field.Type == ValueType.boolean)
+                    if (my_field.Type == DataType.boolean)
                     {
                         ParserExpression.Parameters[param] = Candidate.BooleanValues[param];
                         return;
                     }
-                    if (my_field.Type == ValueType.categorical)
+                    if (my_field.Type == DataType.categorical)
                     {
                         ParserExpression.Parameters[param] = Candidate.CategoricalValues[param];
                         return;
                     }
-                    if (my_field.Type == ValueType.numeric)
+                    if (my_field.Type == DataType.numeric)
                     {
                         ParserExpression.Parameters[param] = Candidate.NumericValues[param];
                     }
@@ -215,17 +215,17 @@ namespace MatchRunEngine
 
                 if (my_field.Source == InputSource.donor)
                 {
-                    if (my_field.Type == ValueType.boolean)
+                    if (my_field.Type == DataType.boolean)
                     {
                         ParserExpression.Parameters[param] = Donor.BooleanValues[param];
                         return;
                     }
-                    if (my_field.Type == ValueType.categorical)
+                    if (my_field.Type == DataType.categorical)
                     {
                         ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
                         return;
                     }
-                    if (my_field.Type == ValueType.numeric)
+                    if (my_field.Type == DataType.numeric)
                     {
                         ParserExpression.Parameters[param] = Donor.NumericValues[param];
                         return;
@@ -378,7 +378,7 @@ namespace MatchRunEngine
         protected void DeclareProperties(string ExpressionString
                                         , string type)
         {
-            FieldRefs = new Dictionary<string, ValueType?>();
+            FieldRefs = new Dictionary<string, DataType?>();
             BooleanPairs = new Dictionary<string, NegationEnum>();
             CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
             NumericPairs = new Dictionary<string, Interval>();
@@ -402,15 +402,15 @@ namespace MatchRunEngine
             FindFieldTypesAndLevels(ExpressionString);
         }
 
-        protected void AddToFieldRefs(string name, ValueType? value_type)
+        protected void AddToFieldRefs(string name, DataType? data_type)
         {
             if (FieldRefs.ContainsKey(name))
             {
-                if (FieldRefs[name] != null && FieldRefs[name] != value_type)
+                if (FieldRefs[name] != null && FieldRefs[name] != data_type)
                 {
                     throw new Exception("field cannot be treated as two different types: " + name);
                 }
-                FieldRefs[name] = value_type;
+                FieldRefs[name] = data_type;
             }
             else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
         }
@@ -426,18 +426,18 @@ namespace MatchRunEngine
             {
                 if (this is MRBooleanExpression)
                 {
-                    AddToFieldRefs(ExpressionString.Trim('[', ']'), ValueType.boolean);
+                    AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.boolean);
                     AddBooleanToDictionary(ExpressionString.Trim('[', ']'), NegationEnum.not_negated);
                 }
-                else if (this is MRNumericExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), ValueType.numeric);
-                else AddToFieldRefs(ExpressionString.Trim('[', ']'), ValueType.categorical);
+                else if (this is MRNumericExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.numeric);
+                else AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.categorical);
             }
 
             // a UnaryExpression should only show up if it's a negated stand-alone boolean
             else if (expression_type == typeof(UnaryExpression))
             {
                 string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
-                AddToFieldRefs(UnaryExpressionString, ValueType.boolean);
+                AddToFieldRefs(UnaryExpressionString, DataType.boolean);
                 AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
             }
 
@@ -449,7 +449,7 @@ namespace MatchRunEngine
                 {
                     if (parameters[0].GetType() == typeof(Identifier))
                     {
-                        AddToFieldRefs(parameters[0].ToString().Trim('[', ']'), ValueType.boolean);
+                        AddToFieldRefs(parameters[0].ToString().Trim('[', ']'), DataType.boolean);
                         parameters.Remove(parameters[0]);
                     }
                 }
@@ -499,14 +499,14 @@ namespace MatchRunEngine
                 {
                     ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
                     expression.Accept(visitor);
-                    foreach (string param in visitor.Parameters) FieldRefs[param] = ValueType.numeric;
+                    foreach (string param in visitor.Parameters) FieldRefs[param] = DataType.numeric;
                     // still need to add to this because it won't work if one or both sides of the inequality have an if function
                 }
 
                 else if (is_numeric_expression && both_are_identifiers)
                 {
-                    AddToFieldRefs(LeftExp.ToString().Trim('[', ']'), ValueType.numeric);
-                    AddToFieldRefs(RightExp.ToString().Trim('[', ']'), ValueType.numeric);
+                    AddToFieldRefs(LeftExp.ToString().Trim('[', ']'), DataType.numeric);
+                    AddToFieldRefs(RightExp.ToString().Trim('[', ']'), DataType.numeric);
                 }
 
                 else if (should_go_into_dictionary)
@@ -524,23 +524,23 @@ namespace MatchRunEngine
                         ValueString = LeftExp.ToString().Trim('[', ']');
                     }
 
-                    ValueType? value_type = null;
+                    DataType? data_type = null;
 
                     if (expression_operator == "Equal" || expression_operator == "NotEqual")
                     {
-                        value_type = ValueType.categorical;
+                        data_type = DataType.categorical;
                         AddCategoricalToDictionary(IdentifierString, (expression_operator == "Equal", ValueString));
                         if (both_are_identifiers) AddCategoricalToDictionary(ValueString, (expression_operator == "Equal", IdentifierString));
                     }
                     else if (is_numeric_comparison)
                     {
-                        value_type = ValueType.numeric;
+                        data_type = DataType.numeric;
                         AddNumericToDictionary(IdentifierString, expression_operator, ValueString, IdentifierString == LeftExp.ToString().Trim('[', ']'));
                         if (both_are_identifiers) AddNumericToDictionary(ValueString, expression_operator, IdentifierString, ValueString == LeftExp.ToString().Trim('[', ']'));
                     }
 
-                    AddToFieldRefs(IdentifierString, value_type);
-                    if (both_are_identifiers) AddToFieldRefs(ValueString, value_type);
+                    AddToFieldRefs(IdentifierString, data_type);
+                    if (both_are_identifiers) AddToFieldRefs(ValueString, data_type);
                 }
 
                 else
@@ -625,7 +625,7 @@ namespace MatchRunEngine
             if (FieldRefs.ContainsValue(null))
             {
                 string UndefinedFields = "";
-                foreach (KeyValuePair<string, ValueType?> element in FieldRefs)
+                foreach (KeyValuePair<string, DataType?> element in FieldRefs)
                 {
                     if (element.Value == null) UndefinedFields += element.Key + ", ";
                 }
