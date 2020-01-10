@@ -158,11 +158,12 @@ namespace MatchRunEngine
             {
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
+                var booleanvalues = new Dictionary<string, bool>();
                 var rowindex = reqtable.Rows.IndexOf(row);
                 var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
 
-                ParsePatientRow(candid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields);
-                var candidate = new DataClasses.CandidateClass(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields);
+                ParsePatientRow(candid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues);
+                var candidate = new DataClasses.CandidateClass(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues);
                 candidatelist.Add(candidate);
             }
             return candidatelist;
@@ -183,11 +184,12 @@ namespace MatchRunEngine
             {
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
+                var booleanvalues = new Dictionary<string, bool>();
                 var rowindex = reqtable.Rows.IndexOf(row);
                 var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
 
-                ParsePatientRow(donid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields);
-                var donor = new DataClasses.DonorClass(patid, "organ_1", numericfields, categoricalfields);
+                ParsePatientRow(donid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues);
+                var donor = new DataClasses.DonorClass(patid, "organ_1", numericfields, categoricalfields, booleanvalues);
                 donorlist.Add(donor);
             }
             return donorlist;
@@ -202,7 +204,8 @@ namespace MatchRunEngine
                                             , int rowindex
                                             , Dictionary<string, RequiredField> requiredfields
                                             , Dictionary<string, double?> numericfields
-                                            , Dictionary<string, string> categoricalfields)
+                                            , Dictionary<string, string> categoricalfields
+                                            , Dictionary<string, bool> booleanfields)
         {
             foreach (DataColumn col in table.Columns)
             {
@@ -210,10 +213,7 @@ namespace MatchRunEngine
                 var origval = table.Rows[rowindex][col.ColumnName];
                 var value = origval.ToString().Trim();
                 if (value == "") value = "NULL";
-                // convert bools to numericals for now 
-                if (value == "True") value = "1";
-                else if (value == "False") value = "0";
-                ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, patid);
+                ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, booleanfields, patid);
             }
         }
 
@@ -245,6 +245,7 @@ namespace MatchRunEngine
                                       , Dictionary<string, RequiredField> requiredfields
                                       , Dictionary<string, double?> numericfields
                                       , Dictionary<string, string> categoricalfields
+                                      , Dictionary<string, bool> booleanfields
                                       , string id)
         {
             var field = requiredfields[fieldname];
@@ -255,9 +256,13 @@ namespace MatchRunEngine
                 {
                     numericfields.Add(fieldname, null);
                 }
-                else
+                else if (field.Type == FieldType.categorical)
                 {
                     categoricalfields.Add(fieldname, null);
+                }
+                else
+                {
+                    booleanfields.Add(fieldname, false);
                 }
             }
             else
@@ -271,13 +276,28 @@ namespace MatchRunEngine
                     }
                     numericfields.Add(fieldname, numeric_value);
                 }
-                else
+                else if (field.Type == FieldType.categorical)
                 {
                     if (field.checkLevels && !field.Levels.Contains(file_value) && !requiredfields.ContainsKey(field.Levels.ElementAt(0).Trim('[',']')))
                     {
                         throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + fieldname);
                     }
                     categoricalfields.Add(fieldname, file_value);
+                }
+                else
+                {
+                    var boolval = false;
+                    if (file_value == "1")
+                        boolval = true;
+                    else if (file_value == "0")
+                        boolval = false;
+                    else if (file_value.ToLower() == "t")
+                        boolval = true;
+                    else if (file_value.ToLower() == "f")
+                        boolval = false;
+                    else
+                        boolval = Convert.ToBoolean(file_value);
+                    booleanfields.Add(fieldname, boolval);
                 }
             }
         }
