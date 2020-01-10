@@ -22,10 +22,10 @@ namespace MatchRunTests
             MRFunction.CandDonValues.Clear();
 
             var Fields = new Dictionary<string, IField>();
-            Fields.Add("param1", new InputField("param1", InputField.InputType.don_categorical));
-            Fields.Add("param2", new InputField("param2", InputField.InputType.don_numeric));
-            Fields.Add("param3", new InputField("param3", InputField.InputType.cand_categorical));
-            Fields.Add("param4", new InputField("param4", InputField.InputType.cand_numeric));
+            Fields.Add("param1", new InputField("param1", InputSource.donor, DataType.categorical));
+            Fields.Add("param2", new InputField("param2", InputSource.donor, DataType.numeric));
+            Fields.Add("param3", new InputField("param3", InputSource.candidate, DataType.categorical));
+            Fields.Add("param4", new InputField("param4", InputSource.candidate, DataType.numeric));
 
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string>
             {
@@ -35,7 +35,7 @@ namespace MatchRunTests
             {
                 { "param2", 10 }
             };
-            DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organ", don_num_dictionary, don_cat_dictionary);
+            DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organ", don_num_dictionary, don_cat_dictionary, null);
 
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string>
             {
@@ -46,7 +46,7 @@ namespace MatchRunTests
                 { "param4", 4 }
             };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, cand_cat_dictionary);
+            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, cand_cat_dictionary, null);
 
             MRBooleanExpression BoolExp = new MRBooleanExpression("param2 > 15 && param1 == 'A' && param4 < 100 && param3 == 'B'");
 
@@ -62,17 +62,17 @@ namespace MatchRunTests
             MRFunction.CandDonValues.Clear();
 
             var Fields = new Dictionary<string, IField>();
-            Fields.Add("param1", new InputField("param1", InputField.InputType.don_numeric));
-            Fields.Add("param2", new InputField("param2", InputField.InputType.don_numeric));
-            Fields.Add("param3", new InputField("param3", InputField.InputType.cand_numeric));
-            Fields.Add("param4", new InputField("param4", InputField.InputType.cand_numeric));
+            Fields.Add("param1", new InputField("param1", InputSource.donor, DataType.numeric));
+            Fields.Add("param2", new InputField("param2", InputSource.donor, DataType.numeric));
+            Fields.Add("param3", new InputField("param3", InputSource.candidate, DataType.numeric));
+            Fields.Add("param4", new InputField("param4", InputSource.candidate, DataType.numeric));
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?>
             {
                 { "param1" , 10 }
                 , { "param2" , 20 }
             };
-            DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organType", don_num_dictionary, null);
+            DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organType", don_num_dictionary, null, null);
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?>
             {
@@ -80,7 +80,7 @@ namespace MatchRunTests
                 , { "param4" , 2 }
             };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, null);
+            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, null, null);
 
             MRNumericExpression NumExp = new MRNumericExpression("param1 + 15 - param2 * 1 + param3 / 1 - param4 + 1");
 
