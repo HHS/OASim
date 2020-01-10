@@ -209,6 +209,7 @@ namespace MatchRunEngine
                     if (my_field.Type == DataType.numeric)
                     {
                         ParserExpression.Parameters[param] = Candidate.NumericValues[param];
+                        return;
                     }
                     else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
                 }
