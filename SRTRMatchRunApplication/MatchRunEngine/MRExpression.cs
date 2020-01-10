@@ -194,30 +194,46 @@ namespace MatchRunEngine
             // evaluate a field that exists in one of the donor/candidate numeric/categorical dictionaries
             void InputFieldEval(string param, InputField my_field)
             {
-                if (my_field.Type == InputField.InputType.cand_categorical)
+                if (my_field.Source == InputSource.candidate)
                 {
-                    ParserExpression.Parameters[param] = Candidate.CategoricalValues[param];
-                    return;
+                    if (my_field.Type == ValueType.boolean)
+                    {
+                        ParserExpression.Parameters[param] = Candidate.BooleanValues[param];
+                        return;
+                    }
+                    if (my_field.Type == ValueType.categorical)
+                    {
+                        ParserExpression.Parameters[param] = Candidate.CategoricalValues[param];
+                        return;
+                    }
+                    if (my_field.Type == ValueType.numeric)
+                    {
+                        ParserExpression.Parameters[param] = Candidate.NumericValues[param];
+                    }
+                    else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
                 }
-                else if (my_field.Type == InputField.InputType.cand_numeric)
+
+                if (my_field.Source == InputSource.donor)
                 {
-                    ParserExpression.Parameters[param] = Candidate.NumericValues[param];
-                    return;
+                    if (my_field.Type == ValueType.boolean)
+                    {
+                        ParserExpression.Parameters[param] = Donor.BooleanValues[param];
+                        return;
+                    }
+                    if (my_field.Type == ValueType.categorical)
+                    {
+                        ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
+                        return;
+                    }
+                    if (my_field.Type == ValueType.numeric)
+                    {
+                        ParserExpression.Parameters[param] = Donor.NumericValues[param];
+                        return;
+                    }
+                    else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
                 }
-                else if (my_field.Type == InputField.InputType.don_categorical)
-                {
-                    ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
-                    return;
-                }
-                else if (my_field.Type == InputField.InputType.don_numeric)
-                {
-                    ParserExpression.Parameters[param] = Donor.NumericValues[param];
-                    return;
-                }
-                else
-                {
-                    throw new ArgumentException("Field was not given an evaluation type: " + my_field.Name);
-                }
+
+                throw new ArgumentException("Field was not given an input source: " + my_field.Name);
             }
 
             void HLACheckFieldEval(string param, HLACheckField my_field)
@@ -283,6 +299,8 @@ namespace MatchRunEngine
 
             else if (type == "categorical")
             {
+                // an MRCategoricalExpression should just be a single identifier
+                // so in this case, it should always return 1
                 if (!(Convert.ToInt32(result) == 1))
                 {
                     throw new ArgumentException("Expected a categorical expression and didn't get it: " + ExpressionString);
@@ -291,6 +309,7 @@ namespace MatchRunEngine
 
             else // type = "numeric"
             {
+                // check if the numeric expression returns a number (could be int, double, float, etc., but it should be able to be parsed as a double)
                 if (!double.TryParse(Convert.ToString(result), out double n))
                 {
                     throw new ArgumentException("Expected a numeric expression and didn't get it: " + ExpressionString);
@@ -355,7 +374,7 @@ namespace MatchRunEngine
         /// Acts as the constructor for the two different MRExpression derived classes
         /// </summary>
         /// <param name="ExpressionString"></param>
-        /// <param name="IsBoolean"></param>
+        /// <param name="type"></param>
         protected void DeclareProperties(string ExpressionString
                                         , string type)
         {

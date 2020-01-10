@@ -63,9 +63,9 @@ namespace MatchRunEngine
                     if (field is ExpressionFieldDescriptor)
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
-                        if (req_field.Type is FieldType.numeric)
+                        if (req_field.Type is ValueType.numeric)
                             Fields.Add(field.Name, new ExpressionField(field.Name, expression, ValueType.numeric));
-                        else if (req_field.Type is FieldType.categorical)
+                        else if (req_field.Type is ValueType.categorical)
                             Fields.Add(field.Name, new ExpressionField(field.Name, expression, ValueType.categorical));
                         else
                             Fields.Add(field.Name, new ExpressionField(field.Name, expression, ValueType.boolean));
@@ -108,25 +108,32 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    InputField.InputType type = default;
+                    ValueType type = default;
+                    InputSource source = default;
                     if (cand_headers.Contains(req_field.Name))
                     {
-                        if (req_field.Type == FieldType.categorical)
-                            type = InputField.InputType.cand_categorical;
-                        else if (req_field.Type == FieldType.numeric)
-                            type = InputField.InputType.cand_numeric;
+                        source = InputSource.candidate;
+                        if (req_field.Type == ValueType.boolean)
+                            type = ValueType.boolean;
+                        else if (req_field.Type == ValueType.categorical)
+                            type = ValueType.categorical;
+                        else if (req_field.Type == ValueType.numeric)
+                            type = ValueType.numeric;
                     }
                     else if (don_headers.Contains(req_field.Name))
                     {
-                        if (req_field.Type == FieldType.categorical)
-                            type = InputField.InputType.don_categorical;
-                        else if (req_field.Type == FieldType.numeric)
-                            type = InputField.InputType.don_numeric;
+                        source = InputSource.donor;
+                        if (req_field.Type == ValueType.boolean)
+                            type = ValueType.boolean;
+                        if (req_field.Type == ValueType.categorical)
+                            type = ValueType.categorical;
+                        else if (req_field.Type == ValueType.numeric)
+                            type = ValueType.numeric;
                     }
                     else
                         throw new Exception("Invalid type of required input field" + req_field.Name);
 
-                    Fields.Add(req_field.Name, new InputField(req_field.Name, type));
+                    Fields.Add(req_field.Name, new InputField(req_field.Name, source, type));
                 }                
             }
             return Fields;
@@ -225,7 +232,7 @@ namespace MatchRunEngine
             var reqid = new Dictionary<string, RequiredField>(requiredfields);
             if (!reqid.ContainsKey(index))
             {
-                reqid.Add(index, new RequiredField(index, FieldType.categorical, new HashSet<string>()));
+                reqid.Add(index, new RequiredField(index, ValueType.categorical, new HashSet<string>()));
             }
             var headers = Table.ReturnTableColumns(table);
             var removecolumns = headers.Except(reqid.Select(x => x.Key));
@@ -252,11 +259,11 @@ namespace MatchRunEngine
             // check for null value
             if (file_value == "NULL")
             {
-                if (field.Type == FieldType.numeric)
+                if (field.Type == ValueType.numeric)
                 {
                     numericfields.Add(fieldname, null);
                 }
-                else if (field.Type == FieldType.categorical)
+                else if (field.Type == ValueType.categorical)
                 {
                     categoricalfields.Add(fieldname, null);
                 }
@@ -267,7 +274,7 @@ namespace MatchRunEngine
             }
             else
             {
-                if (field.Type == FieldType.numeric)
+                if (field.Type == ValueType.numeric)
                 {
                     // try parsing the value as a double and exit with an error message if it fails
                     if (!double.TryParse(file_value, out double numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
@@ -276,7 +283,7 @@ namespace MatchRunEngine
                     }
                     numericfields.Add(fieldname, numeric_value);
                 }
-                else if (field.Type == FieldType.categorical)
+                else if (field.Type == ValueType.categorical)
                 {
                     if (field.checkLevels && !field.Levels.Contains(file_value) && !requiredfields.ContainsKey(field.Levels.ElementAt(0).Trim('[',']')))
                     {

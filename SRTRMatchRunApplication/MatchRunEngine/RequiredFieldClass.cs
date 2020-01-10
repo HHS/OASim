@@ -8,12 +8,11 @@ namespace MatchRunEngine
 
     public class RequiredField
     {
-        public enum FieldType { numeric, categorical, boolean };
-        public FieldType Type { get; set; }
+        public ValueType Type { get; set; }
         public bool checkLevels { get; set; }
         public string Name { get; set; }
         public HashSet<string> Levels { get; set; }
-        public RequiredField(string name, FieldType type, HashSet<string> levels)
+        public RequiredField(string name, ValueType type, HashSet<string> levels)
         {
             Name = name;
             Type = type;
@@ -61,7 +60,7 @@ namespace MatchRunEngine
                         // parse the SortNumber numeric fields and add them to the required field list
                         foreach (var numericfield in Sort.SortNumber.FieldRefs.Keys)
                         {
-                            AddRequiredFields(requiredfields, numericfield, FieldType.numeric, (false, null));
+                            AddRequiredFields(requiredfields, numericfield, ValueType.numeric, (false, null));
                         }
                     }
                 }
@@ -107,9 +106,9 @@ namespace MatchRunEngine
                         var expression = (field as ExpressionFieldDescriptor).Expression;
                         MRExpression MRExpr;
                         var type = requiredfields[field.Name].Type;
-                        if (type is FieldType.numeric)
+                        if (type is ValueType.numeric)
                             MRExpr = new MRNumericExpression(expression);
-                        else if (type is FieldType.categorical)
+                        else if (type is ValueType.categorical)
                             MRExpr = new MRCategoricalExpression(expression);
                         else
                             MRExpr = new MRBooleanExpression(expression);
@@ -185,7 +184,7 @@ namespace MatchRunEngine
                     var table_levels = new HashSet<string>(distinctrow);
                     table_dictionary.Add(table_field, (true, table_levels));
                 }
-                AddRequiredFields(requiredfields, table_field, FieldType.categorical, table_dictionary[table_field]);
+                AddRequiredFields(requiredfields, table_field, ValueType.categorical, table_dictionary[table_field]);
             }
             return FieldNames;
         }
@@ -195,11 +194,11 @@ namespace MatchRunEngine
             foreach (var field in expression.FieldRefs)
             {
                 if (field.Value is ValueType.numeric)
-                    AddRequiredFields(requiredfields, field.Key, FieldType.numeric, (false, null));
+                    AddRequiredFields(requiredfields, field.Key, ValueType.numeric, (false, null));
                 else if (field.Value is ValueType.categorical)
-                    AddRequiredFields(requiredfields, field.Key, FieldType.categorical, expression.CategoricalPairs[field.Key]);
+                    AddRequiredFields(requiredfields, field.Key, ValueType.categorical, expression.CategoricalPairs[field.Key]);
                 else
-                    AddRequiredFields(requiredfields, field.Key, FieldType.boolean, (false, null));
+                    AddRequiredFields(requiredfields, field.Key, ValueType.boolean, (false, null));
 
             }
         }
@@ -210,7 +209,7 @@ namespace MatchRunEngine
         /// </summary>
         public static void AddRequiredFields(Dictionary<string, RequiredField> requiredfields
                                               , string fieldname
-                                              , FieldType type
+                                              , ValueType type
                                               , (bool needs_validation, HashSet<string> levels) levelset)
         {
             // if it's a new field, add to required fields
@@ -218,7 +217,7 @@ namespace MatchRunEngine
                 requiredfields.Add(fieldname, new RequiredField(fieldname, type, new HashSet<string>()));
 
             // if it's a categorical field and needs validation, add levels
-            if (type == FieldType.categorical)
+            if (type == ValueType.categorical)
             {
                 if (!levelset.needs_validation)
                     requiredfields[fieldname].checkLevels = false;

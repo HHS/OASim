@@ -17,12 +17,13 @@ namespace MatchRunEngine
 
     public class InputField : IField
     {
-        public enum InputType { cand_numeric, cand_categorical, don_numeric, don_categorical };
-        public InputType Type { get; set; }
+        public InputSource Source { get; set; }
+        public ValueType Type { get; set; }
         public string Name { get; set; }
-        public InputField(string name, InputType type)
+        public InputField(string name, InputSource source, ValueType type)
         {
             Name = name;
+            Source = source;
             Type = type;
         }
     }
