@@ -480,6 +480,7 @@ namespace MatchRunEngine
 
                 bool should_go_into_dictionary = false;
                 bool both_are_identifiers = false;
+                bool is_numeric_expression = false;
                 bool is_numeric_comparison = expression_operator == "Greater" || expression_operator == "GreaterOrEqual" || expression_operator == "Lesser" || expression_operator == "LesserOrEqual";
                 bool is_complicated_numeric_comparison = false;
 
@@ -489,7 +490,14 @@ namespace MatchRunEngine
                 }
                 if (LeftExpType == typeof(Identifier) && RightExpType == typeof(Identifier) && FieldRefs.ContainsKey(LeftExp.ToString().Trim('[', ']')) && FieldRefs.ContainsKey(RightExp.ToString().Trim('[', ']')) && expression_operator != "And" && expression_operator != "Or")
                 {
-                    should_go_into_dictionary = true;
+                    if (expression_operator == "Plus" || expression_operator == "Minus" || expression_operator == "Times" || expression_operator == "Div")
+                    {
+                        is_numeric_expression = true;
+                    }
+                    else
+                    {
+                        should_go_into_dictionary = true;
+                    }
                     both_are_identifiers = true;
                 }
                 if (is_numeric_comparison && (LeftExpType != typeof(Identifier) && LeftExpType != typeof(ValueExpression) || RightExpType != typeof(Identifier) && RightExpType != typeof(ValueExpression)))
@@ -503,6 +511,12 @@ namespace MatchRunEngine
                     expression.Accept(visitor);
                     foreach (string param in visitor.Parameters) FieldRefs[param] = ValueType.numeric;
                     // still need to add to this because it won't work if one or both sides of the inequality have an if function
+                }
+
+                else if (is_numeric_expression && both_are_identifiers)
+                {
+                    AddToFieldRefs(LeftExp.ToString().Trim('[', ']'), ValueType.numeric);
+                    AddToFieldRefs(RightExp.ToString().Trim('[', ']'), ValueType.numeric);
                 }
 
                 else if (should_go_into_dictionary)

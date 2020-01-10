@@ -77,7 +77,7 @@ namespace MatchRunTests
                 var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
                 RequiredFieldsList.Count.Should().Be(28);
                 var levels = RequiredFieldsList["abo_compat"];
-                levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
+                levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
             }
         }
 
