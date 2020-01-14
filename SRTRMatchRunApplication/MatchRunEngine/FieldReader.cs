@@ -63,12 +63,7 @@ namespace MatchRunEngine
                     if (field is ExpressionFieldDescriptor)
                     {
                         var expression = (field as ExpressionFieldDescriptor).Expression;
-                        if (req_field.Type is DataType.numeric)
-                            Fields.Add(field.Name, new ExpressionField(field.Name, expression, DataType.numeric));
-                        else if (req_field.Type is DataType.categorical)
-                            Fields.Add(field.Name, new ExpressionField(field.Name, expression, DataType.categorical));
-                        else
-                            Fields.Add(field.Name, new ExpressionField(field.Name, expression, DataType.boolean));
+                        Fields.Add(field.Name, new ExpressionField(field.Name, expression, req_field.Type));
                     }
                     else if (field is LookupFieldDescriptor)
                     {
@@ -108,32 +103,15 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    DataType type = default;
                     InputSource source = default;
                     if (cand_headers.Contains(req_field.Name))
-                    {
                         source = InputSource.candidate;
-                        if (req_field.Type == DataType.boolean)
-                            type = DataType.boolean;
-                        else if (req_field.Type == DataType.categorical)
-                            type = DataType.categorical;
-                        else if (req_field.Type == DataType.numeric)
-                            type = DataType.numeric;
-                    }
                     else if (don_headers.Contains(req_field.Name))
-                    {
                         source = InputSource.donor;
-                        if (req_field.Type == DataType.boolean)
-                            type = DataType.boolean;
-                        if (req_field.Type == DataType.categorical)
-                            type = DataType.categorical;
-                        else if (req_field.Type == DataType.numeric)
-                            type = DataType.numeric;
-                    }
                     else
                         throw new Exception("Invalid type of required input field" + req_field.Name);
 
-                    Fields.Add(req_field.Name, new InputField(req_field.Name, source, type));
+                    Fields.Add(req_field.Name, new InputField(req_field.Name, source, req_field.Type));
                 }                
             }
             return Fields;
