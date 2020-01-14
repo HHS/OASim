@@ -293,17 +293,14 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    var boolval = false;
-                    if (file_value == "1")
-                        boolval = true;
-                    else if (file_value == "0")
-                        boolval = false;
-                    else if (file_value.ToLower() == "t")
-                        boolval = true;
-                    else if (file_value.ToLower() == "f")
-                        boolval = false;
-                    else
-                        boolval = Convert.ToBoolean(file_value);
+                    var boolval = file_value.ToLower() switch
+                    {
+                        "1" => true,
+                        "0" => false,
+                        "t" => true,
+                        "f" => false,
+                        _ => Convert.ToBoolean(file_value),
+                    };
                     booleanfields.Add(fieldname, boolval);
                 }
             }
