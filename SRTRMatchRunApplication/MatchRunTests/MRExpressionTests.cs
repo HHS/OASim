@@ -27,24 +27,12 @@ namespace MatchRunTests
             Fields.Add("param3", new InputField("param3", InputSource.candidate, DataType.categorical));
             Fields.Add("param4", new InputField("param4", InputSource.candidate, DataType.numeric));
 
-            Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string>
-            {
-                { "param1", "A" }
-            };
-            Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?>
-            {
-                { "param2", 10 }
-            };
+            Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string> { { "param1", "A" } };
+            Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "param2", 10 } };
             DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organ", don_num_dictionary, don_cat_dictionary, null);
 
-            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string>
-            {
-                { "param3", "B" }
-            };
-            Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?>
-            {
-                { "param4", 4 }
-            };
+            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "param3", "B" } };
+            Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "param4", 4 } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
             DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, cand_cat_dictionary, null);
 
@@ -54,6 +42,31 @@ namespace MatchRunTests
             bool result = BoolExp.Evaluate(Donor, Candidate, Fields, null, ref cands_with_nulls);
 
             Assert.False(result);
+        }
+
+        public void EvaluateMethodCategoricalTest()
+        {
+            MRFunction.CandDonValues.Clear();
+
+            var Fields = new Dictionary<string, IField>
+            { 
+                { "age", new InputField("age", InputSource.candidate, DataType.categorical) }
+            };
+
+            Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?>
+            {
+                { "age" , 1 }
+            };
+
+            string[] organsNeeded = new[] { "organ1", "organ2" };
+            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, null, null);
+
+            MRCategoricalExpression exp = new MRCategoricalExpression("if (age < 10, 'P', 'A'");
+
+            HashSet<string> cands_with_nulls = new HashSet<string>();
+            string result = exp.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls);
+
+            Assert.Equal("'P'", result);
         }
 
         [Fact]
@@ -91,23 +104,24 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public void FieldNameTest()
+        public void FieldRefsTest()
         {
             MRFunction.CandDonValues.Clear();
 
-            string ExpressionString = "(age + weight)/3 * h + 2 > 5 + c && height < 12 && height > 2";
+            string ExpressionString = "(age + weight)/3 * h + 2 > 5 + c && height < 12 && height > 2 && abo == 'A'";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
-            HashSet<string> Parameters = new HashSet<string>
+            Dictionary<string, DataType> Parameters = new Dictionary<string, DataType>
             {
-                "age"
-                , "weight"
-                , "height"
-                , "c"
-                , "h"
+                { "age", DataType.numeric }
+                , { "weight", DataType.numeric }
+                , { "height", DataType.numeric }
+                , { "c", DataType.numeric }
+                , { "h", DataType.numeric }
+                , { "abo", DataType.categorical }
             };
 
-            Parameters.Should().BeEquivalentTo(Expression.FieldRefs.Keys);
+            Parameters.Should().BeEquivalentTo(Expression.FieldRefs);
         }
 
         [Fact]
@@ -168,6 +182,12 @@ namespace MatchRunTests
             };
 
             BooleanPairs.Should().BeEquivalentTo(Expression.BooleanPairs);
+        }
+
+        [Fact]
+        public void Test()
+        {
+            
         }
     }
 }
