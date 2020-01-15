@@ -46,14 +46,12 @@ namespace MatchRunEngine
             foreach (var Rule in Policy.RuleList)
             {
                 // parse the fields in donorfilter
-                var genericexpr = new MRBooleanExpression(Rule.DonorFilter.ParserExpression.ParsedExpression.ToString());
-                AddExpressionFields(genericexpr, requiredfields);
+                AddExpressionFields(Rule.DonorFilter, requiredfields);
                 // parse the Tier list
                 foreach (var Tier in Rule.TierList)
                 {
                     // parse the fields in the candidatefilter
-                    genericexpr = new MRBooleanExpression(Tier.CandidateFilter.ParserExpression.ParsedExpression.ToString());
-                    AddExpressionFields(genericexpr, requiredfields);
+                    AddExpressionFields(Tier.CandidateFilter, requiredfields);
                     // parse the SortNumber field
                     foreach (var Sort in Tier.SortFields)
                     {
