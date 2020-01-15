@@ -10,13 +10,13 @@ namespace MatchRunEngine
             public string organType { get; set; }
             public Dictionary<string, double?> NumericValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
-            public Dictionary<string, bool> BooleanValues { get; set; }
+            public Dictionary<string, bool?> BooleanValues { get; set; }
 
             public DonorClass(string id
                               , string organType
                               , Dictionary<string, double?> NumericValues
                               , Dictionary<string, string> CategoricalValues
-                              , Dictionary<string, bool> BooleanValues)
+                              , Dictionary<string, bool?> BooleanValues)
             {
                 this.id = id;
                 this.organType = organType;
@@ -33,13 +33,13 @@ namespace MatchRunEngine
             public List<string> organsNeeded = new List<string>();
             public Dictionary<string, double?> NumericValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
-            public Dictionary<string, bool> BooleanValues { get; set; }
+            public Dictionary<string, bool?> BooleanValues { get; set; }
 
             public CandidateClass(string id
                                   , string[] organsNeeded
                                   , Dictionary<string, double?> NumericValues
                                   , Dictionary<string, string> CategoricalValues
-                                  , Dictionary<string, bool> BooleanValues)
+                                  , Dictionary<string, bool?> BooleanValues)
             {
                 this.id = id;
                 this.organsNeeded.AddRange(organsNeeded);
