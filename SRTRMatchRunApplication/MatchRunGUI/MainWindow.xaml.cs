@@ -101,7 +101,7 @@ namespace MatchRunGUI
                 stopwatch.Start();
 
                 // Read in policy and field information and create a list of Required Fields and levels
-                WriteToInfoBox("Reading policy file...");
+                WriteToInfoBox("Reading allocation file...");
                 var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))

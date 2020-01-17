@@ -6,7 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="1330" d:DesignHeight="700"
         x:Class="MatchRunGUI.MainWindow"
         Title="MatchRunGUI"
-        Width="1330"
+        Width="1340"
         Height="750"
         Icon="/Assets/srtr.ico"
         FontFamily="Open Sans">
