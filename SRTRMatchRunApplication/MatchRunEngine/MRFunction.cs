@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using Serilog;
 
 namespace MatchRunEngine
@@ -81,7 +82,8 @@ namespace MatchRunEngine
                                                                                                         , List<DataClasses.CandidateClass> candidates
                                                                                                         , DataClasses.DonorClass donor
                                                                                                         , Dictionary<string, IField> FieldList
-                                                                                                        , Dictionary<string, ExpressionField> screened_list)
+                                                                                                        , Dictionary<string, ExpressionField> screened_list
+                                                                                                        , CancellationToken token = default)
         {
             var parsed_candidates = new List<MRCandidate>();
             var removed_candidates = new List<MRCandidate>();
@@ -102,6 +104,7 @@ namespace MatchRunEngine
             // remove patients that fail any of the screened fields
             foreach (var candidate in candidates)
             {
+                token.ThrowIfCancellationRequested();
                 screen_passed = true;
                 foreach (var field in screened_list.Values)
                 {
@@ -130,7 +133,7 @@ namespace MatchRunEngine
 
             foreach (var Rule in policy.RuleList)
             {
-                var doninfo = new { donid = donor.id, filter = Rule.DonorFilterText};
+                var doninfo = new { donid = donor.id, filter = Rule.DonorFilterText };
                 // the donor matches this rule
                 if (Rule.DonorFilter.Evaluate(donor, null, FieldList, null, ref null_cand_ids))
                 {
@@ -138,6 +141,7 @@ namespace MatchRunEngine
                     // go through the candidates and assign them to tiers
                     foreach (var candidate in screened_candidates)
                     {
+                        token.ThrowIfCancellationRequested();
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             var candinfo = new { candid = candidate.id, rulename = Rule.Name, rulenum = i };
@@ -154,6 +158,7 @@ namespace MatchRunEngine
                     // calculate sort fields
                     for (int i = 0; i < Rule.TierList.Count; i++)
                     {
+                        token.ThrowIfCancellationRequested();
                         var cands = cands_in_tiers.Where(x => x.tier == i).Select(x => x.cand).ToList();
                         if (cands.Count == 0) continue;
                         string sortfieldnames = string.Join(delimiter, Rule.TierList[i].SortFields.Select(x => x.SortNumberText));
@@ -166,7 +171,7 @@ namespace MatchRunEngine
                             }
                             parsed_candidates.Add(new MRCandidate(i, cand.id, Rule.Name, Rule.TierList[i].CandidateFilterText, sortfieldnames, cand_sortfields));
                         }
-                    } 
+                    }
                     // sort the candidates by their tier and then their sort fields
                     parsed_candidates.Sort();
                     break;
