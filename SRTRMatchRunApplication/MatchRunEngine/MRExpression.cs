@@ -20,6 +20,7 @@ namespace MatchRunEngine
     {
         public enum NegationEnum { negated, not_negated }
         public Expression ParserExpression { get; set; }
+        protected HashSet<string> SubExpressions { get; protected set; }
         public Dictionary<string, DataType?> FieldRefs { get; protected set; }
         public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
         public Dictionary<string, (bool needs_validation, HashSet<string> levels)> CategoricalPairs { get; protected set; }
@@ -113,37 +114,66 @@ namespace MatchRunEngine
                 Log.Debug("Parameter evaluation results {@evalresults}", evalresults);
             }
 
-            // if any parameters are null, set them to appropriate values
-            foreach (KeyValuePair<string, object> param in ParserExpression.Parameters)
+            MRExpression new_expression;
+
+            if (!CheckForCorrectType && ParserExpression.Parameters.ContainsValue(null))
             {
-                if (param.Value == null)
+                Dictionary<string, object> values_to_replace = new Dictionary<string, object>();
+
+                string expression_string = ParserExpression.ParsedExpression.ToString().Replace("[", "").Replace("]", "");
+                if (SubExpressions.Count == 1) expression_string = expression_string.Replace("(", "").Replace(")", "");
+
+                foreach (KeyValuePair<string, object> entry in ParserExpression.Parameters)
                 {
-                    if (typeof(T) != typeof(double))
+                    if (entry.Value == null)
                     {
-                        if (ParserExpression.ParsedExpression.ToString().Contains("!="))
-                            return (T)(object)true;
-                        else
+                        if (this is MRBooleanExpression)
                         {
-                            CandsWithNulls.Add(Candidate.id);
-                            return (T)(object)false;
+                            foreach (string subexp in SubExpressions)
+                            {
+                                if (subexp.Contains(entry.Key))
+                                {
+                                    string subexp_trimmed = subexp.Replace("[", "").Replace("]", "");
+                                    if (subexp_trimmed.Contains("!="))
+                                        expression_string = expression_string.Replace(subexp_trimmed, "1");
+                                    else expression_string = expression_string.Replace(subexp_trimmed, "0");
+                                }
+                            }
                         }
+
+                        else if (this is MRCategoricalExpression) values_to_replace.Add(entry.Key, "");
+
+                        else values_to_replace.Add(entry.Key, double.NaN);
                     }
-                    else return (T)(object)double.NaN;
+                }
+
+                Dictionary<string, object> old_parameters = ParserExpression.Parameters;
+
+                if (this is MRBooleanExpression) new_expression = new MRBooleanExpression(expression_string);
+                else if (this is MRCategoricalExpression) new_expression = new MRCategoricalExpression(expression_string);
+                else new_expression = new MRNumericExpression(expression_string);
+
+                new_expression.ParserExpression.Parameters = old_parameters;
+
+                foreach (KeyValuePair<string, object> entry in values_to_replace)
+                {
+                    new_expression.ParserExpression.Parameters[entry.Key] = values_to_replace[entry.Key];
                 }
             }
+            else new_expression = this;
             
             // this will catch type mismatches that shouldn't exist
             // i.e. an MRBooleanExpression trying to return a 1/0 instead of true/false
             // or an MRCategoricalExpression trying to return a char instead of a string
             // or an MRNumericExpression trying to return an int instead of a double
-            if (typeof(T) == typeof(bool) && !(ParserExpression.Evaluate() is bool))
-                return (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
-            if (typeof(T) == typeof(string) && !(ParserExpression.Evaluate() is string))
-                return (T)(object)Convert.ToString(ParserExpression.Evaluate());
-            if (typeof(T) == typeof(double) && !(ParserExpression.Evaluate() is double))
-                return (T)(object)Convert.ToDouble(ParserExpression.Evaluate());
+            if (typeof(T) == typeof(bool) && !(new_expression.ParserExpression.Evaluate() is bool))
+                return (T)(object)Convert.ToBoolean(new_expression.ParserExpression.Evaluate());
+            if (typeof(T) == typeof(string) && !(new_expression.ParserExpression.Evaluate() is string))
+                return (T)(object)Convert.ToString(new_expression.ParserExpression.Evaluate());
+            if (typeof(T) == typeof(double) && !(new_expression.ParserExpression.Evaluate() is double))
+                return (T)(object)Convert.ToDouble(new_expression.ParserExpression.Evaluate());
 
-            return (T)ParserExpression.Evaluate();
+            return (T)new_expression.ParserExpression.Evaluate();
 
             // evaluate a boolean derived field
             void ExpressionFieldEval(string param, ExpressionField my_field, ref HashSet<string> cands_with_nulls)
@@ -274,7 +304,7 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="ExpressionString"></param>
         /// <param name="type"></param>
-        protected void CheckForCorrectType(string ExpressionString, string type)
+        protected void CheckForCorrectType(string ExpressionString, DataType type)
         {
             LogicalExpression exp = Expression.Compile(ExpressionString, false);
             ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
@@ -288,27 +318,27 @@ namespace MatchRunEngine
 
             object result = evaluate<object>(null, null, null, true);
 
-            if (type == "boolean")
+            if (type == DataType.boolean)
             {
                 // the second condition in the if statement below allows a stand-alone boolean to pass this test
                 // since the stand-alone boolean will evaluate to 1
-                if (!(result is bool) && !(Convert.ToInt32(result) == 1))
+                if (!(result is bool) && !(Convert.ToInt32(result) == 1) && !(Convert.ToInt32(result) == 0))
                 {
                     throw new ArgumentException("Expected a logical expression and didn't get it: " + ExpressionString);
                 }
             }
 
-            else if (type == "categorical")
+            else if (type == DataType.categorical)
             {
                 // an MRCategoricalExpression should just be a single identifier
                 // so in this case, it should always return 1
-                if (!(Convert.ToInt32(result) == 1))
+                if (!(Convert.ToInt32(result) == 1) && !(Convert.ToInt32(result) == 0))
                 {
                     throw new ArgumentException("Expected a categorical expression and didn't get it: " + ExpressionString);
                 }
             }
 
-            else // type = "numeric"
+            else // type = DataType.numeric
             {
                 // check if the numeric expression returns a number (could be int, double, float, etc., but it should be able to be parsed as a double)
                 if (!double.TryParse(Convert.ToString(result), out double n))
@@ -377,8 +407,9 @@ namespace MatchRunEngine
         /// <param name="ExpressionString"></param>
         /// <param name="type"></param>
         protected void DeclareProperties(string ExpressionString
-                                        , string type)
+                                        , DataType type)
         {
+            SubExpressions = new HashSet<string>();
             FieldRefs = new Dictionary<string, DataType?>();
             BooleanPairs = new Dictionary<string, NegationEnum>();
             CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
@@ -425,6 +456,7 @@ namespace MatchRunEngine
             // check if it's a stand-alone field name
             if (expression_type == typeof(Identifier))
             {
+                SubExpressions.Add(ExpressionString);
                 if (this is MRBooleanExpression)
                 {
                     AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.boolean);
@@ -437,6 +469,7 @@ namespace MatchRunEngine
             // a UnaryExpression should only show up if it's a negated stand-alone boolean
             else if (expression_type == typeof(UnaryExpression))
             {
+                SubExpressions.Add(ExpressionString);
                 string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
                 AddToFieldRefs(UnaryExpressionString, DataType.boolean);
                 AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
@@ -475,7 +508,7 @@ namespace MatchRunEngine
                 bool is_numeric_comparison = expression_operator == "Greater" || expression_operator == "GreaterOrEqual" || expression_operator == "Lesser" || expression_operator == "LesserOrEqual";
                 bool is_complicated_numeric_comparison = false;
 
-                if ((LeftExpType == typeof(Identifier) && RightExpType == typeof(ValueExpression) || LeftExpType == typeof(ValueExpression) && RightExpType == typeof(Identifier)) && expression_operator != "Plus" && expression_operator != "Minus" && expression_operator != "Times" && expression_operator != "Div")
+                if ((LeftExpType == typeof(Identifier) && RightExpType == typeof(ValueExpression) || LeftExpType == typeof(ValueExpression) && RightExpType == typeof(Identifier)) && expression_operator != "Plus" && expression_operator != "Minus" && expression_operator != "Times" && expression_operator != "Div" && expression_operator != "And" && expression_operator != "Or")
                 {
                     should_go_into_dictionary = true;
                 }
@@ -498,6 +531,7 @@ namespace MatchRunEngine
 
                 if (is_complicated_numeric_comparison)
                 {
+                    SubExpressions.Add(ExpressionString);
                     ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
                     expression.Accept(visitor);
                     foreach (string param in visitor.Parameters) FieldRefs[param] = DataType.numeric;
@@ -506,12 +540,14 @@ namespace MatchRunEngine
 
                 else if (is_numeric_expression && both_are_identifiers)
                 {
+                    SubExpressions.Add(ExpressionString);
                     AddToFieldRefs(LeftExp.ToString().Trim('[', ']'), DataType.numeric);
                     AddToFieldRefs(RightExp.ToString().Trim('[', ']'), DataType.numeric);
                 }
 
                 else if (should_go_into_dictionary)
                 {
+                    SubExpressions.Add(ExpressionString);
                     string IdentifierString;
                     string ValueString;
                     if (LeftExp.GetType() == typeof(Identifier))
@@ -640,7 +676,7 @@ namespace MatchRunEngine
     {
         public MRBooleanExpression(string ExpressionString)
         {
-            DeclareProperties(ExpressionString, "boolean");
+            DeclareProperties(ExpressionString, DataType.boolean);
             CheckFieldTypes();
         }
 
@@ -671,7 +707,7 @@ namespace MatchRunEngine
     {
         public MRCategoricalExpression(string ExpressionString)
         {
-            DeclareProperties(ExpressionString, "categorical");
+            DeclareProperties(ExpressionString, DataType.categorical);
             CheckFieldTypes();
         }
 
@@ -702,7 +738,7 @@ namespace MatchRunEngine
     {
         public MRNumericExpression(string ExpressionString)
         {
-            DeclareProperties(ExpressionString, "numeric");
+            DeclareProperties(ExpressionString, DataType.numeric);
             CheckFieldTypes();
         }
 
