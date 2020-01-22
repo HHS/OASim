@@ -20,7 +20,7 @@ namespace MatchRunEngine
     {
         public enum NegationEnum { negated, not_negated }
         public Expression ParserExpression { get; set; }
-        protected HashSet<string> SubExpressions { get; protected set; }
+        protected HashSet<string> SubExpressions { get; private set; }
         public Dictionary<string, DataType?> FieldRefs { get; protected set; }
         public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
         public Dictionary<string, (bool needs_validation, HashSet<string> levels)> CategoricalPairs { get; protected set; }
@@ -194,7 +194,7 @@ namespace MatchRunEngine
                 DataTable my_table = my_field.Table.Values;
 
                 column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
-                column_names.Remove(my_field.Column) ;
+                column_names.Remove(my_field.Column);
 
                 // find the correct values for the given candidate/donor parameters
                 List<object> EvaluatedRow = new List<object>();

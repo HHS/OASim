@@ -44,6 +44,7 @@ namespace MatchRunTests
             Assert.False(result);
         }
 
+        [Fact]
         public void EvaluateMethodCategoricalTest()
         {
             MRFunction.CandDonValues.Clear();
