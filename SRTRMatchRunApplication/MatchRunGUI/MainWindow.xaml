@@ -13,20 +13,27 @@
         x:Name="MainWindow"
         DataContext="{Binding ElementName=MainWindow}"
         WindowStartupLocation="CenterScreen">
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="File">
+        <NativeMenuItem.Menu>
+          <NativeMenu>
+            <NativeMenuItem Header="About" Command="{Binding AboutMenuItemAsync}"/>
+            <NativeMenuItem Header="Clear Form" Command="{Binding ClearFormMenuItem}"/>
+            <NativeMenuItemSeperator />
+            <NativeMenuItem Header="Exit" Command="{Binding ExitMenuItem}"/>           
+          </NativeMenu>
+        </NativeMenuItem.Menu>
+      </NativeMenuItem>    
+    </NativeMenu>
+  </NativeMenu.Menu>
   <Border
     BorderBrush="{DynamicResource BackgroundGradient}"
     BorderThickness="0 0 0 15"
     Padding="1">
     <Viewbox>
-    <DockPanel>
-      <Menu DockPanel.Dock="Top">
-        <MenuItem Header="File">
-          <MenuItem Header="About" Name="About" Command="{Binding AboutMenuItemAsync}"/>
-          <MenuItem Header="Clear Form" Name="ClearForm" Command="{Binding ClearFormMenuItem}"/>
-          <Separator/>
-          <MenuItem Header="Exit" Name="Exit" Command="{Binding ExitMenuItem}"/>
-        </MenuItem>
-      </Menu>
+      <DockPanel>
+      <NativeMenuBar DockPanel.Dock="Top"/>
       <StackPanel Orientation="Vertical" Margin="15 -15 15 15">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
         <views:Profiles Name="Profiles"/>
