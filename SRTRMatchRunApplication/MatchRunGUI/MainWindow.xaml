@@ -14,6 +14,7 @@
     BorderBrush="{DynamicResource BackgroundGradient}"
     BorderThickness="0 0 0 15"
     Padding="1">
+    <Viewbox>
     <DockPanel>
       <Menu DockPanel.Dock="Top">
         <MenuItem Header="File">
@@ -37,5 +38,6 @@
         </StackPanel>
       </StackPanel>
     </DockPanel>
+    </Viewbox>
   </Border>
   </Window>

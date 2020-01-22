@@ -47,7 +47,6 @@ namespace MatchRunGUI
         {
             AvaloniaXamlLoader.Load(this);
 
-            CanResize = false;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
             runmr_button = this.FindControl<Button>("runmr_button");
