@@ -143,7 +143,7 @@ namespace MatchRunEngine
             {
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
-                var booleanvalues = new Dictionary<string, bool?>();
+                var booleanvalues = new Dictionary<string, bool>();
                 var rowindex = reqtable.Rows.IndexOf(row);
                 var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
 
@@ -169,7 +169,7 @@ namespace MatchRunEngine
             {
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
-                var booleanvalues = new Dictionary<string, bool?>();
+                var booleanvalues = new Dictionary<string, bool>();
                 var rowindex = reqtable.Rows.IndexOf(row);
                 var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
 
@@ -190,7 +190,7 @@ namespace MatchRunEngine
                                             , Dictionary<string, RequiredField> requiredfields
                                             , Dictionary<string, double?> numericfields
                                             , Dictionary<string, string> categoricalfields
-                                            , Dictionary<string, bool?> booleanfields)
+                                            , Dictionary<string, bool> booleanfields)
         {
             foreach (DataColumn col in table.Columns)
             {
@@ -230,7 +230,7 @@ namespace MatchRunEngine
                                       , Dictionary<string, RequiredField> requiredfields
                                       , Dictionary<string, double?> numericfields
                                       , Dictionary<string, string> categoricalfields
-                                      , Dictionary<string, bool?> booleanfields
+                                      , Dictionary<string, bool> booleanfields
                                       , string id)
         {
             var field = requiredfields[fieldname];
@@ -247,7 +247,7 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    booleanfields.Add(fieldname, null);
+                    booleanfields.Add(fieldname, false);
                 }
             }
             else
