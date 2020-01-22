@@ -20,9 +20,9 @@ namespace MatchRunEngine
             {
                 this.id = id;
                 this.organType = organType;
-                this.NumericValues = NumericValues;
-                this.CategoricalValues = CategoricalValues;
-                this.BooleanValues = BooleanValues;
+                this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
+                this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
+                this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
             }
 
         }
@@ -43,9 +43,9 @@ namespace MatchRunEngine
             {
                 this.id = id;
                 this.organsNeeded.AddRange(organsNeeded);
-                this.NumericValues = NumericValues;
-                this.CategoricalValues = CategoricalValues;
-                this.BooleanValues = BooleanValues;
+                this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
+                this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
+                this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
             }
 
         }
