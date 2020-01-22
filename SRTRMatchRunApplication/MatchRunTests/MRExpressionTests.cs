@@ -51,7 +51,7 @@ namespace MatchRunTests
 
             var Fields = new Dictionary<string, IField>
             { 
-                { "age", new InputField("age", InputSource.candidate, DataType.categorical) }
+                { "age", new InputField("age", InputSource.candidate, DataType.numeric) }
             };
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?>
@@ -62,12 +62,12 @@ namespace MatchRunTests
             string[] organsNeeded = new[] { "organ1", "organ2" };
             DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, null, null);
 
-            MRCategoricalExpression exp = new MRCategoricalExpression("if (age < 10, 'P', 'A'");
+            MRCategoricalExpression exp = new MRCategoricalExpression("if (age < 10, 'P', 'A')");
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
             string result = exp.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls);
 
-            Assert.Equal("'P'", result);
+            Assert.Equal("P", result);
         }
 
         [Fact]
