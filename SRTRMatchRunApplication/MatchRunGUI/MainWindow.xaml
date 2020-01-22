@@ -9,7 +9,10 @@
         Width="1330"
         Height="750"
         Icon="/Assets/srtr.ico"
-        FontFamily="Open Sans">
+        FontFamily="Open Sans"
+        x:Name="MainWindow"
+        DataContext="{Binding ElementName=MainWindow}"
+        WindowStartupLocation="CenterScreen">
   <Border
     BorderBrush="{DynamicResource BackgroundGradient}"
     BorderThickness="0 0 0 15"
@@ -18,10 +21,10 @@
     <DockPanel>
       <Menu DockPanel.Dock="Top">
         <MenuItem Header="File">
-          <MenuItem Header="About" Name="About"/>
-          <MenuItem Header="Clear Form" Name="ClearForm"/>
+          <MenuItem Header="About" Name="About" Command="{Binding AboutMenuItemAsync}"/>
+          <MenuItem Header="Clear Form" Name="ClearForm" Command="{Binding ClearFormMenuItem}"/>
           <Separator/>
-          <MenuItem Header="Exit" Name="Exit"/>
+          <MenuItem Header="Exit" Name="Exit" Command="{Binding ExitMenuItem}"/>
         </MenuItem>
       </Menu>
       <StackPanel Orientation="Vertical" Margin="15 -15 15 15">
