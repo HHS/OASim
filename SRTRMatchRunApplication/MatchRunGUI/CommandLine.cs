@@ -7,6 +7,11 @@ using static MatchRunEngine.PolicyClass;
 using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
+<<<<<<< HEAD
+=======
+using MatchRunGUI;
+using static MatchRunEngine.RequiredField;
+>>>>>>> 111-update-to-allow-not-equal-for-categorical-fields
 using System.IO;
 using System.Linq;
 using MatchRunEngine;

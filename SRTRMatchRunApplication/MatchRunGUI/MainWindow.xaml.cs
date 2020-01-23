@@ -18,6 +18,7 @@ using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
+using static MatchRunEngine.RequiredField;
 using System.Threading;
 using System.Diagnostics;
 
@@ -263,7 +264,7 @@ namespace MatchRunGUI
         /// </summary>
         private async Task ValidateReqFieldsAsync(List<string> cand_headers
                                           , List<string> don_headers
-                                          , Dictionary<string, HashSet<string>> requiredfields
+                                          , Dictionary<string, RequiredField> requiredfields
                                           , List<IDerivedFieldDescriptor> derivedfieldlist)
         {
             var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfields, derivedfieldlist));
@@ -286,7 +287,7 @@ namespace MatchRunGUI
                                                       , List<DataClasses.CandidateClass> candidates
                                                       , DataClasses.DonorClass donor
                                                       , Dictionary<string,IField> FieldList
-                                                      , Dictionary<string,ExpressionField> screened_list)
+                                                      , Dictionary<string, ExpressionField> screened_list)
         {
             var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();

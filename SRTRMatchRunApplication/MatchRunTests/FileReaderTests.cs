@@ -8,6 +8,7 @@ using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.RequiredField;
 
 namespace MatchRunTests
 {
@@ -76,7 +77,7 @@ namespace MatchRunTests
                 var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
                 RequiredFieldsList.Count.Should().Be(28);
                 var levels = RequiredFieldsList["abo_compat"];
-                levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
+                levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
             }
         }
 
@@ -150,7 +151,7 @@ namespace MatchRunTests
                 var donors = ParseDonorTable(don_table, RequiredFieldsList);
 
                 candidates.Count.Should().Be(1498);
-                candidates[456].CategoricalValues.Count.Should().Be(3);
+                candidates[456].CategoricalValues.Count.Should().Be(2);
                 candidates[762].NumericValues.Count.Should().Be(9);
                 donors.Count.Should().Be(265);
                 donors[102].CategoricalValues.Count.Should().Be(1);
