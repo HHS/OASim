@@ -9,7 +9,7 @@ namespace MatchRunEngine
     public class RequiredField
     {
         public DataType Type { get; set; }
-        public bool checkLevels { get; set; }
+        public bool checkLevels { get; set; } = true;
         public string Name { get; set; }
         public HashSet<string> Levels { get; set; }
         public RequiredField(string name, DataType type, HashSet<string> levels)
