@@ -9,8 +9,8 @@ namespace MatchRunEngine
 {
     public class FieldReader
     {
-        private static readonly string donid = "don_id";
-        private static readonly string candid = "cand_id";
+        public static readonly string donid = "don_id";
+        public static readonly string candid = "cand_id";
 
         /// <summary>
         /// Checks that the given candidate and donor headers have all the required fields,
@@ -33,7 +33,31 @@ namespace MatchRunEngine
             }
             return ValueTuple.Create(true, missingfields);
         }
-      
+
+        public static Dictionary<string, string> GetFieldSources(Dictionary<string, RequiredField> requiredfields
+                                                              , List<string> cand_headers
+                                                              , List<string> don_headers
+                                                              , List<IDerivedFieldDescriptor> derived_list)
+        {
+            var Fields = new Dictionary<string, string>();
+            string source;
+            foreach (var field in requiredfields.Values)
+            {
+                if (cand_headers.Contains(field.Name))
+                    source = InputSource.candidate.ToString();
+                else if (don_headers.Contains(field.Name))
+                    source = InputSource.donor.ToString();
+                else if (derived_list.Select(x => x.Name).Contains(field.Name))
+                    source = "derived";
+                else
+                    source = "MISSING";
+
+                Fields.Add(field.Name, source);
+            }
+
+            return Fields;
+        }
+
         /// <summary>
         /// Creates a list of Fields for all the fields required to run the policy
         /// </summary>

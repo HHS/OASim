@@ -32,8 +32,9 @@
           <TextBox Classes="infopanel" Name="infotext"></TextBox>
         </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-          <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" Click="RunMatchRun">GO!</Button>
-          <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" Click="StopMatchRun">STOP</Button>
+          <Button Classes="reqfields" Name="reqfields_button" IsEnabled="False" Click="GenerateRequiredFields">Required Fields Report</Button>
+          <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" HorizontalAlignment="Right" Click="RunMatchRun">GO!</Button>
+          <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" HorizontalAlignment="Right" Click="StopMatchRun">STOP</Button>
         </StackPanel>
       </StackPanel>
     </DockPanel>

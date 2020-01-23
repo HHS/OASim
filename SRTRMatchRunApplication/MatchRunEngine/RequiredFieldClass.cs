@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Threading;
 
@@ -25,6 +26,14 @@ namespace MatchRunEngine
             {
                 Levels.UnionWith(levels.Select(x => x.Trim('\'')));
             }
+        }
+
+        public string ToString(string source)
+        {
+            if (Type is DataType.categorical)
+                return string.Join(',', Name, Type.ToString(), source, "\"" + string.Join(", ", Levels) + "\"", checkLevels.ToString());
+            else
+                return string.Join(',', Name, Type.ToString(), source);
         }
 
         private static CancellationToken cancelToken;
@@ -215,7 +224,7 @@ namespace MatchRunEngine
                 requiredfields.Add(fieldname, new RequiredField(fieldname, type, new HashSet<string>()));
 
             // if it's a categorical field and needs validation, add levels
-            if (type == DataType.categorical)
+            if (type == DataType.categorical && fieldname != FieldReader.candid && fieldname != FieldReader.donid)
             {
                 if (!levelset.needs_validation)
                     requiredfields[fieldname].checkLevels = false;
@@ -223,6 +232,22 @@ namespace MatchRunEngine
                 requiredfields[fieldname].AddLevels(levelset.levels);
             }
 
+        }
+
+        /// <summary>
+        /// Writes the required field information to the given output directory
+        /// </summary>
+        public static void WriteRequiredFields(Dictionary<string, RequiredField> reqfields, Dictionary<string, string> fieldsource, string file)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            var field_output = new List<string>();
+            string headers = "name, type, source, levels, levelcheck";
+            field_output.Add(headers);
+
+            foreach (var field in reqfields.Values)
+                field_output.Add(field.ToString(fieldsource[field.Name]));
+
+            File.WriteAllLines(file, field_output);
         }
     }
 }
