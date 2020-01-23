@@ -121,7 +121,6 @@ namespace MatchRunEngine
                 Dictionary<string, object> values_to_replace = new Dictionary<string, object>();
 
                 string expression_string = ParserExpression.ParsedExpression.ToString().Replace("[", "").Replace("]", "");
-                if (SubExpressions.Count == 1) expression_string = expression_string.Replace("(", "").Replace(")", "");
 
                 foreach (KeyValuePair<string, object> entry in ParserExpression.Parameters)
                 {
@@ -141,9 +140,12 @@ namespace MatchRunEngine
                             }
                         }
 
-                        else if (this is MRCategoricalExpression) values_to_replace.Add(entry.Key, "");
-
-                        else values_to_replace.Add(entry.Key, double.NaN);
+                        else
+                        {
+                            if (FieldRefs[entry.Key] == DataType.boolean) values_to_replace.Add(entry.Key, false);
+                            else if (FieldRefs[entry.Key] == DataType.categorical) values_to_replace.Add(entry.Key, "");
+                            else values_to_replace.Add(entry.Key, double.NaN);
+                        }
                     }
                 }
 
@@ -456,7 +458,7 @@ namespace MatchRunEngine
             // check if it's a stand-alone field name
             if (expression_type == typeof(Identifier))
             {
-                SubExpressions.Add(ExpressionString);
+                SubExpressions.Add(expression.ToString());
                 if (this is MRBooleanExpression)
                 {
                     AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.boolean);
@@ -469,7 +471,7 @@ namespace MatchRunEngine
             // a UnaryExpression should only show up if it's a negated stand-alone boolean
             else if (expression_type == typeof(UnaryExpression))
             {
-                SubExpressions.Add(ExpressionString);
+                SubExpressions.Add(expression.ToString());
                 string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
                 AddToFieldRefs(UnaryExpressionString, DataType.boolean);
                 AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
@@ -531,7 +533,7 @@ namespace MatchRunEngine
 
                 if (is_complicated_numeric_comparison)
                 {
-                    SubExpressions.Add(ExpressionString);
+                    SubExpressions.Add(expression.ToString());
                     ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
                     expression.Accept(visitor);
                     foreach (string param in visitor.Parameters) FieldRefs[param] = DataType.numeric;
@@ -540,14 +542,14 @@ namespace MatchRunEngine
 
                 else if (is_numeric_expression && both_are_identifiers)
                 {
-                    SubExpressions.Add(ExpressionString);
+                    SubExpressions.Add(expression.ToString());
                     AddToFieldRefs(LeftExp.ToString().Trim('[', ']'), DataType.numeric);
                     AddToFieldRefs(RightExp.ToString().Trim('[', ']'), DataType.numeric);
                 }
 
                 else if (should_go_into_dictionary)
                 {
-                    SubExpressions.Add(ExpressionString);
+                    SubExpressions.Add(expression.ToString());
                     string IdentifierString;
                     string ValueString;
                     if (LeftExp.GetType() == typeof(Identifier))
