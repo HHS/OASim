@@ -116,6 +116,7 @@ namespace MatchRunEngine
 
             MRExpression new_expression;
 
+            // null handling
             if (!CheckForCorrectType && ParserExpression.Parameters.ContainsValue(null))
             {
                 Dictionary<string, object> values_to_replace = new Dictionary<string, object>();
@@ -130,7 +131,9 @@ namespace MatchRunEngine
                         {
                             foreach (string subexp in SubExpressions)
                             {
-                                if (subexp.Contains(entry.Key))
+                                MRBooleanExpression temp_exp = new MRBooleanExpression(subexp);
+
+                                if (temp_exp.ParserExpression.Parameters.ContainsKey(entry.Key))
                                 {
                                     string subexp_trimmed = subexp.Replace("[", "").Replace("]", "");
                                     if (subexp_trimmed.Contains("!="))

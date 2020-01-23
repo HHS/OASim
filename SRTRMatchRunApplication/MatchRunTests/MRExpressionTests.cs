@@ -293,10 +293,10 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public void Test()
+        public void NullHandlingOverlappingFieldNamesTest()
         {
             MRFunction.CandDonValues.Clear();
-
+            
             string ExpressionString = "age < 10 || don_age < 10";
 
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
@@ -309,7 +309,7 @@ namespace MatchRunTests
             string[] organsNeeded = new[] { "organ1", "organ2" };
             DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, null, null);
 
-            Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "don_age", 1 } };
+            Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "don_age", 2 } };
             DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organType", don_num_dictionary, null, null);
 
             HashSet<string> null_cands = new HashSet<string>();
