@@ -244,7 +244,6 @@ namespace MatchRunGUI
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
                 // Get field sources for the report
                 var FieldList = await Task.Run(() => GetFieldSources(RequiredFields, cand_headers, don_headers, derivedfile_list));
-
                 WriteRequiredFields(RequiredFields, FieldList, filepath);
 
                 WriteToInfoBox("Required fields report written to " + filepath);
