@@ -31,7 +31,7 @@ namespace MatchRunGUI
         public static Profiles profilespanel;
         public static Button runmr_button;
         public static Button stopmr_button;
-        public static Button reqfields_button;
+        public static NativeMenuItem reqfields_option;
         public static TextBox infobox;
 
         public CancellationTokenSource cancelToken;
@@ -51,7 +51,7 @@ namespace MatchRunGUI
 
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
-            reqfields_button = this.FindControl<Button>("reqfields_button");
+            reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
             infobox = this.FindControl<TextBox>("infotext");          
             inputpanel = this.FindControl<InputControl>("Inputs");
             profilespanel = this.FindControl<Profiles>("Profiles");
@@ -73,7 +73,7 @@ namespace MatchRunGUI
                 profilespanel.SetUpProfiles();
                 WriteToInfoBox("Error reading profiles.json file. It has been backed up the AppData directory");
             }
-            inputpanel.CheckMRStatus(runmr_button, reqfields_button);
+            inputpanel.CheckMRStatus(runmr_button, reqfields_option);
         }
     
         private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
@@ -187,13 +187,13 @@ namespace MatchRunGUI
             return;
         }
 
-        public async void GenerateRequiredFields(object sender, RoutedEventArgs e)
+        public async void GenerateRequiredFields()
         {
             cancelToken = new CancellationTokenSource();
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
             runmr_button.IsVisible = false;
             stopmr_button.IsVisible = true;
-            reqfields_button.IsEnabled = false;
+            reqfields_option.Enabled = false;
             inputpanel.IsEnabled = false;
             inputpanel.CreateTableDescriptors();
             WriteToInfoBox("Required fields report started on " + DateTime.Now.ToString());
@@ -393,7 +393,7 @@ namespace MatchRunGUI
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
             runmr_button.IsVisible = false;
             stopmr_button.IsVisible = true;
-            reqfields_button.IsEnabled = false;
+            reqfields_option.Enabled = false;
             inputpanel.IsEnabled = false;
             SetUpLogger(inputpanel.log_level);
             inputpanel.CreateTableDescriptors();
@@ -406,7 +406,7 @@ namespace MatchRunGUI
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
             runmr_button.IsVisible = true;
             stopmr_button.IsVisible = false;
-            reqfields_button.IsEnabled = true;
+            reqfields_option.Enabled = true;
             inputpanel.IsEnabled = true;
             query_info.Clear();
             loaded_tables.Clear();
