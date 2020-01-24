@@ -6,7 +6,7 @@ using System.IO;
 using CommandLine;
 using static MatchRunGUI.CommandLine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunReader.FileReader;
+using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using FluentAssertions;
@@ -18,7 +18,7 @@ namespace MatchRunTests
     {
         // An Xunit-specific way of getting output to the console when tests are run
         private readonly ITestOutputHelper output;
-        string correctstring = "--policy ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\LungAllocationPolicy_grouping.yml " +
+        string correctstring = "--allocation ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\LungAllocationPolicy_grouping.yml " +
             "--derived ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\derivedfields.yml " +
             "--screened ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\\screenedfields.yml " +
             "--tables ..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\HLAInput\tables.yml " +

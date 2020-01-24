@@ -218,7 +218,7 @@ namespace MatchRunEngine
                 DataTable my_table = my_field.Table.Values;
 
                 column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
-                column_names.Remove(param);
+                column_names.Remove(my_field.Column) ;
 
                 // find the correct values for the given candidate/donor parameters
                 List<object> EvaluatedRow = new List<object>();
@@ -249,7 +249,7 @@ namespace MatchRunEngine
                 string TableResult;
                 if (FindRow != null)
                 {
-                    TableResult = FindRow[param] as string;
+                    TableResult = FindRow[my_field.Column] as string;
                 }
                 else
                 {

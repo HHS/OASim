@@ -1,14 +1,16 @@
 USE [Gamgee1903]
 GO
-/****** Object:  StoredProcedure [dbo].[DonorsSnapshot]    Script Date: 8/20/2019 12:33:50 PM ******/
+/****** Object:  StoredProcedure [dbo].[HeartDonorSnapshot]    Script Date: 10/23/2019 12:31:08 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
 
 
-ALTER procedure [dbo].[DonorsSnapshot] @org varchar(4), @match_id varchar(7)
+ALTER procedure [dbo].[HLDonorSnapshot] @match_id varchar(7)--@org varchar(4), @match_id varchar(7)
 as
+
+--DECLARE @wl_org as varchar = '%HR%'
 
 /*drop temp tables*/
 if object_id('tempdb.dbo.#donor') is not null drop table #donor
@@ -41,7 +43,7 @@ select don_id
 , donor_cad_id
 into #don_cad
 from Gamgee1903.dbo.donor_cad
-
+/*
 select don_id
 , disposition
 , don_org 
@@ -54,19 +56,24 @@ from
 	, ROW_NUMBER()over(partition by don_id order by chg_dt desc) as RowNumber
 	from Gamgee1903.dbo.donor_disposition_audit
 	--where disposition = 5 and 
-	where don_org like @org
+	where don_org like @wl_org
 	and don_id in
 		(select don_id from Gamgee1903.dbo.matchorg
 		where match_id = @match_id
 		group by don_id))x
 where RowNumber = 1
-
+*/
 select hcv_nat
 , hbv_nat
 , don_id
 , hist_cig
 , non_hr_beat
 , time_for_xmatch as xmatch_time
+, match_opo_ctr_cd
+, match_opo_ctr_ty
+, don_hosp_provider_num
+, don_hosp_provider_ty
+, hist_cad
 into #matchorg
 from Gamgee1903.dbo.matchorg
 where match_id = @match_id
@@ -113,8 +120,10 @@ select d.don_id
 		WHEN d.abo = 'B' THEN 'B'
 		WHEN d.abo = 'O' THEN 'O'
 	END
-, dh.opo_ctr_cd as don_opo_ctr_cd
-, dh.opo_ctr_ty as don_opo_ctr_ty
+--, dh.opo_ctr_cd as don_opo_ctr_cd
+--,- dh.opo_ctr_ty as don_opo_ctr_ty
+, m.match_opo_ctr_cd as don_opo_ctr_cd
+, m.match_opo_ctr_ty as don_opo_ctr_ty
 , i.region as don_region
 , hbv_nat =
 	CASE
@@ -152,25 +161,16 @@ select d.don_id
 		WHEN hbcore_stat = 1 THEN 1
 		ELSE 0
 	END
+, don_hist_cad =
+	case when hist_cad = 'Y' then 1
+	else 0 end
 from #donor d
-join #don_cad dc
-on d.don_id = dc.don_id
-join #don_disposition dd
-on d.don_id = dd.don_id and dc.don_id = dd.don_id
-join Gamgee1903.dbo.lkup_don_org lkup_o 
-on dd.don_org = lkup_o.cd
-left join Gamgee1903.dbo.lkup_feedback_disposition lkup_d 
-on dd.disposition = lkup_d.cd
-left join #don_hosp dh
-on d.opo_ctr_cd = dh.opo_ctr_cd
-and d.opo_ctr_ty = dh.opo_ctr_ty
-and d.don_hosp_provider_num = dh.provider_num
-and d.don_hosp_provider_ty = dh.provider_mbr_ty
-join #don_providers p
-on dh.ProvidersId = p.Id
-and dh.provider_num = p.provider_num
-and dh.provider_mbr_ty = p.provider_mbr_ty
+join #don_cad dc on d.don_id = dc.don_id
+--join #don_disposition dd on d.don_id = dd.don_id and dc.don_id = dd.don_id
+--join Gamgee1903.dbo.lkup_don_org lkup_o on dd.don_org = lkup_o.cd
+--left join Gamgee1903.dbo.lkup_feedback_disposition lkup_d on dd.disposition = lkup_d.cd
+join #matchorg m on d.don_id = m.don_id
+left join #don_hosp dh on d.opo_ctr_cd = dh.opo_ctr_cd and d.opo_ctr_ty = dh.opo_ctr_ty and d.don_hosp_provider_num = dh.provider_num and d.don_hosp_provider_ty = dh.provider_mbr_ty
+join #don_providers p on dh.ProvidersId = p.Id and dh.provider_num = p.provider_num and dh.provider_mbr_ty = p.provider_mbr_ty
 left join #don_institution i on d.opo_ctr_cd = i.ctr_cd and d.opo_ctr_ty = i.ctr_ty
-join #matchorg m
-on d.don_id = m.don_id
-
+--m.don_hosp_provider_num = p.provider_num and m.don_hosp_provider_ty = p.provider_mbr_ty

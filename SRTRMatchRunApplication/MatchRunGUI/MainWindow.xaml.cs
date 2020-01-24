@@ -14,10 +14,10 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
+using static MatchRunEngine.FieldReader;
 using System.Threading;
 using System.Diagnostics;
 using static MatchRunEngine.ValidationFunctions;
@@ -26,17 +26,13 @@ namespace MatchRunGUI
 {
     public class MainWindow : Window
     {
-        readonly string linebreak = new string('-', 100);
+        readonly string linebreak = new string('-', 120);
         public static InputControl inputpanel;
+        public static Profiles profilespanel;
         public static Button runmr_button;
         public static Button stopmr_button;
-        public static ComboBox profileSelector;
-        public static Button newprofile;
-        public static Button saveprofile;
-        public static Button deleteprofile;
-        public static TextBlock unsavedprofile;
+        public static TextBox infobox;
 
-        TextBox infobox;
         public CancellationTokenSource cancelToken;
 
         public MainWindow()
@@ -57,12 +53,9 @@ namespace MatchRunGUI
 
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
-            infobox = this.FindControl<TextBox>("infotext");
-            newprofile = this.FindControl<Button>("create");
-            saveprofile = this.FindControl<Button>("save");
-            deleteprofile = this.FindControl<Button>("delete");
-            unsavedprofile = this.FindControl<TextBlock>("unsavedProfile");
+            infobox = this.FindControl<TextBox>("infotext");          
             inputpanel = this.FindControl<InputControl>("Inputs");
+            profilespanel = this.FindControl<Profiles>("Profiles");
 
             Closing += SaveInput;
 
@@ -72,102 +65,25 @@ namespace MatchRunGUI
 
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
-            string MRRassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MatchRunReader.FileReader)).GetName().Version.ToString();
-            WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} and MatchRunReader Version {MRRassemblyVersion}");
+            WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion}");
             WriteToInfoBox(linebreak);
 
             try
             {
-                inputpanel.SetUpInputControl();
+                profilespanel.SetUpProfiles();
             }
             catch (Exception)
             {
-                InputModel.BackupProfile();
-                inputpanel.SetUpInputControl();
+                Profiles.BackupProfile();
+                profilespanel.SetUpProfiles();
                 WriteToInfoBox("Error reading profiles.json file. It has been backed up the AppData directory");
             }
-            unsavedprofile.IsVisible = false;
-
-            profileSelector = this.FindControl<ComboBox>("profileSelector");
-            profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
-            profileSelector.SelectedItem = InputModel.defaultprofile;
-            profileSelector.SelectionChanged += ProfileChanged;
-
+            inputpanel.CheckMRStatus(runmr_button);
         }
-
-        private void ProfileChanged(object sender, SelectionChangedEventArgs e)
-        {
-            UpdateProfiles(InputModel.defaultprofile);
-            var name = profileSelector.SelectedItem.ToString();
-            var profile = inputpanel.profiles.Single(x => x.name == name);
-            inputpanel.SetUpInput(profile);
-
-            if (profile.name == InputModel.defaultprofile)
-            {
-                newprofile.IsVisible = true;
-                saveprofile.IsVisible = false;
-                deleteprofile.IsVisible = false;
-                name = "default";
-            }
-            else
-            {
-                newprofile.IsVisible = false;
-                saveprofile.IsVisible = true;
-                deleteprofile.IsVisible = true;
-            }
-
-            unsavedprofile.IsVisible = false;
-
-            // SelectionChanged fires twice so avoid writing message twice
-            var message = string.Format("Profile {0} selected", name);
-            var lastupdate = infobox.Text.Split(Environment.NewLine).SkipLast(1).LastOrDefault();
-            if (message != lastupdate)
-                WriteToInfoBox(message);
-        }
-
+    
         private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            UpdateProfiles(InputModel.defaultprofile);
-        }
-
-        public async void CreateProfile(object sender, RoutedEventArgs e)
-        {
-            var selectedname = await MessageBox.ShowProfileSelector(this, "Save Profile As...", 400, 150);
-            if (selectedname.res == MessageBox.MessageBoxResult.Ok)
-            {
-                UpdateProfiles(selectedname.text);
-                WriteToInfoBox(string.Format("Profile {0} created", selectedname.text));
-                profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
-                profileSelector.SelectedItem = selectedname.text;
-            }
-        }
-
-        public void SaveProfile(object sender, RoutedEventArgs e)
-        {
-            UpdateProfiles(profileSelector.SelectedItem.ToString());
-            unsavedprofile.IsVisible = false;
-            WriteToInfoBox(string.Format("Profile {0} saved", profileSelector.SelectedItem.ToString()));
-        }
-
-        private void UpdateProfiles(string name)
-        {
-            inputpanel.SaveProfile(name);
-            InputModel.WriteProfiles(inputpanel.profiles);
-        }
-
-        public void DeleteProfile(object sender, RoutedEventArgs e)
-        {
-            if ((inputpanel.profiles.Count > 0) && (profileSelector.SelectedItem.ToString() != InputModel.defaultprofile))
-            {
-                var profile = inputpanel.profiles.Single(x => x.name == profileSelector.SelectedItem.ToString());
-                var oldname = profile.name;
-                inputpanel.profiles.Remove(profile);
-                UpdateProfiles(InputModel.defaultprofile);
-
-                profileSelector.DataContext = inputpanel.profiles.Select(x => x.name);
-                profileSelector.SelectedItem = InputModel.defaultprofile;
-                WriteToInfoBox(string.Format("Profile {0} deleted", oldname));
-            }
+            profilespanel.UpdateProfiles(Profiles.defaultprofile);
         }
 
         public void StopMatchRun(object sender, RoutedEventArgs e)
@@ -186,16 +102,26 @@ namespace MatchRunGUI
                 stopwatch.Start();
 
                 // Read in policy and field information and create a list of Required Fields and levels
-                WriteToInfoBox("Reading policy file...");
+                WriteToInfoBox("Reading allocation file...");
                 var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                // Validate the Policy
-                await ValidatePolicyAsync(Policy);
-                CancelOrWriteNextStep("Reading derived fields file...");
-                var derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
-                CancelOrWriteNextStep("Reading screened fields file...");
-                var screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                CancelOrWriteNextStep("Reading tables file...");
-                var tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
+                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
+                {
+                    CancelOrWriteNextStep("Reading derived fields file...");
+                    derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
+                }
+                var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
+                {
+                    CancelOrWriteNextStep("Reading screened fields file...");
+                    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
+                }
+                var tablesfile_list = new List<ITableDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
+                {
+                    CancelOrWriteNextStep("Reading tables file...");
+                    tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
+                }
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
                 var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, cancelToken.Token));
                 CancelOrWriteTableInfo();
@@ -363,7 +289,7 @@ namespace MatchRunGUI
                                                       , Dictionary<string,IField> FieldList
                                                       , Dictionary<string,ExpressionField> screened_list)
         {
-            var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list));
+            var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
             // if any candidates couldn't be matched because of null values, output them to file
             if (mr_result.null_cand_ids.Count > 0)
@@ -438,7 +364,7 @@ namespace MatchRunGUI
             WriteToInfoBox(linebreak);
         }
 
-        public void WriteToInfoBox(string text)
+        public static void WriteToInfoBox(string text)
         {
             infobox.Text += text;
             infobox.Text += Environment.NewLine;
@@ -456,13 +382,13 @@ namespace MatchRunGUI
             message += "The simulated allocation models (SAMs) make up a family of computer simulation programs developed by SRTR to simulate allocation of organs and outcomes of candidates on the waiting list and posttransplant.";
             message += Environment.NewLine + Environment.NewLine;
             message += "The program family consists of the liver simulated allocation model (LSAM), the thoracic simulated allocation model (TSAM), and the kidney-pancreas simulated allocation model (KPSAM).";
-            await MessageBox.Show(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
+            await MessageBox.ShowAbout(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
         }
 
         private void ClearFormMenuItem()
         {
             inputpanel.ClearForm();
-            profileSelector.SelectedItem = InputModel.defaultprofile;
+            Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
         }
     }
 }

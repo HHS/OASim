@@ -1,6 +1,5 @@
 ﻿using FluentAssertions;
 using MatchRunEngine;
-using MatchRunReader;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,7 +7,7 @@ using System.Text;
 using Xunit;
 using Xunit.Abstractions;
 using static MatchRunEngine.MRFunction;
-using static MatchRunReader.FileReader;
+using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.PolicyClass;

@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using CommandLine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunReader.FileReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.ValidationFunctions;
+using static MatchRunEngine.FieldReader;
 using System.IO;
 using System.Linq;
 using MatchRunEngine;
@@ -18,16 +18,16 @@ namespace MatchRunGUI
     {
         public class Options
         {
-            [Option("policy", Required = true, HelpText = "This is the policy file in yaml format.")]
+            [Option("allocation", Required = true, HelpText = "This is the allocation file in yaml format.")]
             public string policy_file { get; set; }
 
-            [Option("derived", Required = true, HelpText = "This is the derived fields file in yaml format.")]
+            [Option("derived", Required = false, HelpText = "This is the derived fields file in yaml format.")]
             public string derived_file { get; set; }
 
-            [Option("screened", Required = true, HelpText = "This is the screened fields file in yaml format.")]
+            [Option("screened", Required = false, HelpText = "This is the screened fields file in yaml format.")]
             public string screened_file { get; set; }
 
-            [Option("tables", Required = true, HelpText = "This is the tables file in yaml format.")]
+            [Option("tables", Required = false, HelpText = "This is the tables file in yaml format.")]
             public string tables_file { get; set; }
 
             [Option("candidate", Required = true, HelpText = "This is the candidate table. If one file is provided, it is treated as a flat file. " +
@@ -58,8 +58,9 @@ namespace MatchRunGUI
             try
             {
                 // create the Policy object from the policy_file
-                Console.WriteLine("Reading policy file...");
+                Console.WriteLine("Reading allocation file...");
                 var Policy = DeseralizePolicy(options.policy_file);
+<<<<<<< HEAD
                 if (!ValidatePolicy(Policy, options.policy_file))
                     return;
                 // read the derived fields file
@@ -69,6 +70,28 @@ namespace MatchRunGUI
                 var screenedfile_list = DeseralizeScreenedInput(options.screened_file);
                 Console.WriteLine("Reading tables file...");
                 var tablesfile_list = DeseralizeTableInput(options.tables_file);
+=======
+
+                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.derived_file))
+                {
+                    Console.WriteLine("Reading derived fields file...");
+                    derivedfile_list = DeseralizeDerivedInput(options.derived_file);
+                }
+                var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.screened_file))
+                {
+                    Console.WriteLine("Reading screened fields file...");
+                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
+                }
+                var tablesfile_list = new List<ITableDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.tables_file))
+                {
+                    Console.WriteLine("Reading tables file...");
+                    tablesfile_list = DeseralizeTableInput(options.tables_file);
+                }
+
+>>>>>>> develop
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
                 var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);

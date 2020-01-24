@@ -50,7 +50,7 @@
         <Setter Property="Height" Value="40"/>
       </Style>
       <Style Selector="TextBlock.input_label">
-        <Setter Property="Width" Value="76"/>
+        <Setter Property="Width" Value="86"/>
         <Setter Property="Height" Value="30"/>
         <Setter Property="Margin" Value="0, 10, 0, 0"/>
       </Style>
@@ -97,9 +97,23 @@
       </Style>
     </Application.Styles>
   <Application.Resources>
-    <SolidColorBrush x:Key="srtr_blue">#00a0cc</SolidColorBrush>
-    <SolidColorBrush x:Key="srtr_blue_hover">#3d91bd</SolidColorBrush>
+    <SolidColorBrush x:Key="srtr_blue">#2d62a1</SolidColorBrush>
+    <SolidColorBrush x:Key="srtr_blue_hover">#397ac8</SolidColorBrush>
     <SolidColorBrush x:Key="srtr_red">#e45d2c</SolidColorBrush>
     <SolidColorBrush x:Key="srtr_red_hover">#ee9c48</SolidColorBrush>
+    <LinearGradientBrush x:Key="BackgroundGradient">
+      <GradientStop Offset="0" Color="#dcecc9" />
+      <GradientStop Offset=".1" Color="#b3ddcc" />
+      <GradientStop Offset=".2" Color="#8acccd" />
+      <GradientStop Offset=".3" Color="#62bdd1" />
+      <GradientStop Offset=".4" Color="#46aace" />
+      <GradientStop Offset=".5" Color="#3d91bd" />
+      <GradientStop Offset=".6" Color="#3577ae" />
+      <GradientStop Offset=".7" Color="#2f5f9e" />
+      <GradientStop Offset=".8" Color="#26458e" />
+      <GradientStop Offset=".9" Color="#1c2b7f" />
+      <GradientStop Offset=".95" Color="#162065" />
+      <GradientStop Offset="1" Color="#151a4c" />
+    </LinearGradientBrush>
   </Application.Resources>
 </Application>

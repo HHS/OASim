@@ -3,9 +3,10 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="750" d:DesignHeight="500"
-             Width="750"
+             Width="760"
              Height="570"
-             x:Class="MatchRunGUI.InputControl">
+             x:Class="MatchRunGUI.InputControl"
+             FontFamily="Open Sans">
     <Border
         BorderBrush="{DynamicResource srtr_blue}"
         BorderThickness="1"
@@ -17,7 +18,7 @@
           Padding="1">
         <StackPanel>
           <StackPanel Classes="inputline">
-            <TextBlock Name="policy_label" Classes="input_label">Policy File: </TextBlock>
+            <TextBlock Name="policy_label" Classes="input_label" FontWeight="Bold">Allocation File: </TextBlock>
             <TextBox Name="policy_text" Classes="input_text"/>
             <Button Classes="inputselect" Name="policy_button" Click="OnButtonClick">SELECT</Button>
           </StackPanel>
@@ -44,36 +45,36 @@
         Padding="1">
         <StackPanel>          
           <StackPanel Classes="inputline">
-            <TextBlock Name="candidate_label" Classes="input_label">Candidate</TextBlock>
-            <RadioButton GroupName="candidate_type" Name="candidate_file" IsChecked="True" Click="ShowCandInput" Margin="-25 0 0 0" >File</RadioButton>
-            <RadioButton GroupName="candidate_type" Name="candidate_db" IsChecked="False" Click="ShowCandInput" >Query</RadioButton>
+            <TextBlock Name="candidate_label" Classes="input_label" FontWeight="Bold">Candidate</TextBlock>
+            <RadioButton GroupName="candidate_type" Name="candidate_file" IsChecked="True" Click="ShowCandInput" Margin="-20 0 0 0" >File</RadioButton>
+            <RadioButton GroupName="candidate_type" Name="candidate_db" IsChecked="False" Click="ShowCandInput" Margin="-5 0 0 0" >Query</RadioButton>
             <TextBox Name="candidate_text" Classes="data_text"/>
             <Button Classes="inputselect" Name="candidate_button" Click="OnButtonClick">SELECT</Button>
             <TextBox Name="candidate_query_text" IsVisible="False" Classes="data_text"/>
             <Button Classes="inputselect" Name="candidate_query_button"  IsVisible="False" Click="OnButtonClick">SELECT</Button>
         </StackPanel>
           <StackPanel Classes="inputline" Margin="125 0 0 0">
-            <TextBlock Name="candidate_dsn_label" Margin="0 10 -30 0" Classes="input_label" IsVisible="False">DSN File: </TextBlock>
+            <TextBlock Name="candidate_dsn_label" Margin="3 10 -30 0" Classes="input_label" IsVisible="False">DSN File: </TextBlock>
             <TextBox Name="candidate_dsn_text" Classes="data_text" IsVisible="False"/>
             <Button Classes="inputselect" Name="candidate_dsn_button" Click="OnButtonClick" IsVisible="False">SELECT</Button>
           </StackPanel>
           <StackPanel Classes="inputline">
-            <TextBlock Name="donor_label" Classes="input_label">Donor</TextBlock>
-            <RadioButton GroupName="donor_type" Name="donor_file" IsChecked="True" Click="ShowDonInput" Margin="-25 0 0 0" >File</RadioButton>
-            <RadioButton GroupName="donor_type" Name="donor_db" IsChecked="False" Click="ShowDonInput" >Query</RadioButton>
+            <TextBlock Name="donor_label" Classes="input_label" FontWeight="Bold">Donor</TextBlock>
+            <RadioButton GroupName="donor_type" Name="donor_file" IsChecked="True" Click="ShowDonInput" Margin="-20 0 0 0" >File</RadioButton>
+            <RadioButton GroupName="donor_type" Name="donor_db" IsChecked="False" Click="ShowDonInput" Margin="-5 0 0 0" >Query</RadioButton>
             <TextBox Name="donor_text" Classes="data_text"/>
             <Button Classes="inputselect" Name="donor_button" Click="OnButtonClick">SELECT</Button>
             <TextBox Name="donor_query_text" IsVisible="False" Classes="data_text"/>
             <Button Classes="inputselect" Name="donor_query_button"  IsVisible="False" Click="OnButtonClick">SELECT</Button>
           </StackPanel>
           <StackPanel Classes="inputline" Margin="125 0 0 0">
-            <TextBlock Name="donor_dsn_label" Margin="0 10 -30 0" Classes="input_label" IsVisible="False">DSN File: </TextBlock>
+            <TextBlock Name="donor_dsn_label" Margin="3 10 -30 0" Classes="input_label" IsVisible="False">DSN File: </TextBlock>
             <TextBox Name="donor_dsn_text" Classes="data_text" IsVisible="False"/>
             <Button Classes="inputselect" Name="donor_dsn_button" Click="OnButtonClick" IsVisible="False">SELECT</Button>
           </StackPanel>
       <StackPanel Classes="inputline">
-        <TextBlock Name="output_label" Classes="input_label">Output: </TextBlock>
-        <TextBox Name="output_text"  Classes="input_text" />
+        <TextBlock Name="output_label" Classes="input_label" FontWeight="Bold">Output: </TextBlock>
+        <TextBox Name="output_text" Margin="3 0 0 0" Classes="input_text" />
         <Button Classes="inputselect" Name="output_button" Click="OnDirectoryClick">SELECT</Button>
       </StackPanel>
         </StackPanel>

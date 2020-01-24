@@ -21,20 +21,12 @@ namespace MatchRunGUI
             }
             else
             {
-                BuildAvaloniaApp().Start(AppMain, args);
+                BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
             }
         }
-        // Avalonia configuration, don't remove; also used by visual designer.
-        public static AppBuilder BuildAvaloniaApp()
-            => AppBuilder.Configure<App>()
-                .UsePlatformDetect()
-                .LogToDebug();
 
-        // Your application's entry point. Here you can initialize your MVVM framework, DI
-        // container, etc.
-        private static void AppMain(Application app, string[] args)
-        {
-            app.Run(new MainWindow());
-        }
+        // This method is needed for IDE previewer infrastructure
+        public static AppBuilder BuildAvaloniaApp()
+          => AppBuilder.Configure<App>().LogToDebug().UsePlatformDetect();
     }
 }
