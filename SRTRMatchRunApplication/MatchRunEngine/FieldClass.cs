@@ -68,11 +68,11 @@ namespace MatchRunEngine
     public class HLACheckField : IField
     {
         public string Name { get; set; }
-        public HLAType Type { get; set; }
+        public HLAType? Type { get; set; }
         public Dictionary<(string don_id, string cand_id), int> NumEquivalencies { get; set; }
         
         public HLACheckField(string name
-                             , HLAType type
+                             , HLAType? type
                              , DataTable datatable1
                              , DataTable datatable2
                              , DataTable datatable3)
