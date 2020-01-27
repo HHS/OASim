@@ -53,13 +53,13 @@ namespace MatchRunEngine
     public class AggrField: IField
     {
         public string Name { get; set; }
-        public AgrrType Type { get; set; }
+        public AggrType? Type { get; set; }
         public MRNumericExpression Expression { get; set; }
         public string ExpressionText { get; set; }
-        public AggrField(string name, AgrrType type, string expression)
+        public AggrField(string name, AggrType? type, string expression)
         {
             Name = name;
-            Type = type;
+            Type = type ?? throw new ArgumentException("!aggr fields require a Type parameter of max, min, median, mean, or sum"); // throw an exception if type is null
             Expression = new MRNumericExpression(expression);
             ExpressionText = expression;
         }
