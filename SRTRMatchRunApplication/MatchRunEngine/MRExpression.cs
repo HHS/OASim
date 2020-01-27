@@ -454,6 +454,11 @@ namespace MatchRunEngine
         
         protected void FindFieldTypesAndLevels(string ExpressionString)
         {
+            if (ExpressionString.Trim('[',']','(',')') == "True")
+                ExpressionString = "true";
+            else if (ExpressionString.Trim('[', ']', '(', ')') == "False")
+                ExpressionString = "false";
+
             LogicalExpression expression = Expression.Compile(ExpressionString, false);
 
             Type expression_type = expression.GetType();
