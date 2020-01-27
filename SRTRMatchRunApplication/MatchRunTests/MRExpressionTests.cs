@@ -17,7 +17,7 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public void EvaluateMethodBoolTest()
+        public void EvaluateMethodBooleanTest()
         {
             MRFunction.CandDonValues.Clear();
 
@@ -99,11 +99,11 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public void FieldRefsTest()
+        public void BoolExpFieldRefsTest()
         {
             MRFunction.CandDonValues.Clear();
 
-            string ExpressionString = "(age + weight)/3 * h + 2 > 5 + c && height < 12 && height > 2 && abo == 'A' || is_active";
+            string ExpressionString = "(age + weight)/3 * Floor(distance) + 2 > 5 + kdpi && height < 12 && height > 2 && abo == 'A' || is_active && if (a < 1, b, c)";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
             Dictionary<string, DataType> Parameters = new Dictionary<string, DataType>
@@ -111,13 +111,73 @@ namespace MatchRunTests
                 { "age", DataType.numeric }
                 , { "weight", DataType.numeric }
                 , { "height", DataType.numeric }
-                , { "c", DataType.numeric }
-                , { "h", DataType.numeric }
+                , { "kdpi", DataType.numeric }
+                , { "distance", DataType.numeric }
                 , { "abo", DataType.categorical }
                 , { "is_active", DataType.boolean }
+                , { "a", DataType.numeric }
+                , { "b", DataType.boolean }
+                , { "c", DataType.boolean }
             };
 
             Parameters.Should().BeEquivalentTo(Expression.FieldRefs);
+        }
+
+        [Fact]
+        public void CatExpFieldRefsTest()
+        {
+            MRFunction.CandDonValues.Clear();
+
+            string ExpressionString = "if (a < 1, b, c)";
+            MRCategoricalExpression Expression = new MRCategoricalExpression(ExpressionString);
+
+            Dictionary<string, DataType> Parameters = new Dictionary<string, DataType>
+            {
+                { "a", DataType.numeric }
+                , { "b", DataType.categorical }
+                , { "c", DataType.categorical }
+            };
+
+            Parameters.Should().BeEquivalentTo(Expression.FieldRefs);
+        }
+
+        [Fact]
+        public void NumExpFieldRefsTest()
+        {
+            MRFunction.CandDonValues.Clear();
+
+            string ExpressionString = "a + b/c * if (cat == 'A', d, e)";
+            MRNumericExpression Expression = new MRNumericExpression(ExpressionString);
+
+            Dictionary<string, DataType> Parameters = new Dictionary<string, DataType>
+            {
+                { "a", DataType.numeric }
+                , { "b", DataType.numeric }
+                , { "c", DataType.numeric }
+                , { "cat", DataType.categorical }
+                , { "d", DataType.numeric }
+                , { "e", DataType.numeric }
+            };
+
+            Parameters.Should().BeEquivalentTo(Expression.FieldRefs);
+        }
+
+        [Fact]
+        public void BooleanPairsTest()
+        {
+            MRFunction.CandDonValues.Clear();
+
+            string ExpressionString = "zero_mismatch && bloodtype == 'A' && age < 18 && !incompat && prior_donor && distance >= 250";
+            MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
+
+            Dictionary<string, MRExpression.NegationEnum> BooleanPairs = new Dictionary<string, MRExpression.NegationEnum>
+            {
+                { "zero_mismatch", MRExpression.NegationEnum.not_negated }
+                , { "incompat", MRExpression.NegationEnum.negated }
+                , { "prior_donor", MRExpression.NegationEnum.not_negated }
+            };
+
+            BooleanPairs.Should().BeEquivalentTo(Expression.BooleanPairs);
         }
 
         [Fact]
@@ -163,24 +223,6 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public void BooleanPairsTest()
-        {
-            MRFunction.CandDonValues.Clear();
-
-            string ExpressionString = "zero_mismatch && bloodtype == 'A' && age < 18 && !incompat && prior_donor && distance >= 250";
-            MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
-
-            Dictionary<string, MRExpression.NegationEnum> BooleanPairs = new Dictionary<string, MRExpression.NegationEnum>
-            {
-                { "zero_mismatch", MRExpression.NegationEnum.not_negated }
-                , { "incompat", MRExpression.NegationEnum.negated }
-                , { "prior_donor", MRExpression.NegationEnum.not_negated }
-            };
-
-            BooleanPairs.Should().BeEquivalentTo(Expression.BooleanPairs);
-        }
-
-        [Fact]
         public void BoolExpNullHandlingTest()
         {
             MRFunction.CandDonValues.Clear();
@@ -219,6 +261,35 @@ namespace MatchRunTests
             bool result4 = Expression4.Evaluate(Donor, Candidate, Fields, null, ref null_cands);
 
             Assert.True(result1 == false && result2 == true && result3 == false && result4 == true);
+        }
+
+        [Fact]
+        public void CatExpNullHandlingTest()
+        {
+            MRFunction.CandDonValues.Clear();
+
+            string ExpressionString1 = "bloodtype";
+            string ExpressionString2 = "if (num < 10, a, b)";
+
+            MRCategoricalExpression Expression1 = new MRCategoricalExpression(ExpressionString1);
+            MRCategoricalExpression Expression2 = new MRCategoricalExpression(ExpressionString2);
+
+            Dictionary<string, IField> Fields = new Dictionary<string, IField>();
+            Fields.Add("bloodtype", new InputField("bloodtype", InputSource.candidate, DataType.categorical));
+            Fields.Add("num", new InputField("num", InputSource.candidate, DataType.numeric));
+            Fields.Add("a", new InputField("a", InputSource.candidate, DataType.categorical));
+            Fields.Add("b", new InputField("b", InputSource.candidate, DataType.categorical));
+
+            Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "num", 11 } };
+            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "bloodtype", null }, { "a", "'ped'" }, { "b", null } };
+            string[] organsNeeded = new[] { "organ1", "organ2" };
+            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, cand_cat_dictionary, null);
+
+            HashSet<string> null_cands = new HashSet<string>();
+            string result1 = Expression1.Evaluate(null, Candidate, Fields, null, ref null_cands);
+            string result2 = Expression2.Evaluate(null, Candidate, Fields, null, ref null_cands);
+
+            Assert.True(result1 == "" && result2 == "");
         }
 
         [Fact]
@@ -261,35 +332,6 @@ namespace MatchRunTests
             double result4 = Expression4.Evaluate(Donor, Candidate, Fields, null, ref null_cands);
 
             Assert.True(result1.Equals(double.NaN) && result2.Equals(double.NaN) && result3.Equals(double.NaN) && result4 == 1);
-        }
-
-        [Fact]
-        public void CatExpNullHandlingTest()
-        {
-            MRFunction.CandDonValues.Clear();
-
-            string ExpressionString1 = "bloodtype";
-            string ExpressionString2 = "if (num < 10, a, b)";
-
-            MRCategoricalExpression Expression1 = new MRCategoricalExpression(ExpressionString1);
-            MRCategoricalExpression Expression2 = new MRCategoricalExpression(ExpressionString2);
-
-            Dictionary<string, IField> Fields = new Dictionary<string, IField>();
-            Fields.Add("bloodtype", new InputField("bloodtype", InputSource.candidate, DataType.categorical));
-            Fields.Add("num", new InputField("num", InputSource.candidate, DataType.numeric));
-            Fields.Add("a", new InputField("a", InputSource.candidate, DataType.categorical));
-            Fields.Add("b", new InputField("b", InputSource.candidate, DataType.categorical));
-
-            Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "num", 11 } };
-            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "bloodtype", null }, { "a", "'ped'" }, { "b", null } };
-            string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, cand_num_dictionary, cand_cat_dictionary, null);
-
-            HashSet<string> null_cands = new HashSet<string>();
-            string result1 = Expression1.Evaluate(null, Candidate, Fields, null, ref null_cands);
-            string result2 = Expression2.Evaluate(null, Candidate, Fields, null, ref null_cands);
-
-            Assert.True(result1 == "" && result2 == "");
         }
 
         [Fact]
