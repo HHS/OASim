@@ -14,6 +14,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunGUI", "MatchRunGUI\
 EndProject
 Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "MatchRunInstaller", "MatchRunInstaller\MatchRunInstaller.vdproj", "{A709FCF4-52D4-4A25-91E8-F6C6013A0593}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MatchRunProfileUpdater", "MatchRunProfileUpdater\MatchRunProfileUpdater.csproj", "{98484D99-EA51-44CF-8614-EBDC30767719}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -98,6 +100,26 @@ Global
 		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Release|ARM64.ActiveCfg = Release
 		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Release|x64.ActiveCfg = Release
 		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Release|x86.ActiveCfg = Release
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|ARM.Build.0 = Debug|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|x64.Build.0 = Debug|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|x86.Build.0 = Debug|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|ARM.ActiveCfg = Release|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|ARM.Build.0 = Release|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|ARM64.Build.0 = Release|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|x64.ActiveCfg = Release|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|x64.Build.0 = Release|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|x86.ActiveCfg = Release|Any CPU
+		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
