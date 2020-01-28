@@ -9,20 +9,30 @@
         Width="1340"
         Height="750"
         Icon="/Assets/srtr.ico"
-        FontFamily="Open Sans">
+        FontFamily="Open Sans"
+        x:Name="MainWindow"
+        DataContext="{Binding ElementName=MainWindow}">
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="File">
+        <NativeMenuItem.Menu>
+          <NativeMenu>
+            <NativeMenuItem Header="About" Command="{Binding AboutMenuItemAsync}"/>
+            <NativeMenuItem Header="Clear Form" Command="{Binding ClearFormMenuItem}"/>
+            <NativeMenuItemSeperator />
+            <NativeMenuItem Header="Exit" Command="{Binding ExitMenuItem}"/>           
+          </NativeMenu>
+        </NativeMenuItem.Menu>
+      </NativeMenuItem>    
+    </NativeMenu>
+  </NativeMenu.Menu>
   <Border
     BorderBrush="{DynamicResource BackgroundGradient}"
     BorderThickness="0 0 0 15"
     Padding="1">
-    <DockPanel>
-      <Menu DockPanel.Dock="Top">
-        <MenuItem Header="File">
-          <MenuItem Header="About" Name="About"/>
-          <MenuItem Header="Clear Form" Name="ClearForm"/>
-          <Separator/>
-          <MenuItem Header="Exit" Name="Exit"/>
-        </MenuItem>
-      </Menu>
+    <Viewbox>
+      <DockPanel>
+      <NativeMenuBar DockPanel.Dock="Top"/>
       <StackPanel Orientation="Vertical" Margin="15 -15 15 15">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
         <views:Profiles Name="Profiles"/>
@@ -37,5 +47,6 @@
         </StackPanel>
       </StackPanel>
     </DockPanel>
+    </Viewbox>
   </Border>
   </Window>

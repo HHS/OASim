@@ -47,9 +47,6 @@ namespace MatchRunGUI
         {
             AvaloniaXamlLoader.Load(this);
 
-            CanResize = false;
-            WindowStartupLocation = WindowStartupLocation.CenterScreen;
-
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
             infobox = this.FindControl<TextBox>("infotext");          
@@ -57,10 +54,6 @@ namespace MatchRunGUI
             profilespanel = this.FindControl<Profiles>("Profiles");
 
             Closing += SaveInput;
-
-            this.FindControl<MenuItem>("Exit").GetObservable(MenuItem.ClickEvent).Subscribe(x => ExitMenuItem());
-            this.FindControl<MenuItem>("About").GetObservable(MenuItem.ClickEvent).Subscribe(x => AboutMenuItemAsync());
-            this.FindControl<MenuItem>("ClearForm").GetObservable(MenuItem.ClickEvent).Subscribe(x => ClearFormMenuItem());
 
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
@@ -334,12 +327,12 @@ namespace MatchRunGUI
             infobox.CaretIndex = int.MaxValue;
         }
 
-        private void ExitMenuItem()
+        public void ExitMenuItem()
         {
             Environment.Exit(0);
         }
 
-        private async void AboutMenuItemAsync()
+        public async void AboutMenuItemAsync()
         {
             var message = "This is the about page" + Environment.NewLine + Environment.NewLine + Environment.NewLine;
             message += "The simulated allocation models (SAMs) make up a family of computer simulation programs developed by SRTR to simulate allocation of organs and outcomes of candidates on the waiting list and posttransplant.";
@@ -348,7 +341,7 @@ namespace MatchRunGUI
             await MessageBox.ShowAbout(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
         }
 
-        private void ClearFormMenuItem()
+        public void ClearFormMenuItem()
         {
             inputpanel.ClearForm();
             Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
