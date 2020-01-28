@@ -1346,7 +1346,8 @@ namespace MatchRunEngine
                                 int dimension_n_covered = 0;
                                 foreach (string num_var in decomposed_component.Keys)
                                 {
-                                    dimension_covered = decomposed_component[num_var].IsEqual(covered_interval[num_var]);
+                                    dimension_covered = covered_interval.ContainsKey(num_var) && decomposed_component[num_var].IsEqual(covered_interval[num_var]) ||
+                                        !covered_interval.ContainsKey(num_var);
                                     if (dimension_covered)
                                     {
                                         dimension_n_covered++;
@@ -1558,7 +1559,8 @@ namespace MatchRunEngine
         }
 
             static public Validation_Results_Output Validate_Policy_File(PolicyClass Entire_Policy
-                                                  , Dictionary<string, HashSet<string>> Required_Field_List, List<ExpressionFieldDescriptor> screened) {
+                                                  , Dictionary<string, HashSet<string>> Required_Field_List
+                                                    , List<ExpressionFieldDescriptor> screened) {
 
             
             Dictionary<string, Validation_Results> results_list = new Dictionary<string, Validation_Results>();
@@ -1566,10 +1568,16 @@ namespace MatchRunEngine
             List<ExpressionFieldDescriptor> holder = screened;
 
             List<MRBooleanExpression> tester = new List<MRBooleanExpression>();
+            List<MRBooleanExpression> tester_long = new List<MRBooleanExpression>();
 
             foreach(ExpressionFieldDescriptor screened_exp in screened)
             {
                 tester.Add(new MRBooleanExpression(screened_exp.Expression));
+            }
+
+            foreach(MRBooleanExpression screened_field in tester)
+            {
+                tester_long.AddRange(screened_field.GetExpressionsSplitByOrs());
             }
 
             List<MRBooleanExpression> donor_filters = new List<MRBooleanExpression>();
@@ -1610,6 +1618,8 @@ namespace MatchRunEngine
                 {
                     long_expression_list_OR.AddRange(tier_class.CandidateFilter.GetExpressionsSplitByOrs());
                 }
+
+                long_expression_list_OR.AddRange(tester_long);
 
                 foreach (MRBooleanExpression filter in long_expression_list_OR)
                 {

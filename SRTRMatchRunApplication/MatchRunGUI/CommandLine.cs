@@ -57,41 +57,30 @@ namespace MatchRunGUI
             Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
             try
             {
-                // create the Policy object from the policy_file
-                Console.WriteLine("Reading allocation file...");
-                var Policy = DeseralizePolicy(options.policy_file);
-<<<<<<< HEAD
-                if (!ValidatePolicy(Policy, options.policy_file))
-                    return;
-                // read the derived fields file
-                Console.WriteLine("Reading derived fields file...");
-                var derivedfile_list = DeseralizeDerivedInput(options.derived_file);
-                Console.WriteLine("Reading screened fields file...");
-                var screenedfile_list = DeseralizeScreenedInput(options.screened_file);
-                Console.WriteLine("Reading tables file...");
-                var tablesfile_list = DeseralizeTableInput(options.tables_file);
-=======
-
-                var derivedfile_list = new List<IDerivedFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.derived_file))
-                {
-                    Console.WriteLine("Reading derived fields file...");
-                    derivedfile_list = DeseralizeDerivedInput(options.derived_file);
-                }
                 var screenedfile_list = new List<ExpressionFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.screened_file))
                 {
                     Console.WriteLine("Reading screened fields file...");
                     screenedfile_list = DeseralizeScreenedInput(options.screened_file);
                 }
+                // create the Policy object from the policy_file
+                Console.WriteLine("Reading allocation file...");
+                var Policy = DeseralizePolicy(options.policy_file);
+				if (!ValidatePolicy(Policy, options.policy_file, screenedfile_list.Where(item => item.SpecificTier).ToList()))
+                    return;
+                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.derived_file))
+                {
+                    Console.WriteLine("Reading derived fields file...");
+                    derivedfile_list = DeseralizeDerivedInput(options.derived_file);
+                }
+                
                 var tablesfile_list = new List<ITableDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.tables_file))
                 {
                     Console.WriteLine("Reading tables file...");
                     tablesfile_list = DeseralizeTableInput(options.tables_file);
                 }
-
->>>>>>> develop
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
                 var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
@@ -157,12 +146,12 @@ namespace MatchRunGUI
         }
 
 
-        public static bool ValidatePolicy(PolicyClass Policy, string policyfile)
+        public static bool ValidatePolicy(PolicyClass Policy, string policyfile, List<ExpressionFieldDescriptor> screened_tiers)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
             var policy_required = new Dictionary<string, HashSet<string>>();
             AddPolicyRequiredFields(Policy, policy_required);
-            var validation_results = Validate_Policy_File(Policy, policy_required);
+            var validation_results = Validate_Policy_File(Policy, policy_required, screened_tiers);
             if (!validation_results.All_Rules_Valid)
             {
                 var directory = Path.Combine(new FileInfo(policyfile).Directory.ToString(), "policy_validation");

@@ -101,20 +101,22 @@ namespace MatchRunGUI
                 var stopwatch = new Stopwatch();
                 stopwatch.Start();
 
-                // Read in policy and field information and create a list of Required Fields and levels
-                WriteToInfoBox("Reading allocation file...");
-                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                var derivedfile_list = new List<IDerivedFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
-                {
-                    CancelOrWriteNextStep("Reading derived fields file...");
-                    derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
-                }
                 var screenedfile_list = new List<ExpressionFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
                 {
                     CancelOrWriteNextStep("Reading screened fields file...");
                     screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
+                }
+                // Read in policy and field information and create a list of Required Fields and levels
+                WriteToInfoBox("Reading allocation file...");
+                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
+				// Validate the Policy
+                await ValidatePolicyAsync(Policy, screenedfile_list.Where(item => item.SpecificTier).ToList());
+                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
+                {
+                    CancelOrWriteNextStep("Reading derived fields file...");
+                    derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
                 }
                 var tablesfile_list = new List<ITableDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
@@ -307,13 +309,13 @@ namespace MatchRunGUI
         /// <summary>
         /// Runs validation on policy, prints out any errors found and asks if the user wants to continue
         /// </summary>
-        private async Task ValidatePolicyAsync(PolicyClass policy)
+        private async Task ValidatePolicyAsync(PolicyClass policy, List<ExpressionFieldDescriptor> screened_tiers)
         {
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
             var policy_required = new Dictionary<string, HashSet<string>>();
             AddPolicyRequiredFields(policy, policy_required);
-            var validation_results = await Task.Run(() => Validate_Policy_File(policy, policy_required));
+            var validation_results = await Task.Run(() => Validate_Policy_File(policy, policy_required, screened_tiers));
 
             if (!validation_results.All_Rules_Valid)
             {

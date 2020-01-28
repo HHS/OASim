@@ -15,7 +15,8 @@ namespace MatchRunEngine
     {
         public string Name { get; set; }
         public string Expression { get; set; }
-        public override string ToString() => $"name={Name}, expr={Expression}";
+        public bool SpecificTier { get; set; }
+        public override string ToString() => $"name={Name}, expr={Expression}, spectier={SpecificTier}";
     }
 
     public class LookupFieldDescriptor : IDerivedFieldDescriptor
