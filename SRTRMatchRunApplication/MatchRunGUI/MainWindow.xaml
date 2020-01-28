@@ -11,8 +11,7 @@
         Icon="/Assets/srtr.ico"
         FontFamily="Open Sans"
         x:Name="MainWindow"
-        DataContext="{Binding ElementName=MainWindow}"
-        WindowStartupLocation="CenterScreen">
+        DataContext="{Binding ElementName=MainWindow}">
   <NativeMenu.Menu>
     <NativeMenu>
       <NativeMenuItem Header="File">
