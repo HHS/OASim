@@ -367,9 +367,11 @@ namespace MatchRunEngine
 
             public override void Visit(UnaryExpression expression)
             {
-                //expression.Accept(this);
-                char[] trim = { '(', '[', ']', ')' };
-                Parameters.Add(expression.ToString().Replace("!", "").Trim(trim));
+                string exp_string = expression.ToString().Replace("!", "");
+                LogicalExpression exp = Expression.Compile(exp_string, false);
+                ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
+                exp.Accept(visitor);
+                Parameters = new HashSet<string>(Parameters.Concat(visitor.Parameters));
             }
 
             public override void Visit(BinaryExpression expression)
@@ -479,10 +481,9 @@ namespace MatchRunEngine
             // a UnaryExpression should only show up if it's a negated stand-alone boolean
             else if (expression_type == typeof(UnaryExpression))
             {
-                SubExpressions.Add(expression.ToString());
                 string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
-                AddToFieldRefs(UnaryExpressionString, DataType.boolean);
-                AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
+                //AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
+                FindFieldTypesAndLevels(UnaryExpressionString);
             }
 
             else if (expression_type == typeof(Function))
