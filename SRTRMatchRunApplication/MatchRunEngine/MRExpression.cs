@@ -568,13 +568,13 @@ namespace MatchRunEngine
 
                     DataType? data_type = null;
 
-                    if (expression_operator == "Equal" || expression_operator == "NotEqual")
+                    if (operator_is_equality_comparison)
                     {
                         data_type = DataType.categorical;
                         AddCategoricalToDictionary(IdentifierString, (expression_operator == "Equal", ValueString));
                         if (both_are_identifiers) AddCategoricalToDictionary(ValueString, (expression_operator == "Equal", IdentifierString));
                     }
-                    else if (is_numeric_comparison)
+                    else if (operator_is_numeric_comparison)
                     {
                         data_type = DataType.numeric;
                         AddNumericToDictionary(IdentifierString, expression_operator, ValueString, IdentifierString == LeftExp.ToString().Trim('[', ']'));
