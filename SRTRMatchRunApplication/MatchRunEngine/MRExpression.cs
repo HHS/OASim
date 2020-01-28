@@ -367,7 +367,7 @@ namespace MatchRunEngine
 
             public override void Visit(UnaryExpression expression)
             {
-                string exp_string = expression.ToString().Replace("!", "");
+                string exp_string = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
                 LogicalExpression exp = Expression.Compile(exp_string, false);
                 ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
                 exp.Accept(visitor);
@@ -482,7 +482,8 @@ namespace MatchRunEngine
             else if (expression_type == typeof(UnaryExpression))
             {
                 string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
-                //AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
+                if ((expression as UnaryExpression).Expression.GetType() == typeof(Identifier))
+                    AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
                 FindFieldTypesAndLevels(UnaryExpressionString);
             }
 
@@ -703,10 +704,10 @@ namespace MatchRunEngine
 
         public MRBooleanExpression(MRBooleanExpression existing_Expression)
         {
-            CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>(existing_Expression.CategoricalPairs);
-            FieldRefs = new Dictionary<string, DataType?>(existing_Expression.FieldRefs);
             BooleanPairs = new Dictionary<string, NegationEnum>(existing_Expression.BooleanPairs);
+            CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>(existing_Expression.CategoricalPairs);
             NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
+            FieldRefs = new Dictionary<string, DataType?>(existing_Expression.FieldRefs);
         }
 
 
@@ -747,42 +748,36 @@ namespace MatchRunEngine
         {
             // checks that the contents of FieldNames are equal
             if (!IsEqual_WithoutValues(expression))
-            {
                 return false;
-            }
 
             // checks that the two BooleanPairs have the same length
             if (BooleanPairs.Count != expression.BooleanPairs.Count)
-            {
                 return false;
-            }
 
             // checks that the two CategoricalPairs have the same length
             if (CategoricalPairs.Count != expression.CategoricalPairs.Count)
-            {
                 return false;
-            }
 
             // checks that the two NumericPairs have the same length
             if (NumericPairs.Count != expression.NumericPairs.Count)
-            {
                 return false;
-            }
 
-            List<string> bool_keys = BooleanPairs.Keys.ToList();
+            foreach (string key in FieldRefs.Keys)
+            {
+                if (!expression.FieldRefs.ContainsKey(key))
+                    return false;
+                if (!FieldRefs[key].Equals(expression.FieldRefs[key]))
+                    return false;
+            }
 
             // checks that the two BooleanPairs have the same keys
             // with the same values
-            foreach (string key in bool_keys)
+            foreach (string key in BooleanPairs.Keys)
             {
                 if (!expression.BooleanPairs.ContainsKey(key))
-                {
                     return false;
-                }
                 if (!BooleanPairs[key].Equals(expression.BooleanPairs[key]))
-                {
                     return false;
-                }
             }
 
             List<string> cat_keys = CategoricalPairs.Keys.ToList();
@@ -792,13 +787,11 @@ namespace MatchRunEngine
             foreach (string key in cat_keys)
             {
                 if (!expression.CategoricalPairs.ContainsKey(key))
-                {
                     return false;
-                }
+                if (!CategoricalPairs[key].needs_validation.Equals(expression.CategoricalPairs[key].needs_validation))
+                    return false;
                 if (!CategoricalPairs[key].levels.SetEquals(expression.CategoricalPairs[key].levels))
-                {
                     return false;
-                }
             }
 
             List<string> num_keys = NumericPairs.Keys.ToList();
@@ -808,13 +801,9 @@ namespace MatchRunEngine
             foreach (string key in num_keys)
             {
                 if (!expression.NumericPairs.ContainsKey(key))
-                {
                     return false;
-                }
                 if (!NumericPairs[key].IsEqual(expression.NumericPairs[key]))
-                {
                     return false;
-                }
             }
 
             return true;
@@ -828,10 +817,7 @@ namespace MatchRunEngine
         public override bool Equals(object obj)
         {
             if (obj.GetType() != GetType())
-            {
                 return false;
-            }
-
             return Equals(obj as MRBooleanExpression);
         }
 
@@ -917,10 +903,7 @@ namespace MatchRunEngine
                 CallOrSplitter(this, ref saved_expression, ref expressions);
                 return ExpressionsSplitByOrs;
             }
-            else
-            {
-                return ExpressionsSplitByOrs;
-            }
+            else return ExpressionsSplitByOrs;
         }
 
         /// <summary>
