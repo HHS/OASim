@@ -985,8 +985,8 @@
         {
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:MatchRunGUI"
-        "ProductCode" = "8:{EE31C753-5F0A-457D-B192-7299A0328AEB}"
-        "PackageCode" = "8:{D712E023-2D47-4EB7-BF6E-D08112DB7368}"
+        "ProductCode" = "8:{A493CC78-984D-4106-848C-9D4D86D1F2A3}"
+        "PackageCode" = "8:{12DE8DB2-B06D-4FB4-B290-7DB10268D902}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -1252,8 +1252,7 @@
                             "Type" = "3:8"
                             "ContextData" = "8:Bitmap"
                             "Attributes" = "3:4"
-                            "Setting" = "3:2"
-                            "Value" = "8:_A8AB7FEA13004C1C9B0DB9DF717E7E6A"
+                            "Setting" = "3:1"
                             "UsePlugInResources" = "11:TRUE"
                             }
                             "CopyrightWarning"
