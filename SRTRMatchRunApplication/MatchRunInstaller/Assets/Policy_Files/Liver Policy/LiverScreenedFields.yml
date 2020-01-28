@@ -1,0 +1,33 @@
+# screens patients during matchrun
+- !expr
+  Name: cand_inactive
+  Expression:  not cand_is_active
+  
+- !expr
+  Name: incorrect_dist
+  Expression:  cand_don_distance > max_don_miles
+  
+- !expr
+  Name: import_incorrect_age
+  Expression:  import && (don_age > max_don_age_import_years || don_age < min_don_age_import_years)
+
+- !expr
+  Name: incorrect_age
+  Expression:  don_age > max_don_age_years || don_age < min_don_age_years
+  
+- !expr
+  Name: incorrect_wgt
+  Expression:  don_wgt_kg > max_don_wgt_kg || don_wgt_kg < min_don_wgt_kg
+  
+- !expr
+  Name: has_unacceptable_antigens
+  Expression: unacceptable_antigens > 0
+  
+- !expr
+  Name: high_peak_sodium
+  Expression: don_sodium > max_peak_sodium
+  
+- !expr
+  Name: high_peak_sgot
+  Expression: don_sgot > max_peak_sgot
+

@@ -1,0 +1,18 @@
+# this is an ABO Chart
+don_bloodtype,cand_bloodtype,abo_compat
+O,O,I
+O,A,C
+O,B,C
+O,AB,C
+A,O,X
+A,A,I
+A,B,X
+A,AB,C
+B,O,X
+B,A,X
+B,B,I
+B,AB,C
+AB,O,X
+AB,A,X
+AB,B,X
+AB,AB,I

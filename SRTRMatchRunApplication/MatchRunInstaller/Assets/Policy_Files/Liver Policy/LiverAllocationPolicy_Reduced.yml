@@ -1,0 +1,776 @@
+# this version of the liver policy gets rid of the "in need of other method of hepatic support" tiers from the policy
+# since those tiers will all contain repeating candidates
+
+Name: Liver Allocation Policy
+RuleList: 
+    - Name: Adult Bloodtype-O Donors
+      DonorFilter: don_age >= 18 && don_bloodtype == 'O'
+      TierList:
+        - CandidateFilter: same_region && (cand_stat == 'adult_1A' || cand_stat == 'ped_1A')
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_region && cand_stat == 'ped_1B'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: (same_dsa || same_region) && (cand_meld_peld >= 35) && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields:
+            - SortNumber: cand_meld_peld
+            - SortNumber: if (same_dsa, 1, 0)
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && (cand_meld_peld >= 15) && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields:
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && (cand_meld_peld >= 15) && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: (cand_stat == 'adult_1A' || cand_stat == 'ped_1A')
+          SortFields: 
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: cand_stat == 'ped_1B'
+          SortFields: 
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: cand_meld_peld >= 15 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields:
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_meld_peld < 15 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_meld_peld < 15  && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_meld_peld < 15 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && (cand_meld_peld >= 15) && abo_compat == 'C'
+          SortFields:
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && (cand_meld_peld >= 15) && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: (cand_meld_peld >= 15) && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_meld_peld < 15 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_meld_peld < 15 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_meld_peld < 15 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+            
+    - Name: Adult Non-Bloodtype-O Donors
+      DonorFilter: don_age >= 18 && don_bloodtype != 'O'
+      TierList:
+        - CandidateFilter: same_region && (cand_stat == 'adult_1A' || cand_stat == 'ped_1A')
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_region && cand_stat == 'ped_1B'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: (same_dsa || same_region) && (cand_meld_peld >= 35)
+          SortFields:
+            - SortNumber: cand_meld_peld
+            - SortNumber: if (same_dsa, 1, 0)
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && (cand_meld_peld >= 15)
+          SortFields:
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && (cand_meld_peld >= 15)
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: (cand_stat == 'adult_1A' || cand_stat == 'ped_1A')
+          SortFields: 
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: cand_stat == 'ped_1B'
+          SortFields: 
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: cand_meld_peld >= 15
+          SortFields:
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_meld_peld < 15
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_meld_peld < 15
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_meld_peld < 15
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+            
+    - Name: Teenage Bloodtype-O Donors
+      DonorFilter: don_age >= 11 && don_age < 18 && don_bloodtype == 'O'
+      TierList:
+        - CandidateFilter: same_dsa && cand_stat == 'ped_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_region && cand_stat == 'ped_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_dsa && cand_stat == 'adult_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_region && cand_stat == 'adult_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_dsa && cand_stat == 'ped_1B'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: same_region && cand_stat == 'ped_1B'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: (same_dsa || same_region) && cand_stat == 'PELD' && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'ped_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: cand_stat == 'adult_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: cand_stat == 'ped_1B'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: cand_stat == 'PELD' && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'MELD' && cand_age >= 12 && cand_age < 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'MELD' && cand_age >= 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'PELD' && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_age < 12 && abo_compat == 'C'
+          SortFields:
+            - SortNumber: if ((cand_stat == 'adult_1A' || cand_stat == 'ped_1A' || cand_stat == 'ped_1B'), cand_total_pts, if (cand_meld_peld <= 6, abo_sort, cand_meld_peld))
+            - SortNumber: if ((cand_stat == 'adult_1A' || cand_stat == 'ped_1A'), time_at_1a, if (cand_stat == 'ped_1B', time_at_1b, if (cand_meld_peld <= 6, total_time, abo_sort)))
+            - SortNumber: if ((cand_stat == 'adult_1A' || cand_stat == 'ped_1A' || cand_stat == 'ped_1B'), 0, if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher))
+            - SortNumber: if ((cand_stat == 'adult_1A' || cand_stat == 'ped_1A' || cand_stat == 'ped_1B'), 0, if (cand_meld_peld <= 6, cand_meld_peld, total_time))
+        - CandidateFilter: cand_age >= 12 && cand_age < 18 && abo_compat == 'C'
+          SortFields:
+            - SortNumber: if ((cand_stat == 'adult_1A' || cand_stat == 'ped_1A' || cand_stat == 'ped_1B'), cand_total_pts, if (cand_meld_peld <= 6, abo_sort, cand_meld_peld))
+            - SortNumber: if ((cand_stat == 'adult_1A' || cand_stat == 'ped_1A'), time_at_1a, if (cand_stat == 'ped_1B', time_at_1b, if (cand_meld_peld <= 6, total_time, abo_sort)))
+            - SortNumber: if ((cand_stat == 'adult_1A' || cand_stat == 'ped_1A' || cand_stat == 'ped_1B'), 0, if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher))
+            - SortNumber: if ((cand_stat == 'adult_1A' || cand_stat == 'ped_1A' || cand_stat == 'ped_1B'), 0, if (cand_meld_peld <= 6, cand_meld_peld, total_time))
+        - CandidateFilter: cand_stat == 'MELD' && cand_age > 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+            
+    - Name: Teenage Non-Bloodtype-O Donors
+      DonorFilter: don_age >= 11 && don_age < 18 && don_bloodtype != 'O'
+      TierList:
+        - CandidateFilter: same_dsa && cand_stat == 'ped_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_region && cand_stat == 'ped_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_dsa && cand_stat == 'adult_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_region && cand_stat == 'adult_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_dsa && cand_stat == 'ped_1B'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: same_region && cand_stat == 'ped_1B'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: (same_dsa || same_region) && cand_stat == 'PELD'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'ped_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: cand_stat == 'adult_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: cand_stat == 'ped_1B'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: cand_stat == 'PELD'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'MELD' && cand_age >= 12 && cand_age < 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'MELD' && cand_age >= 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)        
+      
+    - Name: Child Bloodtype-O Donors
+      DonorFilter: don_age < 11 && don_bloodtype == 'O'
+      TierList:
+        - CandidateFilter: same_region && cand_stat == 'ped_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: cand_stat == 'ped_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_dsa && cand_stat == 'adult_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_region && cand_stat == 'adult_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_region && cand_stat == 'ped_1B'
+          SortFields: 
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: same_region && cand_stat == 'PELD' && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: (cand_stat == 'ped_1A' || cand_stat == 'adult_1A') && cand_age >= 12 && cand_age < 18
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: (cand_stat == 'ped_1A' || cand_stat == 'adult_1A') && cand_age >= 18
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: cand_stat == 'ped_1B' && cand_age < 18
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: cand_stat == 'PELD' && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields:  
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'MELD' && cand_age >= 12 && cand_age < 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'MELD' && cand_age >= 18 && (cand_bloodtype == 'O' || (cand_bloodtype == 'B' && cand_meld_peld >= 30))
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'PELD' && abo_compat == 'C'
+          SortFields:  
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18 && abo_compat == 'C'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'PELD' && abo_compat == 'C'
+          SortFields:  
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'MELD' && cand_age >= 12 && cand_age < 18 && abo_compat == 'C'
+          SortFields:  
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'MELD' && cand_age >= 18 && abo_compat == 'C'
+          SortFields:  
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)      
+      
+    - Name: Child Non-Bloodtype-O Donors
+      DonorFilter: don_age < 11 && don_bloodtype != 'O'
+      TierList:
+        - CandidateFilter: same_region && cand_stat == 'ped_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: cand_stat == 'ped_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_dsa && cand_stat == 'adult_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_region && cand_stat == 'adult_1A'
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: same_region && cand_stat == 'ped_1B'
+          SortFields: 
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: same_region && cand_stat == 'PELD'
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 12 && cand_age < 18
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld >= 15 && cand_age >= 18
+          SortFields: 
+            - SortNumber: cand_meld_peld
+            - SortNumber: abo_sort
+            - SortNumber: time_at_current_or_higher
+            - SortNumber: total_time
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_dsa && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 12 && cand_age < 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: same_region && cand_stat == 'MELD' && cand_meld_peld < 15 && cand_age >= 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: (cand_stat == 'ped_1A' || cand_stat == 'adult_1A') && cand_age >= 12 && cand_age < 18
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: (cand_stat == 'ped_1A' || cand_stat == 'adult_1A') && cand_age >= 18
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1a
+        - CandidateFilter: cand_stat == 'ped_1B' && cand_age < 18
+          SortFields:
+            - SortNumber: cand_total_pts
+            - SortNumber: time_at_1b
+        - CandidateFilter: cand_stat == 'PELD'
+          SortFields:  
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'MELD' && cand_age >= 12 && cand_age < 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+        - CandidateFilter: cand_stat == 'MELD' && cand_age >= 18
+          SortFields: 
+            - SortNumber: if (cand_meld_peld <= 6, abo_sort, cand_meld_peld)
+            - SortNumber: if (cand_meld_peld <= 6, total_time, abo_sort)
+            - SortNumber: if (cand_meld_peld <= 6, ped_sort, time_at_current_or_higher)
+            - SortNumber: if (cand_meld_peld <= 6, cand_meld_peld, total_time)
+            
+            
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
