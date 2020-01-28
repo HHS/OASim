@@ -421,6 +421,8 @@ namespace MatchRunEngine
             BooleanPairs = new Dictionary<string, NegationEnum>();
             CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
             NumericPairs = new Dictionary<string, Interval>();
+            ExpressionsSplitByOrs = new HashSet<MRBooleanExpression>();
+            DeclareProperties(ExpressionString, true);
 
             ParserExpression = new Expression(ExpressionString);
             // check if it follows NCalc expression syntax
@@ -441,261 +443,11 @@ namespace MatchRunEngine
             FindFieldTypesAndLevels(ExpressionString);
         }
 
-        protected void AddToFieldRefs(string name, DataType? data_type)
-        {
-            if (FieldRefs.ContainsKey(name))
-            {
-                if (FieldRefs[name] != null && FieldRefs[name] != data_type)
-                {
-                    throw new Exception("field cannot be treated as two different types: " + name);
-                }
-                FieldRefs[name] = data_type;
-            }
-            else throw new Exception("expression not parsed correctly: " + ParserExpression?.ParsedExpression?.ToString());
-        }
-        
-        protected void FindFieldTypesAndLevels(string ExpressionString)
-        {
-            if (ExpressionString.Trim('[',']','(',')') == "True")
-                ExpressionString = "true";
-            else if (ExpressionString.Trim('[', ']', '(', ')') == "False")
-                ExpressionString = "false";
-
-            LogicalExpression expression = Expression.Compile(ExpressionString, false);
-
-            Type expression_type = expression.GetType();
-
-            // check if it's a stand-alone field name
-            if (expression_type == typeof(Identifier))
-            {
-                SubExpressions.Add(expression.ToString());
-                if (this is MRBooleanExpression)
-                {
-                    AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.boolean);
-                    AddBooleanToDictionary(ExpressionString.Trim('[', ']'), NegationEnum.not_negated);
-                }
-                else if (this is MRNumericExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.numeric);
-                else AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.categorical);
-            }
-
-            // a UnaryExpression should only show up if it's a negated stand-alone boolean
-            else if (expression_type == typeof(UnaryExpression))
-            {
-                string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
-                //AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
-                FindFieldTypesAndLevels(UnaryExpressionString);
-            }
-
-            else if (expression_type == typeof(Function))
-            {
-                List<LogicalExpression> parameters = (expression as Function).Expressions.ToList();
-
-                if ((expression as Function).Identifier.ToString().Trim('[', ']') == "if")
-                {
-                    if (parameters[0].GetType() == typeof(Identifier))
-                    {
-                        AddToFieldRefs(parameters[0].ToString().Trim('[', ']'), DataType.boolean);
-                        parameters.Remove(parameters[0]);
-                    }
-                }
-
-                foreach (LogicalExpression param in parameters)
-                {
-                    FindFieldTypesAndLevels(param.ToString());
-                }
-            }
-
-            else if (expression_type == typeof(BinaryExpression))
-            {
-                LogicalExpression LeftExp = (expression as BinaryExpression).LeftExpression;
-                LogicalExpression RightExp = (expression as BinaryExpression).RightExpression;
-                Type LeftExpType = LeftExp.GetType();
-                Type RightExpType = RightExp.GetType();
-                string expression_operator = (expression as BinaryExpression).Type.ToString().Trim();
-
-                bool should_go_into_dictionary = false;
-                bool both_are_identifiers = false;
-                bool is_numeric_expression = false;
-                bool is_numeric_comparison = expression_operator == "Greater" || expression_operator == "GreaterOrEqual" || expression_operator == "Lesser" || expression_operator == "LesserOrEqual";
-                bool is_complicated_numeric_comparison = false;
-
-                if ((LeftExpType == typeof(Identifier) && RightExpType == typeof(ValueExpression) || LeftExpType == typeof(ValueExpression) && RightExpType == typeof(Identifier)) && expression_operator != "Plus" && expression_operator != "Minus" && expression_operator != "Times" && expression_operator != "Div" && expression_operator != "And" && expression_operator != "Or")
-                {
-                    should_go_into_dictionary = true;
-                }
-                if (LeftExpType == typeof(Identifier) && RightExpType == typeof(Identifier) && FieldRefs.ContainsKey(LeftExp.ToString().Trim('[', ']')) && FieldRefs.ContainsKey(RightExp.ToString().Trim('[', ']')) && expression_operator != "And" && expression_operator != "Or")
-                {
-                    if (expression_operator == "Plus" || expression_operator == "Minus" || expression_operator == "Times" || expression_operator == "Div")
-                    {
-                        is_numeric_expression = true;
-                    }
-                    else
-                    {
-                        should_go_into_dictionary = true;
-                    }
-                    both_are_identifiers = true;
-                }
-                if (is_numeric_comparison && (LeftExpType != typeof(Identifier) && LeftExpType != typeof(ValueExpression) || RightExpType != typeof(Identifier) && RightExpType != typeof(ValueExpression)))
-                {
-                    is_complicated_numeric_comparison = true;
-                }
-
-                if (is_complicated_numeric_comparison)
-                {
-                    SubExpressions.Add(expression.ToString());
-                    ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
-                    expression.Accept(visitor);
-                    foreach (string param in visitor.Parameters) FieldRefs[param] = DataType.numeric;
-                    // still need to add to this because it won't work if one or both sides of the inequality have an if function
-                }
-
-                else if (is_numeric_expression && both_are_identifiers)
-                {
-                    SubExpressions.Add(expression.ToString());
-                    AddToFieldRefs(LeftExp.ToString().Trim('[', ']'), DataType.numeric);
-                    AddToFieldRefs(RightExp.ToString().Trim('[', ']'), DataType.numeric);
-                }
-
-                else if (should_go_into_dictionary)
-                {
-                    SubExpressions.Add(expression.ToString());
-                    string IdentifierString;
-                    string ValueString;
-                    if (LeftExp.GetType() == typeof(Identifier))
-                    {
-                        IdentifierString = LeftExp.ToString().Trim('[', ']');
-                        ValueString = RightExp.ToString().Trim('[', ']');
-                    }
-                    else
-                    {
-                        IdentifierString = RightExp.ToString().Trim('[', ']');
-                        ValueString = LeftExp.ToString().Trim('[', ']');
-                    }
-
-                    DataType? data_type = null;
-
-                    if (expression_operator == "Equal" || expression_operator == "NotEqual")
-                    {
-                        data_type = DataType.categorical;
-                        AddCategoricalToDictionary(IdentifierString, (expression_operator == "Equal", ValueString));
-                        if (both_are_identifiers) AddCategoricalToDictionary(ValueString, (expression_operator == "Equal", IdentifierString));
-                    }
-                    else if (is_numeric_comparison)
-                    {
-                        data_type = DataType.numeric;
-                        AddNumericToDictionary(IdentifierString, expression_operator, ValueString, IdentifierString == LeftExp.ToString().Trim('[', ']'));
-                        if (both_are_identifiers) AddNumericToDictionary(ValueString, expression_operator, IdentifierString, ValueString == LeftExp.ToString().Trim('[', ']'));
-                    }
-
-                    AddToFieldRefs(IdentifierString, data_type);
-                    if (both_are_identifiers) AddToFieldRefs(ValueString, data_type);
-                }
-
-                else
-                {
-                    FindFieldTypesAndLevels(LeftExp.ToString());
-                    FindFieldTypesAndLevels(RightExp.ToString());
-                }
-            }
-
-            void AddBooleanToDictionary(string key, NegationEnum value)
-            {
-                if (!BooleanPairs.ContainsKey(key))
-                {
-                    BooleanPairs.Add(key, value);
-                }
-            }
-
-            void AddCategoricalToDictionary(string key, (bool, string) value)
-            {
-                if (!CategoricalPairs.ContainsKey(key))
-                {
-                    CategoricalPairs.Add(key, (value.Item1, new HashSet<string> { value.Item2 }));
-                }
-                else
-                {
-                    CategoricalPairs[key].levels.Add(value.Item2);
-                    if (CategoricalPairs[key].needs_validation) CategoricalPairs[key] = (value.Item1, CategoricalPairs[key].levels);
-                }
-            }
-
-            void AddNumericToDictionary(string key, string comparison_operator, object endpoint, bool key_is_left_exp)
-            {
-                bool endpoint_is_number = double.TryParse(endpoint as string, out double endpoint_value);
-
-                // check if the endpoint is an actual number or a valid parameter
-                if (!endpoint_is_number && !FieldRefs.ContainsKey(endpoint as string))
-                    throw new ArgumentException("unparsable value in expression: " + ParserExpression?.ParsedExpression?.ToString());
-
-                if (endpoint_is_number) endpoint = endpoint_value;
-
-                if (!key_is_left_exp)
-                {
-                    if (comparison_operator == "Greater") comparison_operator = "Lesser";
-                    else if (comparison_operator == "GreaterOrEqual") comparison_operator = "LesserOrEqual";
-                    else if (comparison_operator == "Lesser") comparison_operator = "Greater";
-                    else comparison_operator = "GreaterOrEqual";
-                }
-
-                Interval interval;
-
-                if (!NumericPairs.ContainsKey(key)) interval = new Interval(Interval.EndTypeEnum.open, double.NegativeInfinity, double.PositiveInfinity, Interval.EndTypeEnum.open);
-                else interval = NumericPairs[key];
-
-                if (comparison_operator == "Greater")
-                {
-                    interval.LeftType = Interval.EndTypeEnum.open;
-                    interval.Minimum = endpoint;
-                }
-                else if (comparison_operator == "GreaterOrEqual")
-                {
-                    interval.LeftType = Interval.EndTypeEnum.closed;
-                    interval.Minimum = endpoint;
-                }
-                else if (comparison_operator == "Lesser")
-                {
-                    interval.Maximum = endpoint;
-                    interval.RightType = Interval.EndTypeEnum.open;
-                }
-                else
-                {
-                    interval.Maximum = endpoint;
-                    interval.RightType = Interval.EndTypeEnum.closed;
-                }
-
-                if (!NumericPairs.ContainsKey(key)) NumericPairs.Add(key, interval);
-                else NumericPairs[key] = interval;
-            }
-        }
-
-        protected void CheckFieldTypes()
-        {
-            if (FieldRefs.ContainsValue(null))
-            {
-                string UndefinedFields = "";
-                foreach (KeyValuePair<string, DataType?> element in FieldRefs)
-                {
-                    if (element.Value == null) UndefinedFields += element.Key + ", ";
-                }
-                UndefinedFields = UndefinedFields.Remove(UndefinedFields.Length - 2);
-                throw new Exception("type could not be identified for field(s): " + UndefinedFields);
-            }
-        }
-    }
-
-    public class MRBooleanExpression : MRExpression
-    {
-        public MRBooleanExpression(string ExpressionString)
-        {
-            DeclareProperties(ExpressionString, DataType.boolean);
-            CheckFieldTypes();
-        }
-
-        // allows for conversion between strings and MRExpressions for yaml deserialization
-        // documented in https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/implicit
-        public static implicit operator MRBooleanExpression(string ExpressionString)
-        {
-            return new MRBooleanExpression(ExpressionString);
+        public MRBooleanExpression(MRBooleanExpression existing_Expression) {
+            CategoricalPairs = new Dictionary<string, HashSet<string>>(existing_Expression.CategoricalPairs);
+            FieldNames = new HashSet<string>(existing_Expression.FieldNames);
+            BooleanPairs = new Dictionary<string, NegationEnum>(existing_Expression.BooleanPairs);
+            NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
         }
 
         public bool Evaluate(DataClasses.DonorClass Donor
@@ -712,45 +464,842 @@ namespace MatchRunEngine
             }
             return result;
         }
-    }
 
-    public class MRCategoricalExpression : MRExpression
-    {
-        public MRCategoricalExpression(string ExpressionString)
+        /// <summary>
+        /// checks if two expressions have the same field names in them, 
+        /// i.e. if just the contents of the FieldNames properties are equal
+        /// </summary>
+        /// <param name="expression"></param>
+        /// <returns></returns>
+        public bool IsEqual_WithoutValues(MRBooleanExpression expression)
         {
-            DeclareProperties(ExpressionString, DataType.categorical);
-            CheckFieldTypes();
+            return FieldNames.SetEquals(expression.FieldNames);
         }
 
-        // allows for conversion between strings and MRExpressions for yaml deserialization
-        // documented in https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/implicit
-        public static implicit operator MRCategoricalExpression(string ExpressionString)
+        /// <summary>
+        /// checks if all the field names with their values are equal, 
+        /// i.e. if all the contents of FieldNames, BoolFieldNames, 
+        /// CategoricalPairs, and NumericPairs are equal
+        /// </summary>
+        /// <param name="expression"></param>
+        /// <returns></returns>
+        public bool IsEqual_WithValues(MRBooleanExpression expression)
         {
-            return new MRCategoricalExpression(ExpressionString);
-        }
-
-        public string Evaluate(DataClasses.DonorClass Donor
-                               , DataClasses.CandidateClass Candidate
-                               , Dictionary<string, IField> Fields
-                               , List<DataClasses.CandidateClass> GroupForSorting
-                               , ref HashSet<string> CandsWithNulls)
-        {
-            var result = evaluate<string>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
-            if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
+            // checks that the contents of FieldNames are equal
+            if (!IsEqual_WithoutValues(expression))
             {
-                var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
-                Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+                return false;
             }
-            return result;
+
+            // checks that the two BooleanPairs have the same length
+            if (BooleanPairs.Count != expression.BooleanPairs.Count)
+            {
+                return false;
+            }
+
+            // checks that the two CategoricalPairs have the same length
+            if (CategoricalPairs.Count != expression.CategoricalPairs.Count)
+            {
+                return false;
+            }
+
+            // checks that the two NumericPairs have the same length
+            if (NumericPairs.Count != expression.NumericPairs.Count)
+            {
+                return false;
+            }
+
+            List<string> bool_keys = BooleanPairs.Keys.ToList();
+
+            // checks that the two BooleanPairs have the same keys
+            // with the same values
+            foreach (string key in bool_keys)
+            {
+                if (!expression.BooleanPairs.ContainsKey(key))
+                {
+                    return false;
+                }
+                if (!BooleanPairs[key].Equals(expression.BooleanPairs[key]))
+                {
+                    return false;
+                }
+            }
+
+            List<string> cat_keys = CategoricalPairs.Keys.ToList();
+
+            // checks that the two CategoricalPairs have the same keys
+            // with the same values
+            foreach (string key in cat_keys)
+            {
+                if (!expression.CategoricalPairs.ContainsKey(key))
+                {
+                    return false;
+                }
+                if (!CategoricalPairs[key].SetEquals(expression.CategoricalPairs[key]))
+                {
+                    return false;
+                }
+            }
+
+            List<string> num_keys = NumericPairs.Keys.ToList();
+
+            // checks that the two NumericPairs have the same keys
+            // with the same values
+            foreach (string key in num_keys)
+            {
+                if (!expression.NumericPairs.ContainsKey(key))
+                {
+                    return false;
+                }
+                if (!NumericPairs[key].IsEqual(expression.NumericPairs[key]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public bool Equals(MRBooleanExpression expression)
+        {
+           return IsEqual_WithValues(expression);
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj.GetType() != GetType())
+            {
+                return false;
+            }
+
+            return Equals(obj as MRBooleanExpression);
+        }
+
+        // returns hashcode for an MRBooleanExpression object - 
+        // ignores original order in list/dictionary properties, just as the Equals method ignores it
+        public override int GetHashCode()
+        {
+            return HashCodeForHashSet(FieldNames) ^ HashCodeForBoolDictionary(BooleanPairs) ^ HashCodeForCatDictionary(CategoricalPairs) ^ HashCodeForNumDictionary(NumericPairs);
+
+            int HashCodeForHashSet(HashSet<string> my_strings)
+            {
+                int hash = 17;
+                List<string> list_strings = my_strings.ToList();
+                list_strings.Sort();
+                foreach (string my_string in list_strings)
+                {
+                    hash = hash * 31 + my_string.GetHashCode();
+                }
+                return hash;
+            }
+
+            int HashCodeForBoolDictionary(Dictionary<string, NegationEnum> bool_pairs)
+            {
+                int hash = 17;
+                List<string> keys = bool_pairs.Keys.ToList();
+                keys.Sort();
+                foreach (string key in keys)
+                {
+                    hash = hash * 31 + key.GetHashCode() + bool_pairs[key].GetHashCode();
+                }
+                return hash;
+            }
+
+            int HashCodeForCatDictionary(Dictionary<string, HashSet<string>> cat_pairs)
+            {
+                int hash = 17;
+                List<string> keys = cat_pairs.Keys.ToList();
+                keys.Sort();
+                foreach (string key in keys)
+                {
+                    hash = hash * 31 + key.GetHashCode() + HashCodeForHashSet(cat_pairs[key]);
+                }
+                return hash;
+            }
+
+            int HashCodeForNumDictionary(Dictionary<string, Interval> num_pairs)
+            {
+                int hash = 17;
+                List<string> keys = num_pairs.Keys.ToList();
+                keys.Sort();
+                foreach (string key in keys)
+                {
+                    hash = hash * 31 + key.GetHashCode() + num_pairs[key].GetHashCode();
+                }
+                return hash;
+            }
+        }
+
+        public bool SubExpressionEquals(MRBooleanExpression expression, string omited_field_name)
+        {
+            MRBooleanExpression reduced_holder = new MRBooleanExpression(this);
+
+            reduced_holder.NumericPairs.Remove(omited_field_name);
+            reduced_holder.CategoricalPairs.Remove(omited_field_name);
+            reduced_holder.BooleanPairs.Remove(omited_field_name);
+            reduced_holder.FieldNames.Remove(omited_field_name);
+           
+
+            return reduced_holder.IsEqual_WithValues(expression);
+        }
+
+        /// <summary>
+        /// Finds all the levels associated with the field names in an expression,
+        /// creating dictionaries with entries of the form {"field_name","level"} for
+        /// categorical fields and dictionaries with entries of the form
+        /// {"field_name","( min_value , max_value )"} for numeric fields with the
+        /// default min/max values being -inf/inf
+        /// </summary>
+        /// <param name="expression"></param>
+        protected override void FindLevels(string ExpressionString)
+        {
+            LogicalExpression expression = Expression.Compile(ExpressionString, false);
+
+            string exp_string = expression.ToString();
+            if (!exp_string.Contains(" and ") && !exp_string.Contains(" or ") && (exp_string.Contains('<') || exp_string.Contains('>') || exp_string.Contains('=')))
+            {
+                SubExpressions.Add(exp_string);
+            }
+            
+            LogicalExpression LeftExp = null;
+            LogicalExpression RightExp = null;
+            object LeftExpResult = null;
+            object RightExpResult = null;
+            string exp_type = null;
+
+            List<LogicalExpression> Expressions = CreateList();
+            if (Expressions != null)
+            {
+                foreach (LogicalExpression expr in Expressions)
+                {
+                    exp_string = expr.ToString();
+                    if (!exp_string.Contains(" and ") && !exp_string.Contains(" or ") && (exp_string.Contains('<') || exp_string.Contains('>') || exp_string.Contains('=')))
+                    {
+                        SubExpressions.Add(exp_string);
+                    }
+                }
+            }
+            
+            string sub_exp_string = null;
+
+            if (Expressions != null)
+            {
+                // find all the levels, if any, within each left/right expression and
+                // if there are none, put the field names and levels into the appropriate dictionaries
+                foreach (LogicalExpression exp in Expressions)
+                {
+                    sub_exp_string = exp.ToString().Trim('[', ']');
+                    Expression saveParserExpression = ParserExpression;
+                    ParserExpression = new Expression(exp.ToString());
+                    object expResult = evaluate<object>(null, null, null, true);
+                    ParserExpression = saveParserExpression;
+
+                    if (expResult is bool)
+                    {
+                        // if it's not an identifier or value expressions, then it's got levels inside it
+                        FindLevels(exp.ToString());
+                    }
+                    else
+                    {
+                        PutInDictionary();
+                    }
+                }
+            }
+
+            // Splits expression into its right and left subexpressions
+            // and creates a list of those subexpressions
+            List<LogicalExpression> CreateList()
+            {
+                Type ExpressionType = expression.GetType();
+                // if ExpressionType is an identifier or value expression, then it's just something of
+                // the form "donor_age" or "25", which cannot be turned into a binary expression
+                if (ExpressionType == typeof(UnaryExpression))
+                {
+                    return null;
+                }
+                else if (ExpressionType != typeof(Identifier) && ExpressionType != typeof(ValueExpression) && ExpressionType != typeof(Function))
+                {
+                    LeftExp = ((BinaryExpression)expression).LeftExpression;
+                    RightExp = ((BinaryExpression)expression).RightExpression;
+                }
+                else
+                {
+                    // there shouldn't be any lone identifiers or value expressions in an MRBooleanExpression
+                    return null;
+                }
+
+                Expressions = new List<LogicalExpression>
+                {
+                    LeftExp
+                    , RightExp
+                };
+
+                Expression saveParserExpression = ParserExpression;
+                ParserExpression = new Expression(LeftExp.ToString());
+                LeftExpResult = evaluate<object>(null, null, null, true);
+                ParserExpression = saveParserExpression;
+
+                saveParserExpression = ParserExpression;
+                ParserExpression = new Expression(RightExp.ToString());
+                RightExpResult = evaluate<object>(null, null, null, true);
+                ParserExpression = saveParserExpression;
+
+                exp_type = ((BinaryExpression)expression).Type.ToString().Trim();
+
+                // check that if one side is boolean, both sides are
+                // (like "1 < num1 && 2 > num2" as opposed to "1 < num1 < 2")
+                if (((LeftExpResult is bool && !(RightExpResult is bool)) || (!(LeftExpResult is bool) && RightExpResult is bool)) && !(exp_type == "And" || exp_type == "Or"))
+                {
+                    throw new ArgumentException("Unexpected expression: " + expression.ToString());
+                }
+
+                return Expressions;
+            }
+
+            // Puts levels and their associated field names into dictionaries,
+            // with just the string level for categorical fields and with a 
+            // numerical range (as a string) for numeric fields
+            void PutInDictionary()
+            {
+                if (exp_type == "And" || exp_type == "Or")
+                {
+                    if (!BooleanPairs.ContainsKey(sub_exp_string))
+                        BooleanPairs.Add(sub_exp_string, NegationEnum.not_negated);
+                    return;
+                }
+
+                bool RightExpIsNumeric = false;
+                bool RightExpIsCategorical = false;
+
+                string LeftExpKey = LeftExp.ToString();
+                LeftExpKey = LeftExpKey.Replace("(", "");
+                LeftExpKey = LeftExpKey.Replace(")", "");
+                LeftExpKey = LeftExpKey.Replace("[", "");
+                LeftExpKey = LeftExpKey.Replace("]", "");
+
+                string rightexptostring = RightExp.ToString().Trim('[',']').Trim();
+                // check if the right side is a number (as opposed to a level)
+                // and check if it's something of the form "don_abo == cand_abo", which should be categorical
+                if (!(RightExpResult is string) && !(FieldNames.Contains(rightexptostring) && (exp_type == "Equal" || exp_type == "NotEqual")))
+                {
+                    RightExpIsNumeric = true;
+                }
+                // else it's a level
+                else
+                {
+                    RightExpIsCategorical = true;
+                }
+
+                if (RightExpIsNumeric)
+                {
+                    CreateInterval(LeftExpKey);
+                    return;
+                }
+                else if (RightExpIsCategorical)
+                {
+                    if (CategoricalPairs.ContainsKey(LeftExpKey))
+                    {
+                        CategoricalPairs[LeftExpKey].Add(RightExp.ToString());
+                    }
+                    else
+                    {
+                        HashSet<string> Level = new HashSet<string>
+                        {
+                            RightExp.ToString()
+                        };
+                        CategoricalPairs.Add(LeftExpKey, Level);
+                    }
+
+                    if ((FieldNames.Contains(rightexptostring) || (exp_type == "Equal" || exp_type == "NotEqual")) && !rightexptostring.Contains("'"))
+                    {
+                        if (CategoricalPairs.ContainsKey(rightexptostring))
+                        {
+                            CategoricalPairs[rightexptostring].Add(LeftExp.ToString());
+                        }
+                        else
+                        {
+                            HashSet<string> Level = new HashSet<string>
+                            {
+                                LeftExp.ToString()
+                            };
+                            CategoricalPairs.Add(rightexptostring, Level);
+                        }
+                    }
+
+                    return;
+                }
+                else
+                {
+                    // if it doesn't fit into either of those categories, then it's not an accepted expression (and shouldn't have made it to this part of the code)
+                    throw new ArgumentException("Unexpected expression: " + expression.ToString());
+                }
+
+            }
+
+            // Creates the range associated with a numeric field name and stores
+            // the two of them together in the appropriate dictionary
+            void CreateInterval(string LeftExpKey)
+            {
+                string RightExpString = RightExp.ToString();
+                RightExpString = RightExpString.Replace("[", "");
+                RightExpString = RightExpString.Replace("]", "");
+
+                // check that the right side is either a number or a field name
+                // this will allow expressions like "age < 5" or "cand_age < don_age"
+                // but will throw an error for expressions like "age < 'A'"
+                double right_value;
+                if (!double.TryParse(RightExpString, out right_value) && !FieldNames.Contains(RightExpString))
+                    throw new ArgumentException("unparsable value in expression: " + expression.ToString());
+
+                bool is_parameter = false;
+                if (!double.TryParse(RightExpString, out right_value))
+                    is_parameter = true;
+
+                if (NumericPairs.ContainsKey(LeftExpKey))
+                {
+                    Interval interval = NumericPairs[LeftExpKey];
+
+                    // fill in the range appropriately
+                    if (expression.ToString().Contains(">="))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                    }
+                    else if (expression.ToString().Contains("<="))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                    }
+                    else if (expression.ToString().Contains(">"))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                    }
+                    else if (expression.ToString().Contains("<"))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                    }
+
+                    NumericPairs[LeftExpKey] = interval;
+                }
+                else
+                {
+                    Interval interval = new Interval();
+
+                    if (expression.ToString().Contains(">="))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                        interval.Maximum = double.PositiveInfinity;
+                        interval.RightType = Interval.EndTypeEnum.open;
+                    }
+                    else if (expression.ToString().Contains("<="))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.closed;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                        interval.Minimum = double.NegativeInfinity;
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                    }
+                    else if (expression.ToString().Contains(">"))
+                    {
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Minimum = RightExpString;
+                        else interval.Minimum = right_value;
+                        interval.Maximum = double.PositiveInfinity;
+                        interval.RightType = Interval.EndTypeEnum.open;
+                    }
+                    else if (expression.ToString().Contains("<"))
+                    {
+                        interval.RightType = Interval.EndTypeEnum.open;
+                        if (is_parameter) interval.Maximum = RightExpString;
+                        else interval.Maximum = right_value;
+                        interval.Minimum = double.NegativeInfinity;
+                        interval.LeftType = Interval.EndTypeEnum.open;
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                    }
+
+                    NumericPairs.Add(LeftExpKey, interval);
+                }
+
+                if (is_parameter)
+                {
+                    string temp = LeftExpKey;
+                    LeftExpKey = RightExpString;
+                    RightExpString = temp;
+
+                    if (NumericPairs.ContainsKey(LeftExpKey))
+                    {
+                        Interval interval = NumericPairs[LeftExpKey];
+
+                        // fill in the range appropriately
+                        if (expression.ToString().Contains(">=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.closed;
+                            interval.Maximum = RightExpString;
+                        }
+                        else if (expression.ToString().Contains("<=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.closed;
+                            interval.Minimum = RightExpString;
+                        }
+                        else if (expression.ToString().Contains(">")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.open;
+                            interval.Maximum = RightExpString;
+                        }
+                        else if (expression.ToString().Contains("<")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                            interval.Minimum = RightExpString;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                        }
+
+                        NumericPairs[LeftExpKey] = interval;
+                    }
+                    else
+                    {
+                        Interval interval = new Interval();
+
+                        if (expression.ToString().Contains(">=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.closed;
+                            interval.Maximum = RightExpString;
+                            interval.Minimum = double.NegativeInfinity;
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                        }
+                        else if (expression.ToString().Contains("<=")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.closed;
+                            interval.Minimum = RightExpString;
+                            interval.Maximum = double.PositiveInfinity;
+                            interval.RightType = Interval.EndTypeEnum.open;
+                        }
+                        else if (expression.ToString().Contains(">")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.RightType = Interval.EndTypeEnum.open;
+                            interval.Maximum = RightExpString;
+                            interval.Minimum = double.NegativeInfinity;
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                        }
+                        else if (expression.ToString().Contains("<")) // do the opposite since we switched LeftExpKey and RightExpString
+                        {
+                            interval.LeftType = Interval.EndTypeEnum.open;
+                            interval.Minimum = RightExpString;
+                            interval.Maximum = double.PositiveInfinity;
+                            interval.RightType = Interval.EndTypeEnum.open;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Expected a numerical inequality: " + expression.ToString());
+                        }
+
+                        NumericPairs.Add(LeftExpKey, interval);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets the ExpressionsSplitByOrs property
+        /// by either creating it if it doesn't already exist
+        /// or simply returning it if it does exist
+        /// </summary>
+        /// <returns>Returns HashSet of MRBooleanExpressions</returns>
+        public HashSet<MRBooleanExpression> GetExpressionsSplitByOrs()
+        {
+            if (ExpressionsSplitByOrs?.Count == 0)
+            {
+                string saved_expression = "";
+                HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
+                CallOrSplitter(this, ref saved_expression, ref expressions);
+                return ExpressionsSplitByOrs;
+            }
+            else
+            {
+                return ExpressionsSplitByOrs;
+            }
+        }
+
+        /// <summary>
+        /// Calls the OrSplitter function and recurses
+        /// until it has a hashset of MRBooleanExpressions
+        /// where none of them contain an "or"
+        /// </summary>
+        /// <param name="expression"></param>
+        /// <param name="saved_expression"></param>
+        /// <param name="expressions"></param>
+        /// <param name="length"></param>
+        public static void CallOrSplitter(MRBooleanExpression expression
+                                          , ref string saved_expression
+                                          , ref HashSet<MRBooleanExpression> expressions
+                                          , int? length = null)
+        {
+            HashSet<MRBooleanExpression> new_expressions = new HashSet<MRBooleanExpression>();
+
+            if (expressions.Count == 0)
+            {
+                string my_string = null;
+                OrSplitter(expression, ref saved_expression, ref expressions, ref my_string);
+            }
+            else
+            {
+                HashSet<MRBooleanExpression> old_expressions = expressions;
+                new_expressions = new HashSet<MRBooleanExpression>();
+                int i = 0;
+                while (i < old_expressions.Count)
+                {
+                    expressions = new HashSet<MRBooleanExpression>();
+                    MRBooleanExpression exp = old_expressions.ElementAt(i);
+                    if (!exp.ParserExpression.ParsedExpression.ToString().Contains(" or "))
+                    {
+                        new_expressions.Add(exp);
+                        i++;
+                        continue;
+                    }
+                    saved_expression = "";
+                    string my_string = null;
+                    OrSplitter(exp, ref saved_expression, ref expressions, ref my_string);
+                    new_expressions.UnionWith(expressions);
+                    i++;
+                }
+
+                expressions = new_expressions;
+
+                if (length == expressions.Count)
+                {
+                    expression.ExpressionsSplitByOrs = expressions;
+                    return;
+                }
+            }
+
+            CallOrSplitter(expression, ref saved_expression, ref expressions, expressions.Count);
+        }
+
+        /// <summary>
+        /// Takes in an MRBooleanExpression and 
+        /// expands it into multiple MRBooleanExpressions 
+        /// to get rid of the or's
+        /// </summary>
+        /// <param name="expression"></param>
+        /// <param name="saved_expression"></param>
+        /// <param name="expressions"></param>
+        /// <param name="old_mathematical_type"></param>
+        protected static void OrSplitter(MRBooleanExpression expression
+                                        , ref string saved_expression
+                                        , ref HashSet<MRBooleanExpression> expressions
+                                        , ref string old_mathematical_type)
+        {
+            Expression ParserExpression = expression.ParserExpression;
+            LogicalExpression log_exp = Expression.Compile(ParserExpression.ParsedExpression.ToString(), false);
+
+            // if it has no subexpressions, 
+            // then we don't need to keep splitting it,
+            // so we can just add it to expressions and quit there
+            if (!HasSubExpressions(log_exp))
+            {
+                expressions.Add(new MRBooleanExpression(log_exp.ToString()));
+                return;
+            }
+
+            // if it doesn't contain any or's
+            // we can add it to expressions and stop
+            if (!log_exp.ToString().ToLower().Contains(" or ") && (old_mathematical_type == null || old_mathematical_type == "or"))
+            {
+                string mr_exp_string = null;
+                if (saved_expression == "")
+                {
+                    mr_exp_string = log_exp.ToString();
+                }
+                else
+                {
+                    mr_exp_string = "(" + log_exp.ToString() + ")" + " and " + saved_expression;
+                }
+                expressions.Add(new MRBooleanExpression(mr_exp_string));
+                return;
+            }
+
+            // split the expression into its left and right parts
+            LogicalExpression left_exp = ((BinaryExpression)ParserExpression.ParsedExpression).LeftExpression;
+            LogicalExpression right_exp = ((BinaryExpression)ParserExpression.ParsedExpression).RightExpression;
+
+            string left_exp_string = left_exp.ToString();
+            string right_exp_string = right_exp.ToString();
+
+            MRBooleanExpression left_exp_mrexpression = new MRBooleanExpression(left_exp_string);
+            MRBooleanExpression right_exp_mrexpression = new MRBooleanExpression(right_exp_string);
+
+            // figure out its mathematical type (this will be "and" or "or") that connects the left_exp to the right_exp
+            string mathematical_type = ((BinaryExpression)ParserExpression.ParsedExpression).Type.ToString().Trim().ToLower();
+
+            bool already_added_left = false;
+            bool already_added_right = false;
+
+            // get any individual expressions at the ends of the expression that are split by or's
+            // (that is, something like the "a" and "d" in "a || b && c || d")
+            if (mathematical_type == "or" && old_mathematical_type == null && (!left_exp_string.Contains(" and ") || !right_exp_string.Contains(" and ")))
+            {
+                if (!left_exp_string.Contains(" and "))
+                {
+                    already_added_left = true;
+                    expressions.Add(left_exp_mrexpression);
+                    OrSplitter(right_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+                    return;
+                }
+                else
+                {
+                    already_added_right = true;
+                    expressions.Add(right_exp_mrexpression);
+                    OrSplitter(left_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+                    return;
+                }
+            }
+
+            // save what the expression currently is
+            string old_saved_expression = saved_expression;
+
+            // if left_exp has subexpressions, then recurse
+            // and split it into its more base expressions
+            if (HasSubExpressions(left_exp) && !already_added_left)
+            {
+                if (mathematical_type == "and")
+                {
+                    if (saved_expression == "")
+                    {
+                        saved_expression = "(" + right_exp_string + ")";
+                    }
+                    else
+                    {
+                        saved_expression = "(" + right_exp_string + ")" + " and " + saved_expression;
+                    }
+                }
+                old_mathematical_type = mathematical_type;
+                OrSplitter(left_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+                if (mathematical_type == "and" && left_exp_string.Contains(" or "))
+                {
+                    return;
+                }
+                if (mathematical_type == "and" || old_mathematical_type == "and")
+                {
+                    saved_expression = old_saved_expression;
+                }
+            }
+
+            // if right_exp has subexpressions, then recurse
+            // and split it into its more base expressions
+            if (HasSubExpressions(right_exp) && !already_added_right)
+            {
+                if (mathematical_type == "and")
+                {
+                    if (saved_expression == "")
+                    {
+                        saved_expression = "(" + left_exp_string + ")";
+                    }
+                    else
+                    {
+                        saved_expression = "(" + left_exp_string + ")" + " and " + saved_expression;
+                    }
+                }
+                old_mathematical_type = mathematical_type;
+                OrSplitter(right_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+                if (mathematical_type == "and" || old_mathematical_type == "and")
+                {
+                    saved_expression = old_saved_expression;
+                }
+            }
+
+            // if mathematical_type == "or" and it's made it through the other checks
+            // then it's ready to be added to the expressions hashset
+            if (mathematical_type == "or")
+            {
+                if (!HasSubExpressions(left_exp) && !already_added_left)
+                {
+                    string mr_exp_string = null;
+                    if (saved_expression == "")
+                    {
+                        mr_exp_string = "(" + left_exp_string + ")";
+                    }
+                    else
+                    {
+                        mr_exp_string = "(" + left_exp_string + ")" + " and " + saved_expression;
+                    }
+                    left_exp_mrexpression = new MRBooleanExpression(mr_exp_string);
+                    expressions.Add(left_exp_mrexpression);
+                }
+
+                if (!HasSubExpressions(right_exp) && !already_added_right)
+                {
+                    string mr_exp_string = null;
+                    if (saved_expression == "")
+                    {
+                        mr_exp_string = "(" + right_exp_string + ")";
+                    }
+                    else
+                    {
+                        mr_exp_string = "(" + right_exp_string + ")" + " and " + saved_expression;
+                    }
+                    right_exp_mrexpression = new MRBooleanExpression(mr_exp_string);
+                    expressions.Add(right_exp_mrexpression);
+                    if (old_mathematical_type != "or")
+                    {
+                        saved_expression = "";
+                        return;
+                    }
+                }
+
+                if (old_mathematical_type == "and")
+                {
+                    saved_expression = old_saved_expression;
+                }
+            }
+
+            return;
+
+            // find if an expression has subexpressions
+            bool HasSubExpressions(LogicalExpression exp)
+            {
+                Type expression_type = exp.GetType();
+                if (expression_type == typeof(UnaryExpression) || expression_type == typeof(Identifier) || expression_type == typeof(ValueExpression))
+                {
+                    return false;
+                }
+
+                MRBooleanExpression new_exp = new MRBooleanExpression(exp.ToString());
+                string math_type = ((BinaryExpression)new_exp.ParserExpression.ParsedExpression).Type.ToString().Trim().ToLower();
+                if (math_type != "or" && math_type != "and")
+                {
+                    return false;
+                }
+                return true;
+            }
+
         }
     }
 
+    /// <summary>
+    /// to be used when the expression in question will return a numeric value
+    /// </summary>
     public class MRNumericExpression : MRExpression
     {
         public MRNumericExpression(string ExpressionString)
         {
-            DeclareProperties(ExpressionString, DataType.numeric);
-            CheckFieldTypes();
+            DeclareProperties(ExpressionString);
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
