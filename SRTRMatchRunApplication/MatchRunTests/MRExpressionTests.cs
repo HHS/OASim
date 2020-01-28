@@ -103,7 +103,7 @@ namespace MatchRunTests
         {
             MRFunction.CandDonValues.Clear();
 
-            string ExpressionString = "(age + weight)/3 * Floor(distance) + 2 > kdpi + if (bool1, num1, num2 + num3) && height < 12 && height > 2 && abo == 'A' || is_active && if (a < 1, b, c) && num4 > num5";
+            string ExpressionString = "(age + weight)/3 * Floor(distance) + 2 > kdpi + if (bool1, num1, num2 + num3) && height < 12 && height > 2 && abo == 'A' || is_active && if (a < 1, b, c) && num4 > num5 && 1 < 2";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
             Dictionary<string, DataType> Parameters = new Dictionary<string, DataType>

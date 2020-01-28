@@ -500,6 +500,7 @@ namespace MatchRunEngine
             if (expression_type == typeof(Identifier))
             {
                 SubExpressions.Add(expression.ToString());
+                // ready to go into FieldRefs and boolean dictionary
                 if (this is MRBooleanExpression)
                 {
                     AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.boolean);
@@ -548,7 +549,7 @@ namespace MatchRunEngine
                 string expression_operator = (expression as BinaryExpression).Type.ToString().Trim();
 
                 bool should_go_into_dictionary = false;
-                bool is_numeric_expression = false;
+                bool is_algebraic_expression = false;
                 bool is_complicated_numeric_comparison = false;
 
                 bool operator_is_numeric_comparison = expression_operator == "Greater" || expression_operator == "GreaterOrEqual" || expression_operator == "Lesser" || expression_operator == "LesserOrEqual";
@@ -556,12 +557,14 @@ namespace MatchRunEngine
                 bool operator_is_boolean = expression_operator == "And" || expression_operator == "Or";
                 bool operator_is_algebraic = expression_operator == "Plus" || expression_operator == "Minus" || expression_operator == "Times" || expression_operator == "Div";
                 bool both_are_identifiers = LeftExpType == typeof(Identifier) && RightExpType == typeof(Identifier) && FieldRefs.ContainsKey(LeftExp.ToString().Trim('[', ']')) && FieldRefs.ContainsKey(RightExp.ToString().Trim('[', ']'));
+                bool both_are_values = LeftExpType == typeof(ValueExpression) && RightExpType == typeof(ValueExpression);
                 bool identifier_and_value = LeftExpType == typeof(Identifier) && RightExpType == typeof(ValueExpression) || LeftExpType == typeof(ValueExpression) && RightExpType == typeof(Identifier);
 
                 if (!operator_is_boolean)
                 {
-                    if (operator_is_algebraic) is_numeric_expression = true;
+                    if (operator_is_algebraic) is_algebraic_expression = true;
                     else if (identifier_and_value || both_are_identifiers) should_go_into_dictionary = true;
+                    else if (both_are_values) SubExpressions.Add(expression.ToString());
                     else if (operator_is_numeric_comparison) is_complicated_numeric_comparison = true;
                 }
 
@@ -583,18 +586,23 @@ namespace MatchRunEngine
                         FieldRefs[entry.Key] = entry.Value;
                 }
 
-                else if (is_numeric_expression && both_are_identifiers)
+                // this is the case where the expression looks something like "a + b" or "a/b", etc.
+                else if (is_algebraic_expression && both_are_identifiers)
                 {
                     SubExpressions.Add(expression.ToString());
                     AddToFieldRefs(LeftExp.ToString().Trim('[', ']'), DataType.numeric);
                     AddToFieldRefs(RightExp.ToString().Trim('[', ']'), DataType.numeric);
                 }
 
+                // it's ready to go into a dictionary if it's something like "a > b" or "a == 'A'", etc.
                 else if (should_go_into_dictionary)
                 {
                     SubExpressions.Add(expression.ToString());
                     string IdentifierString;
                     string ValueString;
+
+                    // this finds which side is an identifier and which is a value 
+                    // if they're both identifiers, the strings will be switched below
                     if (LeftExp.GetType() == typeof(Identifier))
                     {
                         IdentifierString = LeftExp.ToString().Trim('[', ']');
@@ -625,7 +633,7 @@ namespace MatchRunEngine
                     if (both_are_identifiers) AddToFieldRefs(ValueString, data_type);
                 }
 
-                else
+                else if (!both_are_values)
                 {
                     FindFieldTypesAndLevels(LeftExp.ToString());
                     FindFieldTypesAndLevels(RightExp.ToString());
@@ -663,6 +671,8 @@ namespace MatchRunEngine
 
                 if (endpoint_is_number) endpoint = endpoint_value;
 
+                // if the key is not on the left side, switch the operator so that it can be treated as if it is
+                // i.e. "1 < b" will actually be treated as "b > 1"
                 if (!key_is_left_exp)
                 {
                     if (comparison_operator == "Greater") comparison_operator = "Lesser";
@@ -676,6 +686,7 @@ namespace MatchRunEngine
                 if (!NumericPairs.ContainsKey(key)) interval = new Interval(Interval.EndTypeEnum.open, double.NegativeInfinity, double.PositiveInfinity, Interval.EndTypeEnum.open);
                 else interval = NumericPairs[key];
 
+                // fill in the appropriate values for the interval
                 if (comparison_operator == "Greater")
                 {
                     interval.LeftType = Interval.EndTypeEnum.open;
@@ -702,6 +713,9 @@ namespace MatchRunEngine
             }
         }
 
+        /// <summary>
+        /// Check that all field names were assigned a field type and throw an exception if any weren't
+        /// </summary>
         protected void CheckFieldTypes()
         {
             if (FieldRefs.ContainsValue(null))
@@ -717,6 +731,9 @@ namespace MatchRunEngine
         }
     }
 
+    /// <summary>
+    /// stores an expression that will return a boolean (i.e. "param == 'A'")
+    /// </summary>
     public class MRBooleanExpression : MRExpression
     {
         public MRBooleanExpression(string ExpressionString)
@@ -748,6 +765,9 @@ namespace MatchRunEngine
         }
     }
 
+    /// <summary>
+    /// stores an expression that will return a categorical (i.e. "if (bool1, "a", "b")"
+    /// </summary>
     public class MRCategoricalExpression : MRExpression
     {
         public MRCategoricalExpression(string ExpressionString)
@@ -779,6 +799,9 @@ namespace MatchRunEngine
         }
     }
 
+    /// <summary>
+    /// stores an expression that will return a number (i.e. "a + b")
+    /// </summary>
     public class MRNumericExpression : MRExpression
     {
         public MRNumericExpression(string ExpressionString)
