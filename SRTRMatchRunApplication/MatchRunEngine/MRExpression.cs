@@ -304,15 +304,15 @@ namespace MatchRunEngine
 
                 results.Sort();
 
-                if (my_field.Type == AggrFieldDescriptor.AgrrType.max)
+                if (my_field.Type == AggrFieldDescriptor.AggrType.max)
                     ParserExpression.Parameters[param] = results.Max();
-                else if (my_field.Type == AggrFieldDescriptor.AgrrType.mean)
+                else if (my_field.Type == AggrFieldDescriptor.AggrType.mean)
                     ParserExpression.Parameters[param] = results.Average();
-                else if (my_field.Type == AggrFieldDescriptor.AgrrType.median)
+                else if (my_field.Type == AggrFieldDescriptor.AggrType.median)
                     ParserExpression.Parameters[param] = results[Convert.ToInt32(Math.Ceiling(Convert.ToDouble(results.Count / 2)))]; // median will be defined as the lower of the two midpoints in a list with an even number of entries
-                else if (my_field.Type == AggrFieldDescriptor.AgrrType.min)
+                else if (my_field.Type == AggrFieldDescriptor.AggrType.min)
                     ParserExpression.Parameters[param] = results.Min();
-                else if (my_field.Type == AggrFieldDescriptor.AgrrType.sum)
+                else if (my_field.Type == AggrFieldDescriptor.AggrType.sum)
                     ParserExpression.Parameters[param] = results.Sum();
                 else throw new Exception("aggregate type not defined: " + my_field.Type.ToString());
             }
