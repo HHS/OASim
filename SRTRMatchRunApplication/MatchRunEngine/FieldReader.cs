@@ -160,7 +160,7 @@ namespace MatchRunEngine
             var candidatelist = new List<DataClasses.CandidateClass>();
             if (!table.Values.Columns.Contains(candid))
             {
-                throw new Exception("candidate id must be specified in the input data as 'cand_id'");
+                throw new Exception(string.Format("candidate id must be specified in the input data as {0}", candid));
             }
             var reqtable = CreateRequiredDataTable(candid, table, requiredfields);
             foreach (DataRow row in reqtable.Rows)
@@ -186,7 +186,7 @@ namespace MatchRunEngine
             var donorlist = new List<DataClasses.DonorClass>();
             if (!table.Values.Columns.Contains(donid))
             {
-                throw new Exception("donor id must be specified in the input data as 'don_id'");
+                throw new Exception(string.Format("donor id must be specified in the input data as {0}", donid));
             }
             var reqtable = CreateRequiredDataTable(donid, table, requiredfields);
             foreach (DataRow row in reqtable.Rows)

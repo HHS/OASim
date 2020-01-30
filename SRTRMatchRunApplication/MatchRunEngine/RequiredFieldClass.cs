@@ -89,6 +89,12 @@ namespace MatchRunEngine
             // add all the fields and levels used in derived fields to required fields
             AddDerivedRequiredFields(derived_list, tables_list, requiredfields);
 
+            // add candid and donid as required fields that don't need validation and clear its levels
+            AddRequiredFields(requiredfields, FieldReader.candid, DataType.categorical, (false, null));
+            AddRequiredFields(requiredfields, FieldReader.donid, DataType.categorical, (false, null));
+            requiredfields[FieldReader.candid].Levels.Clear();
+            requiredfields[FieldReader.donid].Levels.Clear();
+
             return requiredfields;
         }
 
@@ -230,7 +236,7 @@ namespace MatchRunEngine
                 requiredfields.Add(fieldname, new RequiredField(fieldname, type, new HashSet<string>()));
 
             // if it's a categorical field and needs validation, add levels
-            if (type == DataType.categorical && fieldname != FieldReader.candid && fieldname != FieldReader.donid)
+            if (type == DataType.categorical)
             {
                 if (!levelset.needs_validation)
                     requiredfields[fieldname].checkLevels = false;
