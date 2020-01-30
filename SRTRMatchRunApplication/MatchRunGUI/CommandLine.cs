@@ -7,6 +7,7 @@ using static MatchRunEngine.PolicyClass;
 using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
+using static MatchRunEngine.RequiredField;
 using System.IO;
 using System.Linq;
 using MatchRunEngine;

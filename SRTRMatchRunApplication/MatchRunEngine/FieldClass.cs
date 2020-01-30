@@ -7,6 +7,9 @@ using static MatchRunEngine.HLACheckFieldDescriptor;
 
 namespace MatchRunEngine
 {
+    public enum InputSource { candidate, donor };
+    public enum DataType { categorical, numeric, boolean };
+
     public interface IField
     {
         string Name { get; }
@@ -14,12 +17,13 @@ namespace MatchRunEngine
 
     public class InputField : IField
     {
-        public enum InputType { cand_numeric, cand_categorical, don_numeric, don_categorical };
-        public InputType Type { get; set; }
+        public InputSource Source { get; set; }
+        public DataType Type { get; set; }
         public string Name { get; set; }
-        public InputField(string name, InputType type)
+        public InputField(string name, InputSource source, DataType type)
         {
             Name = name;
+            Source = source;
             Type = type;
         }
     }
@@ -27,12 +31,14 @@ namespace MatchRunEngine
     public class ExpressionField : IField
     {
         public string Name { get; set; }
-        public MRGenericExpression Expression { get; set; }
+        public MRExpression Expression { get; set; }
         public string ExpressionText { get; set; }
-        public ExpressionField(string name, string expression)
+        public ExpressionField(string name, string expression, DataType datatype)
         {
             Name = name;
-            Expression = new MRGenericExpression(expression);
+            if (datatype == DataType.boolean) Expression = new MRBooleanExpression(expression);
+            else if (datatype == DataType.categorical) Expression = new MRCategoricalExpression(expression);
+            else Expression = new MRNumericExpression(expression);
             ExpressionText = expression;
         }
     }

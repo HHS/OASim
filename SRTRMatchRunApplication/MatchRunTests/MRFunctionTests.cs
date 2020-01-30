@@ -9,6 +9,7 @@ using Xunit.Abstractions;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.PolicyClass;
 
