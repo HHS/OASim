@@ -287,7 +287,7 @@ namespace MatchRunEngine
                 }
                 else if (field.Type == DataType.categorical)
                 {
-                    if (field.checkLevels && !field.Levels.Contains(file_value) && !requiredfields.ContainsKey(field.Levels.ElementAt(0).Trim('[',']')))
+                    if (field.checkLevels && !field.Levels.Contains(file_value))
                     {
                         throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + fieldname);
                     }
