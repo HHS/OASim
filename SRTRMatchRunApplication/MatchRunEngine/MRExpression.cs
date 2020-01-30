@@ -619,8 +619,8 @@ namespace MatchRunEngine
                     if (operator_is_equality_comparison)
                     {
                         data_type = DataType.categorical;
-                        AddCategoricalToDictionary(IdentifierString, (expression_operator == "Equal", ValueString));
-                        if (both_are_identifiers) AddCategoricalToDictionary(ValueString, (expression_operator == "Equal", IdentifierString));
+                        AddCategoricalToDictionary(IdentifierString, (expression_operator == "Equal" && !both_are_identifiers, ValueString));
+                        if (both_are_identifiers) AddCategoricalToDictionary(ValueString, (expression_operator == "Equal" && !both_are_identifiers, IdentifierString));
                     }
                     else if (operator_is_numeric_comparison)
                     {
