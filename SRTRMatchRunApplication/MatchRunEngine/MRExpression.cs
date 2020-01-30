@@ -901,9 +901,8 @@ namespace MatchRunEngine
                 string saved_expression = "";
                 HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
                 CallOrSplitter(this, ref saved_expression, ref expressions);
-                return ExpressionsSplitByOrs;
             }
-            else return ExpressionsSplitByOrs;
+            return ExpressionsSplitByOrs;
         }
 
         /// <summary>
@@ -920,8 +919,6 @@ namespace MatchRunEngine
                                           , ref HashSet<MRBooleanExpression> expressions
                                           , int? length = null)
         {
-            HashSet<MRBooleanExpression> new_expressions = new HashSet<MRBooleanExpression>();
-
             if (expressions.Count == 0)
             {
                 string my_string = null;
@@ -930,7 +927,7 @@ namespace MatchRunEngine
             else
             {
                 HashSet<MRBooleanExpression> old_expressions = expressions;
-                new_expressions = new HashSet<MRBooleanExpression>();
+                HashSet<MRBooleanExpression> new_expressions = new HashSet<MRBooleanExpression>();
                 int i = 0;
                 while (i < old_expressions.Count)
                 {
@@ -961,6 +958,26 @@ namespace MatchRunEngine
             CallOrSplitter(expression, ref saved_expression, ref expressions, expressions.Count);
         }
 
+        protected static void temp_orsplitter(MRBooleanExpression mr_expression)
+        {
+            HashSet<MRBooleanExpression> split_expressions = new HashSet<MRBooleanExpression>();
+
+            LogicalExpression expression = Expression.Compile(mr_expression.ParserExpression.ParsedExpression.ToString(), false);
+
+            Type expression_type = expression.GetType();
+
+            if (expression_type == typeof(Identifier) || expression_type == typeof(ValueExpression))
+            {
+                split_expressions.Add(mr_expression);
+                return;
+            }
+
+            if (expression_type == typeof(UnaryExpression))
+            {
+
+            }
+        }
+
         /// <summary>
         /// Takes in an MRBooleanExpression and 
         /// expands it into multiple MRBooleanExpressions 
@@ -978,12 +995,28 @@ namespace MatchRunEngine
             Expression ParserExpression = expression.ParserExpression;
             LogicalExpression log_exp = Expression.Compile(ParserExpression.ParsedExpression.ToString(), false);
 
+            if (log_exp.GetType() == typeof(UnaryExpression))
+            {
+                MRBooleanExpression temp_exp = new MRBooleanExpression((log_exp as UnaryExpression).Expression.ToString());
+                ParserExpression = temp_exp.ParserExpression;
+                if ((log_exp as UnaryExpression).Type.ToString().Trim() == "Not")
+                {
+                    if (saved_expression != "not")
+                    {
+                        if (saved_expression == "")
+                            saved_expression += "not";
+                        else saved_expression += " and not ";
+                    }
+                }
+                log_exp = (log_exp as UnaryExpression).Expression;
+            }
+
             // if it has no subexpressions, 
             // then we don't need to keep splitting it,
             // so we can just add it to expressions and quit there
             if (!HasSubExpressions(log_exp))
             {
-                expressions.Add(new MRBooleanExpression(log_exp.ToString()));
+                expressions.Add(new MRBooleanExpression(saved_expression + log_exp.ToString()));
                 return;
             }
 
@@ -991,7 +1024,7 @@ namespace MatchRunEngine
             // we can add it to expressions and stop
             if (!log_exp.ToString().ToLower().Contains(" or ") && (old_mathematical_type == null || old_mathematical_type == "or"))
             {
-                string mr_exp_string = null;
+                string mr_exp_string;
                 if (saved_expression == "")
                 {
                     mr_exp_string = log_exp.ToString();
@@ -1027,15 +1060,15 @@ namespace MatchRunEngine
                 if (!left_exp_string.Contains(" and "))
                 {
                     already_added_left = true;
-                    expressions.Add(left_exp_mrexpression);
-                    OrSplitter(right_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+                    expressions.Add(new MRBooleanExpression(saved_expression + left_exp_string));
+                    OrSplitter(new MRBooleanExpression(saved_expression + right_exp_string), ref saved_expression, ref expressions, ref old_mathematical_type);
                     return;
                 }
                 else
                 {
                     already_added_right = true;
-                    expressions.Add(right_exp_mrexpression);
-                    OrSplitter(left_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+                    expressions.Add(new MRBooleanExpression(saved_expression + right_exp_string));
+                    OrSplitter(new MRBooleanExpression(saved_expression + left_exp_string), ref saved_expression, ref expressions, ref old_mathematical_type);
                     return;
                 }
             }
@@ -1145,21 +1178,16 @@ namespace MatchRunEngine
             {
                 Type expression_type = exp.GetType();
                 if (expression_type == typeof(UnaryExpression) || expression_type == typeof(Identifier) || expression_type == typeof(ValueExpression))
-                {
                     return false;
-                }
 
                 MRBooleanExpression new_exp = new MRBooleanExpression(exp.ToString());
                 string math_type = ((BinaryExpression)new_exp.ParserExpression.ParsedExpression).Type.ToString().Trim().ToLower();
                 if (math_type != "or" && math_type != "and")
-                {
                     return false;
-                }
+
                 return true;
             }
-
         }
-
     }
 
     public class MRCategoricalExpression : MRExpression

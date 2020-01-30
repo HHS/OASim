@@ -24,7 +24,7 @@ namespace MatchRunTests
 
             HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
 
-            Assert.True(expressions.Count == 1 && expressions.ElementAt(0).IsEqual_WithValues(expression));
+            Assert.True(expressions.Count == 1 && expressions.ElementAt(0).Equals(expression));
         }
 
         [Fact]
@@ -41,7 +41,25 @@ namespace MatchRunTests
                 , new MRBooleanExpression("c == '3'")
             };
 
-            Assert.True(expressions.SetEquals(expressions_shouldequal));
+            bool countequals = expressions.Count == expressions_shouldequal.Count;
+            bool contentequals = true;
+
+            foreach (MRBooleanExpression exp in expressions)
+            {
+                bool hasmatch = false;
+                foreach (MRBooleanExpression exp_shouldequals in expressions_shouldequal)
+                {
+                    if (exp.Equals(exp_shouldequals))
+                        hasmatch = true;
+                }
+                if (!hasmatch)
+                {
+                    contentequals = false;
+                    break;
+                }
+            }
+
+            Assert.True(countequals && contentequals);
         }
 
         [Fact]
@@ -61,6 +79,26 @@ namespace MatchRunTests
                 , new MRBooleanExpression("e == '5' && f == '6' && i == '9'")
                 , new MRBooleanExpression("j == '10'")
             };
+
+            bool countequals = expressions.Count == expressions_shouldequal.Count;
+            bool contentequals = true;
+
+            foreach (MRBooleanExpression exp in expressions)
+            {
+                bool hasmatch = false;
+                foreach (MRBooleanExpression exp_shouldequals in expressions_shouldequal)
+                {
+                    if (exp.Equals(exp_shouldequals))
+                        hasmatch = true;
+                }
+                if (!hasmatch)
+                {
+                    contentequals = false;
+                    break;
+                }
+            }
+
+            Assert.True(countequals && contentequals);
         }
 
         [Fact]
@@ -86,7 +124,25 @@ namespace MatchRunTests
                 , new MRBooleanExpression("d == '4' && e == '5' && j == '10' && l == '12'")
             };
 
-            Assert.True(expressions.SetEquals(expressions_shouldequal));
+            bool countequals = expressions.Count == expressions_shouldequal.Count;
+            bool contentequals = true;
+
+            foreach (MRBooleanExpression exp in expressions)
+            {
+                bool hasmatch = false;
+                foreach (MRBooleanExpression exp_shouldequals in expressions_shouldequal)
+                {
+                    if (exp.Equals(exp_shouldequals))
+                        hasmatch = true;
+                }
+                if (!hasmatch)
+                {
+                    contentequals = false;
+                    break;
+                }
+            }
+
+            Assert.True(countequals && contentequals);
         }
 
         [Fact]
@@ -117,7 +173,95 @@ namespace MatchRunTests
                 , new MRBooleanExpression("o == '15' && q == '17' && s == '19' && v == '22' && y == '25' && z == '26'")
             };
 
-            Assert.True(expressions.SetEquals(expressions_shouldequal));
+            bool countequals = expressions.Count == expressions_shouldequal.Count;
+            bool contentequals = true;
+
+            foreach (MRBooleanExpression exp in expressions)
+            {
+                bool hasmatch = false;
+                foreach (MRBooleanExpression exp_shouldequals in expressions_shouldequal)
+                {
+                    if (exp.Equals(exp_shouldequals))
+                        hasmatch = true;
+                }
+                if (!hasmatch)
+                {
+                    contentequals = false;
+                    break;
+                }
+            }
+
+            Assert.True(countequals && contentequals);
+        }
+
+        [Fact]
+        public void ExpressionWithComplicatedBoolsTest()
+        {
+            MRBooleanExpression expression = new MRBooleanExpression("not (bool1 || bool2)");
+
+            HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
+            List<string> strings = new List<string>(expressions.Select(x => x.ParserExpression.ParsedExpression.ToString()));
+
+            HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression>
+            {
+                new MRBooleanExpression("not bool1")
+                , new MRBooleanExpression("not bool2")
+            };
+
+            bool countequals = expressions.Count == expressions_shouldequal.Count;
+            bool contentequals = true;
+
+            foreach (MRBooleanExpression exp in expressions)
+            {
+                bool hasmatch = false;
+                foreach (MRBooleanExpression exp_shouldequals in expressions_shouldequal)
+                {
+                    if (exp.Equals(exp_shouldequals))
+                        hasmatch = true;
+                }
+                if (!hasmatch)
+                {
+                    contentequals = false;
+                    break;
+                }
+            }
+
+            Assert.True(countequals && contentequals);
+        }
+
+        [Fact]
+        public void ExpressionWithFunctionsTest()
+        {
+            MRBooleanExpression expression = new MRBooleanExpression("if (a > 1, b, c) && d > 2 || Asin(e) > 3");
+
+            HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
+            HashSet<string> strings = new HashSet<string>(expressions.Select(x => x.ParserExpression.ParsedExpression.ToString()));
+
+            HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression>
+            {
+                new MRBooleanExpression("Asin(e) > 3")
+                , new MRBooleanExpression("if (a > 1, b, c) && d > 2")
+            };
+
+            bool countequals = expressions.Count == expressions_shouldequal.Count;
+            bool contentequals = true;
+
+            foreach (MRBooleanExpression exp in expressions)
+            {
+                bool hasmatch = false;
+                foreach (MRBooleanExpression exp_shouldequals in expressions_shouldequal)
+                {
+                    if (exp.Equals(exp_shouldequals))
+                        hasmatch = true;
+                }
+                if (!hasmatch)
+                {
+                    contentequals = false;
+                    break;
+                }
+            }
+
+            Assert.True(countequals && contentequals);
         }
     }
 }
