@@ -10,8 +10,14 @@ namespace MatchRunEngine
     public class RequiredField
     {
         public DataType Type { get; set; }
+        /// <summary>
+        /// True if user input for categorical field must be found in the policy files
+        /// </summary>
         public bool checkLevels { get; set; } = true;
         public string Name { get; set; }
+        /// <summary>
+        /// Set of values found for the categorical field in the policy files
+        /// </summary>
         public HashSet<string> Levels { get; set; }
         public RequiredField(string name, DataType type, HashSet<string> levels)
         {
