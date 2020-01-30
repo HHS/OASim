@@ -42,7 +42,7 @@ namespace MatchRunGUI
             private void UpdateValue(string input)
             {
                 value = input;
-                MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button);
+                MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button, MainWindow.reqfields_option);
                 Profiles.DisplayUnsavedChanges();
             }
         }
@@ -73,7 +73,7 @@ namespace MatchRunGUI
             SetUpForm();
         }
 
-        public void CheckMRStatus(Button run_button)
+        public void CheckMRStatus(Button run_button, NativeMenuItem req_option)
         {
             bool button_on = true;
 
@@ -91,6 +91,7 @@ namespace MatchRunGUI
                 button_on = false;
 
             run_button.IsEnabled = button_on;
+            req_option.Enabled = button_on;
         }
 
         public void SetUpInput(Input profile)
@@ -251,7 +252,7 @@ namespace MatchRunGUI
 
                 db_checked.IsChecked = true;
             }
-            CheckMRStatus(MainWindow.runmr_button);
+            CheckMRStatus(MainWindow.runmr_button, MainWindow.reqfields_option);
             Profiles.DisplayUnsavedChanges();
         }
 

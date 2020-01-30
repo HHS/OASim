@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Threading;
 
@@ -12,7 +13,7 @@ namespace MatchRunEngine
         /// <summary>
         /// True if user input for categorical field must be found in the policy files
         /// </summary>
-        public bool checkLevels { get; set; }
+        public bool checkLevels { get; set; } = true;
         public string Name { get; set; }
         /// <summary>
         /// Set of values found for the categorical field in the policy files
@@ -31,6 +32,14 @@ namespace MatchRunEngine
             {
                 Levels.UnionWith(levels.Select(x => x.Trim('\'')));
             }
+        }
+
+        public string ToString(string source)
+        {
+            if (Type is DataType.categorical)
+                return string.Join(',', Name, Type.ToString(), source, "\"" + string.Join(", ", Levels) + "\"", checkLevels.ToString());
+            else
+                return string.Join(',', Name, Type.ToString(), source);
         }
 
         private static CancellationToken cancelToken;
@@ -79,6 +88,12 @@ namespace MatchRunEngine
 
             // add all the fields and levels used in derived fields to required fields
             AddDerivedRequiredFields(derived_list, tables_list, requiredfields);
+
+            // add candid and donid as required fields that don't need validation and clear its levels
+            AddRequiredFields(requiredfields, FieldReader.candid, DataType.categorical, (false, null));
+            AddRequiredFields(requiredfields, FieldReader.donid, DataType.categorical, (false, null));
+            requiredfields[FieldReader.candid].Levels.Clear();
+            requiredfields[FieldReader.donid].Levels.Clear();
 
             return requiredfields;
         }
@@ -229,6 +244,22 @@ namespace MatchRunEngine
                 requiredfields[fieldname].AddLevels(levelset.levels);
             }
 
+        }
+
+        /// <summary>
+        /// Writes the required field information to the given output directory
+        /// </summary>
+        public static void WriteRequiredFields(Dictionary<string, RequiredField> reqfields, Dictionary<string, string> fieldsource, string file)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            var field_output = new List<string>();
+            string headers = "name, type, source, levels, levelcheck";
+            field_output.Add(headers);
+
+            foreach (var field in reqfields.Values)
+                field_output.Add(field.ToString(fieldsource[field.Name]));
+
+            File.WriteAllLines(file, field_output);
         }
     }
 }

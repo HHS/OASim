@@ -9,8 +9,8 @@ namespace MatchRunEngine
 {
     public class FieldReader
     {
-        private static readonly string donid = "don_id";
-        private static readonly string candid = "cand_id";
+        public static readonly string donid = "don_id";
+        public static readonly string candid = "cand_id";
 
         /// <summary>
         /// Checks that the given candidate and donor headers have all the required fields,
@@ -33,7 +33,31 @@ namespace MatchRunEngine
             }
             return ValueTuple.Create(true, missingfields);
         }
-      
+
+        public static Dictionary<string, string> GetFieldSources(Dictionary<string, RequiredField> requiredfields
+                                                              , List<string> cand_headers
+                                                              , List<string> don_headers
+                                                              , List<IDerivedFieldDescriptor> derived_list)
+        {
+            var Fields = new Dictionary<string, string>();
+            string source;
+            foreach (var field in requiredfields.Values)
+            {
+                if (cand_headers.Contains(field.Name))
+                    source = InputSource.candidate.ToString();
+                else if (don_headers.Contains(field.Name))
+                    source = InputSource.donor.ToString();
+                else if (derived_list.Select(x => x.Name).Contains(field.Name))
+                    source = "derived";
+                else
+                    source = "MISSING";
+
+                Fields.Add(field.Name, source);
+            }
+
+            return Fields;
+        }
+
         /// <summary>
         /// Creates a list of Fields for all the fields required to run the policy
         /// </summary>
@@ -136,7 +160,7 @@ namespace MatchRunEngine
             var candidatelist = new List<DataClasses.CandidateClass>();
             if (!table.Values.Columns.Contains(candid))
             {
-                throw new Exception("candidate id must be specified in the input data as 'cand_id'");
+                throw new Exception(string.Format("candidate id must be specified in the input data as {0}", candid));
             }
             var reqtable = CreateRequiredDataTable(candid, table, requiredfields);
             foreach (DataRow row in reqtable.Rows)
@@ -162,7 +186,7 @@ namespace MatchRunEngine
             var donorlist = new List<DataClasses.DonorClass>();
             if (!table.Values.Columns.Contains(donid))
             {
-                throw new Exception("donor id must be specified in the input data as 'don_id'");
+                throw new Exception(string.Format("donor id must be specified in the input data as {0}", donid));
             }
             var reqtable = CreateRequiredDataTable(donid, table, requiredfields);
             foreach (DataRow row in reqtable.Rows)
@@ -263,7 +287,7 @@ namespace MatchRunEngine
                 }
                 else if (field.Type == DataType.categorical)
                 {
-                    if (field.checkLevels && !field.Levels.Contains(file_value) && !requiredfields.ContainsKey(field.Levels.ElementAt(0).Trim('[',']')))
+                    if (field.checkLevels && !field.Levels.Contains(file_value))
                     {
                         throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + fieldname);
                     }
