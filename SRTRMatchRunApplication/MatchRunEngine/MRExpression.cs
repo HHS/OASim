@@ -686,11 +686,8 @@ namespace MatchRunEngine
 
     public class MRBooleanExpression : MRExpression
     {
-        private HashSet<MRBooleanExpression> ExpressionsSplitByOrs { get; set; }
-
         public MRBooleanExpression(string ExpressionString)
         {
-            ExpressionsSplitByOrs = new HashSet<MRBooleanExpression>();
             DeclareProperties(ExpressionString, DataType.boolean);
             CheckFieldTypes();
         }
@@ -701,15 +698,6 @@ namespace MatchRunEngine
         {
             return new MRBooleanExpression(ExpressionString);
         }
-
-        public MRBooleanExpression(MRBooleanExpression existing_Expression)
-        {
-            BooleanPairs = new Dictionary<string, NegationEnum>(existing_Expression.BooleanPairs);
-            CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>(existing_Expression.CategoricalPairs);
-            NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
-            FieldRefs = new Dictionary<string, DataType?>(existing_Expression.FieldRefs);
-        }
-
 
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
