@@ -31,6 +31,7 @@ namespace MatchRunGUI
         public static Profiles profilespanel;
         public static Button runmr_button;
         public static Button stopmr_button;
+        public static NativeMenuItem reqfields_option;
         public static TextBox infobox;
 
         public CancellationTokenSource cancelToken;
@@ -50,6 +51,7 @@ namespace MatchRunGUI
 
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
+            reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
             infobox = this.FindControl<TextBox>("infotext");          
             inputpanel = this.FindControl<InputControl>("Inputs");
             profilespanel = this.FindControl<Profiles>("Profiles");
@@ -71,7 +73,7 @@ namespace MatchRunGUI
                 profilespanel.SetUpProfiles();
                 WriteToInfoBox("Error reading profiles.json file. It has been backed up the AppData directory");
             }
-            inputpanel.CheckMRStatus(runmr_button);
+            inputpanel.CheckMRStatus(runmr_button, reqfields_option);
         }
     
         private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
@@ -118,7 +120,6 @@ namespace MatchRunGUI
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
                 var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, cancelToken.Token));
                 CancelOrWriteTableInfo();
-
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
                 var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, null, cancelToken.Token));
@@ -183,6 +184,95 @@ namespace MatchRunGUI
 
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Result, 500, 350);
+            return;
+        }
+
+        public async void GenerateRequiredFields()
+        {
+            cancelToken = new CancellationTokenSource();
+            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
+            runmr_button.IsVisible = false;
+            stopmr_button.IsVisible = true;
+            reqfields_option.Enabled = false;
+            inputpanel.IsEnabled = false;
+            inputpanel.CreateTableDescriptors();
+            WriteToInfoBox("Required fields report started on " + DateTime.Now.ToString());
+            WriteToInfoBox(linebreak);
+
+            var filepath = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "requiredfields.csv");
+            try
+            {
+                // Read in policy and field information and create a list of Required Fields and levels
+                WriteToInfoBox("Reading allocation file...");
+                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
+                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
+                {
+                    CancelOrWriteNextStep("Reading derived fields file...");
+                    derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
+                }
+                var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
+                {
+                    CancelOrWriteNextStep("Reading screened fields file...");
+                    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
+                }
+                var tablesfile_list = new List<ITableDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
+                {
+                    CancelOrWriteNextStep("Reading tables file...");
+                    tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
+                }
+                CancelOrWriteNextStep("Creating list of required fields and levels...");
+                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, cancelToken.Token));
+                CancelOrWriteTableInfo();
+                // Create candidate and donor tables and validate that all the required fields are present
+                CancelOrWriteNextStep("Creating candidate table...");
+                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, null, cancelToken.Token));
+                CancelOrWriteTableInfo();
+                CancelOrWriteNextStep("Creating donor table...");
+                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, null, cancelToken.Token));
+                CancelOrWriteTableInfo();
+                var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
+                var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
+                // Get field sources for the report
+                var FieldList = await Task.Run(() => GetFieldSources(RequiredFields, cand_headers, don_headers, derivedfile_list));
+                WriteRequiredFields(RequiredFields, FieldList, filepath);
+
+                WriteToInfoBox("Required fields report written to " + filepath);
+
+            }
+            // yaml exceptions
+            catch (YamlDotNet.Core.YamlException ex)
+            {
+                var errormessage = ex.Message;
+                if (ex.InnerException != null)
+                {
+                    errormessage += Environment.NewLine + ex.InnerException.Message;
+                }
+                await WriteAndShowErrorMessageAsync(errormessage);
+                return;
+            }
+            // general exceptions
+            catch (Exception ex)
+            {
+                // user requested cancellation
+                if (cancelToken.IsCancellationRequested)
+                {
+                    WriteToInfoBox("The run has been cancelled");
+                    FinishRun();
+                    cancelToken.Dispose();
+                    stopmr_button.IsEnabled = true;
+                    return;
+                }
+                await WriteAndShowErrorMessageAsync(ex.Message);
+                return;
+            }
+
+            FinishRun();
+
+            var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
+            await MessageBox.Show(this, message, "Required Field Report Completed", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Result, 500, 350);
             return;
         }
 
@@ -303,6 +393,7 @@ namespace MatchRunGUI
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
             runmr_button.IsVisible = false;
             stopmr_button.IsVisible = true;
+            reqfields_option.Enabled = false;
             inputpanel.IsEnabled = false;
             SetUpLogger(inputpanel.log_level);
             inputpanel.CreateTableDescriptors();
@@ -315,6 +406,7 @@ namespace MatchRunGUI
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
             runmr_button.IsVisible = true;
             stopmr_button.IsVisible = false;
+            reqfields_option.Enabled = true;
             inputpanel.IsEnabled = true;
             query_info.Clear();
             loaded_tables.Clear();
