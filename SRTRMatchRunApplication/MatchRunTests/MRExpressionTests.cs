@@ -103,7 +103,7 @@ namespace MatchRunTests
         {
             MRFunction.CandDonValues.Clear();
 
-            string ExpressionString = "(age + weight)/3 * Floor(distance) + 2 > 5 + kdpi && height < 12 && height > 2 && abo == 'A' || is_active && if (a < 1, b, c)";
+            string ExpressionString = "(age + weight)/3 * Floor(distance) + 2 > kdpi + if (bool1, num1, num2 + num3) && height < 12 && height > 2 && abo == 'A' || is_active && if (a < 1, b, c) && num4 > num5 && 1 < 2";
             MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
 
             Dictionary<string, DataType> Parameters = new Dictionary<string, DataType>
@@ -112,12 +112,18 @@ namespace MatchRunTests
                 , { "weight", DataType.numeric }
                 , { "height", DataType.numeric }
                 , { "kdpi", DataType.numeric }
+                , { "bool1", DataType.boolean }
+                , { "num1", DataType.numeric }
+                , { "num2", DataType.numeric }
+                , { "num3", DataType.numeric }
                 , { "distance", DataType.numeric }
                 , { "abo", DataType.categorical }
                 , { "is_active", DataType.boolean }
                 , { "a", DataType.numeric }
                 , { "b", DataType.boolean }
                 , { "c", DataType.boolean }
+                , { "num4", DataType.numeric }
+                , { "num5", DataType.numeric }
             };
 
             Parameters.Should().BeEquivalentTo(Expression.FieldRefs);

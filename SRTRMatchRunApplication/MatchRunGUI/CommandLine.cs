@@ -7,7 +7,6 @@ using static MatchRunEngine.PolicyClass;
 using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
-using MatchRunGUI;
 using static MatchRunEngine.RequiredField;
 using System.IO;
 using System.Linq;
@@ -19,7 +18,7 @@ namespace MatchRunGUI
     {
         public class Options
         {
-            [Option("policy", Required = true, HelpText = "This is the policy file in yaml format.")]
+            [Option("allocation", Required = true, HelpText = "This is the allocation file in yaml format.")]
             public string policy_file { get; set; }
 
             [Option("derived", Required = false, HelpText = "This is the derived fields file in yaml format.")]
@@ -44,12 +43,21 @@ namespace MatchRunGUI
 
             [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2")]
             public string loglevel { get; set; }
+
+            [Option("reqfieldreport", Required = false, HelpText = "Use this flag to generate the required field report")]
+            public bool reqfieldreport { get; set; }
         }
 
         public static void RunCommandLine(string[] args)
         {
             var inputs = Parser.Default.ParseArguments<Options>(args);
-            inputs.WithParsed(o => RunMatchRun(o));
+            inputs.WithParsed(o =>
+            {
+                if (o.reqfieldreport)
+                    GenerateReqFieldReport(o);
+                else
+                    RunMatchRun(o);
+            });
         }
 
         private static void RunMatchRun(Options options)
@@ -59,7 +67,7 @@ namespace MatchRunGUI
             try
             {
                 // create the Policy object from the policy_file
-                Console.WriteLine("Reading policy file...");
+                Console.WriteLine("Reading allocation file...");
                 var Policy = DeseralizePolicy(options.policy_file);
 
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
@@ -142,6 +150,63 @@ namespace MatchRunGUI
                 return;
             }
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
+            Console.WriteLine(message);
+        }
+
+
+        private static void GenerateReqFieldReport(Options options)
+        {
+            Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
+            var filepath = Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv");
+            try
+            {
+                // create the Policy object from the policy_file
+                Console.WriteLine("Reading allocation file...");
+                var Policy = DeseralizePolicy(options.policy_file);
+
+                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.derived_file))
+                {
+                    Console.WriteLine("Reading derived fields file...");
+                    derivedfile_list = DeseralizeDerivedInput(options.derived_file);
+                }
+                var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.screened_file))
+                {
+                    Console.WriteLine("Reading screened fields file...");
+                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
+                }
+                var tablesfile_list = new List<ITableDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.tables_file))
+                {
+                    Console.WriteLine("Reading tables file...");
+                    tablesfile_list = DeseralizeTableInput(options.tables_file);
+                }
+
+                // create the required fields list from the Policy object
+                Console.WriteLine("Creating list of required fields and levels...");
+                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
+                WriteTableCreateInfo();
+
+                // read the candidate and donor file headers to check if they have all the required fields
+                Console.WriteLine("Creating candidate table...");
+                var cand_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("candidate", options.candidate.ToArray()));
+                WriteTableCreateInfo();
+                Console.WriteLine("Creating donor table...");
+                var don_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("donor", options.donor.ToArray()));
+                WriteTableCreateInfo();
+                var cand_headers = ReturnTableColumns(cand_table);
+                var don_headers = ReturnTableColumns(don_table);
+                // Get field sources for the report
+                var FieldList = GetFieldSources(RequiredFields, cand_headers, don_headers, derivedfile_list);
+                WriteRequiredFields(RequiredFields, FieldList, filepath);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return;
+            }
+            var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
             Console.WriteLine(message);
         }
 

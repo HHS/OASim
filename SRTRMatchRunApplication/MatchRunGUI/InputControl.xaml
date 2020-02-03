@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="750" d:DesignHeight="500"
-             Width="750"
+             Width="760"
              Height="570"
              x:Class="MatchRunGUI.InputControl"
              FontFamily="Open Sans">
@@ -18,7 +18,7 @@
           Padding="1">
         <StackPanel>
           <StackPanel Classes="inputline">
-            <TextBlock Name="policy_label" Classes="input_label" FontWeight="Bold">Policy File: </TextBlock>
+            <TextBlock Name="policy_label" Classes="input_label" FontWeight="Bold">Allocation File: </TextBlock>
             <TextBox Name="policy_text" Classes="input_text"/>
             <Button Classes="inputselect" Name="policy_button" Click="OnButtonClick">SELECT</Button>
           </StackPanel>
