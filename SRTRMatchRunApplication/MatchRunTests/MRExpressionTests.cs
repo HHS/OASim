@@ -406,5 +406,36 @@ namespace MatchRunTests
 
             Assert.True(result == false);
         }
+
+        [Fact]
+        public void NegativeNumberIntervalsTest()
+        {
+            MRBooleanExpression expression1 = new MRBooleanExpression("param > -10");
+            MRBooleanExpression expression2 = new MRBooleanExpression("-10 <= param");
+            MRBooleanExpression expression3 = new MRBooleanExpression("-15 < param && param < -5");
+
+            Interval interval1 = new Interval(Interval.EndTypeEnum.open, -10, double.PositiveInfinity, Interval.EndTypeEnum.open);
+            Interval interval2 = new Interval(Interval.EndTypeEnum.closed, -10, double.PositiveInfinity, Interval.EndTypeEnum.open);
+            Interval interval3 = new Interval(Interval.EndTypeEnum.open, -15, -5, Interval.EndTypeEnum.open);
+
+            bool equals1 = expression1.BooleanPairs.Count == 0 && expression1.NumericPairs.ContainsKey("param") && expression1.NumericPairs["param"].IsEqual(interval1);
+            bool equals2 = expression2.BooleanPairs.Count == 0 && expression2.NumericPairs.ContainsKey("param") && expression2.NumericPairs["param"].IsEqual(interval2);
+            bool equals3 = expression3.BooleanPairs.Count == 0 && expression3.NumericPairs.ContainsKey("param") && expression3.NumericPairs["param"].IsEqual(interval3);
+
+            Assert.True(equals1 && equals2 && equals3);
+        }
+
+        // Test inequality parsing with negative primitives
+        // issue described in #103
+        [Theory]
+        [InlineData("10 < 100")]
+        [InlineData("10 < -100")]
+        [InlineData("-10 < 100")]
+        public void NumericInequalityTest(string expstring)
+        {
+            MRBooleanExpression e = new MRBooleanExpression(expstring);
+            e.BooleanPairs.Should().BeEmpty();
+        }
+
     }
 }

@@ -520,10 +520,14 @@ namespace MatchRunEngine
             // a UnaryExpression should only show up if it's a negated stand-alone boolean
             else if (expression_type == typeof(UnaryExpression))
             {
-                string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
-                if ((expression as UnaryExpression).Expression.GetType() == typeof(Identifier))
-                    AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
-                FindFieldTypesAndLevels(UnaryExpressionString);
+                string temp_string = (expression as UnaryExpression).Expression.ToString();
+                if (!double.TryParse(temp_string, out double _))
+                {
+                    string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
+                    if ((expression as UnaryExpression).Expression.GetType() == typeof(Identifier))
+                        AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
+                    FindFieldTypesAndLevels(UnaryExpressionString);
+                }                
             }
 
             // check if it's a function
@@ -563,9 +567,11 @@ namespace MatchRunEngine
                 bool operator_is_equality_comparison = expression_operator == "Equal" || expression_operator == "NotEqual";
                 bool operator_is_boolean = expression_operator == "And" || expression_operator == "Or";
                 bool operator_is_algebraic = expression_operator == "Plus" || expression_operator == "Minus" || expression_operator == "Times" || expression_operator == "Div";
+                bool right_is_value = RightExpType == typeof(ValueExpression) || (RightExpType == typeof(UnaryExpression) && double.TryParse((RightExp as UnaryExpression).Expression.ToString(), out double _));
+                bool left_is_value = LeftExpType == typeof(ValueExpression) || (LeftExpType == typeof(UnaryExpression) && double.TryParse((LeftExp as UnaryExpression).Expression.ToString(), out double _));
                 bool both_are_identifiers = LeftExpType == typeof(Identifier) && RightExpType == typeof(Identifier) && FieldRefs.ContainsKey(LeftExp.ToString().Trim('[', ']')) && FieldRefs.ContainsKey(RightExp.ToString().Trim('[', ']'));
-                bool both_are_values = LeftExpType == typeof(ValueExpression) && RightExpType == typeof(ValueExpression);
-                bool identifier_and_value = LeftExpType == typeof(Identifier) && RightExpType == typeof(ValueExpression) || LeftExpType == typeof(ValueExpression) && RightExpType == typeof(Identifier);
+                bool both_are_values = right_is_value && left_is_value;
+                bool identifier_and_value = LeftExpType == typeof(Identifier) && right_is_value || left_is_value && RightExpType == typeof(Identifier);
 
                 if (!operator_is_boolean)
                 {
