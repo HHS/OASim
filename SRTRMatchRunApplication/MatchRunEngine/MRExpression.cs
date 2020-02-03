@@ -197,7 +197,7 @@ namespace MatchRunEngine
                 }
             }
             else new_expression = this;
-            
+
             // this will catch type mismatches that shouldn't exist
             // i.e. an MRBooleanExpression trying to return a 1/0 instead of true/false
             // or an MRCategoricalExpression trying to return a char instead of a string
@@ -393,9 +393,11 @@ namespace MatchRunEngine
 
             public override void Visit(UnaryExpression expression)
             {
-                //expression.Accept(this);
-                char[] trim = { '(', '[', ']', ')' };
-                Parameters.Add(expression.ToString().Replace("!", "").Trim(trim));
+                string exp_string = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
+                LogicalExpression exp = Expression.Compile(exp_string, false);
+                ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
+                exp.Accept(visitor);
+                Parameters = new HashSet<string>(Parameters.Concat(visitor.Parameters));
             }
 
             public override void Visit(BinaryExpression expression)
@@ -492,6 +494,11 @@ namespace MatchRunEngine
         /// <param name="ExpressionString"></param>
         protected void FindFieldTypesAndLevels(string ExpressionString)
         {
+            if (ExpressionString.Trim('[', ']', '(', ')') == "True")
+                ExpressionString = "true";
+            else if (ExpressionString.Trim('[', ']', '(', ')') == "False")
+                ExpressionString = "false";
+
             LogicalExpression expression = Expression.Compile(ExpressionString, false);
 
             Type expression_type = expression.GetType();
@@ -513,10 +520,10 @@ namespace MatchRunEngine
             // a UnaryExpression should only show up if it's a negated stand-alone boolean
             else if (expression_type == typeof(UnaryExpression))
             {
-                SubExpressions.Add(expression.ToString());
                 string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
-                AddToFieldRefs(UnaryExpressionString, DataType.boolean);
-                AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
+                if ((expression as UnaryExpression).Expression.GetType() == typeof(Identifier))
+                    AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
+                FindFieldTypesAndLevels(UnaryExpressionString);
             }
 
             // check if it's a function

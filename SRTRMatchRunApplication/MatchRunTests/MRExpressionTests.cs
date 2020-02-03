@@ -365,5 +365,46 @@ namespace MatchRunTests
 
             Assert.True(result == true);
         }
+
+        [Fact]
+        public void TrueFalseKeywordTest()
+        {
+            MRFunction.CandDonValues.Clear();
+
+            string ExpressionString = "true && false";
+
+            MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
+
+            HashSet<string> null_cands = new HashSet<string>();
+            bool result = Expression.Evaluate(null, null, null, null, ref null_cands);
+
+            Assert.True(result == false);
+        }
+
+        [Fact]
+        public void NegatedExpressionTest()
+        {
+            MRFunction.CandDonValues.Clear();
+
+            string ExpressionString = "not (bool1 || bool2)";
+
+            MRBooleanExpression Expression = new MRBooleanExpression(ExpressionString);
+
+            Dictionary<string, IField> Fields = new Dictionary<string, IField>();
+            Fields.Add("bool1", new InputField("bool1", InputSource.candidate, DataType.boolean));
+            Fields.Add("bool2", new InputField("bool2", InputSource.donor, DataType.boolean));
+
+            Dictionary<string, bool> cand_bool_dictionary = new Dictionary<string, bool> { { "bool1", false } };
+            string[] organsNeeded = new[] { "organ1", "organ2" };
+            DataClasses.CandidateClass Candidate = new DataClasses.CandidateClass("id", organsNeeded, null, null, cand_bool_dictionary);
+
+            Dictionary<string, bool> don_bool_dictionary = new Dictionary<string, bool> { { "bool2", true } };
+            DataClasses.DonorClass Donor = new DataClasses.DonorClass("id", "organType", null, null, don_bool_dictionary);
+
+            HashSet<string> null_cands = new HashSet<string>();
+            bool result = Expression.Evaluate(Donor, Candidate, Fields, null, ref null_cands);
+
+            Assert.True(result == false);
+        }
     }
 }
