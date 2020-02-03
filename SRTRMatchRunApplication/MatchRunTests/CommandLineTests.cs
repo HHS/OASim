@@ -1,14 +1,8 @@
-﻿using System;
-using Xunit;
+﻿using Xunit;
 using Xunit.Abstractions;
-using MatchRunGUI;
 using System.IO;
 using CommandLine;
-using static MatchRunGUI.CommandLine;
-using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.FieldReader;
-using static MatchRunEngine.DescriptorClass;
-using static MatchRunEngine.Table;
+using static MatchRunCLI.Program;
 using FluentAssertions;
 using System.Linq;
 

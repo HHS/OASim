@@ -4,17 +4,20 @@ using CommandLine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
-using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using System.IO;
 using System.Linq;
 using MatchRunEngine;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
+using Microsoft.Extensions.Configuration;
 
-namespace MatchRunGUI
+namespace MatchRunCLI
 {
-    public class CommandLine
+    public class Program
     {
         public class Options
         {
@@ -48,7 +51,7 @@ namespace MatchRunGUI
             public bool reqfieldreport { get; set; }
         }
 
-        public static void RunCommandLine(string[] args)
+        static void Main(string[] args)
         {
             var inputs = Parser.Default.ParseArguments<Options>(args);
             inputs.WithParsed(o =>
@@ -226,7 +229,7 @@ namespace MatchRunGUI
             query_info.Clear();
         }
 
-        public static MatchRunEngine.ITableDescriptor CreateDescriptorFromArgs(string type, string[] args)
+        public static ITableDescriptor CreateDescriptorFromArgs(string type, string[] args)
         {
             if (args.Length == 1)
             {
@@ -244,6 +247,32 @@ namespace MatchRunGUI
             }
         }
 
+        /// <summary>
+        /// Turns on and sets up the logger (Serilog)
+        /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
+        /// </summary>
+        public static void SetUpLogger(string level)
+        {
+            if (level == "0")
+            {
+                Log.Logger = new LoggerConfiguration().CreateLogger();
+                return;
+            }
 
+            var config = new ConfigurationBuilder()
+                            .AddJsonFile("appsettings.json")
+                            .Build();
+
+            var levelSwitch = new LoggingLevelSwitch(LogEventLevel.Information);
+
+            Log.Logger = new LoggerConfiguration()
+            .ReadFrom.Configuration(config)
+            .MinimumLevel.ControlledBy(levelSwitch)
+            .CreateLogger();
+
+            if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
+
+            Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
+        }
     }
 }
