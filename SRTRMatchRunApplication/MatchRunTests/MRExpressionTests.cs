@@ -365,5 +365,30 @@ namespace MatchRunTests
 
             Assert.True(result == true);
         }
+
+        [Fact]
+        public void ValidationFlagNotEqualsTest()
+        {
+            MRFunction.CandDonValues.Clear();
+
+            string ExpressionString1 = "num > 10";
+            string ExpressionString2 = "cat == 'A'";
+            string ExpressionString3 = "cat != 'A'";
+            string ExpressionString4 = "cat1 == 'A' && num1 <= 10 && cat2 != 'B'";
+
+            MRBooleanExpression Expression1 = new MRBooleanExpression(ExpressionString1);
+            MRBooleanExpression Expression2 = new MRBooleanExpression(ExpressionString2);
+            MRBooleanExpression Expression3 = new MRBooleanExpression(ExpressionString3);
+            MRBooleanExpression Expression4 = new MRBooleanExpression(ExpressionString4);
+
+            bool bool1 = Expression1.ValidationFlag == (true, null);
+            bool bool2 = Expression2.ValidationFlag == (true, null);
+            bool bool3 = Expression3.ValidationFlag == (false, MRExpression.ValidationError.not_equals);
+            bool bool4 = Expression4.ValidationFlag == (false, MRExpression.ValidationError.not_equals);
+
+            Assert.True(bool1 && bool2 && bool3 && bool4);
+        }
+
+        //[Fact]
     }
 }

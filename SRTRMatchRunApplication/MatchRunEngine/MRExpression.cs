@@ -19,6 +19,14 @@ namespace MatchRunEngine
     {
         public enum NegationEnum { negated, not_negated }
         /// <summary>
+        /// <para> functional_relationship => there was a functional relationship in the expression (i.e. "num1 > num2") </para> 
+        /// <para> not_equals => there was a categorical inequality comparison (i.e. "param1 != 'A'") </para>
+        /// <para> nested_bool => there was a nested boolean expression (i.e. "not (bool1 || bool2)") </para>
+        /// <para> complicated_numeric_comparison => there was a complicated numeric comparison (i.e. "num1 + 3 > 10") </para>
+        /// <para> function => there was a function in the expression (i.e. "bool1 and if (bool2, bool3, bool4)") </para>
+        /// </summary>
+        public enum ValidationError { functional_relationship, not_equals, nested_bool, complicated_numeric_comparison, function }
+        /// <summary>
         /// an NCalc Expression that stores the expression string
         /// and its related mathematical properties
         /// </summary>
@@ -52,6 +60,10 @@ namespace MatchRunEngine
         /// with their allowed numeric range
         /// </summary>
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
+        /// <summary>
+        /// a tuple that tells if the expression can be validated and if not, why
+        /// </summary>
+        public (bool can_be_validated, ValidationError? error_type) ValidationFlag { get; protected set; }
 
         protected T evaluate<T>(DataClasses.DonorClass Donor
                                 , DataClasses.CandidateClass Candidate
@@ -445,6 +457,7 @@ namespace MatchRunEngine
             BooleanPairs = new Dictionary<string, NegationEnum>();
             CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
             NumericPairs = new Dictionary<string, Interval>();
+            ValidationFlag = (true, null);
 
             ParserExpression = new Expression(ExpressionString);
             // check if it follows NCalc expression syntax
@@ -464,6 +477,9 @@ namespace MatchRunEngine
 
             // find the types and levels associated with the different field names in the expression
             FindFieldTypesAndLevels(ExpressionString);
+
+            List<string> check = CategoricalPairs.Where(x => x.Value.needs_validation == false).Select(x => x.Key).ToList();
+            if (check.Count != 0) ValidationFlag = (false, ValidationError.not_equals);
         }
 
         /// <summary>
@@ -736,8 +752,11 @@ namespace MatchRunEngine
     /// </summary>
     public class MRBooleanExpression : MRExpression
     {
+        private HashSet<MRBooleanExpression> ExpressionsSplitByOrs { get; set; }
+
         public MRBooleanExpression(string ExpressionString)
         {
+            ExpressionsSplitByOrs = new HashSet<MRBooleanExpression>();
             DeclareProperties(ExpressionString, DataType.boolean);
             CheckFieldTypes();
         }
@@ -748,6 +767,15 @@ namespace MatchRunEngine
         {
             return new MRBooleanExpression(ExpressionString);
         }
+
+        public MRBooleanExpression(MRBooleanExpression existing_Expression)
+        {
+            CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>(existing_Expression.CategoricalPairs);
+            FieldRefs = new Dictionary<string, DataType?>(existing_Expression.FieldRefs);
+            BooleanPairs = new Dictionary<string, NegationEnum>(existing_Expression.BooleanPairs);
+            NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
+        }
+
 
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
@@ -762,6 +790,280 @@ namespace MatchRunEngine
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;
+        }
+
+        /// <summary>
+        /// checks if two expressions have the same field names in them, 
+        /// i.e. if just the contents of the FieldNames properties are equal
+        /// </summary>
+        /// <param name="expression"></param>
+        /// <returns></returns>
+        public bool IsEqual_WithoutValues(MRBooleanExpression expression)
+        {
+            return new HashSet<string>(FieldRefs.Keys).SetEquals(new HashSet<string>(expression.FieldRefs.Keys));
+        }
+
+        /// <summary>
+        /// checks if all the field names with their values are equal, 
+        /// i.e. if all the contents of FieldNames, BoolFieldNames, 
+        /// CategoricalPairs, and NumericPairs are equal
+        /// </summary>
+        /// <param name="expression"></param>
+        /// <returns></returns>
+        public bool IsEqual_WithValues(MRBooleanExpression expression)
+        {
+            // checks that the contents of FieldNames are equal
+            if (!IsEqual_WithoutValues(expression))
+            {
+                return false;
+            }
+
+            // checks that the two BooleanPairs have the same length
+            if (BooleanPairs.Count != expression.BooleanPairs.Count)
+            {
+                return false;
+            }
+
+            // checks that the two CategoricalPairs have the same length
+            if (CategoricalPairs.Count != expression.CategoricalPairs.Count)
+            {
+                return false;
+            }
+
+            // checks that the two NumericPairs have the same length
+            if (NumericPairs.Count != expression.NumericPairs.Count)
+            {
+                return false;
+            }
+
+            List<string> bool_keys = BooleanPairs.Keys.ToList();
+
+            // checks that the two BooleanPairs have the same keys
+            // with the same values
+            foreach (string key in bool_keys)
+            {
+                if (!expression.BooleanPairs.ContainsKey(key))
+                {
+                    return false;
+                }
+                if (!BooleanPairs[key].Equals(expression.BooleanPairs[key]))
+                {
+                    return false;
+                }
+            }
+
+            List<string> cat_keys = CategoricalPairs.Keys.ToList();
+
+            // checks that the two CategoricalPairs have the same keys
+            // with the same values
+            foreach (string key in cat_keys)
+            {
+                if (!expression.CategoricalPairs.ContainsKey(key))
+                {
+                    return false;
+                }
+                if (!CategoricalPairs[key].levels.SetEquals(expression.CategoricalPairs[key].levels))
+                {
+                    return false;
+                }
+            }
+
+            List<string> num_keys = NumericPairs.Keys.ToList();
+
+            // checks that the two NumericPairs have the same keys
+            // with the same values
+            foreach (string key in num_keys)
+            {
+                if (!expression.NumericPairs.ContainsKey(key))
+                {
+                    return false;
+                }
+                if (!NumericPairs[key].IsEqual(expression.NumericPairs[key]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public bool Equals(MRBooleanExpression expression)
+        {
+            return IsEqual_WithValues(expression);
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj.GetType() != GetType())
+            {
+                return false;
+            }
+
+            return Equals(obj as MRBooleanExpression);
+        }
+
+        // returns hashcode for an MRBooleanExpression object - 
+        // ignores original order in list/dictionary properties, just as the Equals method ignores it
+        public override int GetHashCode()
+        {
+            return HashCodeForHashSet(new HashSet<string>(FieldRefs.Keys)) ^ HashCodeForBoolDictionary(BooleanPairs) ^ HashCodeForCatDictionary(CategoricalPairs) ^ HashCodeForNumDictionary(NumericPairs);
+
+            int HashCodeForHashSet(HashSet<string> my_strings)
+            {
+                int hash = 17;
+                List<string> list_strings = my_strings.ToList();
+                list_strings.Sort();
+                foreach (string my_string in list_strings)
+                {
+                    hash = hash * 31 + my_string.GetHashCode();
+                }
+                return hash;
+            }
+
+            int HashCodeForBoolDictionary(Dictionary<string, NegationEnum> bool_pairs)
+            {
+                int hash = 17;
+                List<string> keys = bool_pairs.Keys.ToList();
+                keys.Sort();
+                foreach (string key in keys)
+                {
+                    hash = hash * 31 + key.GetHashCode() + bool_pairs[key].GetHashCode();
+                }
+                return hash;
+            }
+
+            int HashCodeForCatDictionary(Dictionary<string, (bool, HashSet<string>)> cat_pairs)
+            {
+                int hash = 17;
+                List<string> keys = cat_pairs.Keys.ToList();
+                keys.Sort();
+                foreach (string key in keys)
+                {
+                    hash = hash * 31 + key.GetHashCode() + HashCodeForHashSet(cat_pairs[key].Item2);
+                }
+                return hash;
+            }
+
+            int HashCodeForNumDictionary(Dictionary<string, Interval> num_pairs)
+            {
+                int hash = 17;
+                List<string> keys = num_pairs.Keys.ToList();
+                keys.Sort();
+                foreach (string key in keys)
+                {
+                    hash = hash * 31 + key.GetHashCode() + num_pairs[key].GetHashCode();
+                }
+                return hash;
+            }
+        }
+
+        public bool SubExpressionEquals(MRBooleanExpression expression, string omited_field_name)
+        {
+            MRBooleanExpression reduced_holder = new MRBooleanExpression(this);
+
+            reduced_holder.NumericPairs.Remove(omited_field_name);
+            reduced_holder.CategoricalPairs.Remove(omited_field_name);
+            reduced_holder.BooleanPairs.Remove(omited_field_name);
+            reduced_holder.FieldRefs.Remove(omited_field_name);
+
+            return reduced_holder.Equals(expression);
+        }
+
+        /// <summary>
+        /// Gets the ExpressionsSplitByOrs property
+        /// by either creating it if it doesn't already exist
+        /// or simply returning it if it does exist
+        /// </summary>
+        /// <returns>Returns HashSet of MRBooleanExpressions</returns>
+        public HashSet<MRBooleanExpression> GetExpressionsSplitByOrs()
+        {
+            if (ExpressionsSplitByOrs?.Count == 0)
+            {
+                string saved_string = "";
+                HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
+                OrSplitter(this, ref expressions, ref saved_string);
+                return expressions;
+            }
+            else return ExpressionsSplitByOrs;
+        }
+
+        public static void OrSplitter(MRBooleanExpression expression, ref HashSet<MRBooleanExpression> expressions, ref string saved_string)
+        {
+            LogicalExpression log_exp = Expression.Compile(expression.ParserExpression.ParsedExpression.ToString(), false);
+
+            Type log_exp_type = log_exp.GetType();
+
+            if (log_exp_type == typeof(UnaryExpression) && (log_exp as UnaryExpression).Expression.GetType() == typeof(BinaryExpression))
+            {
+                expression.ValidationFlag = (false, ValidationError.nested_bool);
+                return;
+            }
+
+            if (!CanBeSplit(log_exp))
+            {
+                string temp_string;
+                if (saved_string == "") temp_string = log_exp.ToString();
+                else temp_string = log_exp.ToString() + " and " + saved_string;
+
+                LogicalExpression temp_exp = Expression.Compile(temp_string, false);
+
+                if (!CanBeSplit(temp_exp))
+                {
+                    expressions.Add(new MRBooleanExpression(temp_string));
+                }
+                else
+                {
+                    saved_string = "";
+                    OrSplitter(new MRBooleanExpression(temp_string), ref expressions, ref saved_string);
+                }
+            }
+
+            else if (log_exp_type == typeof(BinaryExpression))
+            {
+                LogicalExpression left_exp = (log_exp as BinaryExpression).LeftExpression;
+                LogicalExpression right_exp = (log_exp as BinaryExpression).RightExpression;
+
+                string operator_type = (log_exp as BinaryExpression).Type.ToString();
+
+                if (operator_type == "Or")
+                {
+                    string temp_string = saved_string;
+                    OrSplitter(new MRBooleanExpression(left_exp.ToString()), ref expressions, ref saved_string);
+                    saved_string = temp_string;
+                    OrSplitter(new MRBooleanExpression(right_exp.ToString()), ref expressions, ref saved_string);
+                }
+                else if (operator_type == "And")
+                {
+                    if (!CanBeSplit(left_exp))
+                    {
+                        if (saved_string == "") saved_string = left_exp.ToString();
+                        else saved_string = left_exp.ToString() + " and " + saved_string;
+                        OrSplitter(new MRBooleanExpression(right_exp.ToString()), ref expressions, ref saved_string);
+                    }
+                    else
+                    {
+                        if (saved_string == "") saved_string = "(" + right_exp.ToString() + ")";
+                        else saved_string = "(" + right_exp.ToString() + ") and " + saved_string;
+                        OrSplitter(new MRBooleanExpression(left_exp.ToString()), ref expressions, ref saved_string);
+                    }
+                }
+            }
+
+            static bool IsStandAlone(Type type)
+            {
+                return type == typeof(Identifier) || type == typeof(ValueExpression) || type == typeof(Function);
+            }
+
+            static bool CanBeSplit(LogicalExpression exp)
+            {
+                if (IsStandAlone(exp.GetType())) return false;
+
+                if (exp.GetType() == typeof(UnaryExpression) && IsStandAlone((exp as UnaryExpression).Expression.GetType())) return false;
+
+                if (!exp.ToString().Contains(" or ")) return false;
+
+                return true;
+            }
         }
     }
 
