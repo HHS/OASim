@@ -405,9 +405,11 @@ namespace MatchRunEngine
 
             public override void Visit(UnaryExpression expression)
             {
-                //expression.Accept(this);
-                char[] trim = { '(', '[', ']', ')' };
-                Parameters.Add(expression.ToString().Replace("!", "").Trim(trim));
+                string exp_string = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
+                LogicalExpression exp = Expression.Compile(exp_string, false);
+                ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
+                exp.Accept(visitor);
+                Parameters = new HashSet<string>(Parameters.Concat(visitor.Parameters));
             }
 
             public override void Visit(BinaryExpression expression)
@@ -477,9 +479,6 @@ namespace MatchRunEngine
 
             // find the types and levels associated with the different field names in the expression
             FindFieldTypesAndLevels(ExpressionString);
-
-            List<string> check = CategoricalPairs.Where(x => x.Value.needs_validation == false).Select(x => x.Key).ToList();
-            if (check.Count != 0) ValidationFlag = (false, ValidationError.not_equals);
         }
 
         /// <summary>
@@ -529,15 +528,24 @@ namespace MatchRunEngine
             // a UnaryExpression should only show up if it's a negated stand-alone boolean
             else if (expression_type == typeof(UnaryExpression))
             {
-                SubExpressions.Add(expression.ToString());
-                string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
-                AddToFieldRefs(UnaryExpressionString, DataType.boolean);
-                AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
+                if ((expression as UnaryExpression).Expression.GetType() == typeof(BinaryExpression))
+                    ValidationFlag = (false, ValidationError.nested_bool);
+
+                string temp_string = (expression as UnaryExpression).Expression.ToString();
+                if (!double.TryParse(temp_string, out double _))
+                {
+                    string UnaryExpressionString = (expression as UnaryExpression).Expression.ToString().Trim('[', ']');
+                    if ((expression as UnaryExpression).Expression.GetType() == typeof(Identifier))
+                        AddBooleanToDictionary(UnaryExpressionString, NegationEnum.negated);
+                    FindFieldTypesAndLevels(UnaryExpressionString);
+                }
             }
 
             // check if it's a function
             else if (expression_type == typeof(Function))
             {
+                ValidationFlag = (false, ValidationError.function);
+
                 List<LogicalExpression> parameters = (expression as Function).Expressions.ToList();
 
                 if ((expression as Function).Identifier.ToString().Trim('[', ']') == "if")
@@ -588,6 +596,8 @@ namespace MatchRunEngine
                 // i.e. "if (num1 > 5, num2, num3) + num4 > Asin(num5)"
                 if (is_complicated_numeric_comparison)
                 {
+                    ValidationFlag = (false, ValidationError.complicated_numeric_comparison);
+
                     SubExpressions.Add(expression.ToString());
 
                     MRNumericExpression tempexp1 = new MRNumericExpression(LeftExp.ToString());
@@ -613,6 +623,8 @@ namespace MatchRunEngine
                 // it's ready to go into a dictionary if it's something like "a > b" or "a == 'A'", etc.
                 else if (should_go_into_dictionary)
                 {
+                    if (both_are_identifiers) ValidationFlag = (false, ValidationError.functional_relationship);
+
                     SubExpressions.Add(expression.ToString());
                     string IdentifierString;
                     string ValueString;
@@ -666,6 +678,8 @@ namespace MatchRunEngine
 
             void AddCategoricalToDictionary(string key, (bool, string) value)
             {
+                if (!value.Item1) ValidationFlag = (false, ValidationError.not_equals);
+
                 if (!CategoricalPairs.ContainsKey(key))
                 {
                     CategoricalPairs.Add(key, (value.Item1, new HashSet<string> { value.Item2 }));
@@ -776,7 +790,6 @@ namespace MatchRunEngine
             NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
         }
 
-
         public bool Evaluate(DataClasses.DonorClass Donor
                              , DataClasses.CandidateClass Candidate
                              , Dictionary<string, IField> Fields
@@ -886,7 +899,6 @@ namespace MatchRunEngine
 
             return true;
         }
-
         public bool Equals(MRBooleanExpression expression)
         {
             return IsEqual_WithValues(expression);
@@ -996,17 +1008,12 @@ namespace MatchRunEngine
         /// <param name="saved_string"></param>
         public static void OrSplitter(MRBooleanExpression expression, ref HashSet<MRBooleanExpression> expressions, ref string saved_string)
         {
+            // if it can't be validated, then the or splitter is unnecessary, so stop right away
+            if (!expression.ValidationFlag.can_be_validated) return;
+
             LogicalExpression log_exp = Expression.Compile(expression.ParserExpression.ParsedExpression.ToString(), false);
 
             Type log_exp_type = log_exp.GetType();
-
-            // if it's a unary expression with a binary expression inside it (i.e. "not (bool1 || bool2)" or "not (cat1 == 'A')",
-            // then it cannot be split by or's and cannot be validated
-            if (log_exp_type == typeof(UnaryExpression) && (log_exp as UnaryExpression).Expression.GetType() == typeof(BinaryExpression))
-            {
-                expression.ValidationFlag = (false, ValidationError.nested_bool);
-                return;
-            }
 
             // check if the current expression cannot be split by or's further
             if (!CanBeSplit(log_exp))

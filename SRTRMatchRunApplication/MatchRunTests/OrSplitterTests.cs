@@ -123,25 +123,19 @@ namespace MatchRunTests
         }
 
         [Fact] 
-        public void Test1()
+        public void StandAloneExpTest()
         {
-            MRBooleanExpression expression1 = new MRBooleanExpression("param1");
-            MRBooleanExpression expression2 = new MRBooleanExpression("if (bool1, num1, num2)");
-            MRBooleanExpression expression3 = new MRBooleanExpression("a || b");
+            MRBooleanExpression expression = new MRBooleanExpression("param1");
 
-            HashSet<MRBooleanExpression> expressions1 = expression1.GetExpressionsSplitByOrs();
-            HashSet<MRBooleanExpression> expressions2 = expression2.GetExpressionsSplitByOrs();
-            HashSet<MRBooleanExpression> expressions3 = expression3.GetExpressionsSplitByOrs();
+            HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
 
-            HashSet<MRBooleanExpression> expressions1_shouldequal = new HashSet<MRBooleanExpression> { new MRBooleanExpression("param1") };
-            HashSet<MRBooleanExpression> expressions2_shouldequal = new HashSet<MRBooleanExpression> { new MRBooleanExpression("if (bool1, num1, num2)") };
-            HashSet<MRBooleanExpression> expressions3_shouldequal = new HashSet<MRBooleanExpression> { new MRBooleanExpression("a"), new MRBooleanExpression("b") };
+            HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression> { new MRBooleanExpression("param1") };
 
-            Assert.True(CountAndContentEquals(expressions1, expressions1_shouldequal) && CountAndContentEquals(expressions2, expressions2_shouldequal) && CountAndContentEquals(expressions3, expressions3_shouldequal));
+            Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
 
         [Fact]
-        public void Test2()
+        public void OneOrOneAndTest()
         {
             MRBooleanExpression expression = new MRBooleanExpression("a && (b || c)");
 
@@ -153,7 +147,7 @@ namespace MatchRunTests
         }
 
         [Fact] 
-        public void Test3()
+        public void OneOrTwoAndsTest()
         {
             MRBooleanExpression expression = new MRBooleanExpression("a && (b || c) && d");
 
@@ -165,7 +159,7 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public void Test4()
+        public void OneOrTwoAndsRearrangedTest()
         {
             MRBooleanExpression expression = new MRBooleanExpression("a && b && (c || d)");
 
@@ -180,9 +174,9 @@ namespace MatchRunTests
 
             Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
-
+        
         [Fact]
-        public void Test5()
+        public void TwoOrsTwoAndsTest()
         {
             MRBooleanExpression expression = new MRBooleanExpression("a && (b || c) && (d || e)");
 
