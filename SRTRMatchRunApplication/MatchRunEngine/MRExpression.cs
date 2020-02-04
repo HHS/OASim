@@ -987,18 +987,28 @@ namespace MatchRunEngine
             else return ExpressionsSplitByOrs;
         }
 
+        /// <summary>
+        /// Splits an expression on or's to create multiple expressions with no or's - 
+        /// i.e. "bool1 and (bool2 || bool3)" would be split into "bool1 and bool2" and "bool1 and bool3"
+        /// </summary>
+        /// <param name="expression"></param>
+        /// <param name="expressions"></param>
+        /// <param name="saved_string"></param>
         public static void OrSplitter(MRBooleanExpression expression, ref HashSet<MRBooleanExpression> expressions, ref string saved_string)
         {
             LogicalExpression log_exp = Expression.Compile(expression.ParserExpression.ParsedExpression.ToString(), false);
 
             Type log_exp_type = log_exp.GetType();
 
+            // if it's a unary expression with a binary expression inside it (i.e. "not (bool1 || bool2)" or "not (cat1 == 'A')",
+            // then it cannot be split by or's and cannot be validated
             if (log_exp_type == typeof(UnaryExpression) && (log_exp as UnaryExpression).Expression.GetType() == typeof(BinaryExpression))
             {
                 expression.ValidationFlag = (false, ValidationError.nested_bool);
                 return;
             }
 
+            // check if the current expression cannot be split by or's further
             if (!CanBeSplit(log_exp))
             {
                 string temp_string;
@@ -1007,10 +1017,12 @@ namespace MatchRunEngine
 
                 LogicalExpression temp_exp = Expression.Compile(temp_string, false);
 
+                // if the entire temp_exp (saved_string + current expression string) cannot be split, add it to the expressions hashset
                 if (!CanBeSplit(temp_exp))
                 {
                     expressions.Add(new MRBooleanExpression(temp_string));
                 }
+                // else reset the saved_string and split on the temp_string
                 else
                 {
                     saved_string = "";
@@ -1018,6 +1030,7 @@ namespace MatchRunEngine
                 }
             }
 
+            // check if it's a binary expression
             else if (log_exp_type == typeof(BinaryExpression))
             {
                 LogicalExpression left_exp = (log_exp as BinaryExpression).LeftExpression;
@@ -1025,6 +1038,7 @@ namespace MatchRunEngine
 
                 string operator_type = (log_exp as BinaryExpression).Type.ToString();
 
+                // if operator is "or", don't modify the saved_string and split both sides of the "or"
                 if (operator_type == "Or")
                 {
                     string temp_string = saved_string;
@@ -1032,6 +1046,7 @@ namespace MatchRunEngine
                     saved_string = temp_string;
                     OrSplitter(new MRBooleanExpression(right_exp.ToString()), ref expressions, ref saved_string);
                 }
+                // if operator is "and", keep track of the other side of the expression using saved_string and then finish splitting the expression
                 else if (operator_type == "And")
                 {
                     if (!CanBeSplit(left_exp))
@@ -1049,11 +1064,16 @@ namespace MatchRunEngine
                 }
             }
 
+            // returns a boolean that says if an expression type is a stand-alone type - that is, an identifier ("param1"),
+            // a value expression ("1"), or a function "Asin(1)"
             static bool IsStandAlone(Type type)
             {
                 return type == typeof(Identifier) || type == typeof(ValueExpression) || type == typeof(Function);
             }
 
+            // returns a boolean that says if an expression can be split further by or's. It cannot be split further
+            // if it is a stand-alone expression, if it is a UnaryExpression with a stand-alone expression inside it,
+            // or if it is an expression with no or's
             static bool CanBeSplit(LogicalExpression exp)
             {
                 if (IsStandAlone(exp.GetType())) return false;
