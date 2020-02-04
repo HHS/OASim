@@ -24,10 +24,6 @@ namespace MatchRunTests
 
             HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
 
-            //HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
-            //string saved_string = "";
-            //MRBooleanExpression.temp_OrSplitter(expression, ref expressions, ref saved_string);
-
             Assert.True(expressions.Count == 1 && expressions.ElementAt(0).Equals(expression));
         }
 
@@ -38,10 +34,6 @@ namespace MatchRunTests
 
             HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
 
-            //HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
-            //string saved_string = "";
-            //MRBooleanExpression.temp_OrSplitter(expression, ref expressions, ref saved_string);
-
             HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression>
             {
                 new MRBooleanExpression("a == '1'")
@@ -49,7 +41,6 @@ namespace MatchRunTests
                 , new MRBooleanExpression("c == '3'")
             };
 
-            //Assert.True(expressions.SetEquals(expressions_shouldequal));
             Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
 
@@ -59,10 +50,6 @@ namespace MatchRunTests
             MRBooleanExpression expression = new MRBooleanExpression("(a == '1' || b == '2') && c == '3' || d == '4' || e == '5' && f == '6' && (g == '7' || h == '8' || i == '9') || j == '10'");
 
             HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
-
-            //HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
-            //string saved_string = "";
-            //MRBooleanExpression.temp_OrSplitter(expression, ref expressions, ref saved_string);
 
             HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression>
             {
@@ -75,7 +62,6 @@ namespace MatchRunTests
                 , new MRBooleanExpression("j == '10'")
             };
 
-            //Assert.True(expressions.SetEquals(expressions_shouldequal));
             Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
 
@@ -85,10 +71,6 @@ namespace MatchRunTests
             MRBooleanExpression expression = new MRBooleanExpression("a == '1' || b == '2' || (c == '3' || d == '4') && e == '5' && (f == '6' || g == '7' || h == '8' && i == '9' || j == '10' && (k == '11' || l == '12'))");
 
             HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
-
-            //HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
-            //string saved_string = "";
-            //MRBooleanExpression.temp_OrSplitter(expression, ref expressions, ref saved_string);
 
             HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression>
             {
@@ -106,7 +88,6 @@ namespace MatchRunTests
                 , new MRBooleanExpression("d == '4' && e == '5' && j == '10' && l == '12'")
             };
 
-            //Assert.True(expressions.SetEquals(expressions_shouldequal));
             Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
 
@@ -117,10 +98,6 @@ namespace MatchRunTests
 
             HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
             List<string> strings = new List<string>(expressions.Select(x => x.ParserExpression.ParsedExpression.ToString()));
-
-            //HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
-            //string saved_string = "";
-            //MRBooleanExpression.temp_OrSplitter(expression, ref expressions, ref saved_string);
 
             HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression>
             {
@@ -142,7 +119,6 @@ namespace MatchRunTests
                 , new MRBooleanExpression("o == '15' && q == '17' && s == '19' && v == '22' && y == '25' && z == '26'")
             };
 
-            //Assert.True(expressions.SetEquals(expressions_shouldequal));
             Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
 
