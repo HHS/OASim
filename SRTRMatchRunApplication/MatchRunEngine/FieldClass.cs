@@ -7,6 +7,9 @@ using static MatchRunEngine.HLACheckFieldDescriptor;
 
 namespace MatchRunEngine
 {
+    public enum InputSource { candidate, donor };
+    public enum DataType { categorical, numeric, boolean };
+
     public interface IField
     {
         string Name { get; }
@@ -14,12 +17,13 @@ namespace MatchRunEngine
 
     public class InputField : IField
     {
-        public enum InputType { cand_numeric, cand_categorical, don_numeric, don_categorical };
-        public InputType Type { get; set; }
+        public InputSource Source { get; set; }
+        public DataType Type { get; set; }
         public string Name { get; set; }
-        public InputField(string name, InputType type)
+        public InputField(string name, InputSource source, DataType type)
         {
             Name = name;
+            Source = source;
             Type = type;
         }
     }
@@ -27,12 +31,14 @@ namespace MatchRunEngine
     public class ExpressionField : IField
     {
         public string Name { get; set; }
-        public MRGenericExpression Expression { get; set; }
+        public MRExpression Expression { get; set; }
         public string ExpressionText { get; set; }
-        public ExpressionField(string name, string expression)
+        public ExpressionField(string name, string expression, DataType datatype)
         {
             Name = name;
-            Expression = new MRGenericExpression(expression);
+            if (datatype == DataType.boolean) Expression = new MRBooleanExpression(expression);
+            else if (datatype == DataType.categorical) Expression = new MRCategoricalExpression(expression);
+            else Expression = new MRNumericExpression(expression);
             ExpressionText = expression;
         }
     }
@@ -53,13 +59,13 @@ namespace MatchRunEngine
     public class AggrField: IField
     {
         public string Name { get; set; }
-        public AgrrType Type { get; set; }
+        public AggrType? Type { get; set; }
         public MRNumericExpression Expression { get; set; }
         public string ExpressionText { get; set; }
-        public AggrField(string name, AgrrType type, string expression)
+        public AggrField(string name, AggrType? type, string expression)
         {
             Name = name;
-            Type = type;
+            Type = type ?? throw new ArgumentException("!aggr fields require a Type parameter of max, min, median, mean, or sum"); // throw an exception if type is null
             Expression = new MRNumericExpression(expression);
             ExpressionText = expression;
         }
@@ -68,11 +74,11 @@ namespace MatchRunEngine
     public class HLACheckField : IField
     {
         public string Name { get; set; }
-        public HLAType Type { get; set; }
+        public HLAType? Type { get; set; }
         public Dictionary<(string don_id, string cand_id), int> NumEquivalencies { get; set; }
         
         public HLACheckField(string name
-                             , HLAType type
+                             , HLAType? type
                              , DataTable datatable1
                              , DataTable datatable2
                              , DataTable datatable3)
@@ -98,7 +104,7 @@ namespace MatchRunEngine
             // find and assign the cand table
             foreach (DataTable table in datatables)
             {
-                if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains("cand_id"))
+                if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains(FieldReader.candid))
                 {
                     cand_table = table;
                     datatables.Remove(table);
@@ -109,7 +115,7 @@ namespace MatchRunEngine
             // find and assign the donor table
             foreach (DataTable table in datatables)
             {
-                if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains("don_id"))
+                if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains(FieldReader.donid))
                 {
                     don_table = table;
                     datatables.Remove(table);
@@ -118,7 +124,8 @@ namespace MatchRunEngine
             }
 
             if (cand_table == null || don_table == null)
-                throw new Exception("candidate id must be specified in the HLA tables as 'cand_id' and donor id must be specified in the HLA tables as 'don_id'");
+                throw new Exception(string.Format("candidate id must be specified in the HLA tables as {0} and donor id must be specified in the HLA tables as {1}"
+                    , FieldReader.candid, FieldReader.donid));
 
             // the equivalency table is whatever table is left over
             equiv_table = datatables[0];
@@ -168,7 +175,7 @@ namespace MatchRunEngine
 
             // create hashsets of all don_ids and cand_ids
             HashSet<string> don_ids = new HashSet<string>(query.Keys);
-            HashSet<string> cand_ids = new HashSet<string>(cand_table.AsEnumerable().Select(x => x.Field<string>("cand_id")));
+            HashSet<string> cand_ids = new HashSet<string>(cand_table.AsEnumerable().Select(x => x.Field<string>(FieldReader.candid)));
             
             // fill num_mismatches with the number of unique hla values as the default value
             // since that's the max number of mismatches possible 
@@ -220,8 +227,8 @@ namespace MatchRunEngine
                                                                          A = d_table[common_between_equiv_and_don[0]].ToString().Trim(),
                                                                          B = d_table[common_between_equiv_and_don[1]].ToString().Trim()
                                                                      }
-                                                                     select (c_table["cand_id"].ToString().Trim()
-                                                                     , d_table["don_id"].ToString().Trim()
+                                                                     select (c_table[FieldReader.candid].ToString().Trim()
+                                                                     , d_table[FieldReader.donid].ToString().Trim()
                                                                      , e_table[equiv_columns[0]].ToString().Trim()
                                                                      , e_table[equiv_columns[2]].ToString().Trim()));
 
@@ -267,8 +274,8 @@ namespace MatchRunEngine
                                                                              A = d_table[common_between_equiv_and_don[0]].ToString().Trim(),
                                                                              B = d_table[common_between_equiv_and_don[1]].ToString().Trim()
                                                                          }
-                                                                         select (c_table["cand_id"].ToString().Trim()
-                                                                         , d_table["don_id"].ToString().Trim()
+                                                                         select (c_table[FieldReader.candid].ToString().Trim()
+                                                                         , d_table[FieldReader.donid].ToString().Trim()
                                                                          , e_table[equiv_columns[0]].ToString().Trim()
                                                                          , e_table[equiv_columns[2]].ToString().Trim()));
             }

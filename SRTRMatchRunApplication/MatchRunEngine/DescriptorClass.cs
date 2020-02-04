@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using YamlDotNet.Serialization;
 
 namespace MatchRunEngine
@@ -29,8 +27,8 @@ namespace MatchRunEngine
     public class AggrFieldDescriptor: IDerivedFieldDescriptor
     {
         public string Name { get; set; }
-        public enum AgrrType { sum, max, min, mean, median };
-        public AgrrType Type { get; set; }
+        public enum AggrType { sum, max, min, mean, median };
+        public AggrType? Type { get; set; }
         public string Expression { get; set; }
         public override string ToString() => $"name={Name}, type={Type}, expression={Expression}";
     }
@@ -38,8 +36,8 @@ namespace MatchRunEngine
     public class HLACheckFieldDescriptor : IDerivedFieldDescriptor
     {
         public string Name { get; set; }
-        public enum HLAType { unspecified, mismatch, screening };
-        public HLAType Type { get; set; }
+        public enum HLAType { mismatch, screening };
+        public HLAType? Type { get; set; }
         public string Table1 { get; set; }
         public string Table2 { get; set; }
         public string Table3 { get; set; }
