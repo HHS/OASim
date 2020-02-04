@@ -123,6 +123,12 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_859E160D7C32416796F65F6DA6ECDED0"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_8FDC71FD6A6B45719B24620D8E681158"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -900,6 +906,17 @@
             "Property" = "8:ProgramMenuFolder"
                 "Folders"
                 {
+                    "{9EF0B969-E518-4E46-987F-47570745A589}:_5D9DDAA5B5AB47A0950269911D7FABB9"
+                    {
+                    "Name" = "8:SRTR"
+                    "AlwaysCreate" = "11:FALSE"
+                    "Condition" = "8:"
+                    "Transitive" = "11:FALSE"
+                    "Property" = "8:_E672C213E3D54931AE1C57941575B483"
+                        "Folders"
+                        {
+                        }
+                    }
                 }
             }
             "{1525181F-901A-416C-8A58-119130FE478E}:_7730D4E2608D4E42B44F213936B92CC3"
@@ -1040,7 +1057,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:MatchRunGUI"
         "ProductCode" = "8:{728DC286-54BE-4BA0-82D8-64EEBE65BA94}"
-        "PackageCode" = "8:{457AFB3D-2744-479E-B9B5-2E37E7142BF5}"
+        "PackageCode" = "8:{5643C68D-1E02-49DA-8A59-1AF2452163FB}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -1160,6 +1177,20 @@
         }
         "Shortcut"
         {
+            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_523C3D57E134436AA43E134760328C68"
+            {
+            "Name" = "8:MatchRunGUI"
+            "Arguments" = "8:"
+            "Description" = "8:"
+            "ShowCmd" = "3:1"
+            "IconIndex" = "3:0"
+            "Transitive" = "11:FALSE"
+            "Target" = "8:_907FB991EAC14D5A8024A14C888DC15D"
+            "Folder" = "8:_5D9DDAA5B5AB47A0950269911D7FABB9"
+            "WorkingFolder" = "8:_46F42BFAFA9D42EE82D277359D0976FC"
+            "Icon" = "8:_A8AB7FEA13004C1C9B0DB9DF717E7E6A"
+            "Feature" = "8:"
+            }
         }
         "UserInterface"
         {
@@ -1571,7 +1602,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_3AF991B9E83C44028E890C37B3E121BE"
             {
-            "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Release\\netcoreapp3.1\\MatchRunProfileUpdater.exe"
+            "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Debug\\netcoreapp3.1\\MatchRunProfileUpdater.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_46F42BFAFA9D42EE82D277359D0976FC"
@@ -1597,9 +1628,37 @@
                 {
                 }
             }
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_859E160D7C32416796F65F6DA6ECDED0"
+            {
+            "SourcePath" = "8:..\\MatchRunCLI\\obj\\Debug\\netcoreapp3.1\\MatchRunCLI.exe"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_46F42BFAFA9D42EE82D277359D0976FC"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            "ProjectOutputGroupRegister" = "3:1"
+            "OutputConfiguration" = "8:"
+            "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
+            "OutputProjectGuid" = "8:{F6776D62-5255-43B6-A35C-05A37E3A9C20}"
+            "ShowKeyOutput" = "11:TRUE"
+                "ExcludeFilters"
+                {
+                }
+            }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_907FB991EAC14D5A8024A14C888DC15D"
             {
-            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Release\\netcoreapp3.1\\MatchRunGUI.exe"
+            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Debug\\netcoreapp3.1\\win-x64\\MatchRunGUI.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_46F42BFAFA9D42EE82D277359D0976FC"

@@ -12,13 +12,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunGUI", "MatchRunGUI\
 		{EC422C6C-C070-42E9-B583-2DE8C2B5BCB3} = {EC422C6C-C070-42E9-B583-2DE8C2B5BCB3}
 	EndProjectSection
 EndProject
-<<<<<<< HEAD
 Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "MatchRunInstaller", "MatchRunInstaller\MatchRunInstaller.vdproj", "{A709FCF4-52D4-4A25-91E8-F6C6013A0593}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MatchRunProfileUpdater", "MatchRunProfileUpdater\MatchRunProfileUpdater.csproj", "{98484D99-EA51-44CF-8614-EBDC30767719}"
-=======
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MatchRunCLI", "MatchRunCLI\MatchRunCLI.csproj", "{F6776D62-5255-43B6-A35C-05A37E3A9C20}"
->>>>>>> origin/develop
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunProfileUpdater", "MatchRunProfileUpdater\MatchRunProfileUpdater.csproj", "{98484D99-EA51-44CF-8614-EBDC30767719}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunCLI", "MatchRunCLI\MatchRunCLI.csproj", "{F6776D62-5255-43B6-A35C-05A37E3A9C20}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -86,7 +84,6 @@ Global
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Debug|x86.Build.0 = Debug|Any CPU
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|Any CPU.Build.0 = Release|Any CPU
-<<<<<<< HEAD
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|ARM.ActiveCfg = Release|Any CPU
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|ARM.Build.0 = Release|Any CPU
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|ARM64.ActiveCfg = Release|Any CPU
@@ -125,12 +122,26 @@ Global
 		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|x64.Build.0 = Release|Any CPU
 		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|x86.ActiveCfg = Release|Any CPU
 		{98484D99-EA51-44CF-8614-EBDC30767719}.Release|x86.Build.0 = Release|Any CPU
-=======
 		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Debug|ARM.Build.0 = Debug|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Debug|x64.Build.0 = Debug|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Debug|x86.Build.0 = Debug|Any CPU
 		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Release|Any CPU.Build.0 = Release|Any CPU
->>>>>>> origin/develop
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Release|ARM.ActiveCfg = Release|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Release|ARM.Build.0 = Release|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Release|ARM64.Build.0 = Release|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Release|x64.ActiveCfg = Release|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Release|x64.Build.0 = Release|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Release|x86.ActiveCfg = Release|Any CPU
+		{F6776D62-5255-43B6-A35C-05A37E3A9C20}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
