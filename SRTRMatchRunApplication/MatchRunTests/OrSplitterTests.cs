@@ -194,7 +194,6 @@ namespace MatchRunTests
             Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
 
-
         public bool CountAndContentEquals(HashSet<MRBooleanExpression> exps1, HashSet<MRBooleanExpression> exps2)
         {
             if (exps1.Count != exps2.Count) return false;

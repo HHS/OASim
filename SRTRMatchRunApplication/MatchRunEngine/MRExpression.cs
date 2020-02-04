@@ -899,6 +899,7 @@ namespace MatchRunEngine
 
             return true;
         }
+
         public bool Equals(MRBooleanExpression expression)
         {
             return IsEqual_WithValues(expression);
@@ -994,9 +995,9 @@ namespace MatchRunEngine
                 string saved_string = "";
                 HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
                 OrSplitter(this, ref expressions, ref saved_string);
-                return expressions;
+                ExpressionsSplitByOrs = expressions;
             }
-            else return ExpressionsSplitByOrs;
+            return ExpressionsSplitByOrs;
         }
 
         /// <summary>
