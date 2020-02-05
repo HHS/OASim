@@ -367,6 +367,108 @@ namespace MatchRunTests
         }
 
         [Fact]
+        public void ValidationFlagNotEqualsTest()
+        {
+            string ExpressionString1 = "num > 10";
+            string ExpressionString2 = "cat == 'A'";
+            string ExpressionString3 = "cat != 'A'";
+            string ExpressionString4 = "cat1 == 'A' && num1 <= 10 && cat2 != 'B'";
+
+            MRBooleanExpression Expression1 = new MRBooleanExpression(ExpressionString1);
+            MRBooleanExpression Expression2 = new MRBooleanExpression(ExpressionString2);
+            MRBooleanExpression Expression3 = new MRBooleanExpression(ExpressionString3);
+            MRBooleanExpression Expression4 = new MRBooleanExpression(ExpressionString4);
+
+            bool bool1 = Expression1.ValidationFlag == (true, null);
+            bool bool2 = Expression2.ValidationFlag == (true, null);
+            bool bool3 = Expression3.ValidationFlag == (false, MRExpression.ValidationError.not_equals);
+            bool bool4 = Expression4.ValidationFlag == (false, MRExpression.ValidationError.not_equals);
+
+            Assert.True(bool1 && bool2 && bool3 && bool4);
+        }
+
+        [Fact]
+        public void ValidationFlagComplicatedNumericComparisonTest()
+        {
+            string ExpressionString1 = "Asin(num1) > 1";
+            string ExpressionString2 = "num1 + num2 > num3";
+            string ExpressionString3 = "if (bool1, num1, num2) <= num3/num4";
+            string ExpressionString4 = "num1 <= 3";
+
+            MRBooleanExpression Expression1 = new MRBooleanExpression(ExpressionString1);
+            MRBooleanExpression Expression2 = new MRBooleanExpression(ExpressionString2);
+            MRBooleanExpression Expression3 = new MRBooleanExpression(ExpressionString3);
+            MRBooleanExpression Expression4 = new MRBooleanExpression(ExpressionString4);
+
+            bool bool1 = Expression1.ValidationFlag == (false, MRExpression.ValidationError.complicated_numeric_comparison);
+            bool bool2 = Expression2.ValidationFlag == (false, MRExpression.ValidationError.complicated_numeric_comparison);
+            bool bool3 = Expression3.ValidationFlag == (false, MRExpression.ValidationError.complicated_numeric_comparison);
+            bool bool4 = Expression4.ValidationFlag == (true, null);
+
+            Assert.True(bool1 && bool2 && bool3 && bool4);
+        }
+
+        [Fact] 
+        public void ValidationFlagNestedBoolTest()
+        {
+            string ExpressionString1 = "(bool1 || bool2)";
+            string ExpressionString2 = "not (bool1 || bool2)";
+            string ExpressionString3 = "not (cat1 == 'A')";
+            string ExpressionString4 = "not bool1 || bool2 && not (bool3 || bool4 && bool5)";
+
+            MRBooleanExpression Expression1 = new MRBooleanExpression(ExpressionString1);
+            MRBooleanExpression Expression2 = new MRBooleanExpression(ExpressionString2);
+            MRBooleanExpression Expression3 = new MRBooleanExpression(ExpressionString3);
+            MRBooleanExpression Expression4 = new MRBooleanExpression(ExpressionString4);
+
+            bool bool1 = Expression1.ValidationFlag == (true, null);
+            bool bool2 = Expression2.ValidationFlag == (false, MRExpression.ValidationError.nested_bool);
+            bool bool3 = Expression3.ValidationFlag == (false, MRExpression.ValidationError.nested_bool);
+            bool bool4 = Expression4.ValidationFlag == (false, MRExpression.ValidationError.nested_bool);
+
+            Assert.True(bool1 && bool2 && bool3 && bool4);
+        }
+
+        [Fact]
+        public void ValidationFlagFunctionTest()
+        {
+            string ExpressionString1 = "bool1 && if (bool2, bool3, bool4)";
+            string ExpressionString2 = "if (num1 > 1, bool1, bool2)";
+            string ExpressionString3 = "bool1 || bool2";
+
+            MRBooleanExpression Expression1 = new MRBooleanExpression(ExpressionString1);
+            MRBooleanExpression Expression2 = new MRBooleanExpression(ExpressionString2);
+            MRBooleanExpression Expression3 = new MRBooleanExpression(ExpressionString3);
+
+            bool bool1 = Expression1.ValidationFlag == (false, MRExpression.ValidationError.function);
+            bool bool2 = Expression2.ValidationFlag == (false, MRExpression.ValidationError.function);
+            bool bool3 = Expression3.ValidationFlag == (true, null);
+
+            Assert.True(bool1 && bool2 && bool3);
+        }
+
+        [Fact]
+        public void ValidationFlagFunctionalRelationshipTest()
+        {
+            string ExpressionString1 = "num1 > 1";
+            string ExpressionString2 = "num1 <= num2";
+            string ExpressionString3 = "cat1 == 'A'";
+            string ExpressionString4 = "cat1 == cat2";
+
+            MRBooleanExpression Expression1 = new MRBooleanExpression(ExpressionString1);
+            MRBooleanExpression Expression2 = new MRBooleanExpression(ExpressionString2);
+            MRBooleanExpression Expression3 = new MRBooleanExpression(ExpressionString3);
+            MRBooleanExpression Expression4 = new MRBooleanExpression(ExpressionString4);
+
+            bool bool1 = Expression1.ValidationFlag == (true, null);
+            bool bool2 = Expression2.ValidationFlag == (false, MRExpression.ValidationError.functional_relationship);
+            bool bool3 = Expression3.ValidationFlag == (true, null);
+            bool bool4 = Expression4.ValidationFlag == (false, MRExpression.ValidationError.functional_relationship);
+
+            Assert.True(bool1 && bool2 && bool3 && bool4);
+        }
+
+        [Fact]
         public void TrueFalseKeywordTest()
         {
             MRFunction.CandDonValues.Clear();
