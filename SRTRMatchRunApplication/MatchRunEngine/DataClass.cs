@@ -4,6 +4,10 @@ namespace MatchRunEngine
 {
     public class DataClasses
     {
+
+        public static readonly string donid = "don_id";
+        public static readonly string candid = "cand_id";
+
         /// <summary>
         /// DonorClass represents a single donor and all of their
         /// input data (id, organ type, and input values - numeric, 

@@ -11,7 +11,52 @@ namespace MatchRunEngine
     {
         public static readonly string delimiter = ",";
 
-        public static Dictionary<string, object> CandDonValues = new Dictionary<string, object>();
+        public enum OutputType { standard, reqfields, derivedfields, allfields };
+
+        public static FieldCache CandDonValues = new FieldCache();
+
+        /// <summary>
+        /// Stores results of expression evaluations 
+        /// </summary>
+        public class FieldCache
+        {
+            private readonly Dictionary<string, object> values;
+
+            public FieldCache()
+            {
+                values = new Dictionary<string, object>();
+            }
+
+            public void Clear()
+            {
+                values.Clear();
+            }
+
+            public static string CreateKey(IField field, string cand_id, string don_id)
+            {
+                cand_id = null;
+                Type fieldtype = field.GetType();
+                string key = string.Join(delimiter, new string[] { field.Name, cand_id, don_id });
+                if (fieldtype.Equals(typeof(AggrField)))
+                    key = string.Join(delimiter, new string[] { field.Name, "_aggr_", don_id });
+
+                return key;
+            }
+
+            public bool TryGetValue(IField field, string cand_id, string don_id, out object result)
+            {
+                var key = CreateKey(field, cand_id, don_id);
+                bool value_found = values.TryGetValue(key, out object value);
+                result = value;
+                return value_found;
+            }
+
+            public void Add(IField field, string cand_id, string don_id, object value)
+            {
+                var key = CreateKey(field, cand_id, don_id);
+                values.Add(key, value);
+            }
+        }
         /// <summary>
         /// Class to save candidates and their sort information for output
         /// </summary>
@@ -191,23 +236,45 @@ namespace MatchRunEngine
         /// <summary>
         /// Writes a list of MRCandidate objects to the given file location
         /// </summary>
-        public static void WriteCandidatesToFile(List<MRCandidate> candidates, string output)
+        public static void WriteCandidatesToFile(List<MRCandidate> candidates, string output, Dictionary<string, IField> FieldList, OutputType outputType)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var candidate_output = new List<string>();
             string headers = "ranking,tier,cand_id,rulename,tiername,sortfields,sortvalues";
+
+            if (outputType == OutputType.reqfields)
+            {
+                headers += string.Join(',', FieldList.Keys.Where(x => x != DataClasses.candid));
+            }
+            else if (outputType == OutputType.derivedfields)
+            {
+
+            }
+            else if (outputType == OutputType.allfields)
+            {
+
+            };
             candidate_output.Add(headers);
+
             for (int i = 0; i < candidates.Count; i++)
             {
-                candidate_output.Add(candidates[i].ConvertToString(i));
+                string cand_string = (i + 1).ToString() + delimiter
+                     + (candidates[i].tier + 1).ToString() + delimiter
+                     + candidates[i].cand_id + delimiter
+                     + candidates[i].rulename + delimiter
+                     + candidates[i].tiername + delimiter
+                     + "\"" + candidates[i].sortfieldstring + "\"" + delimiter
+                     + "\"" + string.Join(", ", candidates[i].sortvalues) + "\"";
+
+                candidate_output.Add(cand_string);
             }
             File.WriteAllLines(output, candidate_output);
         }
 
         public static void WriteNullCandidateIDsToFile(List<string> candidates, string output)
         {
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(output));
-            using (System.IO.StreamWriter file = System.IO.File.CreateText(output))
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            using (StreamWriter file = File.CreateText(output))
             {
                 string headers = "candidate id";
                 file.WriteLine(headers);

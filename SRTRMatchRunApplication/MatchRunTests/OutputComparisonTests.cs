@@ -9,6 +9,7 @@ using System.IO;
 using FluentAssertions;
 using MatchRunEngine;
 using System.Linq;
+using static MatchRunEngine.MRFunction;
 
 [assembly: CollectionBehavior(CollectionBehavior.CollectionPerAssembly)]
 
@@ -61,7 +62,7 @@ namespace MatchRunTests
             string temp_output_path = Path.Combine(output_path, $"{organ}_temp_output.csv");
             string file_to_compare = Path.Combine(output_path, $"{organ}Matchrun{mr_id}.csv");
 
-            MRFunction.WriteCandidatesToFile(SortedCands, temp_output_path);
+            MRFunction.WriteCandidatesToFile(SortedCands, temp_output_path, FieldList, OutputType.reqfields);
 
             var new_output = File.ReadLines(temp_output_path);
             var standard_output = File.ReadLines(file_to_compare);

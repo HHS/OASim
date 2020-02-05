@@ -9,9 +9,6 @@ namespace MatchRunEngine
 {
     public class FieldReader
     {
-        public static readonly string donid = "don_id";
-        public static readonly string candid = "cand_id";
-
         /// <summary>
         /// Checks that the given candidate and donor headers have all the required fields,
         /// and returns a list of missing fields if there are any
@@ -158,20 +155,20 @@ namespace MatchRunEngine
         public static List<DataClasses.CandidateClass> ParseCandidateTable(Table table, Dictionary<string, RequiredField> requiredfields)
         {
             var candidatelist = new List<DataClasses.CandidateClass>();
-            if (!table.Values.Columns.Contains(candid))
+            if (!table.Values.Columns.Contains(DataClasses.candid))
             {
-                throw new Exception(string.Format("candidate id must be specified in the input data as {0}", candid));
+                throw new Exception(string.Format("candidate id must be specified in the input data as {0}", DataClasses.candid));
             }
-            var reqtable = CreateRequiredDataTable(candid, table, requiredfields);
+            var reqtable = CreateRequiredDataTable(DataClasses.candid, table, requiredfields);
             foreach (DataRow row in reqtable.Rows)
             {
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var booleanvalues = new Dictionary<string, bool>();
                 var rowindex = reqtable.Rows.IndexOf(row);
-                var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
+                var patid = reqtable.Rows[rowindex][DataClasses.candid].ToString().Trim();
 
-                ParsePatientRow(candid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues);
+                ParsePatientRow(DataClasses.candid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues);
                 var candidate = new DataClasses.CandidateClass(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues);
                 candidatelist.Add(candidate);
             }
@@ -184,20 +181,20 @@ namespace MatchRunEngine
         public static List<DataClasses.DonorClass> ParseDonorTable(Table table, Dictionary<string, RequiredField> requiredfields)
         {
             var donorlist = new List<DataClasses.DonorClass>();
-            if (!table.Values.Columns.Contains(donid))
+            if (!table.Values.Columns.Contains(DataClasses.donid))
             {
-                throw new Exception(string.Format("donor id must be specified in the input data as {0}", donid));
+                throw new Exception(string.Format("donor id must be specified in the input data as {0}", DataClasses.donid));
             }
-            var reqtable = CreateRequiredDataTable(donid, table, requiredfields);
+            var reqtable = CreateRequiredDataTable(DataClasses.donid, table, requiredfields);
             foreach (DataRow row in reqtable.Rows)
             {
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var booleanvalues = new Dictionary<string, bool>();
                 var rowindex = reqtable.Rows.IndexOf(row);
-                var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
+                var patid = reqtable.Rows[rowindex][DataClasses.donid].ToString().Trim();
 
-                ParsePatientRow(donid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues);
+                ParsePatientRow(DataClasses.donid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues);
                 var donor = new DataClasses.DonorClass(patid, "organ_1", numericfields, categoricalfields, booleanvalues);
                 donorlist.Add(donor);
             }

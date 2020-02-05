@@ -101,14 +101,9 @@ namespace MatchRunEngine
                 }
 
                 IField current_field = Fields[param];
-
-                // create key to look up in dictionary
                 Type fieldtype = current_field.GetType();
-                string key = string.Join(MRFunction.delimiter, new string[] { param, Candidate?.id, Donor?.id });
-                if (fieldtype.Equals(typeof(AggrField)))
-                    key = string.Join(MRFunction.delimiter, new string[] { param, "_aggr_", Donor?.id });
 
-                if (MRFunction.CandDonValues.TryGetValue(key, out object result))
+                if (MRFunction.CandDonValues.TryGetValue(current_field, Candidate?.id, Donor?.id, out object result))
                     ParserExpression.Parameters[param] = result;
                 else
                 {
@@ -138,7 +133,7 @@ namespace MatchRunEngine
                         AggrFieldEval(param, my_field, ref CandsWithNulls);
                     }
 
-                    MRFunction.CandDonValues.Add(key, ParserExpression.Parameters[param]);
+                    MRFunction.CandDonValues.Add(current_field, Candidate?.id, Donor?.id, ParserExpression.Parameters[param]);
                 }
                 // log the resuls of the evaluation
                 var evalresults = new { cand_id = Candidate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };

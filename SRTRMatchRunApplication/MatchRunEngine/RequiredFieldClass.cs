@@ -90,10 +90,10 @@ namespace MatchRunEngine
             AddDerivedRequiredFields(derived_list, tables_list, requiredfields);
 
             // add candid and donid as required fields that don't need validation and clear its levels
-            AddRequiredFields(requiredfields, FieldReader.candid, DataType.categorical, (false, null));
-            AddRequiredFields(requiredfields, FieldReader.donid, DataType.categorical, (false, null));
-            requiredfields[FieldReader.candid].Levels.Clear();
-            requiredfields[FieldReader.donid].Levels.Clear();
+            AddRequiredFields(requiredfields, DataClasses.candid, DataType.categorical, (false, null));
+            AddRequiredFields(requiredfields, DataClasses.donid, DataType.categorical, (false, null));
+            requiredfields[DataClasses.candid].Levels.Clear();
+            requiredfields[DataClasses.donid].Levels.Clear();
 
             return requiredfields;
         }

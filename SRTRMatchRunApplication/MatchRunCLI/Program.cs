@@ -139,7 +139,7 @@ namespace MatchRunCLI
                     Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                WriteCandidatesToFile(mr_result.parsed_candidates, options.output_file);
+                WriteCandidatesToFile(mr_result.parsed_candidates, options.output_file, FieldList, OutputType.reqfields);
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
