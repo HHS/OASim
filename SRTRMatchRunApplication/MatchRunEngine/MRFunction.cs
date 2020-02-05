@@ -34,7 +34,6 @@ namespace MatchRunEngine
 
             public static string CreateKey(IField field, string cand_id, string don_id)
             {
-                cand_id = null;
                 Type fieldtype = field.GetType();
                 string key = string.Join(delimiter, new string[] { field.Name, cand_id, don_id });
                 if (fieldtype.Equals(typeof(AggrField)))
@@ -236,11 +235,11 @@ namespace MatchRunEngine
         /// <summary>
         /// Writes a list of MRCandidate objects to the given file location
         /// </summary>
-        public static void WriteCandidatesToFile(List<MRCandidate> candidates, string output, Dictionary<string, IField> FieldList, OutputType outputType)
+        public static void WriteCandidatesToFile(List<MRCandidate> candidates, List<DataClasses.CandidateClass> candidates2, DataClasses.DonorClass donor, string output, Dictionary<string, IField> FieldList, OutputType outputType)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var candidate_output = new List<string>();
-            string headers = "ranking,tier,cand_id,rulename,tiername,sortfields,sortvalues";
+            string headers = "ranking,tier,cand_id,rulename,tiername,sortfields,sortvalues,";
 
             if (outputType == OutputType.reqfields)
             {
@@ -256,15 +255,67 @@ namespace MatchRunEngine
             };
             candidate_output.Add(headers);
 
+            var null_cand_ids = new HashSet<string>();
             for (int i = 0; i < candidates.Count; i++)
             {
+                var values = new List<string>();
+                foreach (var field in FieldList.Where(x => x.Key != DataClasses.candid))
+                {
+                    CandDonValues.TryGetValue(field.Value, candidates[i].cand_id, donor.id, out object value);
+                    if (value is null)
+                    {
+                        if (field.Value is ExpressionField)
+                        {
+                            var calcfield = field.Value as ExpressionField;
+                            if (calcfield.Expression is MRBooleanExpression)
+                            {
+                                value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                            }
+                            else if (calcfield.Expression is MRCategoricalExpression)
+                            {
+                                value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                            }
+                            else
+                                value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                        }
+                        else if (field.Value is InputField)
+                        {
+                            if ((field.Value as InputField).Type is DataType.boolean)
+                            {
+                                value = new MRBooleanExpression(field.Key.ToString()).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                            }
+                            else if ((field.Value as InputField).Type is DataType.categorical)
+                            {
+                                value = new MRCategoricalExpression(field.Key.ToString()).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                            }
+                            else
+                                value = new MRNumericExpression(field.Key.ToString()).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                        }
+                        else if (field.Value is LookupField)
+                        {
+                            value = new MRCategoricalExpression(field.Key.ToString()).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                        }
+                        else if (field.Value is AggrField)
+                        {
+                            value = null;
+                        }
+                        else if (field.Value is HLACheckField)
+                        {
+                            value = new MRNumericExpression(field.Key.ToString()).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                        }
+                    }
+                    values.Add(value.ToString());
+                    if (!CandDonValues.TryGetValue(field.Value, candidates[i].cand_id, donor.id, out value))
+                        CandDonValues.Add(field.Value, candidates[i].cand_id, donor.id, value);
+                }
                 string cand_string = (i + 1).ToString() + delimiter
                      + (candidates[i].tier + 1).ToString() + delimiter
                      + candidates[i].cand_id + delimiter
                      + candidates[i].rulename + delimiter
                      + candidates[i].tiername + delimiter
                      + "\"" + candidates[i].sortfieldstring + "\"" + delimiter
-                     + "\"" + string.Join(", ", candidates[i].sortvalues) + "\"";
+                     + "\"" + string.Join(", ", candidates[i].sortvalues) + "\"" + delimiter
+                     + string.Join(',', values);
 
                 candidate_output.Add(cand_string);
             }

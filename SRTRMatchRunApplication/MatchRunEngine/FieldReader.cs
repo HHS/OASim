@@ -215,7 +215,6 @@ namespace MatchRunEngine
         {
             foreach (DataColumn col in table.Columns)
             {
-                if (col.ColumnName == idcol) continue;
                 var origval = table.Rows[rowindex][col.ColumnName];
                 var value = origval.ToString().Trim();
                 if (value == "") value = "NULL";
