@@ -917,6 +917,8 @@ namespace MatchRunEngine
 
         // returns hashcode for an MRBooleanExpression object - 
         // ignores original order in list/dictionary properties, just as the Equals method ignores it
+        // using prime numbers (17 and 31) as recommended here:
+        // https://stackoverflow.com/questions/263400/what-is-the-best-algorithm-for-overriding-gethashcode
         public override int GetHashCode()
         {
             return HashCodeForHashSet(new HashSet<string>(FieldRefs.Keys)) ^ HashCodeForBoolDictionary(BooleanPairs) ^ HashCodeForCatDictionary(CategoricalPairs) ^ HashCodeForNumDictionary(NumericPairs);
