@@ -4,6 +4,7 @@ using Xunit;
 using Xunit.Abstractions;
 using MatchRunEngine;
 using FluentAssertions;
+using static MatchRunEngine.MRExpression;
 
 namespace MatchRunTests
 {
@@ -437,5 +438,22 @@ namespace MatchRunTests
             e.BooleanPairs.Should().BeEmpty();
         }
 
+        [Fact]
+        public void ReturnTypeTest()
+        {
+            string ExpressionString1 = "if (param1, param2, param3)";
+            string ExpressionString2 = "param1 > param2";
+            string ExpressionString3 = "Asin(param)";
+            string ExpressionString4 = "param";
+            string ExpressionString5 = "param1 + param2";
+
+            DataType type1 = ReturnType(ExpressionString1);
+            DataType type2 = ReturnType(ExpressionString2);
+            DataType type3 = ReturnType(ExpressionString3);
+            DataType type4 = ReturnType(ExpressionString4);
+            DataType type5 = ReturnType(ExpressionString5);
+
+            Assert.True(type1 == DataType.boolean && type2 == DataType.boolean && type3 == DataType.numeric && type4 == DataType.boolean && type5 == DataType.numeric);
+        }
     }
 }

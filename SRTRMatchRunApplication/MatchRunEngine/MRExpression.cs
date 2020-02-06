@@ -331,6 +331,42 @@ namespace MatchRunEngine
         }
 
         /// <summary>
+        /// returns the likely type of an expression string - it cannot tell type for an if function and will always
+        /// return boolean for an if function. It also cannot tell type for anything that returns a 1 or 0; these will
+        /// also return boolean type
+        /// </summary>
+        /// <param name="ExpressionString"></param>
+        /// <returns></returns>
+        public static DataType ReturnType(string ExpressionString)
+        {
+            try
+            {
+                MRBooleanExpression exp = new MRBooleanExpression(ExpressionString);
+                return DataType.boolean;
+            }
+            catch (ArgumentException)
+            {
+                try
+                {
+                    MRCategoricalExpression exp = new MRCategoricalExpression(ExpressionString);
+                    return DataType.categorical;
+                }
+                catch (ArgumentException)
+                {
+                    try
+                    {
+                        MRNumericExpression exp = new MRNumericExpression(ExpressionString);
+                        return DataType.numeric;
+                    }
+                    catch (ArgumentException)
+                    {
+                        throw new Exception("type could not be determined: " + ExpressionString);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// Checks if the expression is of the expected form - a logical
         /// expression for MRBooleanExpression, a categorical expression
         /// for MRCategoricalExpreesion, or a numeric expression
