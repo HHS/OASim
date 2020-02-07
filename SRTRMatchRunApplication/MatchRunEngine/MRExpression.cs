@@ -390,7 +390,7 @@ namespace MatchRunEngine
             if (type == DataType.boolean)
             {
                 // the result should either be a boolean (i.e. "1 < 1" is bool) or 1/0 if it's a stand-alone boolean
-                if (!(result is bool) && !(Convert.ToInt32(result) == 1) && !(Convert.ToInt32(result) == 0))
+                if (!(result is bool) && !(Convert.ToDouble(result) == 1) && !(Convert.ToDouble(result) == 0))
                     throw new ArgumentException("Expected a logical expression and didn't get it: " + ExpressionString);
             }
 
@@ -398,7 +398,7 @@ namespace MatchRunEngine
             {
                 // an MRCategoricalExpression should just be a single identifier
                 // so in this case, it should always return 1 or 0
-                if (!(Convert.ToInt32(result) == 1) && !(Convert.ToInt32(result) == 0))
+                if (!(Convert.ToDouble(result) == 1) && !(Convert.ToDouble(result) == 0))
                     throw new ArgumentException("Expected a categorical expression and didn't get it: " + ExpressionString);
             }
 

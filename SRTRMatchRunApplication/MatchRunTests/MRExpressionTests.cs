@@ -446,14 +446,16 @@ namespace MatchRunTests
             string ExpressionString3 = "Asin(param)";
             string ExpressionString4 = "param";
             string ExpressionString5 = "param1 + param2";
-
+            string ExpressionString6 = "(param1 * param2/180)/2";
+            
             DataType type1 = ReturnType(ExpressionString1);
             DataType type2 = ReturnType(ExpressionString2);
             DataType type3 = ReturnType(ExpressionString3);
             DataType type4 = ReturnType(ExpressionString4);
             DataType type5 = ReturnType(ExpressionString5);
+            DataType type6 = ReturnType(ExpressionString6);
 
-            Assert.True(type1 == DataType.boolean && type2 == DataType.boolean && type3 == DataType.numeric && type4 == DataType.boolean && type5 == DataType.numeric);
+            Assert.True(type1 == DataType.boolean && type2 == DataType.boolean && type3 == DataType.numeric && type4 == DataType.boolean && type5 == DataType.numeric && type6 == DataType.numeric);
         }
     }
 }
