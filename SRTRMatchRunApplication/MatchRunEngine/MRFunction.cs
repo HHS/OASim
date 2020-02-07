@@ -235,7 +235,14 @@ namespace MatchRunEngine
         /// <summary>
         /// Writes a list of MRCandidate objects to the given file location
         /// </summary>
-        public static void WriteCandidatesToFile(List<MRCandidate> candidates, List<DataClasses.CandidateClass> candidates2, DataClasses.DonorClass donor, string output, Dictionary<string, IField> FieldList, OutputType outputType)
+        public static void WriteCandidatesToFile(List<MRCandidate> candidates, 
+                                                List<DataClasses.CandidateClass> candidates2, 
+                                                DataClasses.DonorClass donor, 
+                                                string output, 
+                                                Dictionary<string, IField> FieldList,
+                                                Table cand_table,
+                                                Table don_table,
+                                                OutputType outputType)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var candidate_output = new List<string>();
@@ -252,7 +259,11 @@ namespace MatchRunEngine
             }
             else if (outputType == OutputType.allfields)
             {
-
+                var derivedheaders = FieldList.Where(x => x.Key != DataClasses.candid).Where(y => !(y.Value is InputField)).Select(x => x.Key).ToList();
+                var inputheaders = Table.ReturnTableColumns(cand_table).Concat(Table.ReturnTableColumns(don_table)).Where(y => y != DataClasses.candid).ToList();
+                var anotherlist = inputheaders.Except(derivedheaders).ToList();
+                headers += string.Join(',', derivedheaders) + ',';
+                headers += string.Join(',', anotherlist);
             };
             candidate_output.Add(headers);
 
@@ -263,6 +274,7 @@ namespace MatchRunEngine
                 foreach (var field in FieldList.Where(x => x.Key != DataClasses.candid))
                 {
                     if ((outputType is OutputType.derivedfields) && (field.Value is InputField)) continue;
+                    if ((outputType is OutputType.allfields) && (field.Value is InputField)) continue;
                     CandDonValues.TryGetValue(field.Value, candidates[i].cand_id, donor.id, out object value);
                     if (value is null)
                     {
@@ -308,6 +320,20 @@ namespace MatchRunEngine
                     }
                     values.Add(value.ToString());
                     CandDonValues.Add(field.Value, candidates[i].cand_id, donor.id, value);
+                }
+                // add non-calculated input fields
+                var candheaders = Table.ReturnTableColumns(cand_table);
+                var donheaders = Table.ReturnTableColumns(don_table);
+                var inputheaders = candheaders.Concat(donheaders).Where(y => y != DataClasses.candid).ToList();
+                foreach (var field in inputheaders)
+                {
+                    string origval;
+                    if (candheaders.Contains(field))
+                        origval = cand_table.Values.Rows[i][field].ToString().Trim();
+                    else
+                        origval = don_table.Values.Rows[0][field].ToString().Trim();
+
+                    values.Add(origval);
                 }
                 string cand_string = (i + 1).ToString() + delimiter
                      + (candidates[i].tier + 1).ToString() + delimiter

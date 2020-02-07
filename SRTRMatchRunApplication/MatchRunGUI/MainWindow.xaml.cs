@@ -142,7 +142,7 @@ namespace MatchRunGUI
 
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
-                await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
+                await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList, cand_table, don_table);
 
                 stopwatch.Stop();
                 WriteToInfoBox(string.Format("Matchrun completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
@@ -370,7 +370,9 @@ namespace MatchRunGUI
                                                       , List<DataClasses.CandidateClass> candidates
                                                       , DataClasses.DonorClass donor
                                                       , Dictionary<string,IField> FieldList
-                                                      , Dictionary<string, ExpressionField> screened_list)
+                                                      , Dictionary<string, ExpressionField> screened_list
+                                                      ,Table cand_table
+                                                      ,Table don_table)
         {
             var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
@@ -384,7 +386,7 @@ namespace MatchRunGUI
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, candidates, donor, inputpanel.output_file.value, FieldList, OutputType.reqfields));
+            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, candidates, donor, inputpanel.output_file.value, FieldList, cand_table, don_table, OutputType.allfields));
         }
 
         private void SetupRun()
