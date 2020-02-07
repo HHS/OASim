@@ -53,7 +53,7 @@ namespace MatchRunEngine
             public void Add(IField field, string cand_id, string don_id, object value)
             {
                 var key = CreateKey(field, cand_id, don_id);
-                values.Add(key, value);
+                values[key] = value;
             }
         }
         /// <summary>
@@ -247,7 +247,8 @@ namespace MatchRunEngine
             }
             else if (outputType == OutputType.derivedfields)
             {
-
+                var derivedheaders = FieldList.Where(x => !(x.Value is InputField)).Select(x => x.Key).Where(y => y != DataClasses.candid);
+                headers += string.Join(',', derivedheaders);
             }
             else if (outputType == OutputType.allfields)
             {
@@ -261,6 +262,7 @@ namespace MatchRunEngine
                 var values = new List<string>();
                 foreach (var field in FieldList.Where(x => x.Key != DataClasses.candid))
                 {
+                    if ((outputType is OutputType.derivedfields) && (field.Value is InputField)) continue;
                     CandDonValues.TryGetValue(field.Value, candidates[i].cand_id, donor.id, out object value);
                     if (value is null)
                     {
@@ -305,8 +307,7 @@ namespace MatchRunEngine
                         }
                     }
                     values.Add(value.ToString());
-                    if (!CandDonValues.TryGetValue(field.Value, candidates[i].cand_id, donor.id, out value))
-                        CandDonValues.Add(field.Value, candidates[i].cand_id, donor.id, value);
+                    CandDonValues.Add(field.Value, candidates[i].cand_id, donor.id, value);
                 }
                 string cand_string = (i + 1).ToString() + delimiter
                      + (candidates[i].tier + 1).ToString() + delimiter

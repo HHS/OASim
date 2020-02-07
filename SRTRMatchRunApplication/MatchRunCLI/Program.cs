@@ -94,7 +94,7 @@ namespace MatchRunCLI
 
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
-                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
+                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, OutputType.derivedfields);
                 WriteTableCreateInfo();
 
                 // read the candidate and donor file headers to check if they have all the required fields
@@ -188,7 +188,7 @@ namespace MatchRunCLI
 
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
-                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
+                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, OutputType.derivedfields);
                 WriteTableCreateInfo();
 
                 // read the candidate and donor file headers to check if they have all the required fields
