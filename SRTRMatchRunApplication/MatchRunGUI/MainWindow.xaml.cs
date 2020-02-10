@@ -118,7 +118,7 @@ namespace MatchRunGUI
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, OutputType.derivedfields, cancelToken.Token));
+                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
@@ -224,7 +224,7 @@ namespace MatchRunGUI
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, OutputType.derivedfields, cancelToken.Token));
+                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
@@ -386,7 +386,7 @@ namespace MatchRunGUI
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, candidates, donor, inputpanel.output_file.value, FieldList, cand_table, don_table, OutputType.allfields, cancelToken.Token));
+            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, candidates, donor, inputpanel.output_file.value, FieldList, cand_table, don_table, inputpanel.output_type, cancelToken.Token));
         }
 
         private void SetupRun()

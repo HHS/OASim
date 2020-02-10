@@ -65,7 +65,6 @@
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="Margin" Value="5,-30, 0, 0"/>
         <Setter Property="Width" Value="500"/>
-        <Setter Property="Height" Value="150"/>
       </Style>
       <Style Selector="TextBox.input_text">
         <Setter Property="Width" Value="540"/>

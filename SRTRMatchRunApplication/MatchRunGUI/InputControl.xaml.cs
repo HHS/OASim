@@ -8,9 +8,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Reactive.Linq;
 using System.IO;
-using System.Collections.Generic;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunGUI.InputModel;
+using static MatchRunEngine.MRFunction;
 
 namespace MatchRunGUI
 {
@@ -63,6 +63,8 @@ namespace MatchRunGUI
         public MatchRunEngine.ITableDescriptor donor_table { get; set; }
 
         public string log_level = "0";
+
+        public OutputType output_type = OutputType.standard;
 
         public RadioButton cand_file_checker { get; set; }
         public RadioButton don_file_checker { get; set; }
@@ -162,6 +164,8 @@ namespace MatchRunGUI
             this.FindControl<RadioButton>("0").IsChecked = true;
             SetLogInfo("log_info", "0");
 
+            this.FindControl<RadioButton>("standard").IsChecked = true;
+
             cand_file_checker.IsChecked = true;
             don_file_checker.IsChecked = true;
             ShowCorrectSelector("candidate");
@@ -184,6 +188,34 @@ namespace MatchRunGUI
         {
             var selectedlevel = (sender as RadioButton).Name;
             SetLogInfo("log_info", selectedlevel);
+        }
+
+        public void SelectOutputType(object sender, RoutedEventArgs e)
+        {
+            var selectedoutput = (sender as RadioButton).Name;
+            Enum.TryParse(selectedoutput, out OutputType result);
+            output_type = result;
+            SetOutputInfo("output_info", output_type);
+        }
+
+        private void SetOutputInfo(string outputinfo, OutputType type)
+        {
+            var output_box = this.FindControl<TextBlock>(outputinfo);
+            switch (type)
+            {
+                case OutputType.standard:
+                    output_box.Text = "";
+                    break;
+                case OutputType.reqfields:
+                    output_box.Text = "Required Fields: prints all required fields";
+                    break;
+                case OutputType.derivedfields:
+                    output_box.Text = "Derived Fields: prints all derived fields";
+                    break;
+                case OutputType.allfields:
+                    output_box.Text = "All Fields: prints all the fields";
+                    break;
+            }
         }
 
         private void SetLogInfo(string logname, string selectedlevel)
