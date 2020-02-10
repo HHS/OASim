@@ -136,8 +136,6 @@ namespace MatchRunGUI
             var input = msgbox.FindControl<TextBox>("Input");
             input.IsVisible = false;
 
-            var credits = Path.Combine(Directory.GetCurrentDirectory(), "Assets", "credits.html");
-
             var res = MessageBoxResult.Ok;
 
             void AddButton(string caption, MessageBoxResult r, bool def = false)
@@ -148,11 +146,12 @@ namespace MatchRunGUI
                 btn.Classes.Add("message");
                 btn.Click += (_, __) => {
                     res = r;
-                    if (File.Exists(credits))
+                    ProcessStartInfo psi = new ProcessStartInfo
                     {
-                        Process.Start(new ProcessStartInfo(credits) { UseShellExecute = true });
-                    }
-
+                        FileName = @"http://192.168.65.125/docs/develop/credits/",
+                        UseShellExecute = true
+                    };
+                    Process.Start(psi);
                 };
                 buttonPanel.Children.Add(btn);
                 if (def)
