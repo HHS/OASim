@@ -242,7 +242,8 @@ namespace MatchRunEngine
                                                 Dictionary<string, IField> FieldList,
                                                 Table cand_table,
                                                 Table don_table,
-                                                OutputType outputType)
+                                                OutputType outputType
+                                                ,CancellationToken token = default)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var candidate_output = new List<string>();
@@ -270,6 +271,7 @@ namespace MatchRunEngine
             var null_cand_ids = new HashSet<string>();
             for (int i = 0; i < candidates.Count; i++)
             {
+                token.ThrowIfCancellationRequested();
                 var values = new List<string>();
                 foreach (var field in FieldList.Where(x => x.Key != DataClasses.candid))
                 {

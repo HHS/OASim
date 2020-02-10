@@ -44,6 +44,10 @@ namespace MatchRunCLI
             [Option("output", Required = true, HelpText = "This is the output file in a text format.")]
             public string output_file { get; set; }
 
+            [Option("output_type", Required = false, HelpText = "This is the output type. Standard is the default, 'reqfields' will print all required fields" +
+                "'derivedfields' will print all the fields in the derived file, 'allfields' will print everything including all cand/don fields")]
+            public OutputType output_type { get; set; } = OutputType.standard;
+
             [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2")]
             public string loglevel { get; set; }
 
@@ -94,7 +98,7 @@ namespace MatchRunCLI
 
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
-                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, OutputType.derivedfields);
+                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, options.output_type);
                 WriteTableCreateInfo();
 
                 // read the candidate and donor file headers to check if they have all the required fields
@@ -139,7 +143,7 @@ namespace MatchRunCLI
                     Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                WriteCandidatesToFile(mr_result.parsed_candidates, candidates, donors[0], options.output_file, FieldList, OutputType.reqfields);
+                WriteCandidatesToFile(mr_result.parsed_candidates, candidates, donors[0], options.output_file, FieldList, cand_table, don_table, options.output_type);
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
