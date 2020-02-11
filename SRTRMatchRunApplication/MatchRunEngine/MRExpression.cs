@@ -555,13 +555,17 @@ namespace MatchRunEngine
 
                 if ((expression as Function).Identifier.ToString().Trim('[', ']') == "if")
                 {
-                    // if it's an if function with a stand-alone identifier as the subject,
-                    // we know it's a boolean
-                    if (parameters[0].GetType() == typeof(Identifier))
-                    {
-                        AddToFieldRefs(parameters[0].ToString().Trim('[', ']'), DataType.boolean);
-                        parameters.Remove(parameters[0]);
-                    }
+                    MRBooleanExpression temp_exp = new MRBooleanExpression(parameters[0].ToString());
+                    foreach (KeyValuePair<string, DataType?> entry in temp_exp.FieldRefs)
+                        FieldRefs[entry.Key] = entry.Value;
+                    foreach (KeyValuePair<string, NegationEnum> entry in temp_exp.BooleanPairs)
+                        AddBooleanToDictionary(entry.Key, entry.Value);
+                    foreach (KeyValuePair<string, (bool, HashSet<string>)> entry in temp_exp.CategoricalPairs)
+                        CombineCategoricalEntries(entry.Key, entry.Value);
+                    foreach (KeyValuePair<string, Interval> entry in temp_exp.NumericPairs)
+                        CombineNumericEntries(entry.Key, entry.Value);
+
+                    parameters.Remove(parameters[0]);
                 }
 
                 foreach (LogicalExpression param in parameters)
@@ -609,8 +613,6 @@ namespace MatchRunEngine
 
                     MRNumericExpression tempexp1 = new MRNumericExpression(LeftExp.ToString());
                     MRNumericExpression tempexp2 = new MRNumericExpression(RightExp.ToString());
-                    tempexp1.FindFieldTypesAndLevels(LeftExp.ToString());
-                    tempexp2.FindFieldTypesAndLevels(RightExp.ToString());
 
                     foreach (KeyValuePair<string, DataType?> entry in tempexp1.FieldRefs)
                         FieldRefs[entry.Key] = entry.Value;
@@ -654,8 +656,8 @@ namespace MatchRunEngine
                     if (operator_is_equality_comparison)
                     {
                         data_type = DataType.categorical;
-                        AddCategoricalToDictionary(IdentifierString, (expression_operator == "Equal" && !both_are_identifiers, ValueString));
-                        if (both_are_identifiers) AddCategoricalToDictionary(ValueString, (expression_operator == "Equal" && !both_are_identifiers, IdentifierString));
+                        AddCategoricalToDictionary(IdentifierString, both_are_identifiers, (expression_operator == "Equal", ValueString));
+                        if (both_are_identifiers) AddCategoricalToDictionary(ValueString, both_are_identifiers, (expression_operator == "Equal", IdentifierString));
                     }
                     else if (operator_is_numeric_comparison)
                     {
@@ -683,18 +685,29 @@ namespace MatchRunEngine
                 }
             }
 
-            void AddCategoricalToDictionary(string key, (bool, string) value)
+            void AddCategoricalToDictionary(string key, bool functional_relationship, (bool, string) value)
             {
-                if (!value.Item1) ValidationFlag = (false, ValidationError.not_equals);
+                bool new_needs_validation = true;
+
+                if (!value.Item1)
+                {
+                    new_needs_validation = false;
+                    ValidationFlag = (false, ValidationError.not_equals);
+                }
+                if (functional_relationship)
+                {
+                    new_needs_validation = false;
+                    ValidationFlag = (false, ValidationError.functional_relationship);
+                }
 
                 if (!CategoricalPairs.ContainsKey(key))
                 {
-                    CategoricalPairs.Add(key, (value.Item1, new HashSet<string> { value.Item2 }));
+                    CategoricalPairs.Add(key, (new_needs_validation, new HashSet<string> { value.Item2 }));
                 }
                 else
                 {
                     CategoricalPairs[key].levels.Add(value.Item2);
-                    if (CategoricalPairs[key].needs_validation) CategoricalPairs[key] = (value.Item1, CategoricalPairs[key].levels);
+                    if (CategoricalPairs[key].needs_validation) CategoricalPairs[key] = (new_needs_validation, CategoricalPairs[key].levels);
                 }
             }
 
@@ -747,6 +760,30 @@ namespace MatchRunEngine
 
                 if (!NumericPairs.ContainsKey(key)) NumericPairs.Add(key, interval);
                 else NumericPairs[key] = interval;
+            }
+
+            void CombineCategoricalEntries(string key, (bool, HashSet<string>) value)
+            {
+                if (!CategoricalPairs.ContainsKey(key))
+                    CategoricalPairs.Add(key, value);
+                else
+                {
+                    bool new_needs_validation = true;
+                    if (!CategoricalPairs[key].needs_validation || !value.Item1) new_needs_validation = false;
+                    HashSet<string> new_levels = new HashSet<string>(CategoricalPairs[key].levels.Union(value.Item2));
+                    CategoricalPairs[key] = (new_needs_validation, new_levels);
+                }
+            }
+
+            void CombineNumericEntries(string key, Interval interval)
+            {
+                if (!NumericPairs.ContainsKey(key))
+                    NumericPairs.Add(key, interval);
+                else
+                {
+                    List<Interval> intervals = new List<Interval> { NumericPairs[key], interval };
+                    NumericPairs[key] = Interval.Intersect(intervals)[0];
+                }
             }
         }
 
