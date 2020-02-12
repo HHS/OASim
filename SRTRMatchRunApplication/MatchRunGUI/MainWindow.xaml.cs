@@ -434,6 +434,21 @@ namespace MatchRunGUI
             await MessageBox.ShowAbout(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
         }
 
+
+        /// <summary>
+        /// opens selected url. might have issues on OSX and Linux
+        /// <a href="https://github.com/dotnet/runtime/issues/28005">bug</a>
+        /// </summary>
+        public void OpenDocumentation()
+        {
+            ProcessStartInfo psi = new ProcessStartInfo
+            {
+                FileName = "http://192.168.65.125/docs/develop/",
+                UseShellExecute = true
+            };
+            Process.Start(psi);
+        }
+
         public void ClearFormMenuItem()
         {
             inputpanel.ClearForm();

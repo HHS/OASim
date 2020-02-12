@@ -17,7 +17,6 @@
       <NativeMenuItem Header="File">
         <NativeMenuItem.Menu>
           <NativeMenu>
-            <NativeMenuItem Header="About" Command="{Binding AboutMenuItemAsync}"/>
             <NativeMenuItem Header="Clear Form" Command="{Binding ClearFormMenuItem}"/>
             <NativeMenuItemSeperator />
             <NativeMenuItem Header="Exit" Command="{Binding ExitMenuItem}"/>           
@@ -28,6 +27,14 @@
         <NativeMenuItem.Menu>
           <NativeMenu>
             <NativeMenuItem Header="Required Fields Report" Command="{Binding GenerateRequiredFields}"/>
+          </NativeMenu>
+        </NativeMenuItem.Menu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="Help">
+        <NativeMenuItem.Menu>
+          <NativeMenu>
+            <NativeMenuItem Header="View Documentation" Command="{Binding OpenDocumentation}"/>
+            <NativeMenuItem Header="About" Command="{Binding AboutMenuItemAsync}"/>
           </NativeMenu>
         </NativeMenuItem.Menu>
       </NativeMenuItem>
