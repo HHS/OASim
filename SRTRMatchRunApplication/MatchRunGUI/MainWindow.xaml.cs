@@ -386,7 +386,7 @@ namespace MatchRunGUI
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, candidates, donor, inputpanel.output_file.value, FieldList, inputpanel.output_type, cancelToken.Token));
+            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, donor, FieldList, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
         }
 
         private void SetupRun()

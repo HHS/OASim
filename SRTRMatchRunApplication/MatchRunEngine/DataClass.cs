@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace MatchRunEngine
 {
@@ -49,7 +50,7 @@ namespace MatchRunEngine
         /// input data (id, organ(s) needed, and input values - numeric, 
         /// categorical, and boolean)
         /// </summary>
-        public class CandidateClass
+        public class CandidateClass : IComparable<CandidateClass>
         {
             public string id { get; set; }
             public List<string> organsNeeded { get; set; } = new List<string>();
@@ -57,6 +58,8 @@ namespace MatchRunEngine
             public Dictionary<string, string> CategoricalValues { get; set; }
             public Dictionary<string, bool> BooleanValues { get; set; }
             public Dictionary<string, string> OriginalFields { get; set; }
+
+            public MRFunction.MRResult MatchRunResult { get; set; }
 
             public CandidateClass(string id
                                   , string[] organsNeeded
@@ -78,6 +81,25 @@ namespace MatchRunEngine
                 this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
             }
 
+            /// <summary>
+            /// Compares candidates by tier and then their sort fields
+            /// </summary>
+            public int CompareTo(CandidateClass other)
+            {
+                var ret = MatchRunResult.tier.CompareTo(other.MatchRunResult.tier);
+                if (ret == 0)
+                {
+                    for (int i = 0; i < MatchRunResult.sortvalues.Count; i++)
+                    {
+                        ret = other.MatchRunResult.sortvalues[i].CompareTo(MatchRunResult.sortvalues[i]);
+                        if (ret != 0)
+                        {
+                            return ret;
+                        }
+                    }
+                }
+                return ret;
+            }
         }
 
     }

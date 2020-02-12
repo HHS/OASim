@@ -57,9 +57,9 @@ namespace MatchRunEngine
             }
         }
         /// <summary>
-        /// Class to save candidates and their sort information for output
+        /// Candidate matchrun info
         /// </summary>
-        public class MRCandidate : IComparable<MRCandidate>
+        public class MRResult
         {
             public int tier { get; set; }
             public string cand_id { get; set; }
@@ -68,12 +68,12 @@ namespace MatchRunEngine
             public string sortfieldstring { get; set; }
             public List<double> sortvalues { get; set; }
 
-            public MRCandidate(int tier
-                               ,string cand_id
-                               ,string rulename
-                               ,string tiername
-                               ,string sortfieldstring
-                               ,List<double> sortvalues)
+            public MRResult(int tier
+                            ,string cand_id
+                            ,string rulename
+                            ,string tiername
+                            ,string sortfieldstring
+                            ,List<double> sortvalues)
             {
                 this.tier = tier;
                 this.cand_id = cand_id;
@@ -82,55 +82,20 @@ namespace MatchRunEngine
                 this.sortfieldstring = sortfieldstring;
                 this.sortvalues = sortvalues;
             }
-
-            /// <summary>
-            /// Creates a string from the MRCandidate object and its rank
-            /// </summary>
-            public string ConvertToString(int rank)
-            {
-                string cand_string = (rank + 1).ToString() + delimiter
-                                     + (tier + 1).ToString() + delimiter
-                                     + cand_id + delimiter
-                                     + rulename + delimiter
-                                     + tiername + delimiter
-                                     + "\"" + sortfieldstring + "\"" + delimiter
-                                     + "\"" + string.Join(", ", sortvalues) + "\"";
-                return cand_string;
-            }
-
-            /// <summary>
-            /// Compares candidates by tier and then their sort fields
-            /// </summary>
-            public int CompareTo(MRCandidate other)
-            {
-                var ret = this.tier.CompareTo(other.tier);
-                if (ret == 0)
-                {
-                    for (int i = 0; i < this.sortvalues.Count; i++)
-                    {
-                        ret = other.sortvalues[i].CompareTo(this.sortvalues[i]);
-                        if (ret != 0)
-                        {
-                            return ret;
-                        }
-                    }
-                }
-                return ret;            
-            }
         }
 
         /// <summary>
         /// Returns a sorted list of candidates based on the donor and policy
         /// </summary>
-        public static (List<MRCandidate> parsed_candidates, HashSet<string> null_cand_ids) RunMRFunction(PolicyClass policy
+        public static (List<DataClasses.CandidateClass> parsed_candidates, HashSet<string> null_cand_ids) RunMRFunction(PolicyClass policy
                                                                                                         , List<DataClasses.CandidateClass> candidates
                                                                                                         , DataClasses.DonorClass donor
                                                                                                         , Dictionary<string, IField> FieldList
                                                                                                         , Dictionary<string, ExpressionField> screened_list
                                                                                                         , CancellationToken token = default)
         {
-            var parsed_candidates = new List<MRCandidate>();
-            var removed_candidates = new List<MRCandidate>();
+            var parsed_candidates = new List<DataClasses.CandidateClass>();
+            var removed_candidates = new List<DataClasses.CandidateClass>();
             var screened_candidates = new List<DataClasses.CandidateClass>();
             var cands_in_tiers = new List<(int tier, DataClasses.CandidateClass cand)>();
             var null_cand_ids = new HashSet<string>();
@@ -159,7 +124,8 @@ namespace MatchRunEngine
                         screening_counts[field.Name] += 1;
                         // TODO: need number for tier, is -1 right?
                         var expression_string = field.ExpressionText;
-                        removed_candidates.Add(new MRCandidate(-2, candidate.id, field.Name, expression_string, "", new List<double>()));
+                        candidate.MatchRunResult = new MRResult(-2, candidate.id, field.Name, expression_string, "", new List<double>());
+                        removed_candidates.Add(candidate);
                         screen_passed = false;
                         Log.Information("Candidate screened out {@candinfo}", candinfo);
                         break;
@@ -213,7 +179,8 @@ namespace MatchRunEngine
                             {
                                 cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, cand, FieldList, cands, ref null_cand_ids));
                             }
-                            parsed_candidates.Add(new MRCandidate(i, cand.id, Rule.Name, Rule.TierList[i].CandidateFilterText, sortfieldnames, cand_sortfields));
+                            cand.MatchRunResult = new MRResult(i, cand.id, Rule.Name, Rule.TierList[i].CandidateFilterText, sortfieldnames, cand_sortfields);
+                            parsed_candidates.Add(cand);
                         }
                     }
                     // sort the candidates by their tier and then their sort fields
@@ -235,13 +202,12 @@ namespace MatchRunEngine
         /// <summary>
         /// Writes a list of MRCandidate objects to the given file location
         /// </summary>
-        public static void WriteCandidatesToFile(List<MRCandidate> candidates, 
-                                                List<DataClasses.CandidateClass> candidates2, 
-                                                DataClasses.DonorClass donor, 
-                                                string output, 
-                                                Dictionary<string, IField> FieldList,
-                                                OutputType outputType
-                                                ,CancellationToken token = default)
+        public static void WriteCandidatesToFile(List<DataClasses.CandidateClass> candidates
+                                                ,DataClasses.DonorClass donor
+                                                ,Dictionary<string, IField> FieldList
+                                                ,OutputType outputType
+                                                ,string output
+                                                , CancellationToken token = default)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var candidate_output = new List<string>();
@@ -259,7 +225,7 @@ namespace MatchRunEngine
             else if (outputType == OutputType.allfields)
             {
                 var derivedheaders = FieldList.Where(x => x.Key != DataClasses.candid).Where(y => !(y.Value is InputField)).Select(x => x.Key).ToList();
-                var inputheaders = candidates2[0].OriginalFields.Keys.Concat(donor.OriginalFields.Keys).Where(y => y != DataClasses.candid).ToList();
+                var inputheaders = candidates[0].OriginalFields.Keys.Concat(donor.OriginalFields.Keys).Where(y => y != DataClasses.candid).ToList();
                 var anotherlist = inputheaders.Except(derivedheaders).ToList();
                 headers += string.Join(',', derivedheaders) + ',';
                 headers += string.Join(',', anotherlist);
@@ -275,7 +241,7 @@ namespace MatchRunEngine
                 {
                     if ((outputType is OutputType.derivedfields) && (field.Value is InputField)) continue;
                     if ((outputType is OutputType.allfields) && (field.Value is InputField)) continue;
-                    CandDonValues.TryGetValue(field.Value, candidates[i].cand_id, donor.id, out object value);
+                    CandDonValues.TryGetValue(field.Value, candidates[i].id, donor.id, out object value);
                     if (value is null)
                     {
                         if (field.Value is ExpressionField)
@@ -283,31 +249,31 @@ namespace MatchRunEngine
                             var calcfield = field.Value as ExpressionField;
                             if (calcfield.Expression is MRBooleanExpression)
                             {
-                                value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                                value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
                             }
                             else if (calcfield.Expression is MRCategoricalExpression)
                             {
-                                value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                                value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
                             }
                             else
-                                value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                                value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
                         }
                         else if (field.Value is InputField)
                         {
                             if ((field.Value as InputField).Type is DataType.boolean)
                             {
-                                value = new MRBooleanExpression(field.Key.ToString()).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                                value = new MRBooleanExpression(field.Key.ToString()).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
                             }
                             else if ((field.Value as InputField).Type is DataType.categorical)
                             {
-                                value = new MRCategoricalExpression(field.Key.ToString()).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                                value = new MRCategoricalExpression(field.Key.ToString()).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
                             }
                             else
-                                value = new MRNumericExpression(field.Key.ToString()).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                                value = new MRNumericExpression(field.Key.ToString()).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
                         }
                         else if (field.Value is LookupField)
                         {
-                            value = new MRCategoricalExpression(field.Key.ToString()).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                            value = new MRCategoricalExpression(field.Key.ToString()).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
                         }
                         else if (field.Value is AggrField)
                         {
@@ -315,14 +281,14 @@ namespace MatchRunEngine
                         }
                         else if (field.Value is HLACheckField)
                         {
-                            value = new MRNumericExpression(field.Key.ToString()).Evaluate(donor, candidates2[i], FieldList, candidates2, ref null_cand_ids);
+                            value = new MRNumericExpression(field.Key.ToString()).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
                         }
                     }
                     values.Add(value.ToString());
-                    CandDonValues.Add(field.Value, candidates[i].cand_id, donor.id, value);
+                    CandDonValues.Add(field.Value, candidates[i].id, donor.id, value);
                 }
                 // add non-calculated input fields
-                foreach (var field in candidates2[i].OriginalFields.Where(y => y.Key != DataClasses.candid))
+                foreach (var field in candidates[i].OriginalFields.Where(y => y.Key != DataClasses.candid))
                 {
                     values.Add(field.Value);
                 }
@@ -331,12 +297,12 @@ namespace MatchRunEngine
                     values.Add(field.Value);
                 }
                 string cand_string = (i + 1).ToString() + delimiter
-                     + (candidates[i].tier + 1).ToString() + delimiter
-                     + candidates[i].cand_id + delimiter
-                     + candidates[i].rulename + delimiter
-                     + candidates[i].tiername + delimiter
-                     + "\"" + candidates[i].sortfieldstring + "\"" + delimiter
-                     + "\"" + string.Join(", ", candidates[i].sortvalues) + "\"" + delimiter
+                     + (candidates[i].MatchRunResult.tier + 1).ToString() + delimiter
+                     + candidates[i].MatchRunResult.cand_id + delimiter
+                     + candidates[i].MatchRunResult.rulename + delimiter
+                     + candidates[i].MatchRunResult.tiername + delimiter
+                     + "\"" + candidates[i].MatchRunResult.sortfieldstring + "\"" + delimiter
+                     + "\"" + string.Join(", ", candidates[i].MatchRunResult.sortvalues) + "\"" + delimiter
                      + string.Join(',', values);
 
                 candidate_output.Add(cand_string);
