@@ -150,9 +150,9 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Creates a list of candidate objects with required fields from given input file
+        /// Creates a list of candidate objects with required fields from given input file. Use allfields flag to save the original fields
         /// </summary>
-        public static List<DataClasses.CandidateClass> ParseCandidateTable(Table table, Dictionary<string, RequiredField> requiredfields)
+        public static List<DataClasses.CandidateClass> ParseCandidateTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var candidatelist = new List<DataClasses.CandidateClass>();
             if (!table.Values.Columns.Contains(DataClasses.candid))
@@ -165,20 +165,21 @@ namespace MatchRunEngine
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var booleanvalues = new Dictionary<string, bool>();
+                var origfields = new Dictionary<string, string>();
                 var rowindex = reqtable.Rows.IndexOf(row);
                 var patid = reqtable.Rows[rowindex][DataClasses.candid].ToString().Trim();
 
-                ParsePatientRow(DataClasses.candid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues);
-                var candidate = new DataClasses.CandidateClass(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues);
+                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                var candidate = new DataClasses.CandidateClass(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
                 candidatelist.Add(candidate);
             }
             return candidatelist;
         }
 
         /// <summary>
-        /// Creates a list of donor objects with required fields from given input file
+        /// Creates a list of donor objects with required fields from given input file. Use allfields flag to save the original fields
         /// </summary>
-        public static List<DataClasses.DonorClass> ParseDonorTable(Table table, Dictionary<string, RequiredField> requiredfields)
+        public static List<DataClasses.DonorClass> ParseDonorTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var donorlist = new List<DataClasses.DonorClass>();
             if (!table.Values.Columns.Contains(DataClasses.donid))
@@ -191,11 +192,12 @@ namespace MatchRunEngine
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var booleanvalues = new Dictionary<string, bool>();
+                var origfields = new Dictionary<string, string>();
                 var rowindex = reqtable.Rows.IndexOf(row);
                 var patid = reqtable.Rows[rowindex][DataClasses.donid].ToString().Trim();
 
-                ParsePatientRow(DataClasses.donid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues);
-                var donor = new DataClasses.DonorClass(patid, "organ_1", numericfields, categoricalfields, booleanvalues);
+                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                var donor = new DataClasses.DonorClass(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
                 donorlist.Add(donor);
             }
             return donorlist;
@@ -204,19 +206,22 @@ namespace MatchRunEngine
         /// <summary>
         /// Parses a given row and fills in numeric and required field dictionaries
         /// </summary>
-        private static void ParsePatientRow(string idcol
-                                            , string patid
+        private static void ParsePatientRow(string patid
                                             , DataTable table
                                             , int rowindex
                                             , Dictionary<string, RequiredField> requiredfields
                                             , Dictionary<string, double?> numericfields
                                             , Dictionary<string, string> categoricalfields
-                                            , Dictionary<string, bool> booleanfields)
+                                            , Dictionary<string, bool> booleanfields
+                                            , Dictionary<string, string> origfields
+                                            ,bool allfields)
         {
             foreach (DataColumn col in table.Columns)
             {
                 var origval = table.Rows[rowindex][col.ColumnName];
                 var value = origval.ToString().Trim();
+                if (allfields)
+                    origfields.Add(col.ColumnName, value);
                 if (value == "") value = "NULL";
                 ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, booleanfields, patid);
             }

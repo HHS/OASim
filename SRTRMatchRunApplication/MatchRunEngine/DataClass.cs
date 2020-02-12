@@ -20,12 +20,14 @@ namespace MatchRunEngine
             public Dictionary<string, double?> NumericValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
             public Dictionary<string, bool> BooleanValues { get; set; }
+            public Dictionary<string, string> OriginalFields { get; set; }
 
             public DonorClass(string id
                               , string organType
                               , Dictionary<string, double?> NumericValues
                               , Dictionary<string, string> CategoricalValues
-                              , Dictionary<string, bool> BooleanValues)
+                              , Dictionary<string, bool> BooleanValues
+                              , Dictionary<string, string> OriginalFields)
             {
                 this.id = id;
                 this.organType = organType;
@@ -37,6 +39,7 @@ namespace MatchRunEngine
                 this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
                 this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
                 this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
+                this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
             }
 
         }
@@ -53,12 +56,14 @@ namespace MatchRunEngine
             public Dictionary<string, double?> NumericValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
             public Dictionary<string, bool> BooleanValues { get; set; }
+            public Dictionary<string, string> OriginalFields { get; set; }
 
             public CandidateClass(string id
                                   , string[] organsNeeded
                                   , Dictionary<string, double?> NumericValues
                                   , Dictionary<string, string> CategoricalValues
-                                  , Dictionary<string, bool> BooleanValues)
+                                  , Dictionary<string, bool> BooleanValues
+                                  , Dictionary<string, string> OriginalFields)
             {
                 this.id = id;
                 this.organsNeeded.AddRange(organsNeeded);
@@ -70,6 +75,7 @@ namespace MatchRunEngine
                 this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
                 this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
                 this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
+                this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
             }
 
         }

@@ -127,9 +127,12 @@ namespace MatchRunCLI
                 var ScreeenList = CreateScreenedFields(screenedfile_list);
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
-                var candidates = ParseCandidateTable(cand_table, RequiredFields);
+                var candidates = ParseCandidateTable(cand_table, RequiredFields, options.output_type == OutputType.allfields);
                 Console.WriteLine("Parsing donor file...");
-                var donors = ParseDonorTable(don_table, RequiredFields);
+                var donors = ParseDonorTable(don_table, RequiredFields, options.output_type == OutputType.allfields);
+                // clear tables
+                cand_table.Clear();
+                don_table.Clear();
 
                 // run the matchrun to get the sorted list of candidates
                 Console.WriteLine("Running matchrun function...");
@@ -143,7 +146,7 @@ namespace MatchRunCLI
                     Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                WriteCandidatesToFile(mr_result.parsed_candidates, candidates, donors[0], options.output_file, FieldList, cand_table, don_table, options.output_type);
+                WriteCandidatesToFile(mr_result.parsed_candidates, candidates, donors[0], options.output_file, FieldList, options.output_type);
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
