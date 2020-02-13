@@ -113,10 +113,9 @@ namespace MatchRunEngine
             var table_dictionary = new Dictionary<string, HashSet<string>>();
             // parse required derived fields to get all the fields they require
             List<string> remainder;
+            remainder = derived_list.Where(x => requiredfields.Select(y => y.Key).Contains(x.Name)).Select(x => x.Name).ToList();
             if (outputType is MRFunction.OutputType.derivedfields || outputType is MRFunction.OutputType.allfields)
-                remainder = derived_list.Select(x => x.Name).ToList();
-            else
-                remainder = derived_list.Where(x => requiredfields.Select(y => y.Key).Contains(x.Name)).Select(x => x.Name).ToList();
+                remainder.AddRange(derived_list.Where(x => requiredfields.Select(y => y.Key).Contains(x.Name) == false).Select(x => x.Name));
 
             while (remainder.Any())
             {
