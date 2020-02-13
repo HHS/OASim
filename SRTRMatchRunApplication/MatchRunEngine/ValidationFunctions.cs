@@ -1554,6 +1554,7 @@ namespace MatchRunEngine
             public List<MRBoolean_Intersection_Result> Intersecting_Tiers { get; set; }
             public Dictionary<MRBooleanExpression, List<NDimension_Interval>> Incomplete_Intervals { get; set; }
             public Dictionary<NDimension_Interval, List<NDimension_Factor>> Incomplete_Factors { get; set; }
+            public List<string> Unhandled_Expressions { get; set; }
         }
 
         static public Validation_Results Validate_Ruleset(List<MRBooleanExpression> Long_Rule_Set
@@ -1562,10 +1563,32 @@ namespace MatchRunEngine
 
             //var results1 = Verify_Complete(Long_Rule_Set, Required_Field_List);
 
-            results.Intersecting_Tiers = FindAll_IntersectingTiers(Long_Rule_Set);
-            results.Incomplete_Intervals = Validate_Numeric(Long_Rule_Set);
-            results.Incomplete_Factors = Validate_Categorical(Long_Rule_Set
-                                                               , Required_Field_List);
+            List<string> error_holder = new List<string>();
+
+            foreach (MRBooleanExpression filter in Long_Rule_Set)
+            {
+                if (!filter.ValidationFlag.can_be_validated)
+                {
+                    error_holder.Add(filter.ValidationFlag.error_type.GetValueOrDefault().ToString());
+                }
+            }
+
+            results.Unhandled_Expressions = error_holder;
+
+            if(results.Unhandled_Expressions.Count > 0)
+            {
+                results.Intersecting_Tiers = new List<MRBoolean_Intersection_Result>();
+                results.Incomplete_Intervals = new Dictionary<MRBooleanExpression, List<NDimension_Interval>>();
+                results.Incomplete_Factors = new Dictionary<NDimension_Interval, List<NDimension_Factor>>();
+            }
+
+            if (results.Unhandled_Expressions.Count == 0)
+            {
+                results.Intersecting_Tiers = FindAll_IntersectingTiers(Long_Rule_Set);
+                results.Incomplete_Intervals = Validate_Numeric(Long_Rule_Set);
+                results.Incomplete_Factors = Validate_Categorical(Long_Rule_Set
+                                                                   , Required_Field_List);
+            }
             return results;
         }
 
@@ -1600,7 +1623,14 @@ namespace MatchRunEngine
             List<MRBooleanExpression> donor_filters = new List<MRBooleanExpression>();
 
             foreach (RuleClass single_donor_filter in Entire_Policy.RuleList) {
-                donor_filters.AddRange(single_donor_filter.DonorFilter.GetExpressionsSplitByOrs());
+                if (single_donor_filter.DonorFilter.ValidationFlag.can_be_validated)
+                {
+                    donor_filters.AddRange(single_donor_filter.DonorFilter.GetExpressionsSplitByOrs());
+                }
+                else
+                {
+                    donor_filters.Add(single_donor_filter.DonorFilter);
+                }
             }
 
             foreach (MRBooleanExpression filter in donor_filters)
@@ -1621,6 +1651,8 @@ namespace MatchRunEngine
                 }
             }
 
+
+
             results_list.Add("Donor Filters"
                              ,Validate_Ruleset(donor_filters
                                                , Required_Field_List));
@@ -1633,7 +1665,14 @@ namespace MatchRunEngine
 
                 foreach (TierClass tier_class in rule_class.TierList)
                 {
-                    long_expression_list_OR.AddRange(tier_class.CandidateFilter.GetExpressionsSplitByOrs());
+                    if (tier_class.CandidateFilter.ValidationFlag.can_be_validated)
+                    {
+                        long_expression_list_OR.AddRange(tier_class.CandidateFilter.GetExpressionsSplitByOrs());
+                    }
+                    else
+                    {
+                        long_expression_list_OR.Add(tier_class.CandidateFilter);
+                    }
                 }
 
                 long_expression_list_OR.AddRange(tester_long);
@@ -1667,22 +1706,24 @@ namespace MatchRunEngine
             {
                 if (key.Equals("Donor Filters"))
                 {
-                    out_string += "\nThe collection of DonorFilter conditions:\n";
+                    out_string += "The collection of DonorFilter conditions:\n";
                 }
                 else
                 {
                     out_string += "\nThe rule named: " + key + "\n";
                 }
+
                 if(results_list[key].Incomplete_Factors.Count > 0 ||
                     results_list[key].Incomplete_Intervals.Count > 0 ||
-                    results_list[key].Intersecting_Tiers.Count > 0)
+                    results_list[key].Intersecting_Tiers.Count > 0 ||
+                    results_list[key].Unhandled_Expressions.Count > 0)
                 {
                     out_string += Validation_Results_To_String(results_list[key]);
                     all_rules_valid = false;
                 }
                 else
                 {
-                    out_string += "    Is a valid partitioning rule: complete and disjoint\n";
+                    out_string += "    Is a valid partitioning rule: complete and disjoint\n\n";
                 }
             }
 

@@ -170,54 +170,64 @@ namespace MatchRunEngine
 
         static public string Incomplete_Factors_To_String(Dictionary<NDimension_Interval, List<NDimension_Factor>> Incomplete_Factors)
         {
-            string out_string = "Has incomplete factor combinations:\n";
+            string out_string = "    Has incomplete factor combinations:\n";
 
             foreach (NDimension_Interval interval_key in Incomplete_Factors.Keys)
             {
-                out_string += "    For the interval: " + Interval_Combo_To_string(interval_key) + "\n";
-                out_string += "    The following combinations are not allocated to:\n";
+                string interval_string = Interval_Combo_To_string(interval_key);
+                if (interval_string.Length > 0) 
+                {
+                out_string += "        For the interval: " + interval_string + "\n";
+                }
+                out_string += "        The following combinations are not allocated to:\n";
                 foreach (NDimension_Factor factor_combos in Incomplete_Factors[interval_key])
                 {
-                    out_string += "        " + Factor_Combo_To_string(factor_combos) + "\n";
+                    out_string += "            " + Factor_Combo_To_string(factor_combos) + "\n";
                 }
+                out_string += "\n";
             }
             return out_string;
         }
 
         static public string Incomplete_Intervals_To_String(Dictionary<MRBooleanExpression, List<NDimension_Interval>> Incomplete_Intervals)
         {
-            string out_string = "Has incomplete intervals:\n";
+            string out_string = "    Has incomplete intervals:\n";
 
             foreach (MRBooleanExpression factor_key in Incomplete_Intervals.Keys)
             {
-                out_string += "    For the factor combination: " + Factor_Combo_To_string(new NDimension_Factor(factor_key.CategoricalPairs)) + "\n";
-                out_string += "    The following intervals are not allocated to:\n";
+                string factor_string = Factor_Combo_To_string(new NDimension_Factor(factor_key.CategoricalPairs));
+                if (factor_string.Length > 0)
+                {
+                    out_string += "        For the factor combination: " + factor_string + "\n";
+                }
+                out_string += "        The following intervals are not allocated to:\n";
                 if (Incomplete_Intervals[factor_key] != null)
                 {
                     foreach (Dictionary<string, Interval> NDim_Interval in Incomplete_Intervals[factor_key])
                     {
-                        out_string += "        " + Interval_Combo_To_string(NDim_Interval) + "\n";
+                        out_string += "            " + Interval_Combo_To_string(NDim_Interval) + "\n";
                     }
                 }
                 else
                 {
-                    out_string += "        There are incomplete intervals at higher dimension.\n";
+                    out_string += "            There are incomplete intervals at higher dimension.\n";
                 }
+                out_string += "\n";
             }
             return out_string;
         }
 
         static public string Overlapping_Tiers_To_String(List<MRBoolean_Intersection_Result> Overlapping_Tiers)
         {
-            string out_string = "There are overlapping tiers:\n";
+            string out_string = "    There are overlapping filters:\n";
 
             foreach (MRBoolean_Intersection_Result intersect_results in Overlapping_Tiers)
             {
-                out_string += "    These two tiers:\n    Tier 1: " + MRBoolExp_To_String(intersect_results.Expression_1) +
-                                        ", and\n    Tier 2: " +
+                out_string += "        These two filters:\n        Filter 1: " + MRBoolExp_To_String(intersect_results.Expression_1) +
+                                        ", and\n        Filter 2: " +
                                         MRBoolExp_To_String(intersect_results.Expression_2) + "\n";
 
-                out_string += "        Overlap for this group:\n        ";
+                out_string += "            Overlap for this group:\n          ";
 
                 bool factors_exist = false;
                 if (intersect_results.Intersection_Result.factor_intersection_results.Count > 0)
@@ -242,6 +252,15 @@ namespace MatchRunEngine
         {
             string out_string = "";
 
+            if(validation_results.Unhandled_Expressions.Count > 0)
+            {
+                out_string += "    Has expressions that can not be validated:\n";
+                foreach(string problem in validation_results.Unhandled_Expressions)
+                {
+                    out_string += "        " + problem;
+                    out_string += "\n";
+                }
+            }
             if (validation_results.Incomplete_Factors.Count > 0)
             {
                 out_string += Incomplete_Factors_To_String(validation_results.Incomplete_Factors);
