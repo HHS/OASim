@@ -215,7 +215,9 @@ namespace MatchRunEngine
 
             if (outputType == OutputType.reqfields)
             {
-                headers += string.Join(',', FieldList.Keys);
+                var derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key);
+                var derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key);
+                headers += string.Join(',', string.Join(',', derivedcalcheaders), string.Join(',', derivedinputheaders));
             }
             else if (outputType == OutputType.derivedfields)
             {
