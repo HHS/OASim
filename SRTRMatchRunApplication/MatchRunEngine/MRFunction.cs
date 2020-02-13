@@ -109,7 +109,7 @@ namespace MatchRunEngine
                 foreach (var field in screened_list.Values)
                 {
                     var candinfo = new { candidate.id, field.Name };
-                    if (Convert.ToBoolean(field.Expression.Evaluate(donor, candidate, FieldList, null, ref null_cand_ids)))
+                    if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, FieldList, null, ref null_cand_ids))
                     {
                         //screening_counts[field.Key].Add(candidate.id);
                         screening_counts[field.Name] += 1;

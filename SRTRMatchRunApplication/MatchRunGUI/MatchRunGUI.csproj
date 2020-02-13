@@ -41,7 +41,6 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="0.9.2" />
     <PackageReference Include="Avalonia.Desktop" Version="0.9.2" />
-    <PackageReference Include="CommandLineParser" Version="2.6.0" />
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="4.7.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="3.1.0" />
     <PackageReference Include="Serilog" Version="2.9.0" />

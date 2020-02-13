@@ -24,7 +24,7 @@ namespace MatchRunTests
 
             HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
 
-            Assert.True(expressions.Count == 1 && expressions.ElementAt(0).IsEqual_WithValues(expression));
+            Assert.True(expressions.Count == 1 && expressions.ElementAt(0).Equals(expression));
         }
 
         [Fact]
@@ -41,7 +41,7 @@ namespace MatchRunTests
                 , new MRBooleanExpression("c == '3'")
             };
 
-            Assert.True(expressions.SetEquals(expressions_shouldequal));
+            Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
 
         [Fact]
@@ -61,6 +61,8 @@ namespace MatchRunTests
                 , new MRBooleanExpression("e == '5' && f == '6' && i == '9'")
                 , new MRBooleanExpression("j == '10'")
             };
+
+            Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
 
         [Fact]
@@ -86,7 +88,7 @@ namespace MatchRunTests
                 , new MRBooleanExpression("d == '4' && e == '5' && j == '10' && l == '12'")
             };
 
-            Assert.True(expressions.SetEquals(expressions_shouldequal));
+            Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
 
         [Fact]
@@ -116,8 +118,99 @@ namespace MatchRunTests
                 , new MRBooleanExpression("o == '15' && q == '17' && s == '19' && v == '22' && x == '24'")
                 , new MRBooleanExpression("o == '15' && q == '17' && s == '19' && v == '22' && y == '25' && z == '26'")
             };
+            Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
+        }
 
-            Assert.True(expressions.SetEquals(expressions_shouldequal));
+        [Fact] 
+        public void StandAloneExpTest()
+        {
+            MRBooleanExpression expression = new MRBooleanExpression("param1");
+
+            HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
+
+            HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression> { new MRBooleanExpression("param1") };
+
+            Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
+        }
+
+        [Fact]
+        public void OneOrOneAndTest()
+        {
+            MRBooleanExpression expression = new MRBooleanExpression("a && (b || c)");
+
+            HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
+
+            HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression> { new MRBooleanExpression("a && b"), new MRBooleanExpression("a && c") };
+
+            Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
+        }
+
+        [Fact] 
+        public void OneOrTwoAndsTest()
+        {
+            MRBooleanExpression expression = new MRBooleanExpression("a && (b || c) && d");
+
+            HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
+
+            HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression> { new MRBooleanExpression("a && b && d"), new MRBooleanExpression("a && c && d") };
+
+            Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
+        }
+
+        [Fact]
+        public void OneOrTwoAndsRearrangedTest()
+        {
+            MRBooleanExpression expression = new MRBooleanExpression("a && b && (c || d)");
+
+            HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
+            List<string> strings = new List<string>(expressions.Select(x => x.ParserExpression.ParsedExpression.ToString()));
+
+            HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression>
+            {
+                new MRBooleanExpression("a && b && c")
+                , new MRBooleanExpression("a && b && d")
+            };
+
+            Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
+        }
+        
+        [Fact]
+        public void TwoOrsTwoAndsTest()
+        {
+            MRBooleanExpression expression = new MRBooleanExpression("a && (b || c) && (d || e)");
+
+            HashSet<MRBooleanExpression> expressions = expression.GetExpressionsSplitByOrs();
+            List<string> strings = new List<string>(expressions.Select(x => x.ParserExpression.ParsedExpression.ToString()));
+
+            HashSet<MRBooleanExpression> expressions_shouldequal = new HashSet<MRBooleanExpression>
+            {
+                new MRBooleanExpression("a && b && d")
+                , new MRBooleanExpression("a && b && e")
+                , new MRBooleanExpression("a && c && d")
+                , new MRBooleanExpression("a && c && e")
+            };
+
+            Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
+        }
+
+        public bool CountAndContentEquals(HashSet<MRBooleanExpression> exps1, HashSet<MRBooleanExpression> exps2)
+        {
+            if (exps1.Count != exps2.Count) return false;
+
+            foreach (MRBooleanExpression exp1 in exps1)
+            {
+                bool hasmatch = false;
+                foreach (MRBooleanExpression exp2 in exps2)
+                {
+                    if (exp1.Equals(exp2))
+                    {
+                        hasmatch = true;
+                    }
+                }
+                if (!hasmatch) return false;
+            }
+
+            return true;
         }
     }
 }

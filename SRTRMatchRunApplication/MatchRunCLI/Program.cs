@@ -4,17 +4,21 @@ using CommandLine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
-using static MatchRunGUI.MainWindow;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldReader;
+using static MatchRunEngine.RequiredField;
 using System.IO;
 using System.Linq;
 using MatchRunEngine;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
+using Microsoft.Extensions.Configuration;
 
-namespace MatchRunGUI
+namespace MatchRunCLI
 {
-    public class CommandLine
+    public class Program
     {
         public class Options
         {
@@ -43,12 +47,21 @@ namespace MatchRunGUI
 
             [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2")]
             public string loglevel { get; set; }
+
+            [Option("reqfieldreport", Required = false, HelpText = "Use this flag to generate the required field report")]
+            public bool reqfieldreport { get; set; }
         }
 
-        public static void RunCommandLine(string[] args)
+        static void Main(string[] args)
         {
             var inputs = Parser.Default.ParseArguments<Options>(args);
-            inputs.WithParsed(o => RunMatchRun(o));
+            inputs.WithParsed(o =>
+            {
+                if (o.reqfieldreport)
+                    GenerateReqFieldReport(o);
+                else
+                    RunMatchRun(o);
+            });
         }
 
         private static void RunMatchRun(Options options)
@@ -146,6 +159,7 @@ namespace MatchRunGUI
         }
 
 
+        //<<<<<<< HEAD:code/SRTRMatchRunApplication/MatchRunGUI/CommandLine.cs
         public static bool ValidatePolicy(PolicyClass Policy, string policyfile, List<ExpressionFieldDescriptor> screened_tiers)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
@@ -180,6 +194,63 @@ namespace MatchRunGUI
             }
             return true;
         }
+//=======
+        private static void GenerateReqFieldReport(Options options)
+        {
+            Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
+            var filepath = Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv");
+            try
+            {
+                // create the Policy object from the policy_file
+                Console.WriteLine("Reading allocation file...");
+                var Policy = DeseralizePolicy(options.policy_file);
+
+                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.derived_file))
+                {
+                    Console.WriteLine("Reading derived fields file...");
+                    derivedfile_list = DeseralizeDerivedInput(options.derived_file);
+                }
+                var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.screened_file))
+                {
+                    Console.WriteLine("Reading screened fields file...");
+                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
+                }
+                var tablesfile_list = new List<ITableDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.tables_file))
+                {
+                    Console.WriteLine("Reading tables file...");
+                    tablesfile_list = DeseralizeTableInput(options.tables_file);
+                }
+
+                // create the required fields list from the Policy object
+                Console.WriteLine("Creating list of required fields and levels...");
+                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list);
+                WriteTableCreateInfo();
+
+                // read the candidate and donor file headers to check if they have all the required fields
+                Console.WriteLine("Creating candidate table...");
+                var cand_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("candidate", options.candidate.ToArray()));
+                WriteTableCreateInfo();
+                Console.WriteLine("Creating donor table...");
+                var don_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("donor", options.donor.ToArray()));
+                WriteTableCreateInfo();
+                var cand_headers = ReturnTableColumns(cand_table);
+                var don_headers = ReturnTableColumns(don_table);
+                // Get field sources for the report
+                var FieldList = GetFieldSources(RequiredFields, cand_headers, don_headers, derivedfile_list);
+                WriteRequiredFields(RequiredFields, FieldList, filepath);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return;
+            }
+            var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
+            Console.WriteLine(message);
+//>>>>>>> develop:code/SRTRMatchRunApplication/MatchRunCLI/Program.cs
+        }
 
 
         public static void WriteTableCreateInfo()
@@ -197,7 +268,7 @@ namespace MatchRunGUI
             query_info.Clear();
         }
 
-        public static MatchRunEngine.ITableDescriptor CreateDescriptorFromArgs(string type, string[] args)
+        public static ITableDescriptor CreateDescriptorFromArgs(string type, string[] args)
         {
             if (args.Length == 1)
             {
@@ -215,6 +286,32 @@ namespace MatchRunGUI
             }
         }
 
+        /// <summary>
+        /// Turns on and sets up the logger (Serilog)
+        /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
+        /// </summary>
+        public static void SetUpLogger(string level)
+        {
+            if (level == "0")
+            {
+                Log.Logger = new LoggerConfiguration().CreateLogger();
+                return;
+            }
 
+            var config = new ConfigurationBuilder()
+                            .AddJsonFile("appsettings.json")
+                            .Build();
+
+            var levelSwitch = new LoggingLevelSwitch(LogEventLevel.Information);
+
+            Log.Logger = new LoggerConfiguration()
+            .ReadFrom.Configuration(config)
+            .MinimumLevel.ControlledBy(levelSwitch)
+            .CreateLogger();
+
+            if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
+
+            Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
+        }
     }
 }

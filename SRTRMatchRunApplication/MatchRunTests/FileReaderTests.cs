@@ -8,6 +8,7 @@ using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.RequiredField;
 
 namespace MatchRunTests
 {
@@ -74,9 +75,9 @@ namespace MatchRunTests
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
                 var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
-                RequiredFieldsList.Count.Should().Be(28);
+                RequiredFieldsList.Count.Should().Be(30);
                 var levels = RequiredFieldsList["abo_compat"];
-                levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
+                levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
             }
         }
 
@@ -105,7 +106,7 @@ namespace MatchRunTests
                 var bad_field_check = ValidateFields(bad_candheader, don_headers, RequiredFieldsList, derived_list);
 
                 bad_field_check.valid.Should().Be(false);
-                bad_field_check.missingfields.Count.Should().Be(12);
+                bad_field_check.missingfields.Count.Should().Be(13);
                 bad_field_check.missingfields[0].Should().Be("cand_age");
             }
         }
@@ -127,7 +128,7 @@ namespace MatchRunTests
                 var don_headers = ReturnTableColumns(don_table);
                 var FieldList = CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list, tables_list);
 
-                FieldList.Count.Should().Be(28);
+                FieldList.Count.Should().Be(30);
                 FieldList.Should().ContainKey("cand_age");
             }
         }
@@ -150,7 +151,7 @@ namespace MatchRunTests
                 var donors = ParseDonorTable(don_table, RequiredFieldsList);
 
                 candidates.Count.Should().Be(1498);
-                candidates[456].CategoricalValues.Count.Should().Be(3);
+                candidates[456].CategoricalValues.Count.Should().Be(2);
                 candidates[762].NumericValues.Count.Should().Be(9);
                 donors.Count.Should().Be(265);
                 donors[102].CategoricalValues.Count.Should().Be(1);

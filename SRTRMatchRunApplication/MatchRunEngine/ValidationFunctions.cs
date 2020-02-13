@@ -28,19 +28,28 @@ namespace MatchRunEngine
                 if (field_type.Equals("Numeric"))
                 {
                     ICollection<string> NumericKeys = expression.NumericPairs.Keys;
-                    expression.FieldNames.RemoveWhere(qqq => NumericKeys.Contains(qqq));
+                    foreach(string key in NumericKeys)
+                    {
+                        expression.FieldRefs.Remove(key);
+                    }
                     expression.NumericPairs.Clear();
                 }
                 if (field_type.Equals("Categorical"))
                 {
                     ICollection<string> CategoricalKeys = expression.CategoricalPairs.Keys;
-                    expression.FieldNames.RemoveWhere(qqq => CategoricalKeys.Contains(qqq));
+                    foreach (string key in CategoricalKeys)
+                    {
+                        expression.FieldRefs.Remove(key);
+                    }
                     expression.CategoricalPairs.Clear();
                 }
                 if (field_type.Equals("Boolean"))
                 {
                     ICollection<string> BooleanNames = expression.BooleanPairs.Keys;
-                    expression.FieldNames.RemoveWhere(qqq => BooleanNames.Contains(qqq));
+                    foreach (string key in BooleanNames)
+                    {
+                        expression.FieldRefs.Remove(key);
+                    }
                     expression.BooleanPairs.Clear();
                 }
             }
@@ -106,10 +115,10 @@ namespace MatchRunEngine
                         {
                             bool_value = "false";
                         }
-                        expression.CategoricalPairs.Add(bool_name, new HashSet<string> { bool_value });
+                        expression.CategoricalPairs.Add(bool_name, (false, new HashSet<string> { bool_value }));
                     }
                     ICollection<string> BooleanNames = expression.BooleanPairs.Keys;
-                    expression.FieldNames.RemoveWhere(qqq => BooleanNames.Contains(qqq));
+                    expression.FieldRefs.Where(qqq => !BooleanNames.Contains(qqq.Key));
                     expression.BooleanPairs.Clear();
                 }
             }
@@ -683,6 +692,14 @@ namespace MatchRunEngine
                 foreach (string key in existing_CategoricalPairs.Keys.ToList())
                 {
                     this.Add(key, existing_CategoricalPairs[key].ToList()[0]);
+                }
+            }
+
+            public NDimension_Factor(Dictionary<string, (bool, HashSet<string> levels)> existing_CategoricalPairs)
+            {
+                foreach (string key in existing_CategoricalPairs.Keys.ToList())
+                {
+                    this.Add(key, existing_CategoricalPairs[key].levels.ToList()[0]);
                 }
             }
 
@@ -1594,12 +1611,12 @@ namespace MatchRunEngine
                 {
                     HashSet<string> hashholder = new HashSet<string>();
 
-                    foreach (string hashvalue in filter.CategoricalPairs[key])
+                    foreach (string hashvalue in filter.CategoricalPairs[key].levels)
                     {
                         hashholder.Add(hashvalue.Trim('\''));
 
                     }
-                    filter.CategoricalPairs[key] = hashholder;
+                    filter.CategoricalPairs[key] = (filter.CategoricalPairs[key].needs_validation, hashholder);
                     //filter.CategoricalPairs[key] = filter.CategoricalPairs[key].Select(x => x.Trim('\''));
                 }
             }
@@ -1629,11 +1646,11 @@ namespace MatchRunEngine
                     {
                         HashSet<string> hashholder = new HashSet<string>();
 
-                        foreach (string hashvalue in filter.CategoricalPairs[key]) {
+                        foreach (string hashvalue in filter.CategoricalPairs[key].levels) {
                             hashholder.Add(hashvalue.Trim('\''));
 
                         }
-                        filter.CategoricalPairs[key] = hashholder;
+                        filter.CategoricalPairs[key] = (filter.CategoricalPairs[key].needs_validation, hashholder);
                         //filter.CategoricalPairs[key] = filter.CategoricalPairs[key].Select(x => x.Trim('\''));
                     }
                 }

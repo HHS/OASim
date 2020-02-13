@@ -1,5 +1,4 @@
-﻿using System;
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Logging.Serilog;
 
 namespace MatchRunGUI
@@ -11,18 +10,7 @@ namespace MatchRunGUI
         // yet and stuff might break.
         public static void Main(string[] args)
         {
-            if (args.Length > 0)
-            {
-                CommandLine.RunCommandLine(args);
-#if DEBUG
-                Console.WriteLine("Press any key to exit...");
-                Console.ReadLine();
-#endif
-            }
-            else
-            {
-                BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
-            }
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
 
         // This method is needed for IDE previewer infrastructure

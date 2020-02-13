@@ -17,13 +17,27 @@
       <NativeMenuItem Header="File">
         <NativeMenuItem.Menu>
           <NativeMenu>
-            <NativeMenuItem Header="About" Command="{Binding AboutMenuItemAsync}"/>
             <NativeMenuItem Header="Clear Form" Command="{Binding ClearFormMenuItem}"/>
             <NativeMenuItemSeperator />
             <NativeMenuItem Header="Exit" Command="{Binding ExitMenuItem}"/>           
           </NativeMenu>
         </NativeMenuItem.Menu>
-      </NativeMenuItem>    
+      </NativeMenuItem>
+      <NativeMenuItem Header="Reports">
+        <NativeMenuItem.Menu>
+          <NativeMenu>
+            <NativeMenuItem Header="Required Fields Report" Command="{Binding GenerateRequiredFields}"/>
+          </NativeMenu>
+        </NativeMenuItem.Menu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="Help">
+        <NativeMenuItem.Menu>
+          <NativeMenu>
+            <NativeMenuItem Header="View Documentation" Command="{Binding OpenDocumentation}"/>
+            <NativeMenuItem Header="About" Command="{Binding AboutMenuItemAsync}"/>
+          </NativeMenu>
+        </NativeMenuItem.Menu>
+      </NativeMenuItem>
     </NativeMenu>
   </NativeMenu.Menu>
   <Border
@@ -42,8 +56,8 @@
           <TextBox Classes="infopanel" Name="infotext"></TextBox>
         </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-          <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" Click="RunMatchRun">GO!</Button>
-          <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" Click="StopMatchRun">STOP</Button>
+          <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" HorizontalAlignment="Right" Click="RunMatchRun">GO!</Button>
+          <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" HorizontalAlignment="Right" Click="StopMatchRun">STOP</Button>
         </StackPanel>
       </StackPanel>
     </DockPanel>
