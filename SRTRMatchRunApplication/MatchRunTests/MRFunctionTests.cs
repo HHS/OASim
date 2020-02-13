@@ -25,25 +25,25 @@ namespace MatchRunTests
             this.output = output;
         }
 
-        string policy_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml";
-        string derived_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.yml";
-        string screened_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.yml";
-        string cand_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv";
-        string don_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv";
-        string tables_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\tables.yml";
+        //string policy_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\LungAllocationPolicy.yml";
+        //string derived_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\derivedfields.yml";
+        //string screened_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\screenedfields.yml";
+        //string cand_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\cand_table.csv";
+        //string don_data = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\don_table_filtered.csv";
+        //string tables_file = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\tables.yml";
 
-        [Fact]
-        public void MRCandidateTest()
-        {
-            using (StringWriter sw = new StringWriter())
-            {
-                Console.SetOut(sw);
-                var teststring = "1,1,a,b,c,\"d\",\"5.1\"";
-                var candstring = new MRFunction.MRResult(0, "a", "b", "c", "d", new List<double>() { 5.1 }).ConvertToString(0);
-                candstring.Should().BeEquivalentTo(teststring);
-            }
+        //[Fact]
+        //public void MRCandidateTest()
+        //{
+        //    using (StringWriter sw = new StringWriter())
+        //    {
+        //        Console.SetOut(sw);
+        //        var teststring = "1,1,a,b,c,\"d\",\"5.1\"";
+        //        var candstring = new MRFunction.MRResult(0, "a", "b", "c", "d", new List<double>() { 5.1 }).ConvertToString(0);
+        //        candstring.Should().BeEquivalentTo(teststring);
+        //    }
 
-        }
+        //}
 
 
         // Note: test currently failing due to interval stackoverflow errors. Uncomment when fixed

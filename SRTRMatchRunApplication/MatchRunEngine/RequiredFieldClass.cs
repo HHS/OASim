@@ -146,6 +146,29 @@ namespace MatchRunEngine
                         FieldNames = MRExpr.FieldRefs.Keys.ToList();
                         AddExpressionFields(MRExpr, requiredfields);
                     }
+                    // Aggr field
+                    else if (field is AggrFieldDescriptor)
+                    {
+                        var expression = (field as AggrFieldDescriptor).Expression;
+                        MRExpression MRExpr;
+                        DataType type;
+                        if (requiredfields.ContainsKey(field.Name))
+                            type = requiredfields[field.Name].Type;
+                        else
+                        {
+                            type = MRExpression.ReturnType(expression);
+                            requiredfields.Add(field.Name, new RequiredField(field.Name, type, new HashSet<string>()));
+                        }
+
+                        if (type is DataType.numeric)
+                            MRExpr = new MRNumericExpression(expression);
+                        else if (type is DataType.categorical)
+                            MRExpr = new MRCategoricalExpression(expression);
+                        else
+                            MRExpr = new MRBooleanExpression(expression);
+                        FieldNames = MRExpr.FieldRefs.Keys.ToList();
+                        AddExpressionFields(MRExpr, requiredfields);
+                    }
                     // Column field
                     else if (field is LookupFieldDescriptor)
                     {

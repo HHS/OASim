@@ -201,7 +201,7 @@ namespace MatchRunEngine
         /// </summary>
         public static void WriteCandidatesToFile(List<DataClasses.Candidate> candidates
                                                 ,DataClasses.Donor donor
-                                                ,Dictionary<string, IField> FieldList
+                                                ,Dictionary<string, IField> Fields
                                                 ,OutputType outputType
                                                 ,string output
                                                 , CancellationToken token = default)
@@ -210,105 +210,134 @@ namespace MatchRunEngine
             var candidate_output = new List<string>();
             string headers = "ranking,tier,cand_id,rulename,tiername,sortfields,sortvalues,";
 
+            var FieldList = new Dictionary<string, IField>(Fields);
+            FieldList.Remove(DataClasses.candid);
+
             if (outputType == OutputType.reqfields)
             {
-                headers += string.Join(',', FieldList.Keys.Where(x => x != DataClasses.candid));
+                headers += string.Join(',', FieldList.Keys);
             }
             else if (outputType == OutputType.derivedfields)
             {
-                var derivedheaders = FieldList.Where(x => !(x.Value is InputField)).Select(x => x.Key).Where(y => y != DataClasses.candid);
+                var derivedheaders = FieldList.Where(x => !(x.Value is InputField)).Select(x => x.Key);
                 headers += string.Join(',', derivedheaders);
             }
             else if (outputType == OutputType.allfields)
             {
-                var derivedheaders = FieldList.Where(x => x.Key != DataClasses.candid).Where(y => !(y.Value is InputField)).Select(x => x.Key).ToList();
-                var inputheaders = candidates[0].OriginalFields.Keys.Concat(donor.OriginalFields.Keys).Where(y => y != DataClasses.candid).ToList();
-                var anotherlist = inputheaders.Except(derivedheaders).ToList();
-                headers += string.Join(',', derivedheaders) + ',';
-                headers += string.Join(',', anotherlist);
+                var derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key);
+                var derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key);
+                var originputheaders = candidates[0].OriginalFields.Keys.Concat(donor.OriginalFields.Keys).Where(y => y != DataClasses.candid).Except(derivedinputheaders);
+                headers += string.Join(',', string.Join(',', derivedcalcheaders), string.Join(',', derivedinputheaders), string.Join(',', originputheaders));
             };
             candidate_output.Add(headers);
 
             var null_cand_ids = new HashSet<string>();
-            for (int i = 0; i < candidates.Count; i++)
+            int position = 1;
+            foreach (var candidate in candidates)
             {
                 token.ThrowIfCancellationRequested();
                 var values = new List<string>();
-                foreach (var field in FieldList.Where(x => x.Key != DataClasses.candid))
-                {
-                    if ((outputType is OutputType.derivedfields) && (field.Value is InputField)) continue;
-                    if ((outputType is OutputType.allfields) && (field.Value is InputField)) continue;
-                    CandDonValues.TryGetValue(field.Value, candidates[i].id, donor.id, out object value);
-                    if (value is null)
+                if (outputType != OutputType.standard) {
+                    // get non-input values
+                    foreach (var field in FieldList.Where(y => !(y.Value is InputField)))
                     {
-                        if (field.Value is ExpressionField)
+                        var value = GetCalculatedValue(field.Value, donor, candidate, FieldList, candidates, null_cand_ids);
+                        values.Add(value.ToString());
+                    }
+                    // get calculated input values
+                    if (outputType != OutputType.derivedfields) {
+                        foreach (var field in FieldList.Where(y => y.Value is InputField))
                         {
-                            var calcfield = field.Value as ExpressionField;
-                            if (calcfield.Expression is MRBooleanExpression)
-                            {
-                                value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
-                            }
-                            else if (calcfield.Expression is MRCategoricalExpression)
-                            {
-                                value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
-                            }
-                            else
-                                value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
-                        }
-                        else if (field.Value is InputField)
-                        {
-                            if ((field.Value as InputField).Type is DataType.boolean)
-                            {
-                                value = new MRBooleanExpression(field.Key.ToString()).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
-                            }
-                            else if ((field.Value as InputField).Type is DataType.categorical)
-                            {
-                                value = new MRCategoricalExpression(field.Key.ToString()).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
-                            }
-                            else
-                                value = new MRNumericExpression(field.Key.ToString()).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
-                        }
-                        else if (field.Value is LookupField)
-                        {
-                            value = new MRCategoricalExpression(field.Key.ToString()).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
-                        }
-                        else if (field.Value is AggrField)
-                        {
-                            value = null;
-                        }
-                        else if (field.Value is HLACheckField)
-                        {
-                            value = new MRNumericExpression(field.Key.ToString()).Evaluate(donor, candidates[i], FieldList, candidates, ref null_cand_ids);
+                            var value = GetCalculatedValue(field.Value, donor, candidate, FieldList, candidates, null_cand_ids);
+                            values.Add(value.ToString());
                         }
                     }
-                    values.Add(value.ToString());
-                    CandDonValues.Add(field.Value, candidates[i].id, donor.id, value);
-                }
-                // add non-calculated input fields
-                foreach (var field in candidates[i].OriginalFields.Where(y => y.Key != DataClasses.candid))
-                {
-                    values.Add(field.Value);
-                }
-                foreach (var field in donor.OriginalFields)
-                {
-                    values.Add(field.Value);
+                    // get non-calculated input values
+                    if (outputType == OutputType.allfields) {
+                        foreach (var field in candidate.OriginalFields.Where(y => y.Key != DataClasses.candid).Where(x => !FieldList.ContainsKey(x.Key)))
+                        {
+                            values.Add(field.Value);
+                        }
+                        foreach (var field in donor.OriginalFields.Where(x => !FieldList.ContainsKey(x.Key)))
+                        {
+                            values.Add(field.Value);
+                        }
+                    }
                 }
 
-                if (candidates[i].MatchRunResult is null)
-                    candidates[i].MatchRunResult = new MRResult(-3, candidates[i].id, "", "", new List<(string, double)>());
+                if (candidate.MatchRunResult is null)
+                    candidate.MatchRunResult = new MRResult(-3, candidate.id, "", "", new List<(string, double)>());
 
-                string cand_string = (i + 1).ToString() + delimiter
-                     + (candidates[i].MatchRunResult.tier + 1).ToString() + delimiter
-                     + candidates[i].MatchRunResult.cand_id + delimiter
-                     + candidates[i].MatchRunResult.rulename + delimiter
-                     + candidates[i].MatchRunResult.tiername + delimiter
-                     + "\"" + string.Join(", ", candidates[i].MatchRunResult.sortfields.Select(x => x.name)) + "\"" + delimiter
-                     + "\"" + string.Join(", ", candidates[i].MatchRunResult.sortfields.Select(x => x.value)) + "\"" + delimiter
+                string cand_string = position.ToString() + delimiter
+                     + (candidate.MatchRunResult.tier + 1).ToString() + delimiter
+                     + candidate.MatchRunResult.cand_id + delimiter
+                     + candidate.MatchRunResult.rulename + delimiter
+                     + candidate.MatchRunResult.tiername + delimiter
+                     + "\"" + string.Join(", ", candidate.MatchRunResult.sortfields.Select(x => x.name)) + "\"" + delimiter
+                     + "\"" + string.Join(", ", candidate.MatchRunResult.sortfields.Select(x => x.value)) + "\"" + delimiter
                      + string.Join(',', values);
 
                 candidate_output.Add(cand_string);
+
+                position++;
             }
             File.WriteAllLines(output, candidate_output);
+        }
+
+        private static object GetCalculatedValue(IField field
+                                , DataClasses.Donor donor
+                                , DataClasses.Candidate candidate
+                                , Dictionary<string, IField> FieldList
+                                , List<DataClasses.Candidate> candidates
+                                , HashSet<string> null_cand_ids)
+        {
+            CandDonValues.TryGetValue(field, candidate.id, donor.id, out object value);
+            if (value is null)
+            {
+                if (field is ExpressionField)
+                {
+                    var calcfield = field as ExpressionField;
+                    if (calcfield.Expression is MRBooleanExpression)
+                    {
+                        value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                    }
+                    else if (calcfield.Expression is MRCategoricalExpression)
+                    {
+                        value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                    }
+                    else
+                        value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                }
+                else if (field is LookupField)
+                {
+                    value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                }
+                else if (field is AggrField)
+                {
+                    value = null;
+                }
+                else if (field is HLACheckField)
+                {
+                    value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                }
+                else if (field is InputField)
+                {
+                    if ((field as InputField).Type is DataType.boolean)
+                    {
+                        value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                    }
+                    else if ((field as InputField).Type is DataType.categorical)
+                    {
+                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                    }
+                    else
+                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                }
+
+                CandDonValues.Add(field, candidate.id, donor.id, value);
+            }
+
+            return value;
         }
 
         public static void WriteNullCandidateIDsToFile(List<string> candidates, string output)
