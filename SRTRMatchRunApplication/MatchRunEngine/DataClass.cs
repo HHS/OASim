@@ -10,7 +10,7 @@ namespace MatchRunEngine
         public static readonly string candid = "cand_id";
 
         /// <summary>
-        /// DonorClass represents a single donor and all of their
+        /// Donor represents a single donor and all of their
         /// input data (id, organ type, and input values - numeric, 
         /// categorical, and boolean)
         /// </summary>

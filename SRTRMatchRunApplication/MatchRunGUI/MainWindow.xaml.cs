@@ -90,7 +90,7 @@ namespace MatchRunGUI
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
         {
-            SetupRun();
+            SetupRun(inputpanel.log_level, "Matchrun started on " + DateTime.Now.ToString());
             try
             {
                 var stopwatch = new Stopwatch();
@@ -191,16 +191,7 @@ namespace MatchRunGUI
 
         public async void GenerateRequiredFields()
         {
-            cancelToken = new CancellationTokenSource();
-            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
-            runmr_button.IsVisible = false;
-            stopmr_button.IsVisible = true;
-            reqfields_option.Enabled = false;
-            inputpanel.IsEnabled = false;
-            inputpanel.CreateTableDescriptors();
-            WriteToInfoBox("Required fields report started on " + DateTime.Now.ToString());
-            WriteToInfoBox(linebreak);
-
+            SetupRun("0", "Required fields report started on " + DateTime.Now.ToString());
             var filepath = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "requiredfields.csv");
             try
             {
@@ -226,7 +217,7 @@ namespace MatchRunGUI
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
+                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, OutputType.reqfields, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
@@ -389,7 +380,7 @@ namespace MatchRunGUI
             await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, donor, FieldList, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
         }
 
-        private void SetupRun()
+        private void SetupRun(string loglevel, string message)
         {
             cancelToken = new CancellationTokenSource();
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
@@ -397,9 +388,9 @@ namespace MatchRunGUI
             stopmr_button.IsVisible = true;
             reqfields_option.Enabled = false;
             inputpanel.IsEnabled = false;
-            SetUpLogger(inputpanel.log_level);
+            SetUpLogger(loglevel);
             inputpanel.CreateTableDescriptors();
-            WriteToInfoBox("Matchrun started on " + DateTime.Now.ToString());
+            WriteToInfoBox(message);
             WriteToInfoBox(linebreak);
         }
         
