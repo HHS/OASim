@@ -40,14 +40,14 @@ namespace MatchRunTests
             string cand_data = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}CandData.csv");
             string don_data = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}DonData.csv");
 
-            List<MRFunction.MRCandidate> SortedCands;
+            List<DataClasses.Candidate> SortedCands;
 
             var Policy = PolicyClass.DeseralizePolicy(policy_file);
 
             var DerivedFields = DescriptorClass.DeseralizeDerivedInput(derived_file);
             var ScreenedFields = DescriptorClass.DeseralizeScreenedInput(screened_file);
             var Tables = DescriptorClass.DeseralizeTableInput(tables_file);
-            var RequiredFields = GetRequiredFields(Policy, DerivedFields, ScreenedFields, Tables);
+            var RequiredFields = GetRequiredFields(Policy, DerivedFields, ScreenedFields, Tables, OutputType.reqfields);
             var CandData = Table.BuildTableFromDescriptor(DescriptorClass.ReturnTableDescriptor("candidate", cand_data));
             var DonData = Table.BuildTableFromDescriptor(DescriptorClass.ReturnTableDescriptor("donor", don_data));
             var CandHeaders = Table.ReturnTableColumns(CandData);
@@ -62,7 +62,7 @@ namespace MatchRunTests
             string temp_output_path = Path.Combine(output_path, $"{organ}_temp_output.csv");
             string file_to_compare = Path.Combine(output_path, $"{organ}Matchrun{mr_id}.csv");
 
-            MRFunction.WriteCandidatesToFile(SortedCands, temp_output_path, FieldList, OutputType.reqfields);
+            MRFunction.WriteCandidatesToFile(Cands, Dons[0], FieldList, OutputType.standard, temp_output_path);
 
             var new_output = File.ReadLines(temp_output_path);
             var standard_output = File.ReadLines(file_to_compare);

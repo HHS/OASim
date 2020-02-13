@@ -369,8 +369,8 @@ namespace MatchRunGUI
         /// and writes the candidates to file
         /// </summary>
         private async Task RunMRFunctionAsync(PolicyClass policy
-                                                      , List<DataClasses.CandidateClass> candidates
-                                                      , DataClasses.DonorClass donor
+                                                      , List<DataClasses.Candidate> candidates
+                                                      , DataClasses.Donor donor
                                                       , Dictionary<string,IField> FieldList
                                                       , Dictionary<string, ExpressionField> screened_list)
         {

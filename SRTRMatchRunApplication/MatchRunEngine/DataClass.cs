@@ -14,7 +14,7 @@ namespace MatchRunEngine
         /// input data (id, organ type, and input values - numeric, 
         /// categorical, and boolean)
         /// </summary>
-        public class DonorClass
+        public class Donor
         {
             public string id { get; set; }
             public string organType { get; set; }
@@ -23,7 +23,7 @@ namespace MatchRunEngine
             public Dictionary<string, bool> BooleanValues { get; set; }
             public Dictionary<string, string> OriginalFields { get; set; }
 
-            public DonorClass(string id
+            public Donor(string id
                               , string organType
                               , Dictionary<string, double?> NumericValues
                               , Dictionary<string, string> CategoricalValues
@@ -32,9 +32,9 @@ namespace MatchRunEngine
             {
                 this.id = id;
                 this.organType = organType;
-                // the ?? null handling allows one to create a new DonorClass instance with 
+                // the ?? null handling allows one to create a new Donor instance with 
                 // nulls passed in for any of the dictionaries - 
-                // i.e. DonorClass my_donor = new DonorClass("id", "organType", null, null, null)
+                // i.e. Donor my_donor = new Donor("id", "organType", null, null, null)
                 // ... this functionality is used in unit tests and could hypothetically be used
                 // throughout the program
                 this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
@@ -46,11 +46,11 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// CandidateClass represents a single candidate and all of their
+        /// Candidate represents a single candidate and all of their
         /// input data (id, organ(s) needed, and input values - numeric, 
         /// categorical, and boolean)
         /// </summary>
-        public class CandidateClass : IComparable<CandidateClass>
+        public class Candidate : IComparable<Candidate>
         {
             public string id { get; set; }
             public List<string> organsNeeded { get; set; } = new List<string>();
@@ -61,7 +61,7 @@ namespace MatchRunEngine
 
             public MRFunction.MRResult MatchRunResult { get; set; }
 
-            public CandidateClass(string id
+            public Candidate(string id
                                   , string[] organsNeeded
                                   , Dictionary<string, double?> NumericValues
                                   , Dictionary<string, string> CategoricalValues
@@ -70,9 +70,9 @@ namespace MatchRunEngine
             {
                 this.id = id;
                 this.organsNeeded.AddRange(organsNeeded);
-                // the ?? null handling allows one to create a new CandidateClass instance with 
+                // the ?? null handling allows one to create a new Candidate instance with 
                 // nulls passed in for any of the dictionaries - 
-                // i.e. CandidateClass my_donor = new CandidateClass("id", { "organ" }, null, null, null)
+                // i.e. Candidate my_donor = new Candidate("id", { "organ" }, null, null, null)
                 // ... this functionality is used in unit tests and could hypothetically be used
                 // throughout the program
                 this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
@@ -84,7 +84,7 @@ namespace MatchRunEngine
             /// <summary>
             /// Compares candidates by tier and then their sort fields
             /// </summary>
-            public int CompareTo(CandidateClass other)
+            public int CompareTo(Candidate other)
             {
                 var ret = MatchRunResult.tier.CompareTo(other.MatchRunResult.tier);
                 if (ret == 0)

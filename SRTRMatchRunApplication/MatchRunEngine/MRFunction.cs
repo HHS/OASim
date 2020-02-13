@@ -87,17 +87,17 @@ namespace MatchRunEngine
         /// <summary>
         /// Returns a sorted list of candidates based on the donor and policy
         /// </summary>
-        public static (List<DataClasses.CandidateClass> parsed_candidates, HashSet<string> null_cand_ids) RunMRFunction(PolicyClass policy
-                                                                                                        , List<DataClasses.CandidateClass> candidates
-                                                                                                        , DataClasses.DonorClass donor
+        public static (List<DataClasses.Candidate> parsed_candidates, HashSet<string> null_cand_ids) RunMRFunction(PolicyClass policy
+                                                                                                        , List<DataClasses.Candidate> candidates
+                                                                                                        , DataClasses.Donor donor
                                                                                                         , Dictionary<string, IField> FieldList
                                                                                                         , Dictionary<string, ExpressionField> screened_list
                                                                                                         , CancellationToken token = default)
         {
-            var parsed_candidates = new List<DataClasses.CandidateClass>();
-            var removed_candidates = new List<DataClasses.CandidateClass>();
-            var screened_candidates = new List<DataClasses.CandidateClass>();
-            var cands_in_tiers = new List<(int tier, DataClasses.CandidateClass cand)>();
+            var parsed_candidates = new List<DataClasses.Candidate>();
+            var removed_candidates = new List<DataClasses.Candidate>();
+            var screened_candidates = new List<DataClasses.Candidate>();
+            var cands_in_tiers = new List<(int tier, DataClasses.Candidate cand)>();
             var null_cand_ids = new HashSet<string>();
             CandDonValues.Clear();
 
@@ -202,8 +202,8 @@ namespace MatchRunEngine
         /// <summary>
         /// Writes a list of MRCandidate objects to the given file location
         /// </summary>
-        public static void WriteCandidatesToFile(List<DataClasses.CandidateClass> candidates
-                                                ,DataClasses.DonorClass donor
+        public static void WriteCandidatesToFile(List<DataClasses.Candidate> candidates
+                                                ,DataClasses.Donor donor
                                                 ,Dictionary<string, IField> FieldList
                                                 ,OutputType outputType
                                                 ,string output

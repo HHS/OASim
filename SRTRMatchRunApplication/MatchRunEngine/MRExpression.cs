@@ -53,8 +53,8 @@ namespace MatchRunEngine
         /// </summary>
         public Dictionary<string, Interval> NumericPairs { get; protected set; }
 
-        protected T evaluate<T>(DataClasses.DonorClass Donor
-                                , DataClasses.CandidateClass Candidate
+        protected T evaluate<T>(DataClasses.Donor Donor
+                                , DataClasses.Candidate Candidate
                                 , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
@@ -76,10 +76,10 @@ namespace MatchRunEngine
         /// <returns> Returns a boolean when called by an MRBooleanExpression object, 
         /// returns a string when called by an MRCategoricalExpression object, 
         /// and returns a double when called by an MRNumericExpression object </returns>
-        protected T evaluate<T>(DataClasses.DonorClass Donor
-                                , DataClasses.CandidateClass Candidate
+        protected T evaluate<T>(DataClasses.Donor Donor
+                                , DataClasses.Candidate Candidate
                                 , Dictionary<string, IField> Fields
-                                , List<DataClasses.CandidateClass> GroupForSorting
+                                , List<DataClasses.Candidate> GroupForSorting
                                 , ref HashSet<string> CandsWithNulls
                                 , bool CheckForCorrectType = false)
         {
@@ -311,7 +311,7 @@ namespace MatchRunEngine
             {
                 List<double> results = new List<double>();
 
-                foreach (DataClasses.CandidateClass cand in GroupForSorting)
+                foreach (DataClasses.Candidate cand in GroupForSorting)
                     results.Add(my_field.Expression.Evaluate(Donor, cand, Fields, GroupForSorting, ref cands_with_nulls));
 
                 results.Sort();
@@ -793,10 +793,10 @@ namespace MatchRunEngine
             return new MRBooleanExpression(ExpressionString);
         }
 
-        public bool Evaluate(DataClasses.DonorClass Donor
-                             , DataClasses.CandidateClass Candidate
+        public bool Evaluate(DataClasses.Donor Donor
+                             , DataClasses.Candidate Candidate
                              , Dictionary<string, IField> Fields
-                             , List<DataClasses.CandidateClass> GroupForSorting
+                             , List<DataClasses.Candidate> GroupForSorting
                              , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<bool>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
@@ -827,10 +827,10 @@ namespace MatchRunEngine
             return new MRCategoricalExpression(ExpressionString);
         }
 
-        public string Evaluate(DataClasses.DonorClass Donor
-                               , DataClasses.CandidateClass Candidate
+        public string Evaluate(DataClasses.Donor Donor
+                               , DataClasses.Candidate Candidate
                                , Dictionary<string, IField> Fields
-                               , List<DataClasses.CandidateClass> GroupForSorting
+                               , List<DataClasses.Candidate> GroupForSorting
                                , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<string>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
@@ -861,10 +861,10 @@ namespace MatchRunEngine
             return new MRNumericExpression(ExpressionString);
         }
 
-        public double Evaluate(DataClasses.DonorClass Donor
-                               , DataClasses.CandidateClass Candidate
+        public double Evaluate(DataClasses.Donor Donor
+                               , DataClasses.Candidate Candidate
                                , Dictionary<string, IField> Fields
-                               , List<DataClasses.CandidateClass> GroupForSorting
+                               , List<DataClasses.Candidate> GroupForSorting
                                , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<double>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);

@@ -152,9 +152,9 @@ namespace MatchRunEngine
         /// <summary>
         /// Creates a list of candidate objects with required fields from given input file. Use allfields flag to save the original fields
         /// </summary>
-        public static List<DataClasses.CandidateClass> ParseCandidateTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        public static List<DataClasses.Candidate> ParseCandidateTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
-            var candidatelist = new List<DataClasses.CandidateClass>();
+            var candidatelist = new List<DataClasses.Candidate>();
             if (!table.Values.Columns.Contains(DataClasses.candid))
             {
                 throw new Exception(string.Format("candidate id must be specified in the input data as {0}", DataClasses.candid));
@@ -170,7 +170,7 @@ namespace MatchRunEngine
                 var patid = reqtable.Rows[rowindex][DataClasses.candid].ToString().Trim();
 
                 ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
-                var candidate = new DataClasses.CandidateClass(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
+                var candidate = new DataClasses.Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
                 candidatelist.Add(candidate);
             }
             return candidatelist;
@@ -179,9 +179,9 @@ namespace MatchRunEngine
         /// <summary>
         /// Creates a list of donor objects with required fields from given input file. Use allfields flag to save the original fields
         /// </summary>
-        public static List<DataClasses.DonorClass> ParseDonorTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        public static List<DataClasses.Donor> ParseDonorTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
-            var donorlist = new List<DataClasses.DonorClass>();
+            var donorlist = new List<DataClasses.Donor>();
             if (!table.Values.Columns.Contains(DataClasses.donid))
             {
                 throw new Exception(string.Format("donor id must be specified in the input data as {0}", DataClasses.donid));
@@ -197,7 +197,7 @@ namespace MatchRunEngine
                 var patid = reqtable.Rows[rowindex][DataClasses.donid].ToString().Trim();
 
                 ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
-                var donor = new DataClasses.DonorClass(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
+                var donor = new DataClasses.Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
                 donorlist.Add(donor);
             }
             return donorlist;

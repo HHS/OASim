@@ -39,7 +39,7 @@ namespace MatchRunTests
             {
                 Console.SetOut(sw);
                 var teststring = "1,1,a,b,c,\"d\",\"5.1\"";
-                var candstring = new MRFunction.MRCandidate(0, "a", "b", "c", "d", new List<double>() { 5.1 }).ConvertToString(0);
+                var candstring = new MRFunction.MRResult(0, "a", "b", "c", "d", new List<double>() { 5.1 }).ConvertToString(0);
                 candstring.Should().BeEquivalentTo(teststring);
             }
 
