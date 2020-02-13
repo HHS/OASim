@@ -86,7 +86,14 @@ namespace MatchRunEngine
             /// </summary>
             public int CompareTo(Candidate other)
             {
-                var ret = MatchRunResult.tier.CompareTo(other.MatchRunResult.tier);
+                int ret;
+                if (other.MatchRunResult is null)
+                    ret = 1;
+                else if (MatchRunResult is null)
+                    ret = -1;
+                else
+                    ret = MatchRunResult.tier.CompareTo(other.MatchRunResult.tier);
+
                 if (ret == 0)
                 {
                     for (int i = 0; i < MatchRunResult.sortvalues.Count; i++)

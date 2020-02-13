@@ -296,6 +296,10 @@ namespace MatchRunEngine
                 {
                     values.Add(field.Value);
                 }
+
+                if (candidates[i].MatchRunResult is null)
+                    candidates[i].MatchRunResult = new MRResult(-3, candidates[i].id, "", "", "", new List<double>());
+
                 string cand_string = (i + 1).ToString() + delimiter
                      + (candidates[i].MatchRunResult.tier + 1).ToString() + delimiter
                      + candidates[i].MatchRunResult.cand_id + delimiter
