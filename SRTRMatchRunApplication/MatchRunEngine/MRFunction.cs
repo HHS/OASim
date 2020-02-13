@@ -65,22 +65,19 @@ namespace MatchRunEngine
             public string cand_id { get; set; }
             public string rulename { get; set; }
             public string tiername { get; set; }
-            public string sortfieldstring { get; set; }
-            public List<double> sortvalues { get; set; }
+            public List<(string name, double value)> sortfields { get; set; }
 
             public MRResult(int tier
                             ,string cand_id
                             ,string rulename
                             ,string tiername
-                            ,string sortfieldstring
-                            ,List<double> sortvalues)
+                            , List<(string, double)> sortfields)
             {
                 this.tier = tier;
                 this.cand_id = cand_id;
                 this.rulename = rulename;
                 this.tiername = tiername;
-                this.sortfieldstring = sortfieldstring;
-                this.sortvalues = sortvalues;
+                this.sortfields = sortfields;
             }
         }
 
@@ -124,7 +121,7 @@ namespace MatchRunEngine
                         screening_counts[field.Name] += 1;
                         // TODO: need number for tier, is -1 right?
                         var expression_string = field.ExpressionText;
-                        candidate.MatchRunResult = new MRResult(-2, candidate.id, field.Name, expression_string, "", new List<double>());
+                        candidate.MatchRunResult = new MRResult(-2, candidate.id, field.Name, expression_string, new List<(string,double)>());
                         removed_candidates.Add(candidate);
                         screen_passed = false;
                         Log.Information("Candidate screened out {@candinfo}", candinfo);
@@ -171,15 +168,15 @@ namespace MatchRunEngine
                         token.ThrowIfCancellationRequested();
                         var cands = cands_in_tiers.Where(x => x.tier == i).Select(x => x.cand).ToList();
                         if (cands.Count == 0) continue;
-                        string sortfieldnames = string.Join(delimiter, Rule.TierList[i].SortFields.Select(x => x.SortNumberText));
                         foreach (var cand in cands)
                         {
-                            var cand_sortfields = new List<double>();
+                            var sortresults = new List<(string, double)>();
                             foreach (var sortfield in Rule.TierList[i].SortFields)
                             {
-                                cand_sortfields.Add(sortfield.SortNumber.Evaluate(donor, cand, FieldList, cands, ref null_cand_ids));
+                                var value = sortfield.SortNumber.Evaluate(donor, cand, FieldList, cands, ref null_cand_ids);
+                                sortresults.Add((sortfield.SortNumberText, value));
                             }
-                            cand.MatchRunResult = new MRResult(i, cand.id, Rule.Name, Rule.TierList[i].CandidateFilterText, sortfieldnames, cand_sortfields);
+                            cand.MatchRunResult = new MRResult(i, cand.id, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
                             parsed_candidates.Add(cand);
                         }
                     }
@@ -298,15 +295,15 @@ namespace MatchRunEngine
                 }
 
                 if (candidates[i].MatchRunResult is null)
-                    candidates[i].MatchRunResult = new MRResult(-3, candidates[i].id, "", "", "", new List<double>());
+                    candidates[i].MatchRunResult = new MRResult(-3, candidates[i].id, "", "", new List<(string, double)>());
 
                 string cand_string = (i + 1).ToString() + delimiter
                      + (candidates[i].MatchRunResult.tier + 1).ToString() + delimiter
                      + candidates[i].MatchRunResult.cand_id + delimiter
                      + candidates[i].MatchRunResult.rulename + delimiter
                      + candidates[i].MatchRunResult.tiername + delimiter
-                     + "\"" + candidates[i].MatchRunResult.sortfieldstring + "\"" + delimiter
-                     + "\"" + string.Join(", ", candidates[i].MatchRunResult.sortvalues) + "\"" + delimiter
+                     + "\"" + string.Join(", ", candidates[i].MatchRunResult.sortfields.Select(x => x.name)) + "\"" + delimiter
+                     + "\"" + string.Join(", ", candidates[i].MatchRunResult.sortfields.Select(x => x.value)) + "\"" + delimiter
                      + string.Join(',', values);
 
                 candidate_output.Add(cand_string);

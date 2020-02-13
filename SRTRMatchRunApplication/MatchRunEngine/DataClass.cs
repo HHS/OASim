@@ -96,9 +96,9 @@ namespace MatchRunEngine
 
                 if (ret == 0)
                 {
-                    for (int i = 0; i < MatchRunResult.sortvalues.Count; i++)
+                    for (int i = 0; i < MatchRunResult.sortfields.Count; i++)
                     {
-                        ret = other.MatchRunResult.sortvalues[i].CompareTo(MatchRunResult.sortvalues[i]);
+                        ret = other.MatchRunResult.sortfields[i].value.CompareTo(MatchRunResult.sortfields[i].value);
                         if (ret != 0)
                         {
                             return ret;
