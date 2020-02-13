@@ -88,7 +88,10 @@ namespace MatchRunEngine
             }
 
             // add all the fields and levels used in derived fields to required fields
-            AddDerivedRequiredFields(derived_list, tables_list, requiredfields, outputType);
+            AddDerivedFields(derived_list, tables_list, requiredfields, true);
+            // parse other derived fields if needed
+            if (outputType is MRFunction.OutputType.derivedfields || outputType is MRFunction.OutputType.allfields)
+                AddDerivedFields(derived_list, tables_list, requiredfields, false);
 
             // add candid and donid as required fields that don't need validation and clear its levels
             AddRequiredFields(requiredfields, DataClasses.candid, DataType.categorical, (false, null));
@@ -100,12 +103,9 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Adds all the fields in derived fields that are required to run the policy
+        /// Adds all the fields in derived fields. Use flag to only get fields required in policy
         /// </summary>
-        public static void AddDerivedRequiredFields(List<IDerivedFieldDescriptor> derived_list
-                                                    , List<ITableDescriptor> tables_list
-                                                    , Dictionary<string, RequiredField> requiredfields
-                                                    , MRFunction.OutputType outputType)
+        public static void AddDerivedFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, Dictionary<string, RequiredField> requiredfields, bool reqfields)
         {
             List<string> FieldNames = null;
             List<string> innerleftover = new List<string>();
@@ -113,9 +113,10 @@ namespace MatchRunEngine
             var table_dictionary = new Dictionary<string, HashSet<string>>();
             // parse required derived fields to get all the fields they require
             List<string> remainder;
-            remainder = derived_list.Where(x => requiredfields.Select(y => y.Key).Contains(x.Name)).Select(x => x.Name).ToList();
-            if (outputType is MRFunction.OutputType.derivedfields || outputType is MRFunction.OutputType.allfields)
-                remainder.AddRange(derived_list.Where(x => requiredfields.Select(y => y.Key).Contains(x.Name) == false).Select(x => x.Name));
+            if (reqfields)
+                remainder = derived_list.Where(x => requiredfields.Select(y => y.Key).Contains(x.Name)).Select(x => x.Name).ToList();
+            else
+                remainder = derived_list.Select(x => x.Name).ToList();
 
             while (remainder.Any())
             {
