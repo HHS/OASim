@@ -31,6 +31,12 @@ namespace MatchRunEngine
             Values = CreateTableAsync(dsn_path, query_path, column).Result;
         }
 
+        public void Clear()
+        {
+            Name = null;
+            Values.Clear();
+        }
+
         // creates table from its descriptor (file and database), supports cancellationtokens
         public static Table BuildTableFromDescriptor(ITableDescriptor tabledesc, string column = null, CancellationToken token = default)
         {

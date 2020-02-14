@@ -9,9 +9,6 @@ namespace MatchRunEngine
 {
     public class FieldReader
     {
-        public static readonly string donid = "don_id";
-        public static readonly string candid = "cand_id";
-
         /// <summary>
         /// Checks that the given candidate and donor headers have all the required fields,
         /// and returns a list of missing fields if there are any
@@ -153,52 +150,54 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Creates a list of candidate objects with required fields from given input file
+        /// Creates a list of candidate objects with required fields from given input file. Use allfields flag to save the original fields
         /// </summary>
-        public static List<DataClasses.CandidateClass> ParseCandidateTable(Table table, Dictionary<string, RequiredField> requiredfields)
+        public static List<DataClasses.Candidate> ParseCandidateTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
-            var candidatelist = new List<DataClasses.CandidateClass>();
-            if (!table.Values.Columns.Contains(candid))
+            var candidatelist = new List<DataClasses.Candidate>();
+            if (!table.Values.Columns.Contains(DataClasses.candid))
             {
-                throw new Exception(string.Format("candidate id must be specified in the input data as {0}", candid));
+                throw new Exception(string.Format("candidate id must be specified in the input data as {0}", DataClasses.candid));
             }
-            var reqtable = CreateRequiredDataTable(candid, table, requiredfields);
+            var reqtable = CreateRequiredDataTable(DataClasses.candid, table, requiredfields);
             foreach (DataRow row in reqtable.Rows)
             {
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var booleanvalues = new Dictionary<string, bool>();
+                var origfields = new Dictionary<string, string>();
                 var rowindex = reqtable.Rows.IndexOf(row);
-                var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
+                var patid = reqtable.Rows[rowindex][DataClasses.candid].ToString().Trim();
 
-                ParsePatientRow(candid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues);
-                var candidate = new DataClasses.CandidateClass(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues);
+                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                var candidate = new DataClasses.Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
                 candidatelist.Add(candidate);
             }
             return candidatelist;
         }
 
         /// <summary>
-        /// Creates a list of donor objects with required fields from given input file
+        /// Creates a list of donor objects with required fields from given input file. Use allfields flag to save the original fields
         /// </summary>
-        public static List<DataClasses.DonorClass> ParseDonorTable(Table table, Dictionary<string, RequiredField> requiredfields)
+        public static List<DataClasses.Donor> ParseDonorTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
-            var donorlist = new List<DataClasses.DonorClass>();
-            if (!table.Values.Columns.Contains(donid))
+            var donorlist = new List<DataClasses.Donor>();
+            if (!table.Values.Columns.Contains(DataClasses.donid))
             {
-                throw new Exception(string.Format("donor id must be specified in the input data as {0}", donid));
+                throw new Exception(string.Format("donor id must be specified in the input data as {0}", DataClasses.donid));
             }
-            var reqtable = CreateRequiredDataTable(donid, table, requiredfields);
+            var reqtable = CreateRequiredDataTable(DataClasses.donid, table, requiredfields);
             foreach (DataRow row in reqtable.Rows)
             {
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var booleanvalues = new Dictionary<string, bool>();
+                var origfields = new Dictionary<string, string>();
                 var rowindex = reqtable.Rows.IndexOf(row);
-                var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
+                var patid = reqtable.Rows[rowindex][DataClasses.donid].ToString().Trim();
 
-                ParsePatientRow(donid, patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues);
-                var donor = new DataClasses.DonorClass(patid, "organ_1", numericfields, categoricalfields, booleanvalues);
+                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                var donor = new DataClasses.Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
                 donorlist.Add(donor);
             }
             return donorlist;
@@ -207,20 +206,22 @@ namespace MatchRunEngine
         /// <summary>
         /// Parses a given row and fills in numeric and required field dictionaries
         /// </summary>
-        private static void ParsePatientRow(string idcol
-                                            , string patid
+        private static void ParsePatientRow(string patid
                                             , DataTable table
                                             , int rowindex
                                             , Dictionary<string, RequiredField> requiredfields
                                             , Dictionary<string, double?> numericfields
                                             , Dictionary<string, string> categoricalfields
-                                            , Dictionary<string, bool> booleanfields)
+                                            , Dictionary<string, bool> booleanfields
+                                            , Dictionary<string, string> origfields
+                                            ,bool allfields)
         {
             foreach (DataColumn col in table.Columns)
             {
-                if (col.ColumnName == idcol) continue;
                 var origval = table.Rows[rowindex][col.ColumnName];
                 var value = origval.ToString().Trim();
+                if (allfields)
+                    origfields.Add(col.ColumnName, value);
                 if (value == "") value = "NULL";
                 ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, booleanfields, patid);
             }

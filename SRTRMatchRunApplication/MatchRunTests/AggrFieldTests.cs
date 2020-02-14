@@ -17,13 +17,13 @@ namespace MatchRunTests
         }
 
         static HashSet<string> null_cand_ids = new HashSet<string>();
-        static DataClasses.DonorClass donor = new DataClasses.DonorClass("don1", "organ", null, null, null);
-        static DataClasses.CandidateClass cand1 = new DataClasses.CandidateClass("cand1", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null);
-        static DataClasses.CandidateClass cand2 = new DataClasses.CandidateClass("cand2", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", -10 } }, null, null);
-        static DataClasses.CandidateClass cand3 = new DataClasses.CandidateClass("cand3", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 50 } }, null, null);
-        static DataClasses.CandidateClass cand4 = new DataClasses.CandidateClass("cand4", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null);
-        static DataClasses.CandidateClass cand5 = new DataClasses.CandidateClass("cand5", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null);
-        List<DataClasses.CandidateClass> candlist = new List<DataClasses.CandidateClass> { cand1, cand2, cand3, cand4, cand5 };
+        static DataClasses.Donor donor = new DataClasses.Donor("don1", "organ", null, null, null, null);
+        static DataClasses.Candidate cand1 = new DataClasses.Candidate("cand1", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null, null);
+        static DataClasses.Candidate cand2 = new DataClasses.Candidate("cand2", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", -10 } }, null, null, null);
+        static DataClasses.Candidate cand3 = new DataClasses.Candidate("cand3", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 50 } }, null, null, null);
+        static DataClasses.Candidate cand4 = new DataClasses.Candidate("cand4", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null);
+        static DataClasses.Candidate cand5 = new DataClasses.Candidate("cand5", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null);
+        List<DataClasses.Candidate> candlist = new List<DataClasses.Candidate> { cand1, cand2, cand3, cand4, cand5 };
 
         static Dictionary<string, IField> Fields = new Dictionary<string, IField>
             {

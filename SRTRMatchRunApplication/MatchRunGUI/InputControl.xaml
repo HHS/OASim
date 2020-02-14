@@ -2,9 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="750" d:DesignHeight="500"
+             mc:Ignorable="d" d:DesignWidth="750" d:DesignHeight="620"
              Width="760"
-             Height="570"
+             Height="620"
              x:Class="MatchRunGUI.InputControl"
              FontFamily="Open Sans">
     <Border
@@ -79,13 +79,23 @@
       </StackPanel>
         </StackPanel>
       </Border>
-      <StackPanel Classes="inputline" Margin="5 -10 5 5">
-        <TextBlock Name="log_label"  Classes="input_label">Log Level: </TextBlock>
-        <RadioButton GroupName="log_level" Name="0" IsChecked="True" Click="ShowLogInfo" >Off</RadioButton>
-        <RadioButton GroupName="log_level" Name="1" IsChecked="False" Click="ShowLogInfo" >Info</RadioButton>
-        <RadioButton GroupName="log_level" Name="2" IsChecked="False" Click="ShowLogInfo" >Debug</RadioButton>
+      <StackPanel Spacing="10">
+        <StackPanel Classes="inputline" Margin="5 -10 5 5">
+          <TextBlock Name="output_type_label"  Classes="input_label">Output Type: </TextBlock>
+          <RadioButton GroupName="output_level" Name="standard" IsChecked="True" Click="SelectOutputType" >Standard</RadioButton>
+          <RadioButton GroupName="output_level" Name="reqfields" IsChecked="False" Click="SelectOutputType" >Required Fields</RadioButton>
+          <RadioButton GroupName="output_level" Name="derivedfields" IsChecked="False" Click="SelectOutputType" >Derived Fields</RadioButton>
+          <RadioButton GroupName="output_level" Name="allfields" IsChecked="False" Click="SelectOutputType" >All Fields</RadioButton>
+        </StackPanel>
+        <TextBlock Name="output_info" Classes="log_info"></TextBlock>
+        <StackPanel Classes="inputline" Margin="5 -10 5 5">
+          <TextBlock Name="log_label"  Classes="input_label">Log Level: </TextBlock>
+          <RadioButton GroupName="log_level" Name="0" IsChecked="True" Click="ShowLogInfo" >Off</RadioButton>
+          <RadioButton GroupName="log_level" Name="1" IsChecked="False" Click="ShowLogInfo" >Info</RadioButton>
+          <RadioButton GroupName="log_level" Name="2" IsChecked="False" Click="ShowLogInfo" >Debug</RadioButton>
+        </StackPanel>
+        <TextBlock Name="log_info" Classes="log_info"></TextBlock>
       </StackPanel>
-      <TextBlock Name="log_info" Classes="log_info"></TextBlock>
-    </StackPanel>
+      </StackPanel>
   </Border>
 </UserControl>

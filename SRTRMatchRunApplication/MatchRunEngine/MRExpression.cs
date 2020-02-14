@@ -65,8 +65,8 @@ namespace MatchRunEngine
         /// </summary>
         public (bool can_be_validated, ValidationError? error_type) ValidationFlag { get; protected set; }
 
-        protected T evaluate<T>(DataClasses.DonorClass Donor
-                                , DataClasses.CandidateClass Candidate
+        protected T evaluate<T>(DataClasses.Donor Donor
+                                , DataClasses.Candidate Candidate
                                 , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
@@ -88,10 +88,10 @@ namespace MatchRunEngine
         /// <returns> Returns a boolean when called by an MRBooleanExpression object, 
         /// returns a string when called by an MRCategoricalExpression object, 
         /// and returns a double when called by an MRNumericExpression object </returns>
-        protected T evaluate<T>(DataClasses.DonorClass Donor
-                                , DataClasses.CandidateClass Candidate
+        protected T evaluate<T>(DataClasses.Donor Donor
+                                , DataClasses.Candidate Candidate
                                 , Dictionary<string, IField> Fields
-                                , List<DataClasses.CandidateClass> GroupForSorting
+                                , List<DataClasses.Candidate> GroupForSorting
                                 , ref HashSet<string> CandsWithNulls
                                 , bool CheckForCorrectType = false)
         {
@@ -113,14 +113,9 @@ namespace MatchRunEngine
                 }
 
                 IField current_field = Fields[param];
-
-                // create key to look up in dictionary
                 Type fieldtype = current_field.GetType();
-                string key = string.Join(MRFunction.delimiter, new string[] { param, Candidate?.id, Donor?.id });
-                if (fieldtype.Equals(typeof(AggrField)))
-                    key = string.Join(MRFunction.delimiter, new string[] { param, "_aggr_", Donor?.id });
 
-                if (MRFunction.CandDonValues.TryGetValue(key, out object result))
+                if (MRFunction.CandDonValues.TryGetValue(current_field, Candidate?.id, Donor?.id, out object result))
                     ParserExpression.Parameters[param] = result;
                 else
                 {
@@ -150,7 +145,7 @@ namespace MatchRunEngine
                         AggrFieldEval(param, my_field, ref CandsWithNulls);
                     }
 
-                    MRFunction.CandDonValues.Add(key, ParserExpression.Parameters[param]);
+                    MRFunction.CandDonValues.Add(current_field, Candidate?.id, Donor?.id, ParserExpression.Parameters[param]);
                 }
                 // log the resuls of the evaluation
                 var evalresults = new { cand_id = Candidate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
@@ -328,7 +323,7 @@ namespace MatchRunEngine
             {
                 List<double> results = new List<double>();
 
-                foreach (DataClasses.CandidateClass cand in GroupForSorting)
+                foreach (DataClasses.Candidate cand in GroupForSorting)
                     results.Add(my_field.Expression.Evaluate(Donor, cand, Fields, GroupForSorting, ref cands_with_nulls));
 
                 results.Sort();
@@ -344,6 +339,42 @@ namespace MatchRunEngine
                 else if (my_field.Type == AggrFieldDescriptor.AggrType.sum)
                     ParserExpression.Parameters[param] = results.Sum();
                 else throw new Exception("aggregate type not defined: " + my_field.Type.ToString());
+            }
+        }
+
+        /// <summary>
+        /// returns the likely type of an expression string - it cannot tell type for an if function and will always
+        /// return boolean for an if function. It also cannot tell type for anything that returns a 1 or 0; these will
+        /// also return boolean type
+        /// </summary>
+        /// <param name="ExpressionString"></param>
+        /// <returns></returns>
+        public static DataType ReturnType(string ExpressionString)
+        {
+            try
+            {
+                MRBooleanExpression exp = new MRBooleanExpression(ExpressionString);
+                return DataType.boolean;
+            }
+            catch (ArgumentException)
+            {
+                try
+                {
+                    MRCategoricalExpression exp = new MRCategoricalExpression(ExpressionString);
+                    return DataType.categorical;
+                }
+                catch (ArgumentException)
+                {
+                    try
+                    {
+                        MRNumericExpression exp = new MRNumericExpression(ExpressionString);
+                        return DataType.numeric;
+                    }
+                    catch (ArgumentException)
+                    {
+                        throw new Exception("type could not be determined: " + ExpressionString);
+                    }
+                }
             }
         }
 
@@ -371,7 +402,7 @@ namespace MatchRunEngine
             if (type == DataType.boolean)
             {
                 // the result should either be a boolean (i.e. "1 < 1" is bool) or 1/0 if it's a stand-alone boolean
-                if (!(result is bool) && !(Convert.ToInt32(result) == 1) && !(Convert.ToInt32(result) == 0))
+                if (!(result is bool) && !(Convert.ToDouble(result) == 1) && !(Convert.ToDouble(result) == 0))
                     throw new ArgumentException("Expected a logical expression and didn't get it: " + ExpressionString);
             }
 
@@ -379,7 +410,7 @@ namespace MatchRunEngine
             {
                 // an MRCategoricalExpression should just be a single identifier
                 // so in this case, it should always return 1 or 0
-                if (!(Convert.ToInt32(result) == 1) && !(Convert.ToInt32(result) == 0))
+                if (!(Convert.ToDouble(result) == 1) && !(Convert.ToDouble(result) == 0))
                     throw new ArgumentException("Expected a categorical expression and didn't get it: " + ExpressionString);
             }
 
@@ -834,10 +865,10 @@ namespace MatchRunEngine
             NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
         }
 
-        public bool Evaluate(DataClasses.DonorClass Donor
-                             , DataClasses.CandidateClass Candidate
+        public bool Evaluate(DataClasses.Donor Donor
+                             , DataClasses.Candidate Candidate
                              , Dictionary<string, IField> Fields
-                             , List<DataClasses.CandidateClass> GroupForSorting
+                             , List<DataClasses.Candidate> GroupForSorting
                              , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<bool>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
@@ -1159,10 +1190,10 @@ namespace MatchRunEngine
             return new MRCategoricalExpression(ExpressionString);
         }
 
-        public string Evaluate(DataClasses.DonorClass Donor
-                               , DataClasses.CandidateClass Candidate
+        public string Evaluate(DataClasses.Donor Donor
+                               , DataClasses.Candidate Candidate
                                , Dictionary<string, IField> Fields
-                               , List<DataClasses.CandidateClass> GroupForSorting
+                               , List<DataClasses.Candidate> GroupForSorting
                                , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<string>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
@@ -1193,10 +1224,10 @@ namespace MatchRunEngine
             return new MRNumericExpression(ExpressionString);
         }
 
-        public double Evaluate(DataClasses.DonorClass Donor
-                               , DataClasses.CandidateClass Candidate
+        public double Evaluate(DataClasses.Donor Donor
+                               , DataClasses.Candidate Candidate
                                , Dictionary<string, IField> Fields
-                               , List<DataClasses.CandidateClass> GroupForSorting
+                               , List<DataClasses.Candidate> GroupForSorting
                                , ref HashSet<string> CandsWithNulls)
         {
             var result = evaluate<double>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);

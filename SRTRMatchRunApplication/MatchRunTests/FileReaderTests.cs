@@ -74,7 +74,7 @@ namespace MatchRunTests
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
+                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list, MRFunction.OutputType.reqfields);
                 RequiredFieldsList.Count.Should().Be(30);
                 var levels = RequiredFieldsList["abo_compat"];
                 levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
@@ -91,7 +91,7 @@ namespace MatchRunTests
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
+                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list, MRFunction.OutputType.reqfields);
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
                 var cand_headers = ReturnTableColumns(cand_table);
@@ -121,7 +121,7 @@ namespace MatchRunTests
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
+                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list, MRFunction.OutputType.reqfields);
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
                 var cand_headers = ReturnTableColumns(cand_table);
@@ -143,7 +143,7 @@ namespace MatchRunTests
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list);
+                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, screened_list, tables_list, MRFunction.OutputType.reqfields);
 
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
@@ -151,10 +151,10 @@ namespace MatchRunTests
                 var donors = ParseDonorTable(don_table, RequiredFieldsList);
 
                 candidates.Count.Should().Be(1498);
-                candidates[456].CategoricalValues.Count.Should().Be(2);
+                candidates[456].CategoricalValues.Count.Should().Be(3);
                 candidates[762].NumericValues.Count.Should().Be(9);
                 donors.Count.Should().Be(265);
-                donors[102].CategoricalValues.Count.Should().Be(1);
+                donors[102].CategoricalValues.Count.Should().Be(2);
                 donors[30].NumericValues.Count.Should().Be(3);
             }
         }

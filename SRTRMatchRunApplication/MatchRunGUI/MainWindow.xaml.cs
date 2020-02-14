@@ -90,7 +90,7 @@ namespace MatchRunGUI
 
         public async void RunMatchRun(object sender, RoutedEventArgs e)
         {
-            SetupRun();
+            SetupRun(inputpanel.log_level, "Matchrun started on " + DateTime.Now.ToString());
             try
             {
                 var stopwatch = new Stopwatch();
@@ -118,7 +118,7 @@ namespace MatchRunGUI
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, cancelToken.Token));
+                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
@@ -136,10 +136,12 @@ namespace MatchRunGUI
                 var FieldList = await Task.Run(() => CreateFields(RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
                 var ScreeenList = await Task.Run(() => CreateScreenedFields(screenedfile_list));
                 CancelOrWriteNextStep("Parsing candidate file...");
-                var candidates = await Task.Run(() => ParseCandidateTable(cand_table, RequiredFields));
+                var candidates = await Task.Run(() => ParseCandidateTable(cand_table, RequiredFields, inputpanel.output_type == OutputType.allfields));
                 CancelOrWriteNextStep("Parsing donor file...");
-                var donors = await Task.Run(() => ParseDonorTable(don_table, RequiredFields));
-
+                var donors = await Task.Run(() => ParseDonorTable(don_table, RequiredFields, inputpanel.output_type == OutputType.allfields));
+                // clear tables
+                cand_table.Clear();
+                don_table.Clear();
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
                 await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
@@ -189,16 +191,7 @@ namespace MatchRunGUI
 
         public async void GenerateRequiredFields()
         {
-            cancelToken = new CancellationTokenSource();
-            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
-            runmr_button.IsVisible = false;
-            stopmr_button.IsVisible = true;
-            reqfields_option.Enabled = false;
-            inputpanel.IsEnabled = false;
-            inputpanel.CreateTableDescriptors();
-            WriteToInfoBox("Required fields report started on " + DateTime.Now.ToString());
-            WriteToInfoBox(linebreak);
-
+            SetupRun("0", "Required fields report started on " + DateTime.Now.ToString());
             var filepath = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "requiredfields.csv");
             try
             {
@@ -224,7 +217,7 @@ namespace MatchRunGUI
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, cancelToken.Token));
+                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, OutputType.reqfields, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
@@ -367,8 +360,8 @@ namespace MatchRunGUI
         /// and writes the candidates to file
         /// </summary>
         private async Task RunMRFunctionAsync(PolicyClass policy
-                                                      , List<DataClasses.CandidateClass> candidates
-                                                      , DataClasses.DonorClass donor
+                                                      , List<DataClasses.Candidate> candidates
+                                                      , DataClasses.Donor donor
                                                       , Dictionary<string,IField> FieldList
                                                       , Dictionary<string, ExpressionField> screened_list)
         {
@@ -384,10 +377,10 @@ namespace MatchRunGUI
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, inputpanel.output_file.value));
+            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, donor, FieldList, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
         }
 
-        private void SetupRun()
+        private void SetupRun(string loglevel, string message)
         {
             cancelToken = new CancellationTokenSource();
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
@@ -395,9 +388,9 @@ namespace MatchRunGUI
             stopmr_button.IsVisible = true;
             reqfields_option.Enabled = false;
             inputpanel.IsEnabled = false;
-            SetUpLogger(inputpanel.log_level);
+            SetUpLogger(loglevel);
             inputpanel.CreateTableDescriptors();
-            WriteToInfoBox("Matchrun started on " + DateTime.Now.ToString());
+            WriteToInfoBox(message);
             WriteToInfoBox(linebreak);
         }
         
