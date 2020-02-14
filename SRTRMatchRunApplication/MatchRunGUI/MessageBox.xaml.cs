@@ -136,7 +136,7 @@ namespace MatchRunGUI
             var input = msgbox.FindControl<TextBox>("Input");
             input.IsVisible = false;
 
-            var credits = Path.Combine(Directory.GetCurrentDirectory(), "Assets", "credits.html");
+            var credits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MatchRunGUI", "credits.html");
 
             var res = MessageBoxResult.Ok;
 

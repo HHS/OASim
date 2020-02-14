@@ -123,6 +123,12 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_8461593802A943B79105A7845F497E24"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_859E160D7C32416796F65F6DA6ECDED0"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -130,12 +136,6 @@
         "Entry"
         {
         "MsmKey" = "8:_8FDC71FD6A6B45719B24620D8E681158"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_907FB991EAC14D5A8024A14C888DC15D"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -184,6 +184,12 @@
         "Entry"
         {
         "MsmKey" = "8:_C8BF4D1CC37844C1A44CCFB8313B4428"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_CD65D1E686BB469AB05DF192396B87E9"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -633,7 +639,7 @@
             "SourcePath" = "8:Assets\\banner.png"
             "TargetName" = "8:banner.png"
             "Tag" = "8:"
-            "Folder" = "8:_46F42BFAFA9D42EE82D277359D0976FC"
+            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -713,7 +719,7 @@
             "SourcePath" = "8:Assets\\srtr.ico"
             "TargetName" = "8:srtr.ico"
             "Tag" = "8:"
-            "Folder" = "8:_46F42BFAFA9D42EE82D277359D0976FC"
+            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -828,6 +834,26 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_CD65D1E686BB469AB05DF192396B87E9"
+            {
+            "SourcePath" = "8:..\\MatchRunGUI\\Assets\\credits.html"
+            "TargetName" = "8:credits.html"
+            "Tag" = "8:"
+            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_EFB47C03DFC545889117717B2AF44936"
             {
             "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverDonData.csv"
@@ -919,6 +945,18 @@
                     }
                 }
             }
+            "{994432C3-9487-495D-8656-3E829A8DBDDE}:_640504F652E6474BB8F2958E4C6A421C"
+            {
+            "DefaultLocation" = "8:[LocalAppDataFolder][ProductName]"
+            "Name" = "8:User's Local AppData folder"
+            "AlwaysCreate" = "11:FALSE"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Property" = "8:LOCALAPPDATAFOLDER"
+                "Folders"
+                {
+                }
+            }
             "{1525181F-901A-416C-8A58-119130FE478E}:_7730D4E2608D4E42B44F213936B92CC3"
             {
             "Name" = "8:#1915"
@@ -961,77 +999,66 @@
             "Property" = "8:PersonalFolder"
                 "Folders"
                 {
-                    "{9EF0B969-E518-4E46-987F-47570745A589}:_0259311307014CBC8B51CC69D8171A4C"
+                    "{9EF0B969-E518-4E46-987F-47570745A589}:_3CEF449A499A4356AAF57503AAB705D4"
                     {
-                    "Name" = "8:SRTR"
+                    "Name" = "8:MatchRunGUI"
                     "AlwaysCreate" = "11:FALSE"
                     "Condition" = "8:"
                     "Transitive" = "11:FALSE"
-                    "Property" = "8:_BC5F166766FA459783F20D1FBDC192F8"
+                    "Property" = "8:_93002A51210A4369A0E1501718F6CDED"
                         "Folders"
                         {
-                            "{9EF0B969-E518-4E46-987F-47570745A589}:_30C5FDAEF1A94579946607167B791756"
+                            "{9EF0B969-E518-4E46-987F-47570745A589}:_C55E1A38E47F46C48864BBF4C0B422CA"
                             {
-                            "Name" = "8:MatchRunGUI"
+                            "Name" = "8:Policy_Implementation"
                             "AlwaysCreate" = "11:FALSE"
                             "Condition" = "8:"
                             "Transitive" = "11:FALSE"
-                            "Property" = "8:_93002A51210A4369A0E1501718F6CDED"
+                            "Property" = "8:_B1B37F230A434B58B796C8E39F1B5D91"
                                 "Folders"
                                 {
-                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_C55E1A38E47F46C48864BBF4C0B422CA"
+                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_641664C06F37415D8AE40AFBCB7D9A13"
                                     {
-                                    "Name" = "8:Policy_Implementation"
+                                    "Name" = "8:Intestine Policy"
                                     "AlwaysCreate" = "11:FALSE"
                                     "Condition" = "8:"
                                     "Transitive" = "11:FALSE"
-                                    "Property" = "8:_B1B37F230A434B58B796C8E39F1B5D91"
+                                    "Property" = "8:_D975FCE2D7FC4E8DA76E5A253384B950"
                                         "Folders"
                                         {
-                                            "{9EF0B969-E518-4E46-987F-47570745A589}:_641664C06F37415D8AE40AFBCB7D9A13"
+                                            "{9EF0B969-E518-4E46-987F-47570745A589}:_00B4345851764EF1958446885268DF85"
                                             {
-                                            "Name" = "8:Intestine Policy"
+                                            "Name" = "8:policy_validation"
                                             "AlwaysCreate" = "11:FALSE"
                                             "Condition" = "8:"
                                             "Transitive" = "11:FALSE"
-                                            "Property" = "8:_D975FCE2D7FC4E8DA76E5A253384B950"
-                                                "Folders"
-                                                {
-                                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_00B4345851764EF1958446885268DF85"
-                                                    {
-                                                    "Name" = "8:policy_validation"
-                                                    "AlwaysCreate" = "11:FALSE"
-                                                    "Condition" = "8:"
-                                                    "Transitive" = "11:FALSE"
-                                                    "Property" = "8:_A801EB3EF04846E19E2B17DA9AD78394"
-                                                        "Folders"
-                                                        {
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            "{9EF0B969-E518-4E46-987F-47570745A589}:_8BCD10B866004C2FADBD1D4F9C693DA3"
-                                            {
-                                            "Name" = "8:Common"
-                                            "AlwaysCreate" = "11:FALSE"
-                                            "Condition" = "8:"
-                                            "Transitive" = "11:FALSE"
-                                            "Property" = "8:_94E36B6A84C74B5B8FD1CF65652530BC"
+                                            "Property" = "8:_A801EB3EF04846E19E2B17DA9AD78394"
                                                 "Folders"
                                                 {
                                                 }
                                             }
-                                            "{9EF0B969-E518-4E46-987F-47570745A589}:_BD6DC655EBBF408CBF8456E9AA6FEF59"
-                                            {
-                                            "Name" = "8:Liver Policy"
-                                            "AlwaysCreate" = "11:FALSE"
-                                            "Condition" = "8:"
-                                            "Transitive" = "11:FALSE"
-                                            "Property" = "8:_AE24A6105F7B4DFFA74719E25AD23D34"
-                                                "Folders"
-                                                {
-                                                }
-                                            }
+                                        }
+                                    }
+                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_8BCD10B866004C2FADBD1D4F9C693DA3"
+                                    {
+                                    "Name" = "8:Common"
+                                    "AlwaysCreate" = "11:FALSE"
+                                    "Condition" = "8:"
+                                    "Transitive" = "11:FALSE"
+                                    "Property" = "8:_94E36B6A84C74B5B8FD1CF65652530BC"
+                                        "Folders"
+                                        {
+                                        }
+                                    }
+                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_BD6DC655EBBF408CBF8456E9AA6FEF59"
+                                    {
+                                    "Name" = "8:Liver Policy"
+                                    "AlwaysCreate" = "11:FALSE"
+                                    "Condition" = "8:"
+                                    "Transitive" = "11:FALSE"
+                                    "Property" = "8:_AE24A6105F7B4DFFA74719E25AD23D34"
+                                        "Folders"
+                                        {
                                         }
                                     }
                                 }
@@ -1056,15 +1083,15 @@
         {
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:MatchRunGUI"
-        "ProductCode" = "8:{728DC286-54BE-4BA0-82D8-64EEBE65BA94}"
-        "PackageCode" = "8:{5643C68D-1E02-49DA-8A59-1AF2452163FB}"
+        "ProductCode" = "8:{46EB7CCC-16BC-4DAB-ABE6-CB7040AD7FC0}"
+        "PackageCode" = "8:{EF914017-6D2C-446C-823E-1E733CF433AF}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
         "RemovePreviousVersions" = "11:TRUE"
         "DetectNewerInstalledVersion" = "11:TRUE"
         "InstallAllUsers" = "11:FALSE"
-        "ProductVersion" = "8:1.0.0"
+        "ProductVersion" = "8:3.0.0"
         "Manufacturer" = "8:SRTR"
         "ARPHELPTELEPHONE" = "8:"
         "ARPHELPLINK" = "8:"
@@ -1110,6 +1137,14 @@
                                 }
                                 "Values"
                                 {
+                                    "{ADCFDA98-8FDD-45E4-90BC-E3D20B029870}:_3DA42E73724348A4ADC7DC74F7D64201"
+                                    {
+                                    "Name" = "8:InstallDir"
+                                    "Condition" = "8:"
+                                    "Transitive" = "11:FALSE"
+                                    "ValueTypes" = "3:1"
+                                    "Value" = "8:[TARGETDIR]"
+                                    }
                                 }
                             }
                         }
@@ -1177,7 +1212,7 @@
         }
         "Shortcut"
         {
-            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_523C3D57E134436AA43E134760328C68"
+            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_97A3103CA2174E21B16F1AF9F9A4C913"
             {
             "Name" = "8:MatchRunGUI"
             "Arguments" = "8:"
@@ -1185,9 +1220,9 @@
             "ShowCmd" = "3:1"
             "IconIndex" = "3:0"
             "Transitive" = "11:FALSE"
-            "Target" = "8:_907FB991EAC14D5A8024A14C888DC15D"
+            "Target" = "8:_8461593802A943B79105A7845F497E24"
             "Folder" = "8:_5D9DDAA5B5AB47A0950269911D7FABB9"
-            "WorkingFolder" = "8:_46F42BFAFA9D42EE82D277359D0976FC"
+            "WorkingFolder" = "8:_640504F652E6474BB8F2958E4C6A421C"
             "Icon" = "8:_A8AB7FEA13004C1C9B0DB9DF717E7E6A"
             "Feature" = "8:"
             }
@@ -1372,42 +1407,6 @@
                             }
                         }
                     }
-                    "{688940B3-5CA9-4162-8DEE-2993FA9D8CBC}:_A6B0F8A642544FD29247E3EA942EE1D0"
-                    {
-                    "Sequence" = "3:200"
-                    "DisplayName" = "8:Installation Folder"
-                    "UseDynamicProperties" = "11:TRUE"
-                    "IsDependency" = "11:FALSE"
-                    "SourcePath" = "8:<VsdDialogDir>\\VsdFolderDlg.wid"
-                        "Properties"
-                        {
-                            "BannerBitmap"
-                            {
-                            "Name" = "8:BannerBitmap"
-                            "DisplayName" = "8:#1001"
-                            "Description" = "8:#1101"
-                            "Type" = "3:8"
-                            "ContextData" = "8:Bitmap"
-                            "Attributes" = "3:4"
-                            "Setting" = "3:2"
-                            "Value" = "8:_7F8A81A0FF634A3691770CAAE2D28AFA"
-                            "UsePlugInResources" = "11:TRUE"
-                            }
-                            "InstallAllUsersVisible"
-                            {
-                            "Name" = "8:InstallAllUsersVisible"
-                            "DisplayName" = "8:#1059"
-                            "Description" = "8:#1159"
-                            "Type" = "3:5"
-                            "ContextData" = "8:1;True=1;False=0"
-                            "Attributes" = "3:0"
-                            "Setting" = "3:0"
-                            "Value" = "3:1"
-                            "DefaultValue" = "3:1"
-                            "UsePlugInResources" = "11:TRUE"
-                            }
-                        }
-                    }
                     "{688940B3-5CA9-4162-8DEE-2993FA9D8CBC}:_D96D0629201B4FD0AA29903D40EEB219"
                     {
                     "Sequence" = "3:300"
@@ -1485,29 +1484,6 @@
             "Attributes" = "3:1"
                 "Dialogs"
                 {
-                    "{688940B3-5CA9-4162-8DEE-2993FA9D8CBC}:_25717126168B4D5EBEB7C8762CCED121"
-                    {
-                    "Sequence" = "3:200"
-                    "DisplayName" = "8:Installation Folder"
-                    "UseDynamicProperties" = "11:TRUE"
-                    "IsDependency" = "11:FALSE"
-                    "SourcePath" = "8:<VsdDialogDir>\\VsdAdminFolderDlg.wid"
-                        "Properties"
-                        {
-                            "BannerBitmap"
-                            {
-                            "Name" = "8:BannerBitmap"
-                            "DisplayName" = "8:#1001"
-                            "Description" = "8:#1101"
-                            "Type" = "3:8"
-                            "ContextData" = "8:Bitmap"
-                            "Attributes" = "3:4"
-                            "Setting" = "3:2"
-                            "Value" = "8:_7F8A81A0FF634A3691770CAAE2D28AFA"
-                            "UsePlugInResources" = "11:TRUE"
-                            }
-                        }
-                    }
                     "{688940B3-5CA9-4162-8DEE-2993FA9D8CBC}:_C30312D115E54A55A54A889454B1B16F"
                     {
                     "Sequence" = "3:300"
@@ -1605,7 +1581,7 @@
             "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Debug\\netcoreapp3.1\\MatchRunProfileUpdater.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
-            "Folder" = "8:_46F42BFAFA9D42EE82D277359D0976FC"
+            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -1628,40 +1604,12 @@
                 {
                 }
             }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_859E160D7C32416796F65F6DA6ECDED0"
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_8461593802A943B79105A7845F497E24"
             {
-            "SourcePath" = "8:..\\MatchRunCLI\\obj\\Debug\\netcoreapp3.1\\MatchRunCLI.exe"
+            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Debug\\netcoreapp3.1\\MatchRunGUI.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
-            "Folder" = "8:_46F42BFAFA9D42EE82D277359D0976FC"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            "ProjectOutputGroupRegister" = "3:1"
-            "OutputConfiguration" = "8:"
-            "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
-            "OutputProjectGuid" = "8:{F6776D62-5255-43B6-A35C-05A37E3A9C20}"
-            "ShowKeyOutput" = "11:TRUE"
-                "ExcludeFilters"
-                {
-                }
-            }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_907FB991EAC14D5A8024A14C888DC15D"
-            {
-            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Debug\\netcoreapp3.1\\win-x64\\MatchRunGUI.exe"
-            "TargetName" = "8:"
-            "Tag" = "8:"
-            "Folder" = "8:_46F42BFAFA9D42EE82D277359D0976FC"
+            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -1680,7 +1628,34 @@
             "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
             "OutputProjectGuid" = "8:{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
             "ShowKeyOutput" = "11:TRUE"
-            "PublishProfilePath" = "8:\\Properties\\PublishProfiles\\win-x64 release.pubxml"
+                "ExcludeFilters"
+                {
+                }
+            }
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_859E160D7C32416796F65F6DA6ECDED0"
+            {
+            "SourcePath" = "8:..\\MatchRunCLI\\obj\\Debug\\netcoreapp3.1\\MatchRunCLI.exe"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            "ProjectOutputGroupRegister" = "3:2"
+            "OutputConfiguration" = "8:"
+            "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
+            "OutputProjectGuid" = "8:{F6776D62-5255-43B6-A35C-05A37E3A9C20}"
+            "ShowKeyOutput" = "11:TRUE"
                 "ExcludeFilters"
                 {
                 }

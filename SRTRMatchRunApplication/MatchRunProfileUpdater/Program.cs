@@ -15,7 +15,7 @@ namespace MatchRunProfileUpdater
             if (args.Length is 0) Environment.Exit(0);
             Console.WriteLine("Updating profile file...");
             var profile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"SRTR", "MatchRunGUI", "profiles.json"));
-            var docpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SRTR", "MatchRunGUI");
+            var docpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MatchRunGUI");
 
             if (profile.Exists && Directory.Exists(docpath))
             {
