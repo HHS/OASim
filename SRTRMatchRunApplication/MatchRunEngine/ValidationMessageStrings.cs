@@ -223,11 +223,11 @@ namespace MatchRunEngine
 
             foreach (MRBoolean_Intersection_Result intersect_results in Overlapping_Tiers)
             {
-                out_string += "        These two filters:\n        Filter 1: " + MRBoolExp_To_String(intersect_results.Expression_1) +
-                                        ", and\n        Filter 2: " +
+                out_string += "        These two filters:\n          Filter 1: " + MRBoolExp_To_String(intersect_results.Expression_1) +
+                                        ", and\n          Filter 2: " +
                                         MRBoolExp_To_String(intersect_results.Expression_2) + "\n";
 
-                out_string += "            Overlap for this group:\n          ";
+                out_string += "        Overlap for this group:\n          ";
 
                 bool factors_exist = false;
                 if (intersect_results.Intersection_Result.factor_intersection_results.Count > 0)
@@ -248,6 +248,32 @@ namespace MatchRunEngine
             return out_string;
         }
 
+        static public string ValidationError_To_Message(string error_enum)
+        {
+
+            string message_string = "";
+
+            switch (error_enum)
+            {
+                case "functional_relationship":
+                    message_string += "There was a functional relationship in the expression(i.e. 'num1 > num2')";
+                    break;
+                case "not_equals":
+                    message_string += "There was a categorical inequality comparison (i.e. param1 != 'A')";
+                    break;
+                case "nested_bool":
+                    message_string += "There was a nested boolean expression (i.e. 'not(bool1 || bool2)')";
+                    break;
+                case "complicated_numeric_comparison":
+                    message_string += "There was a complicated numeric comparison (i.e. 'num1 + 3 > 10')";
+                    break;
+                case "function":
+                    message_string += "There was a function in the expression (i.e. 'bool1 and if (bool2, bool3, bool4)')";
+                    break;
+            }
+            return message_string; 
+        }
+
         static public string Validation_Results_To_String(Validation_Results validation_results)
         {
             string out_string = "";
@@ -257,8 +283,7 @@ namespace MatchRunEngine
                 out_string += "    Has expressions that can not be validated:\n";
                 foreach(string problem in validation_results.Unhandled_Expressions)
                 {
-                    out_string += "        " + problem;
-                    out_string += "\n";
+                    out_string += "        " + ValidationError_To_Message(problem) + "\n";
                 }
             }
             if (validation_results.Incomplete_Factors.Count > 0)
