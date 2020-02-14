@@ -208,7 +208,7 @@ namespace MatchRunEngine
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var candidate_output = new List<string>();
-            string headers = "ranking,tier,cand_id,rulename,tiername,sortfields,sortvalues,";
+            string headers = "ranking,tier,cand_id,rulename,tiername,sortfields,sortvalues";
 
             var FieldList = new Dictionary<string, IField>(Fields);
             FieldList.Remove(DataClasses.candid);
@@ -217,19 +217,19 @@ namespace MatchRunEngine
             {
                 var derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key);
                 var derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key);
-                headers += string.Join(',', string.Join(',', derivedcalcheaders), string.Join(',', derivedinputheaders));
+                headers = string.Join(',', headers,string.Join(',', derivedcalcheaders), string.Join(delimiter, derivedinputheaders));
             }
             else if (outputType == OutputType.derivedfields)
             {
                 var derivedheaders = FieldList.Where(x => !(x.Value is InputField)).Select(x => x.Key);
-                headers += string.Join(',', derivedheaders);
+                headers = string.Join(',', headers, string.Join(delimiter, derivedheaders));
             }
             else if (outputType == OutputType.allfields)
             {
                 var derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key);
                 var derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key);
                 var originputheaders = candidates[0].OriginalFields.Keys.Concat(donor.OriginalFields.Keys).Where(y => y != DataClasses.candid).Except(derivedinputheaders);
-                headers += string.Join(',', string.Join(',', derivedcalcheaders), string.Join(',', derivedinputheaders), string.Join(',', originputheaders));
+                headers = string.Join(',', headers, string.Join(',', derivedcalcheaders), string.Join(',', derivedinputheaders), string.Join(',', originputheaders));
             };
             candidate_output.Add(headers);
 
@@ -267,17 +267,22 @@ namespace MatchRunEngine
                     }
                 }
 
+                // set rank for candidates with a null result to -2 in the output file
                 if (candidate.MatchRunResult is null)
                     candidate.MatchRunResult = new MRResult(-3, candidate.id, "", "", new List<(string, double)>());
 
-                string cand_string = position.ToString() + delimiter
-                     + (candidate.MatchRunResult.tier + 1).ToString() + delimiter
-                     + candidate.MatchRunResult.cand_id + delimiter
-                     + candidate.MatchRunResult.rulename + delimiter
-                     + candidate.MatchRunResult.tiername + delimiter
-                     + "\"" + string.Join(", ", candidate.MatchRunResult.sortfields.Select(x => x.name)) + "\"" + delimiter
-                     + "\"" + string.Join(", ", candidate.MatchRunResult.sortfields.Select(x => x.value)) + "\"" + delimiter
-                     + string.Join(',', values);
+                string cand_string = string.Join(
+                        delimiter
+                        ,position.ToString()
+                        ,(candidate.MatchRunResult.tier + 1).ToString()
+                        ,candidate.MatchRunResult.cand_id
+                        ,candidate.MatchRunResult.rulename
+                        ,candidate.MatchRunResult.tiername
+                        ,"\"" + string.Join(",", candidate.MatchRunResult.sortfields.Select(x => x.name)) + "\""
+                        ,"\"" + string.Join(",", candidate.MatchRunResult.sortfields.Select(x => x.value)) + "\""
+                        //,string.Join(',', values)
+                     );
+                if (values.Count > 0) cand_string = string.Join(delimiter, cand_string, string.Join(delimiter, values));
 
                 candidate_output.Add(cand_string);
 

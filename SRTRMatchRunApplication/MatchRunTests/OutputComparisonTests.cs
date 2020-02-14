@@ -62,7 +62,7 @@ namespace MatchRunTests
             string temp_output_path = Path.Combine(output_path, $"{organ}_temp_output.csv");
             string file_to_compare = Path.Combine(output_path, $"{organ}Matchrun{mr_id}.csv");
 
-            MRFunction.WriteCandidatesToFile(Cands, Dons[0], FieldList, OutputType.standard, temp_output_path);
+            MRFunction.WriteCandidatesToFile(SortedCands, Dons[0], FieldList, OutputType.standard, temp_output_path);
 
             var new_output = File.ReadLines(temp_output_path);
             var standard_output = File.ReadLines(file_to_compare);
