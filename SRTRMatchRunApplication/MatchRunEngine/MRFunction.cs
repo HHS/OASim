@@ -215,21 +215,24 @@ namespace MatchRunEngine
 
             if (outputType == OutputType.reqfields)
             {
-                var derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key);
-                var derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key);
-                headers = string.Join(',', headers,string.Join(',', derivedcalcheaders), string.Join(delimiter, derivedinputheaders));
+                List<string> derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key).ToList();
+                List<string> derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key).ToList();
+                if (derivedcalcheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedcalcheaders);
+                if (derivedinputheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedinputheaders);
             }
             else if (outputType == OutputType.derivedfields)
             {
-                var derivedheaders = FieldList.Where(x => !(x.Value is InputField)).Select(x => x.Key);
-                headers = string.Join(',', headers, string.Join(delimiter, derivedheaders));
+                List<string> derivedheaders = FieldList.Where(x => !(x.Value is InputField)).Select(x => x.Key).ToList();
+                if (derivedheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedheaders);
             }
             else if (outputType == OutputType.allfields)
             {
-                var derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key);
-                var derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key);
-                var originputheaders = candidates[0].OriginalFields.Keys.Concat(donor.OriginalFields.Keys).Where(y => y != DataClasses.candid).Except(derivedinputheaders);
-                headers = string.Join(',', headers, string.Join(',', derivedcalcheaders), string.Join(',', derivedinputheaders), string.Join(',', originputheaders));
+                List<string> derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key).ToList();
+                List<string> derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key).ToList();
+                List<string> originputheaders = candidates[0].OriginalFields.Keys.Concat(donor.OriginalFields.Keys).Where(y => y != DataClasses.candid).Except(derivedinputheaders).ToList();
+                if (derivedcalcheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedcalcheaders);
+                if (derivedinputheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedinputheaders);
+                if (originputheaders.Count > 0) headers += delimiter + string.Join(delimiter, originputheaders);
             };
             candidate_output.Add(headers);
 
