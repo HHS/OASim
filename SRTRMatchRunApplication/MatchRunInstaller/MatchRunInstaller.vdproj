@@ -277,6 +277,21 @@
     {
         "CustomAction"
         {
+            "{4AA51A2D-7D85-4A59-BA75-B0809FC8B380}:_1F548E8FFE4147A8A63418B58A3FF77B"
+            {
+            "Name" = "8:PublishItemsOutputGroup from MatchRunProfileUpdater (Active)"
+            "Condition" = "8:"
+            "Object" = "8:_3AF991B9E83C44028E890C37B3E121BE"
+            "FileType" = "3:2"
+            "InstallAction" = "3:4"
+            "Arguments" = "8:{MyDocLocation} remove"
+            "EntryPoint" = "8:"
+            "Sequence" = "3:1"
+            "Identifier" = "8:_198E8A7E_FEFA_4CC0_A6FB_99B351E60EA5"
+            "InstallerClass" = "11:FALSE"
+            "CustomActionData" = "8:"
+            "Run64Bit" = "11:FALSE"
+            }
             "{4AA51A2D-7D85-4A59-BA75-B0809FC8B380}:_B8021CAA587845A1BD946E3D75052109"
             {
             "Name" = "8:PublishItemsOutputGroup from MatchRunProfileUpdater (Active)"
@@ -284,12 +299,13 @@
             "Object" = "8:_3AF991B9E83C44028E890C37B3E121BE"
             "FileType" = "3:2"
             "InstallAction" = "3:1"
-            "Arguments" = "8:{MyDocLocation}"
+            "Arguments" = "8:{MyDocLocation} add"
             "EntryPoint" = "8:"
             "Sequence" = "3:1"
             "Identifier" = "8:_E8587A82_4F81_47BE_B8EF_4BBD3C55515C"
             "InstallerClass" = "11:FALSE"
             "CustomActionData" = "8:"
+            "Run64Bit" = "11:FALSE"
             }
         }
         "DefaultFeature"
@@ -1084,7 +1100,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:MatchRunGUI"
         "ProductCode" = "8:{46EB7CCC-16BC-4DAB-ABE6-CB7040AD7FC0}"
-        "PackageCode" = "8:{EF914017-6D2C-446C-823E-1E733CF433AF}"
+        "PackageCode" = "8:{2D396635-2E2D-4CED-8BF1-214152C5A5B4}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -1107,7 +1123,7 @@
         "UseSystemSearchPath" = "11:TRUE"
         "TargetPlatform" = "3:1"
         "PreBuildEvent" = "8:"
-        "PostBuildEvent" = "8:"
+        "PostBuildEvent" = "8:\"c:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.18362.0\\x86\\MsiInfo.exe\" $(BuiltOuputPath) -w 10"
         "RunPostBuildEvent" = "3:0"
         }
         "Registry"
@@ -1145,28 +1161,6 @@
                     "Transitive" = "11:FALSE"
                         "Keys"
                         {
-                            "{60EA8692-D2D5-43EB-80DC-7906BF13D6EF}:_0F8ADBEC5242495B89FB9A77D7BCF24B"
-                            {
-                            "Name" = "8:[Manufacturer]"
-                            "Condition" = "8:"
-                            "AlwaysCreate" = "11:FALSE"
-                            "DeleteAtUninstall" = "11:FALSE"
-                            "Transitive" = "11:FALSE"
-                                "Keys"
-                                {
-                                }
-                                "Values"
-                                {
-                                    "{ADCFDA98-8FDD-45E4-90BC-E3D20B029870}:_CB5C742E8764436096A59EB2B1F02859"
-                                    {
-                                    "Name" = "8:InstallDir"
-                                    "Condition" = "8:"
-                                    "Transitive" = "11:FALSE"
-                                    "ValueTypes" = "3:1"
-                                    "Value" = "8:[LocalAppDataFolder][ProductName]"
-                                    }
-                                }
-                            }
                         }
                         "Values"
                         {
@@ -1637,7 +1631,7 @@
             "Exclude" = "11:FALSE"
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
-            "ProjectOutputGroupRegister" = "3:2"
+            "ProjectOutputGroupRegister" = "3:1"
             "OutputConfiguration" = "8:"
             "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
             "OutputProjectGuid" = "8:{F6776D62-5255-43B6-A35C-05A37E3A9C20}"

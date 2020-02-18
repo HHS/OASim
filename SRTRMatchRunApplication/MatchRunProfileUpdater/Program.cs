@@ -1,20 +1,61 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace MatchRunProfileUpdater
 {
     class Program
     {
         /// <summary>
-        /// Takes a given string and updates the profile file to point to the correct location on the users computer
+        /// Code for updating registry taken from https://devio.wordpress.com/2011/04/06/adding-application-directory-to-path-variable-in-visual-studio-setup-projects/
+        /// </summary>
+        /// <param name="hWnd"></param>
+        /// <param name="Msg"></param>
+        /// <param name="wParam"></param>
+        /// <param name="lParam"></param>
+        /// <param name="fuFlags"></param>
+        /// <param name="uTimeout"></param>
+        /// <param name="lpdwResult"></param>
+        /// <returns></returns>
+        [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool SendMessageTimeout(
+          IntPtr hWnd,
+          int Msg,
+          int wParam,
+          string lParam,
+          int fuFlags,
+          int uTimeout,
+          out int lpdwResult
+        );
+
+        public const int HWND_BROADCAST = 0xffff;
+        public const int WM_SETTINGCHANGE = 0x001A;
+        public const int SMTO_NORMAL = 0x0000;
+        public const int SMTO_BLOCK = 0x0001;
+        public const int SMTO_ABORTIFHUNG = 0x0002;
+        public const int SMTO_NOTIMEOUTIFNOTHUNG = 0x0008;
+
+        static void BroadcastEnvironment()
+        {
+            int result;
+            SendMessageTimeout((IntPtr)HWND_BROADCAST, WM_SETTINGCHANGE, 0, "Environment",
+              SMTO_BLOCK | SMTO_ABORTIFHUNG | SMTO_NOTIMEOUTIFNOTHUNG, 5000, out result);
+        }
+
+        /// <summary>
+        /// Takes a string and a flag and updates the profile file to point to the correct location on the users computer
+        /// The flag is used to either write path to registry ('add') or remove it ('remove')
         /// Currently only {MyDocLocation} is supported to point to users MyDocuments folder
         /// </summary>
         /// <param name="args"></param>
         static void Main(string[] args)
         {
-            if (args.Length is 0) Environment.Exit(0);
+            if (args.Length < 2) Environment.Exit(0);
             Console.WriteLine("Updating profile file...");
-            var profile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"SRTR", "MatchRunGUI", "profiles.json"));
+            var profile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SRTR", "MatchRunGUI", "profiles.json"));
             var docpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MatchRunGUI");
 
             if (profile.Exists && Directory.Exists(docpath))
@@ -26,6 +67,25 @@ namespace MatchRunProfileUpdater
                 File.WriteAllText(profile.FullName, newprofile);
             }
             Console.WriteLine("Profile file updated to point to {0}", docpath);
+
+            var mrgui = ";" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MatchRunGUI");
+            var env = Registry.CurrentUser.OpenSubKey(@"Environment", true);
+            var currentpath = env.GetValue("Path").ToString();
+            string newpath = "";
+
+            if ((args[1] == "add") && !newpath.Contains("MatchRunGUI"))
+            {
+                newpath = Path.Combine(currentpath, mrgui);
+                env.SetValue("Path", newpath);
+                Console.WriteLine("Path updated with {0}", docpath);
+            }
+            else if (args[1] == "remove")
+            {
+                newpath = currentpath.Replace(mrgui, "");
+                env.SetValue("Path", newpath);
+                Console.WriteLine("{0} removed from Path", docpath);
+            }
+            BroadcastEnvironment();
         }
     }
 }
