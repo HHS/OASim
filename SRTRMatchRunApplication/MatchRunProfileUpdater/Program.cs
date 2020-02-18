@@ -73,7 +73,7 @@ namespace MatchRunProfileUpdater
             var currentpath = env.GetValue("Path").ToString();
             string newpath = "";
 
-            if ((args[1] == "add") && !newpath.Contains("MatchRunGUI"))
+            if ((args[1] == "add") && !currentpath.Contains("MatchRunGUI"))
             {
                 newpath = Path.Combine(currentpath, mrgui);
                 env.SetValue("Path", newpath);
@@ -81,7 +81,7 @@ namespace MatchRunProfileUpdater
             }
             else if (args[1] == "remove")
             {
-                newpath = currentpath.Replace(mrgui, "");
+                newpath = currentpath.Replace(mrgui, string.Empty);
                 env.SetValue("Path", newpath);
                 Console.WriteLine("{0} removed from Path", docpath);
             }
