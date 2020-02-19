@@ -1100,7 +1100,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:MatchRunGUI"
         "ProductCode" = "8:{46EB7CCC-16BC-4DAB-ABE6-CB7040AD7FC0}"
-        "PackageCode" = "8:{2D396635-2E2D-4CED-8BF1-214152C5A5B4}"
+        "PackageCode" = "8:{23B633DD-9C0A-45BD-A170-9055FCBCF12C}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -1123,7 +1123,7 @@
         "UseSystemSearchPath" = "11:TRUE"
         "TargetPlatform" = "3:1"
         "PreBuildEvent" = "8:"
-        "PostBuildEvent" = "8:\"c:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.18362.0\\x86\\MsiInfo.exe\" $(BuiltOuputPath) -w 10"
+        "PostBuildEvent" = "8:\"c:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.18362.0\\x86\\MsiInfo.exe\" $(BuiltOuputPath) -w 10 && cscript //nologo \"$(ProjectDir)WiRunSql.vbs\" \"$(BuiltOuputPath)\" \"INSERT INTO Property(Property, Value) VALUES ('DISABLEADVTSHORTCUTS', '1')\""
         "RunPostBuildEvent" = "3:0"
         }
         "Registry"
@@ -1389,7 +1389,7 @@
                     }
                     "{688940B3-5CA9-4162-8DEE-2993FA9D8CBC}:_D96D0629201B4FD0AA29903D40EEB219"
                     {
-                    "Sequence" = "3:300"
+                    "Sequence" = "3:200"
                     "DisplayName" = "8:Confirm Installation"
                     "UseDynamicProperties" = "11:TRUE"
                     "IsDependency" = "11:FALSE"
@@ -1586,7 +1586,7 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_8461593802A943B79105A7845F497E24"
             {
-            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Debug\\netcoreapp3.1\\MatchRunGUI.exe"
+            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Debug\\netcoreapp3.1\\win-x64\\MatchRunGUI.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1608,6 +1608,7 @@
             "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
             "OutputProjectGuid" = "8:{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
             "ShowKeyOutput" = "11:TRUE"
+            "PublishProfilePath" = "8:Properties\\PublishProfiles\\win-x64 release.pubxml"
                 "ExcludeFilters"
                 {
                 }
