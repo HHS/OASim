@@ -107,7 +107,7 @@ namespace MatchRunGUI
                 WriteToInfoBox("Reading allocation file...");
                 var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
 				// Validate the Policy
-                await ValidatePolicyAsync(Policy, screenedfile_list.Where(item => item.SpecificTier).ToList());
+                await ValidatePolicyAsync(Policy, screenedfile_list);
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
@@ -395,11 +395,17 @@ namespace MatchRunGUI
         /// </summary>
         private async Task ValidatePolicyAsync(PolicyClass policy, List<ExpressionFieldDescriptor> screened_tiers)
         {
+            var stopwatch = new Stopwatch();
+            stopwatch.Start();
+
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
             var policy_required = new Dictionary<string, HashSet<string>>();
             AddPolicyRequiredFields(policy, policy_required);
             var validation_results = await Task.Run(() => Validate_Policy_File(policy, policy_required, screened_tiers));
+
+            stopwatch.Stop();
+            WriteToInfoBox(string.Format("Validation completed in {0} seconds", Math.Round(stopwatch.Elapsed.TotalSeconds, 4)));
 
             if (!validation_results.All_Rules_Valid)
             {

@@ -1610,7 +1610,7 @@ namespace MatchRunEngine
             List<MRBooleanExpression> tester = new List<MRBooleanExpression>();
             List<MRBooleanExpression> tester_long = new List<MRBooleanExpression>();
 
-            foreach(ExpressionFieldDescriptor screened_exp in screened)
+            foreach(ExpressionFieldDescriptor screened_exp in screened.Where(item => item.SpecificTier).ToList())
             {
                 tester.Add(new MRBooleanExpression(screened_exp.Expression));
             }
