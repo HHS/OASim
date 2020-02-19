@@ -82,7 +82,7 @@ namespace MatchRunCLI
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
                 var Policy = DeseralizePolicy(options.policy_file);
-				if (!ValidatePolicy(Policy, options.policy_file, screenedfile_list))
+				if (!ValidatePolicy(Policy, options.policy_file, screenedfile_list, true))
                     return;
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.derived_file))
@@ -163,12 +163,13 @@ namespace MatchRunCLI
 
 
         //<<<<<<< HEAD:code/SRTRMatchRunApplication/MatchRunGUI/CommandLine.cs
-        public static bool ValidatePolicy(PolicyClass Policy, string policyfile, List<ExpressionFieldDescriptor> screened_tiers)
+        public static bool ValidatePolicy(PolicyClass Policy, string policyfile, List<ExpressionFieldDescriptor> screened_tiers, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
             var policy_required = new Dictionary<string, HashSet<string>>();
             AddPolicyRequiredFields(Policy, policy_required);
             var validation_results = Validate_Policy_File(Policy, policy_required, screened_tiers);
+            Console.WriteLine("Validation completed");
             if (!validation_results.All_Rules_Valid)
             {
                 var directory = Path.Combine(new FileInfo(policyfile).Directory.ToString(), "policy_validation");
@@ -178,20 +179,23 @@ namespace MatchRunCLI
 
                 Console.WriteLine(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
 
-                bool waitforresponse = true;
-                Console.WriteLine("Continue matchun? Y/N");
-                while (waitforresponse)
+                if (matchrun)
                 {
-                    var answer = Console.ReadLine().ToUpper();
-                    if (answer == "N")
-                        return false;
-                    else if (answer == "Y")
+                    bool waitforresponse = true;
+                    Console.WriteLine("Continue matchun? Y/N");
+                    while (waitforresponse)
                     {
-                        waitforresponse = false;
-                    }
-                    else
-                    {
-                        Console.WriteLine("Continue matchun? Y/N");
+                        var answer = Console.ReadLine().ToUpper();
+                        if (answer == "N")
+                            return false;
+                        else if (answer == "Y")
+                        {
+                            waitforresponse = false;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Continue matchun? Y/N");
+                        }
                     }
                 }
             }
@@ -269,7 +273,7 @@ namespace MatchRunCLI
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
                 var Policy = DeseralizePolicy(options.policy_file);
-                ValidatePolicy(Policy, options.policy_file, screenedfile_list);
+                ValidatePolicy(Policy, options.policy_file, screenedfile_list, false);
             }
             catch (Exception ex)
             {
