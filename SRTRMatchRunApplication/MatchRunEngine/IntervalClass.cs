@@ -598,7 +598,7 @@ namespace MatchRunEngine
             if (min_maximum == Convert.ToDouble(Maximum))
                 first_is_min_max = true;
 
-            if (min_maximum == max_minimum && (Contains(min_maximum) || interval.Contains(min_maximum)))
+            if (min_maximum == max_minimum && Contains(min_maximum) && interval.Contains(min_maximum))
                 return false;
             
             if (min_maximum < max_minimum || 
