@@ -21,6 +21,7 @@ using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using System.Threading;
 using System.Diagnostics;
+using static MatchRunEngine.ValidationFunctions;
 
 namespace MatchRunGUI
 {
@@ -32,6 +33,7 @@ namespace MatchRunGUI
         public static Button runmr_button;
         public static Button stopmr_button;
         public static NativeMenuItem reqfields_option;
+        public static NativeMenuItem validation_option;
         public static TextBox infobox;
 
         public CancellationTokenSource cancelToken;
@@ -51,10 +53,11 @@ namespace MatchRunGUI
 
             runmr_button = this.FindControl<Button>("runmr_button");
             stopmr_button = this.FindControl<Button>("stopmr_button");
-            reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
             infobox = this.FindControl<TextBox>("infotext");          
             inputpanel = this.FindControl<InputControl>("Inputs");
             profilespanel = this.FindControl<Profiles>("Profiles");
+            reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
+            validation_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
 
             Closing += SaveInput;
 
@@ -73,7 +76,7 @@ namespace MatchRunGUI
                 profilespanel.SetUpProfiles();
                 WriteToInfoBox("Error reading profiles.json file. It has been backed up the AppData directory");
             }
-            inputpanel.CheckMRStatus(runmr_button, reqfields_option);
+            inputpanel.CheckMRStatus(runmr_button, reqfields_option, validation_option);
         }
     
         private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
@@ -96,20 +99,22 @@ namespace MatchRunGUI
                 var stopwatch = new Stopwatch();
                 stopwatch.Start();
 
-                // Read in policy and field information and create a list of Required Fields and levels
-                WriteToInfoBox("Reading allocation file...");
-                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                var derivedfile_list = new List<IDerivedFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
-                {
-                    CancelOrWriteNextStep("Reading derived fields file...");
-                    derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
-                }
                 var screenedfile_list = new List<ExpressionFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
                 {
                     CancelOrWriteNextStep("Reading screened fields file...");
                     screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
+                }
+                // Read in policy and field information and create a list of Required Fields and levels
+                WriteToInfoBox("Reading allocation file...");
+                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
+				// Validate the Policy
+                await ValidatePolicyAsync(Policy, screenedfile_list, true);
+                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
+                {
+                    CancelOrWriteNextStep("Reading derived fields file...");
+                    derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
                 }
                 var tablesfile_list = new List<ITableDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
@@ -187,6 +192,62 @@ namespace MatchRunGUI
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
             await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Result, 500, 350);
             return;
+        }
+
+        public async void ValidatePolicyReport()
+        {
+            cancelToken = new CancellationTokenSource();
+            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
+            runmr_button.IsVisible = false;
+            stopmr_button.IsVisible = true;
+            reqfields_option.Enabled = false;
+            inputpanel.IsEnabled = false;
+            inputpanel.CreateTableDescriptors();
+            WriteToInfoBox("Policy validation report started on " + DateTime.Now.ToString());
+            WriteToInfoBox(linebreak);
+
+            try
+            {
+                var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
+                {
+                    CancelOrWriteNextStep("Reading screened fields file...");
+                    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
+                }
+                // Read in policy and field information and create a list of Required Fields and levels
+                WriteToInfoBox("Reading allocation file...");
+                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
+                // Validate the Policy
+                await ValidatePolicyAsync(Policy, screenedfile_list, false);
+            }
+            // yaml exceptions
+            catch (YamlDotNet.Core.YamlException ex)
+            {
+                var errormessage = ex.Message;
+                if (ex.InnerException != null)
+                {
+                    errormessage += Environment.NewLine + ex.InnerException.Message;
+                }
+                await WriteAndShowErrorMessageAsync(errormessage);
+                return;
+            }
+            // general exceptions
+            catch (Exception ex)
+            {
+                // user requested cancellation
+                if (cancelToken.IsCancellationRequested)
+                {
+                    WriteToInfoBox("The run has been cancelled");
+                    FinishRun();
+                    cancelToken.Dispose();
+                    stopmr_button.IsEnabled = true;
+                    return;
+                }
+                await WriteAndShowErrorMessageAsync(ex.Message);
+                return;
+            }
+
+            FinishRun();
         }
 
         public async void GenerateRequiredFields()
@@ -378,6 +439,51 @@ namespace MatchRunGUI
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
             await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, donor, FieldList, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
+        }
+
+        /// <summary>
+        /// Runs validation on policy, prints out any errors found and asks if the user wants to continue
+        /// </summary>
+        private async Task ValidatePolicyAsync(PolicyClass policy, List<ExpressionFieldDescriptor> screened_tiers, bool matchrun)
+        {
+            var stopwatch = new Stopwatch();
+            stopwatch.Start();
+
+            WriteToInfoBox("Validating that the policy is complete and disjoint...");
+
+            var policy_required = new Dictionary<string, HashSet<string>>();
+            AddPolicyRequiredFields(policy, policy_required);
+            var validation_results = await Task.Run(() => Validate_Policy_File(policy, policy_required, screened_tiers));
+
+            stopwatch.Stop();
+            WriteToInfoBox(string.Format("   Validation completed in {0} seconds", Math.Round(stopwatch.Elapsed.TotalSeconds, 4)));
+
+            if (!validation_results.All_Rules_Valid)
+            {
+                var directory = Path.Combine(new FileInfo(inputpanel.policy_file.value).Directory.ToString(), "policy_validation");
+                Directory.CreateDirectory(directory);
+                var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
+                File.WriteAllLines(policydoc, validation_results.Messages);
+
+                if (validation_results.Messages.Count <= 25)
+                    WriteToInfoBox(string.Join(Environment.NewLine, validation_results.Messages));
+                else
+                {
+                    WriteToInfoBox(string.Join(Environment.NewLine, validation_results.Messages.Take(24)));
+                    WriteToInfoBox("...more than 25 lines in policy validation report.");
+                }
+                WriteToInfoBox(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
+
+                if (matchrun)
+                {
+                    var lastinfo = infobox.Text.Split(Environment.NewLine).SkipLast(1).TakeLast(1).First() + Environment.NewLine + Environment.NewLine;
+                    var answer = await MessageBox.Show(this, lastinfo + "Continue Matchrun?", "Error:", MessageBox.MessageBoxButtons.YesNo, MessageBox.MessageBoxType.Error, 500, 350);
+                    if (answer == MessageBox.MessageBoxResult.No)
+                    {
+                        cancelToken.Cancel();
+                    }
+                }
+            }
         }
 
         private void SetupRun(string loglevel, string message)

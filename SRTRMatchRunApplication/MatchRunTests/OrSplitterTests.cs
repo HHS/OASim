@@ -118,7 +118,6 @@ namespace MatchRunTests
                 , new MRBooleanExpression("o == '15' && q == '17' && s == '19' && v == '22' && x == '24'")
                 , new MRBooleanExpression("o == '15' && q == '17' && s == '19' && v == '22' && y == '25' && z == '26'")
             };
-
             Assert.True(CountAndContentEquals(expressions, expressions_shouldequal));
         }
 

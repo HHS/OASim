@@ -82,6 +82,18 @@ namespace MatchRunEngine
         }
 
         public RuleClass() { }
+
+        public List<MRBooleanExpression> GetFilters()
+        {
+            List<MRBooleanExpression> filters = new List<MRBooleanExpression>();
+
+            foreach (TierClass tier in TierList)
+            {
+                filters.Add(tier.CandidateFilter);
+            }
+
+            return filters;
+        }
     }
 
     /// <summary>

@@ -837,17 +837,49 @@ namespace MatchRunEngine
     }
 
     /// <summary>
+//<<<<<<< HEAD
+//    /// to be used when the expression in question will return a boolean
+//    /// </summary>
+//    public class MRBooleanExpression : MRExpression, IEquatable<MRBooleanExpression>
+//    {
+//        public Dictionary<string, NegationEnum> BooleanPairs { get; protected set; }
+//        public Dictionary<string, HashSet<string>> CategoricalPairs { get; protected set; }
+//        public Dictionary<string, Interval> NumericPairs { get; protected set; }
+//=======
     /// stores an expression that will return a boolean (i.e. "param == 'A'")
     /// </summary>
-    public class MRBooleanExpression : MRExpression
+    public class MRBooleanExpression : MRExpression, IEquatable<MRBooleanExpression>
     {
+//>>>>>>> develop
         private HashSet<MRBooleanExpression> ExpressionsSplitByOrs { get; set; }
 
         public MRBooleanExpression(string ExpressionString)
         {
+//<<<<<<< HEAD
+//            BooleanPairs = new Dictionary<string, NegationEnum>();
+//            CategoricalPairs = new Dictionary<string, HashSet<string>>();
+//            NumericPairs = new Dictionary<string, Interval>();
+//            ExpressionsSplitByOrs = new HashSet<MRBooleanExpression>();
+//            DeclareProperties(ExpressionString, true);
+//
+//            // negated stand-alone booleans are found in the ParameterExtractionVisitor class,
+//            // which doesn't have access to MRExpression properties, so the negated booleans are
+//            // found by taking all the field names that don't show up in the keys of any of the
+//            // dictionaries at the end of the DeclareProperties call and putting them in BooleanPairs
+//            List<string> all_keys = BooleanPairs.Keys.Concat(CategoricalPairs.Keys.Concat(NumericPairs.Keys)).ToList();
+//            List<string> field_names_not_covered = FieldNames.Except(all_keys).ToList();
+//
+//            foreach (string name in field_names_not_covered)
+//            {
+//                BooleanPairs.Add(name, NegationEnum.negated);
+//            }
+//
+//            SubExpressions.UnionWith(BooleanPairs.Keys);
+//=======
             ExpressionsSplitByOrs = new HashSet<MRBooleanExpression>();
             DeclareProperties(ExpressionString, DataType.boolean);
             CheckFieldTypes();
+//>>>>>>> develop
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
@@ -857,10 +889,16 @@ namespace MatchRunEngine
             return new MRBooleanExpression(ExpressionString);
         }
 
+//<<<<<<< HEAD
+//        public MRBooleanExpression(MRBooleanExpression existing_Expression) {
+//            CategoricalPairs = new Dictionary<string, HashSet<string>>(existing_Expression.CategoricalPairs);
+//            FieldNames = new HashSet<string>(existing_Expression.FieldNames);
+//=======
         public MRBooleanExpression(MRBooleanExpression existing_Expression)
         {
             CategoricalPairs = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>(existing_Expression.CategoricalPairs);
             FieldRefs = new Dictionary<string, DataType?>(existing_Expression.FieldRefs);
+//>>>>>>> develop
             BooleanPairs = new Dictionary<string, NegationEnum>(existing_Expression.BooleanPairs);
             NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
         }
@@ -883,6 +921,190 @@ namespace MatchRunEngine
         /// <summary>
         /// checks if two expressions have the same field names in them, 
         /// i.e. if just the contents of the FieldNames properties are equal
+//<<<<<<< HEAD
+//        /// </summary>
+//        /// <param name="expression"></param>
+//        /// <returns></returns>
+//        public bool IsEqual_WithoutValues(MRBooleanExpression expression)
+//        {
+//            return FieldNames.SetEquals(expression.FieldNames);
+//        }
+//
+//        /// <summary>
+//        /// checks if all the field names with their values are equal, 
+//        /// i.e. if all the contents of FieldNames, BoolFieldNames, 
+//        /// CategoricalPairs, and NumericPairs are equal
+//        /// </summary>
+//        /// <param name="expression"></param>
+//        /// <returns></returns>
+//        public bool IsEqual_WithValues(MRBooleanExpression expression)
+//        {
+//            // checks that the contents of FieldNames are equal
+//            if (!IsEqual_WithoutValues(expression))
+//            {
+//                return false;
+//            }
+//
+//            // checks that the two BooleanPairs have the same length
+//            if (BooleanPairs.Count != expression.BooleanPairs.Count)
+//            {
+//                return false;
+//            }
+//
+//            // checks that the two CategoricalPairs have the same length
+//            if (CategoricalPairs.Count != expression.CategoricalPairs.Count)
+//            {
+//                return false;
+//            }
+//
+//            // checks that the two NumericPairs have the same length
+//            if (NumericPairs.Count != expression.NumericPairs.Count)
+//            {
+//                return false;
+//            }
+//
+//            List<string> bool_keys = BooleanPairs.Keys.ToList();
+//
+//            // checks that the two BooleanPairs have the same keys
+//            // with the same values
+//            foreach (string key in bool_keys)
+//            {
+//                if (!expression.BooleanPairs.ContainsKey(key))
+//                {
+//                    return false;
+//                }
+//                if (!BooleanPairs[key].Equals(expression.BooleanPairs[key]))
+//                {
+//                    return false;
+//                }
+//            }
+//
+//            List<string> cat_keys = CategoricalPairs.Keys.ToList();
+//
+//            // checks that the two CategoricalPairs have the same keys
+//            // with the same values
+//            foreach (string key in cat_keys)
+//            {
+//                if (!expression.CategoricalPairs.ContainsKey(key))
+//                {
+//                    return false;
+//                }
+//                if (!CategoricalPairs[key].SetEquals(expression.CategoricalPairs[key]))
+//                {
+//                    return false;
+//                }
+//            }
+//
+//            List<string> num_keys = NumericPairs.Keys.ToList();
+//
+//            // checks that the two NumericPairs have the same keys
+//            // with the same values
+//            foreach (string key in num_keys)
+//            {
+//                if (!expression.NumericPairs.ContainsKey(key))
+//                {
+//                    return false;
+//                }
+//                if (!NumericPairs[key].IsEqual(expression.NumericPairs[key]))
+//                {
+//                    return false;
+//                }
+//            }
+//
+//            return true;
+//        }
+//
+//        public bool Equals(MRBooleanExpression expression)
+//        {
+//           return IsEqual_WithValues(expression);
+//        }
+//
+//        public override bool Equals(object obj)
+//        {
+//            if (obj.GetType() != GetType())
+//            {
+//                return false;
+//            }
+//
+//            return Equals(obj as MRBooleanExpression);
+//        }
+//
+//        // returns hashcode for an MRBooleanExpression object - 
+//        // ignores original order in list/dictionary properties, just as the Equals method ignores it
+//        public override int GetHashCode()
+//        {
+//            return HashCodeForHashSet(FieldNames) ^ HashCodeForBoolDictionary(BooleanPairs) ^ HashCodeForCatDictionary(CategoricalPairs) ^ HashCodeForNumDictionary(NumericPairs);
+//
+//            int HashCodeForHashSet(HashSet<string> my_strings)
+//            {
+//                int hash = 17;
+//                List<string> list_strings = my_strings.ToList();
+//                list_strings.Sort();
+//                foreach (string my_string in list_strings)
+//                {
+//                    hash = hash * 31 + my_string.GetHashCode();
+//                }
+//                return hash;
+//            }
+//
+//            int HashCodeForBoolDictionary(Dictionary<string, NegationEnum> bool_pairs)
+//            {
+//                int hash = 17;
+//                List<string> keys = bool_pairs.Keys.ToList();
+//                keys.Sort();
+//                foreach (string key in keys)
+//                {
+//                    hash = hash * 31 + key.GetHashCode() + bool_pairs[key].GetHashCode();
+//                }
+//                return hash;
+//            }
+//
+//            int HashCodeForCatDictionary(Dictionary<string, HashSet<string>> cat_pairs)
+//            {
+//                int hash = 17;
+//                List<string> keys = cat_pairs.Keys.ToList();
+//                keys.Sort();
+//                foreach (string key in keys)
+//                {
+//                    hash = hash * 31 + key.GetHashCode() + HashCodeForHashSet(cat_pairs[key]);
+//                }
+//                return hash;
+//            }
+//
+//            int HashCodeForNumDictionary(Dictionary<string, Interval> num_pairs)
+//            {
+//                int hash = 17;
+//                List<string> keys = num_pairs.Keys.ToList();
+//                keys.Sort();
+//                foreach (string key in keys)
+//                {
+//                    hash = hash * 31 + key.GetHashCode() + num_pairs[key].GetHashCode();
+//                }
+//                return hash;
+//            }
+//        }
+//
+//        public bool SubExpressionEquals(MRBooleanExpression expression, string omited_field_name)
+//        {
+//            MRBooleanExpression reduced_holder = new MRBooleanExpression(this);
+//
+//            reduced_holder.NumericPairs.Remove(omited_field_name);
+//            reduced_holder.CategoricalPairs.Remove(omited_field_name);
+//            reduced_holder.BooleanPairs.Remove(omited_field_name);
+//            reduced_holder.FieldNames.Remove(omited_field_name);
+//           
+//
+//            return reduced_holder.IsEqual_WithValues(expression);
+//        }
+//
+//        /// <summary>
+//        /// Finds all the levels associated with the field names in an expression,
+//        /// creating dictionaries with entries of the form {"field_name","level"} for
+//        /// categorical fields and dictionaries with entries of the form
+//        /// {"field_name","( min_value , max_value )"} for numeric fields with the
+//        /// default min/max values being -inf/inf
+//=======
+//>>>>>>> develop
         /// </summary>
         /// <param name="expression"></param>
         /// <returns></returns>
@@ -1205,9 +1427,288 @@ namespace MatchRunEngine
             return result;
         }
     }
-
-    /// <summary>
+        /// <summary>
+        /// Gets the ExpressionsSplitByOrs property
+        /// by either creating it if it doesn't already exist
+        /// or simply returning it if it does exist
+        /// </summary>
+        /// <returns>Returns HashSet of MRBooleanExpressions</returns>
+//        public HashSet<MRBooleanExpression> GetExpressionsSplitByOrs()
+//        {
+//            if (ExpressionsSplitByOrs?.Count == 0)
+//            {
+//                string saved_expression = "";
+//                HashSet<MRBooleanExpression> expressions = new HashSet<MRBooleanExpression>();
+//                CallOrSplitter(this, ref saved_expression, ref expressions);
+//                return ExpressionsSplitByOrs;
+//            }
+//            else
+//            {
+//                return ExpressionsSplitByOrs;
+//            }
+//        }
+//
+//        /// <summary>
+//        /// Calls the OrSplitter function and recurses
+//        /// until it has a hashset of MRBooleanExpressions
+//        /// where none of them contain an "or"
+//        /// </summary>
+//        /// <param name="expression"></param>
+//        /// <param name="saved_expression"></param>
+//        /// <param name="expressions"></param>
+//        /// <param name="length"></param>
+//        public static void CallOrSplitter(MRBooleanExpression expression
+//                                          , ref string saved_expression
+//                                          , ref HashSet<MRBooleanExpression> expressions
+//                                          , int? length = null)
+//        {
+//            HashSet<MRBooleanExpression> new_expressions = new HashSet<MRBooleanExpression>();
+//
+//            if (expressions.Count == 0)
+//            {
+//                string my_string = null;
+//                OrSplitter(expression, ref saved_expression, ref expressions, ref my_string);
+//            }
+//            else
+//            {
+//                HashSet<MRBooleanExpression> old_expressions = expressions;
+//                new_expressions = new HashSet<MRBooleanExpression>();
+//                int i = 0;
+//                while (i < old_expressions.Count)
+//                {
+//                    expressions = new HashSet<MRBooleanExpression>();
+//                    MRBooleanExpression exp = old_expressions.ElementAt(i);
+//                    if (!exp.ParserExpression.ParsedExpression.ToString().Contains(" or "))
+//                    {
+//                        new_expressions.Add(exp);
+//                        i++;
+//                        continue;
+//                    }
+//                    saved_expression = "";
+//                    string my_string = null;
+//                    OrSplitter(exp, ref saved_expression, ref expressions, ref my_string);
+//                    new_expressions.UnionWith(expressions);
+//                    i++;
+//                }
+//
+//                expressions = new_expressions;
+//
+//                if (length == expressions.Count)
+//                {
+//                    expression.ExpressionsSplitByOrs = expressions;
+//                    return;
+//                }
+//            }
+//
+//            CallOrSplitter(expression, ref saved_expression, ref expressions, expressions.Count);
+//        }
+//
+//        /// <summary>
+//        /// Takes in an MRBooleanExpression and 
+//        /// expands it into multiple MRBooleanExpressions 
+//        /// to get rid of the or's
+//        /// </summary>
+//        /// <param name="expression"></param>
+//        /// <param name="saved_expression"></param>
+//        /// <param name="expressions"></param>
+//        /// <param name="old_mathematical_type"></param>
+//        protected static void OrSplitter(MRBooleanExpression expression
+//                                        , ref string saved_expression
+//                                        , ref HashSet<MRBooleanExpression> expressions
+//                                        , ref string old_mathematical_type)
+//        {
+//            Expression ParserExpression = expression.ParserExpression;
+//            LogicalExpression log_exp = Expression.Compile(ParserExpression.ParsedExpression.ToString(), false);
+//
+//            // if it has no subexpressions, 
+//            // then we don't need to keep splitting it,
+//            // so we can just add it to expressions and quit there
+//            if (!HasSubExpressions(log_exp))
+//            {
+//                expressions.Add(new MRBooleanExpression(log_exp.ToString()));
+//                return;
+//            }
+//
+//            // if it doesn't contain any or's
+//            // we can add it to expressions and stop
+//            if (!log_exp.ToString().ToLower().Contains(" or ") && (old_mathematical_type == null || old_mathematical_type == "or"))
+//            {
+//                string mr_exp_string = null;
+//                if (saved_expression == "")
+//                {
+//                    mr_exp_string = log_exp.ToString();
+//                }
+//                else
+//                {
+//                    mr_exp_string = "(" + log_exp.ToString() + ")" + " and " + saved_expression;
+//                }
+//                expressions.Add(new MRBooleanExpression(mr_exp_string));
+//                return;
+//            }
+//
+//            // split the expression into its left and right parts
+//            LogicalExpression left_exp = ((BinaryExpression)ParserExpression.ParsedExpression).LeftExpression;
+//            LogicalExpression right_exp = ((BinaryExpression)ParserExpression.ParsedExpression).RightExpression;
+//
+//            string left_exp_string = left_exp.ToString();
+//            string right_exp_string = right_exp.ToString();
+//
+//            MRBooleanExpression left_exp_mrexpression = new MRBooleanExpression(left_exp_string);
+//            MRBooleanExpression right_exp_mrexpression = new MRBooleanExpression(right_exp_string);
+//
+//            // figure out its mathematical type (this will be "and" or "or") that connects the left_exp to the right_exp
+//            string mathematical_type = ((BinaryExpression)ParserExpression.ParsedExpression).Type.ToString().Trim().ToLower();
+//
+//            bool already_added_left = false;
+//            bool already_added_right = false;
+//
+//            // get any individual expressions at the ends of the expression that are split by or's
+//            // (that is, something like the "a" and "d" in "a || b && c || d")
+//            if (mathematical_type == "or" && old_mathematical_type == null && (!left_exp_string.Contains(" and ") || !right_exp_string.Contains(" and ")))
+//            {
+//                if (!left_exp_string.Contains(" and "))
+//                {
+//                    already_added_left = true;
+//                    expressions.Add(left_exp_mrexpression);
+//                    OrSplitter(right_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+//                    return;
+//                }
+//                else
+//                {
+//                    already_added_right = true;
+//                    expressions.Add(right_exp_mrexpression);
+//                    OrSplitter(left_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+//                    return;
+//                }
+//            }
+//
+//            // save what the expression currently is
+//            string old_saved_expression = saved_expression;
+//
+//            // if left_exp has subexpressions, then recurse
+//            // and split it into its more base expressions
+//            if (HasSubExpressions(left_exp) && !already_added_left)
+//            {
+//                if (mathematical_type == "and")
+//                {
+//                    if (saved_expression == "")
+//                    {
+//                        saved_expression = "(" + right_exp_string + ")";
+//                    }
+//                    else
+//                    {
+//                        saved_expression = "(" + right_exp_string + ")" + " and " + saved_expression;
+//                    }
+//                }
+//                old_mathematical_type = mathematical_type;
+//                OrSplitter(left_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+//                if (mathematical_type == "and" && left_exp_string.Contains(" or "))
+//                {
+//                    return;
+//                }
+//                if (mathematical_type == "and" || old_mathematical_type == "and")
+//                {
+//                    saved_expression = old_saved_expression;
+//                }
+//            }
+//
+//            // if right_exp has subexpressions, then recurse
+//            // and split it into its more base expressions
+//            if (HasSubExpressions(right_exp) && !already_added_right)
+//            {
+//                if (mathematical_type == "and")
+//                {
+//                    if (saved_expression == "")
+//                    {
+//                        saved_expression = "(" + left_exp_string + ")";
+//                    }
+//                    else
+//                    {
+//                        saved_expression = "(" + left_exp_string + ")" + " and " + saved_expression;
+//                    }
+//                }
+//                old_mathematical_type = mathematical_type;
+//                OrSplitter(right_exp_mrexpression, ref saved_expression, ref expressions, ref old_mathematical_type);
+//                if (mathematical_type == "and" || old_mathematical_type == "and")
+//                {
+//                    saved_expression = old_saved_expression;
+//                }
+//            }
+//
+//            // if mathematical_type == "or" and it's made it through the other checks
+//            // then it's ready to be added to the expressions hashset
+//            if (mathematical_type == "or")
+//            {
+//                if (!HasSubExpressions(left_exp) && !already_added_left)
+//                {
+//                    string mr_exp_string = null;
+//                    if (saved_expression == "")
+//                    {
+//                        mr_exp_string = "(" + left_exp_string + ")";
+//                    }
+//                    else
+//                    {
+//                        mr_exp_string = "(" + left_exp_string + ")" + " and " + saved_expression;
+//                    }
+//                    left_exp_mrexpression = new MRBooleanExpression(mr_exp_string);
+//                    expressions.Add(left_exp_mrexpression);
+//                }
+//
+//                if (!HasSubExpressions(right_exp) && !already_added_right)
+//                {
+//                    string mr_exp_string = null;
+//                    if (saved_expression == "")
+//                    {
+//                        mr_exp_string = "(" + right_exp_string + ")";
+//                    }
+//                    else
+//                    {
+//                        mr_exp_string = "(" + right_exp_string + ")" + " and " + saved_expression;
+//                    }
+//                    right_exp_mrexpression = new MRBooleanExpression(mr_exp_string);
+//                    expressions.Add(right_exp_mrexpression);
+//                    if (old_mathematical_type != "or")
+//                    {
+//                        saved_expression = "";
+//                        return;
+//                    }
+//                }
+//
+//                if (old_mathematical_type == "and")
+//                {
+//                    saved_expression = old_saved_expression;
+//                }
+//            }
+//
+//            return;
+//
+//            // find if an expression has subexpressions
+//            bool HasSubExpressions(LogicalExpression exp)
+//            {
+//                Type expression_type = exp.GetType();
+//                if (expression_type == typeof(UnaryExpression) || expression_type == typeof(Identifier) || expression_type == typeof(ValueExpression))
+//                {
+//                    return false;
+//                }
+//
+//                MRBooleanExpression new_exp = new MRBooleanExpression(exp.ToString());
+//                string math_type = ((BinaryExpression)new_exp.ParserExpression.ParsedExpression).Type.ToString().Trim().ToLower();
+//                if (math_type != "or" && math_type != "and")
+//                {
+//                    return false;
+//                }
+//                return true;
+//            }
+//
+//        }
+//    }
+//
+//    /// <summary>
+//<<<<<<< HEAD
+    /// to be used when the expression in question will return a numeric value
+//=======
     /// stores an expression that will return a number (i.e. "a + b")
+//>>>>>>> develop
     /// </summary>
     public class MRNumericExpression : MRExpression
     {

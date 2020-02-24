@@ -27,6 +27,7 @@
         <NativeMenuItem.Menu>
           <NativeMenu>
             <NativeMenuItem Header="Required Fields Report" Command="{Binding GenerateRequiredFields}"/>
+            <NativeMenuItem Header="Policy Validation Report" Command="{Binding ValidatePolicyReport}"/>
           </NativeMenu>
         </NativeMenuItem.Menu>
       </NativeMenuItem>

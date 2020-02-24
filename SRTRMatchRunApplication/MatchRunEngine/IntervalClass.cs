@@ -80,6 +80,17 @@ namespace MatchRunEngine
             RightType = right_type;
         }
 
+        public Interval(EndTypeEnum left_type
+                        , object min
+                        , object max
+                        , EndTypeEnum right_type)
+        {
+            Minimum = min;
+            Maximum = max;
+            LeftType = left_type;
+            RightType = right_type;
+        }
+
         // constructor that takes a string interval, like "(1, 2)", as the argument - can't take strings as endpoints
         // we should generally try to use the other constructor, not this one, since this one is so much code and so difficult to test
         public Interval(string interval_string)
@@ -255,6 +266,11 @@ namespace MatchRunEngine
                 Maximum = 0;
             }
         }
+        public override int GetHashCode()
+        {
+            int hash = 17;
+            return hash * 31 + Minimum.GetHashCode() ^ Maximum.GetHashCode() ^ LeftType.GetHashCode() ^ RightType.GetHashCode();
+        }
 
         public override string ToString()
         {
@@ -282,6 +298,14 @@ namespace MatchRunEngine
                 tostring += ")";
 
             return tostring;
+        }
+
+        public Interval(Interval interval)
+        {
+            Minimum = interval.Minimum;
+            Maximum = interval.Maximum;
+            LeftType = interval.LeftType;
+            RightType = interval.RightType;
         }
 
         // checks if an interval is empty
@@ -574,7 +598,14 @@ namespace MatchRunEngine
             if (min_maximum == Convert.ToDouble(Maximum))
                 first_is_min_max = true;
 
-            if (min_maximum < max_minimum || (min_maximum == max_minimum && ((first_is_min_max && (RightType == EndTypeEnum.open || interval.LeftType == EndTypeEnum.open)) || (!first_is_min_max && (LeftType == EndTypeEnum.open || interval.RightType == EndTypeEnum.open)))))
+            if (min_maximum == max_minimum && Contains(min_maximum) && interval.Contains(min_maximum))
+                return false;
+            
+            if (min_maximum < max_minimum || 
+                (min_maximum == max_minimum && ((first_is_min_max && (RightType == EndTypeEnum.open || 
+                                                                      interval.LeftType == EndTypeEnum.open)) || 
+                                                (!first_is_min_max && (LeftType == EndTypeEnum.open || 
+                                                                        interval.RightType == EndTypeEnum.open)))))
                 return true;
 
             return false;
@@ -908,10 +939,23 @@ namespace MatchRunEngine
                     my_interval.Minimum = first_interval.Minimum;
                     my_interval.LeftType = first_interval.LeftType;
                 }
-                else
+                else if (first_min > second_min)
                 {
                     my_interval.Minimum = second_interval.Minimum;
                     my_interval.LeftType = second_interval.LeftType;
+                }
+                else
+                {
+                    if (first_interval.LeftType.Equals(EndTypeEnum.closed) || second_interval.LeftType.Equals(EndTypeEnum.closed))
+                    {
+                        my_interval.Minimum = second_interval.Minimum;
+                        my_interval.LeftType = EndTypeEnum.closed;
+                    }
+                    else
+                    {
+                        my_interval.Minimum = second_interval.Minimum;
+                        my_interval.LeftType = EndTypeEnum.open;
+                    }
                 }
 
                 if (first_max > second_max)
@@ -919,10 +963,23 @@ namespace MatchRunEngine
                     my_interval.Maximum = first_interval.Maximum;
                     my_interval.RightType = first_interval.RightType;
                 }
-                else
+                else if (first_max < second_max)
                 {
                     my_interval.Maximum = second_interval.Maximum;
                     my_interval.RightType = second_interval.RightType;
+                }
+                else
+                {
+                    if (first_interval.RightType.Equals(EndTypeEnum.closed) || second_interval.RightType.Equals(EndTypeEnum.closed))
+                    {
+                        my_interval.Maximum = second_interval.Maximum;
+                        my_interval.RightType = EndTypeEnum.closed;
+                    }
+                    else
+                    {
+                        my_interval.Maximum = second_interval.Maximum;
+                        my_interval.RightType = EndTypeEnum.open;
+                    }
                 }
 
                 return my_interval;

@@ -5,6 +5,7 @@ using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
+using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using System.IO;
@@ -51,8 +52,9 @@ namespace MatchRunCLI
             [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2")]
             public string loglevel { get; set; }
 
-            [Option("reqfieldreport", Required = false, HelpText = "Use this flag to generate the required field report")]
-            public bool reqfieldreport { get; set; }
+            public enum ReportType { matchrun, reqfields, validation};
+            [Option("reportType", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. Matchrun is the default")]
+            public ReportType reqfieldreport { get; set; }
         }
 
         static void Main(string[] args)
@@ -60,8 +62,10 @@ namespace MatchRunCLI
             var inputs = Parser.Default.ParseArguments<Options>(args);
             inputs.WithParsed(o =>
             {
-                if (o.reqfieldreport)
+                if (o.reqfieldreport == Options.ReportType.reqfields)
                     GenerateReqFieldReport(o);
+                else if (o.reqfieldreport == Options.ReportType.validation)
+                    ValidatePolicyReport(o);
                 else
                     RunMatchRun(o);
             });
@@ -73,29 +77,30 @@ namespace MatchRunCLI
             Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
             try
             {
-                // create the Policy object from the policy_file
-                Console.WriteLine("Reading allocation file...");
-                var Policy = DeseralizePolicy(options.policy_file);
-
-                var derivedfile_list = new List<IDerivedFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.derived_file))
-                {
-                    Console.WriteLine("Reading derived fields file...");
-                    derivedfile_list = DeseralizeDerivedInput(options.derived_file);
-                }
                 var screenedfile_list = new List<ExpressionFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.screened_file))
                 {
                     Console.WriteLine("Reading screened fields file...");
                     screenedfile_list = DeseralizeScreenedInput(options.screened_file);
                 }
+                // create the Policy object from the policy_file
+                Console.WriteLine("Reading allocation file...");
+                var Policy = DeseralizePolicy(options.policy_file);
+				if (!ValidatePolicy(Policy, options.policy_file, screenedfile_list, true))
+                    return;
+                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.derived_file))
+                {
+                    Console.WriteLine("Reading derived fields file...");
+                    derivedfile_list = DeseralizeDerivedInput(options.derived_file);
+                }
+                
                 var tablesfile_list = new List<ITableDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.tables_file))
                 {
                     Console.WriteLine("Reading tables file...");
                     tablesfile_list = DeseralizeTableInput(options.tables_file);
                 }
-
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
                 var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, options.output_type);
@@ -164,6 +169,44 @@ namespace MatchRunCLI
         }
 
 
+        public static bool ValidatePolicy(PolicyClass Policy, string policyfile, List<ExpressionFieldDescriptor> screened_tiers, bool matchrun)
+        {
+            Console.WriteLine("Validating that the policy is complete and disjoint...");
+            var policy_required = new Dictionary<string, HashSet<string>>();
+            AddPolicyRequiredFields(Policy, policy_required);
+            var validation_results = Validate_Policy_File(Policy, policy_required, screened_tiers);
+            Console.WriteLine("Validation completed");
+            if (!validation_results.All_Rules_Valid)
+            {
+                var directory = Path.Combine(new FileInfo(policyfile).Directory.ToString(), "policy_validation");
+                Directory.CreateDirectory(directory);
+                var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
+                File.WriteAllLines(policydoc, validation_results.Messages);
+
+                Console.WriteLine(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
+
+                if (matchrun)
+                {
+                    bool waitforresponse = true;
+                    Console.WriteLine("Continue matchun? Y/N");
+                    while (waitforresponse)
+                    {
+                        var answer = Console.ReadLine().ToUpper();
+                        if (answer == "N")
+                            return false;
+                        else if (answer == "Y")
+                        {
+                            waitforresponse = false;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Continue matchun? Y/N");
+                        }
+                    }
+                }
+            }
+            return true;
+        }
         private static void GenerateReqFieldReport(Options options)
         {
             Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
@@ -220,6 +263,28 @@ namespace MatchRunCLI
             Console.WriteLine(message);
         }
 
+        private static void ValidatePolicyReport(Options options)
+        {
+            Console.WriteLine("Policy validation started on " + DateTime.Now.ToString());
+            try
+            {
+                var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                if (!string.IsNullOrWhiteSpace(options.screened_file))
+                {
+                    Console.WriteLine("Reading screened fields file...");
+                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
+                }
+                // create the Policy object from the policy_file
+                Console.WriteLine("Reading allocation file...");
+                var Policy = DeseralizePolicy(options.policy_file);
+                ValidatePolicy(Policy, options.policy_file, screenedfile_list, false);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return;
+            }
+        }
 
         public static void WriteTableCreateInfo()
         {

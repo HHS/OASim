@@ -53,7 +53,91 @@ namespace MatchRunEngine
             }
 
             return Fields;
+            //>>>>>>> develop
         }
+        //<<<<<<< HEAD
+                private static ITableDescriptor GetTableDescriptor(string table, List<ITableDescriptor> tables_list)
+                {
+                    var tabledesc = tables_list.Find(x => x.Name == table);
+                    if (tabledesc == null)
+                        throw new Exception(string.Format("Table {0} not found", table));
+                    else
+                        return tabledesc;
+                      
+                }
+        
+                /// <summary>
+                /// Adds all the fields in the screened file that are required to run the policy
+                /// </summary>
+                public static void AddScreenedRequiredFields(List<ExpressionFieldDescriptor> screened_list, Dictionary<string, HashSet<string>> requiredfields)
+                {
+                    foreach (var field in screened_list)
+                    {
+                        var screened_expression = new MRBooleanExpression(field.Expression);
+                        foreach (var inner_field in screened_expression.FieldRefs.Keys)
+                        {
+                            AddRequiredFields(requiredfields, inner_field, screened_expression.CategoricalPairs);
+                        }
+                    }
+                }
+        
+                /// <summary>
+                /// Adds all the fields in the policy file that are required to run the policy
+                /// </summary>
+                public static void AddPolicyRequiredFields(PolicyClass Policy, Dictionary<string, HashSet<string>> requiredfields)
+                {
+                    // parse each Rule in the Policy
+                    foreach (var Rule in Policy.RuleList)
+                    {
+                        // parse the fields in donorfilter
+                        foreach (var fieldname in Rule.DonorFilter.FieldRefs.Keys)
+                        {
+                            AddRequiredFields(requiredfields, fieldname, Rule.DonorFilter.CategoricalPairs);
+                        }
+                        // parse the Tier list
+                        foreach (var Tier in Rule.TierList)
+                        {
+                            // parse the fields in the candidatefilter
+                            foreach (var fieldname in Tier.CandidateFilter.FieldRefs.Keys)
+                            {
+                                AddRequiredFields(requiredfields, fieldname, Tier.CandidateFilter.CategoricalPairs);
+                            }
+                            // parse the SortNumber field
+                            foreach (var Sort in Tier.SortFields)
+                            {
+                                // parse the SortNumber numeric fields and add them to the required field list
+                                foreach (var numericfield in Sort.SortNumber.FieldRefs.Keys)
+                                {
+                                    AddRequiredFields(requiredfields, numericfield, Tier.CandidateFilter.CategoricalPairs);
+                                }
+                            }
+                        }
+                    }
+                }
+
+        /// <summary>
+        /// Adds the field and its levels (if its a categorical) to the required field list
+        /// </summary>
+        public static void AddRequiredFields(Dictionary<string, HashSet<string>> requiredfields
+                                              , string fieldname
+                                              , Dictionary<string, (bool needs_validation, HashSet<string> levels)> categoricalfields)
+        {
+            // if it's a new field, add to required fields
+            if (!requiredfields.ContainsKey(fieldname))
+            {
+                requiredfields.Add(fieldname, new HashSet<string>());
+            }
+            // if it's a categorical field, also add levels
+            if (categoricalfields != null && categoricalfields.ContainsKey(fieldname))
+            {
+                if (categoricalfields.TryGetValue(fieldname, out var currentvalues))
+                {
+                    requiredfields[fieldname].UnionWith(currentvalues.levels.Select(x => x.Trim('\'')));
+                }
+            }
+        }
+     
+
 
         /// <summary>
         /// Creates a list of Fields for all the fields required to run the policy

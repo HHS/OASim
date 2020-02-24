@@ -98,8 +98,9 @@ namespace MatchRunTests
             Interval interval1 = new Interval(Interval.EndTypeEnum.open, double.NegativeInfinity, -99, Interval.EndTypeEnum.closed);
             Interval interval2 = new Interval(Interval.EndTypeEnum.open, -99, 100, Interval.EndTypeEnum.open);
             Interval interval3 = new Interval(Interval.EndTypeEnum.closed, -333, 333, Interval.EndTypeEnum.closed);
+            Interval interval4 = new Interval(Interval.EndTypeEnum.closed, -100, -100, Interval.EndTypeEnum.closed);
 
-            Assert.True(interval1.IsDisjoint(interval2) && !interval1.IsDisjoint(interval3) && !interval2.IsDisjoint(interval3));
+            Assert.True(interval1.IsDisjoint(interval2) && !interval1.IsDisjoint(interval3) && !interval1.IsDisjoint(interval4) && !interval2.IsDisjoint(interval3));
         }
 
         [Fact]

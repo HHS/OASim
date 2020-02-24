@@ -42,7 +42,7 @@ namespace MatchRunGUI
             private void UpdateValue(string input)
             {
                 value = input;
-                MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button, MainWindow.reqfields_option);
+                MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button, MainWindow.reqfields_option, MainWindow.validation_option);
                 Profiles.DisplayUnsavedChanges();
             }
         }
@@ -75,25 +75,30 @@ namespace MatchRunGUI
             SetUpForm();
         }
 
-        public void CheckMRStatus(Button run_button, NativeMenuItem req_option)
+        public void CheckMRStatus(Button run_button, NativeMenuItem req_option, NativeMenuItem validation_option)
         {
-            bool button_on = true;
+            bool reports = true;
+            bool validation = true;
 
             if (policy_file.value == "")
-                button_on = false;
+            {
+                reports = false;
+                validation = false;
+            }
             else if ((cand_file_checker.IsChecked == true) && (candidate_file.value == ""))
-                button_on = false;
+                reports = false;
             else if ((cand_file_checker.IsChecked == false) && ((candidate_query.value == "") || (candidate_dsn.value == "")))
-                button_on = false;
+                reports = false;
             else if ((don_file_checker.IsChecked == true) && (donor_file.value == ""))
-                button_on = false;
+                reports = false;
             else if ((don_file_checker.IsChecked == false) && ((donor_query.value == "") || (donor_dsn.value == "")))
-                button_on = false;
+                reports = false;
             else if (output_file.value == "")
-                button_on = false;
+                reports = false;
 
-            run_button.IsEnabled = button_on;
-            req_option.Enabled = button_on;
+            run_button.IsEnabled = reports;
+            req_option.Enabled = reports;
+            validation_option.Enabled = validation;
         }
 
         public void SetUpInput(Input profile)
@@ -284,7 +289,7 @@ namespace MatchRunGUI
 
                 db_checked.IsChecked = true;
             }
-            CheckMRStatus(MainWindow.runmr_button, MainWindow.reqfields_option);
+            CheckMRStatus(MainWindow.runmr_button, MainWindow.reqfields_option, MainWindow.validation_option);
             Profiles.DisplayUnsavedChanges();
         }
 
