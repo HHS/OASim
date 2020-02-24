@@ -463,7 +463,7 @@ namespace MatchRunGUI
             var validation_results = await Task.Run(() => Validate_Policy_File(policy, policy_required, screened_tiers));
 
             stopwatch.Stop();
-            WriteToInfoBox(string.Format("Validation completed in {0} seconds", Math.Round(stopwatch.Elapsed.TotalSeconds, 4)));
+            WriteToInfoBox(string.Format("   Validation completed in {0} seconds", Math.Round(stopwatch.Elapsed.TotalSeconds, 4)));
 
             if (!validation_results.All_Rules_Valid)
             {
