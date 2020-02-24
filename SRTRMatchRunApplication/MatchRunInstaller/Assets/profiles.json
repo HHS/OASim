@@ -1,0 +1,50 @@
+[
+	{
+		"name": " ",
+		"policy": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineAllocationPolicy.yml",
+		"derived": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineDerivedFields.yml",
+		"screened": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineScreenedFields.yml",
+		"tables": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineTables.yml",
+		"candidate_file": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineCandData.csv",
+		"candidate_query": null,
+		"candidate_dsn": null,
+		"candidate_type": 0,
+		"donor_file": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineDonData.csv",
+		"donor_query": null,
+		"donor_dsn": null,
+		"donor_type": 0,
+		"output_file": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\output\\matchrun.csv"
+	},
+	{
+		"name": "liver policy",
+		"policy": "{MyDocLocation}\\Policy_Implementation\\Liver Policy\\LiverAllocationPolicy.yml",
+		"derived": "{MyDocLocation}\\Policy_Implementation\\Liver Policy\\LiverDerivedFields.yml",
+		"screened": "{MyDocLocation}\\Policy_Implementation\\Liver Policy\\LiverScreenedFields.yml",
+		"tables": "{MyDocLocation}\\Policy_Implementation\\Liver Policy\\LiverTables.yml",
+		"candidate_file": "{MyDocLocation}\\Policy_Implementation\\Liver Policy\\LiverCandData.csv",
+		"candidate_query": null,
+		"candidate_dsn": null,
+		"candidate_type": 0,
+		"donor_file": "{MyDocLocation}\\Policy_Implementation\\Liver Policy\\LiverDonData.csv",
+		"donor_query": null,
+		"donor_dsn": null,
+		"donor_type": 0,
+		"output_file": "{MyDocLocation}\\Policy_Implementation\\Liver Policy\\output\\matchrun.csv"
+	},
+	{
+		"name": "intestine policy",
+		"policy": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineAllocationPolicy.yml",
+		"derived": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineDerivedFields.yml",
+		"screened": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineScreenedFields.yml",
+		"tables": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineTables.yml",
+		"candidate_file": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineCandData.csv",
+		"candidate_query": null,
+		"candidate_dsn": null,
+		"candidate_type": 0,
+		"donor_file": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\IntestineDonData.csv",
+		"donor_query": null,
+		"donor_dsn": null,
+		"donor_type": 0,
+		"output_file": "{MyDocLocation}\\Policy_Implementation\\Intestine Policy\\output\\matchrun.csv"
+	}
+]

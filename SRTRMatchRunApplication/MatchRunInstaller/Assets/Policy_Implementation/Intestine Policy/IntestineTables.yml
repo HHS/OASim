@@ -1,0 +1,15 @@
+- !file
+  Name: abochart
+  Path: IntestineABOChart.csv
+  
+- !file
+  Name: cand_antigen_tbl
+  Path: IntestineCandAntigenTbl.csv
+  
+- !file
+  Name: screen_equiv_tbl
+  Path: ../Common/ScreenEquivTbl.csv
+  
+- !file
+  Name: don_hla_tbl
+  Path: IntestineDonHlaTbl.csv
