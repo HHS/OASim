@@ -1,27 +1,3 @@
-- !expr
-  Name: same_dsa
-  Expression: cand_opo_ctr_cd == don_opo_ctr_cd && cand_opo_ctr_ty == don_opo_ctr_ty
-  
-- !expr
-  Name: same_region
-  Expression: cand_region == don_region
-  
-- !lookup
-  Name: abo_compat
-  Table: abochart
-  Column: abo_compat
-  
-- !expr
-  Name: import
-  Expression: cand_opo_ctr_cd != don_opo_ctr_cd || cand_opo_ctr_ty != don_opo_ctr_ty
-  
-- !hlacheck
-  Name: unacceptable_antigens
-  Type: screening
-  Table1: cand_antigen_tbl
-  Table2: don_hla_tbl
-  Table3: screen_equiv_tbl
-  
 # the following distance calculation is based on the Haversine formula found here:
 # https://www.movable-type.co.uk/scripts/latlong.html
 # the radius constant 3442 is the mean radius for the earth in nautical miles for

@@ -15,19 +15,13 @@
     {
         "Entry"
         {
-        "MsmKey" = "8:_0596857021B0468485771575C5DD126C"
+        "MsmKey" = "8:_11954E962DC14F0286A47E4D89E7C701"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
-        "MsmKey" = "8:_0EE05C75DF264AD680FE376F9100D4D0"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_149FC8EF71B34EEDB841BE4CFF0AB4C8"
+        "MsmKey" = "8:_19D5331CE6494D9D8389D2DFA8F5B101"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -39,79 +33,25 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_272CDA6E90F742FCBA18D6CC746D7ECC"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_314AFB1A7E1746C9A3503C8C36FA13F6"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_340CFE4968F94F799498B61FB592BA5F"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
         "MsmKey" = "8:_3AF991B9E83C44028E890C37B3E121BE"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
-        "MsmKey" = "8:_3BC23C327D414D8DACB49A7E4094E2D8"
+        "MsmKey" = "8:_5F1483B2DBD9486CB13E40E4C8D4CAF9"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
-        "MsmKey" = "8:_4084755D444842C695AE3D50B071B750"
+        "MsmKey" = "8:_78A7119FF6C94C28A5EC5C9C8DA0C87D"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
-        "MsmKey" = "8:_4ED5367AFD6D45879B6134EA0E007EE3"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_4FEBD16BE16E4D8BA14361E508E29104"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_61CC4715AAC640938A2A83E325B03F16"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_687F398938684428929477430B712FF2"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_7279362869754C29948A5724980BB4D6"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_7B6296EFEFC44135B6A3D5974910FD44"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_7D4C12C34BC54423950F02726B0EA36B"
+        "MsmKey" = "8:_7AA234D54FB04C67BE4A3FDB1F06763A"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -135,19 +75,25 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_8FDC71FD6A6B45719B24620D8E681158"
+        "MsmKey" = "8:_8D8FD66A587A45119D3FEE0D92A108DF"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
-        "MsmKey" = "8:_9AF3A97D81C649C38BE1BAB555D43E00"
+        "MsmKey" = "8:_9214B268C4EB4D34966F51B86BFB7F76"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
-        "MsmKey" = "8:_9C53982E32B844789B085488FB122355"
+        "MsmKey" = "8:_93CD293B2DB84C71B2AEE188B8ECC91E"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_96746A5B14794CE7847BF791ED0D1CA4"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -159,31 +105,7 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_B5EE6857FE9B457EAF0AA0DACDADD3C1"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_B67A24C536D24643B5A1757D53E637ED"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_BA6B74B135D5467998DC6DDE25C33677"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_C4DCC85837A94097812790C7734FA0F4"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_C8BF4D1CC37844C1A44CCFB8313B4428"
+        "MsmKey" = "8:_ADB82CCC2B7F4833AC0E4C64C4A6A018"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -195,13 +117,7 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_EFB47C03DFC545889117717B2AF44936"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_FEF547D0C96A4070A2A866EC70FADE9B"
+        "MsmKey" = "8:_DD43BC3D340C468E91A4C9516469EA4D"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -330,12 +246,12 @@
         }
         "File"
         {
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_0596857021B0468485771575C5DD126C"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_11954E962DC14F0286A47E4D89E7C701"
             {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverAllocationPolicy_Reduced.yml"
-            "TargetName" = "8:LiverAllocationPolicy_Reduced.yml"
+            "SourcePath" = "8:Assets\\Example_Policies\\example_older_donor_data.csv"
+            "TargetName" = "8:example_older_donor_data.csv"
             "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -350,32 +266,12 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_0EE05C75DF264AD680FE376F9100D4D0"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_19D5331CE6494D9D8389D2DFA8F5B101"
             {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverDonHlaTbl.csv"
-            "TargetName" = "8:LiverDonHlaTbl.csv"
+            "SourcePath" = "8:Assets\\Example_Policies\\distance_calc_derived_fields.yml"
+            "TargetName" = "8:distance_calc_derived_fields.yml"
             "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_149FC8EF71B34EEDB841BE4CFF0AB4C8"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverCandData.csv"
-            "TargetName" = "8:LiverCandData.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -410,12 +306,12 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_272CDA6E90F742FCBA18D6CC746D7ECC"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_5F1483B2DBD9486CB13E40E4C8D4CAF9"
             {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverCandData_Limited.csv"
-            "TargetName" = "8:LiverCandData_Limited.csv"
+            "SourcePath" = "8:Assets\\Example_Policies\\height_ratio_policy.yml"
+            "TargetName" = "8:height_ratio_policy.yml"
             "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -430,12 +326,12 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_314AFB1A7E1746C9A3503C8C36FA13F6"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_78A7119FF6C94C28A5EC5C9C8DA0C87D"
             {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverCandAntigenTbl.csv"
-            "TargetName" = "8:LiverCandAntigenTbl.csv"
+            "SourcePath" = "8:Assets\\Example_Policies\\example_candidate_data.csv"
+            "TargetName" = "8:example_candidate_data.csv"
             "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -450,192 +346,12 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_340CFE4968F94F799498B61FB592BA5F"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_7AA234D54FB04C67BE4A3FDB1F06763A"
             {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\IntestineTables.yml"
-            "TargetName" = "8:IntestineTables.yml"
+            "SourcePath" = "8:Assets\\Example_Policies\\two_cand_groupings_policy.yml"
+            "TargetName" = "8:two_cand_groupings_policy.yml"
             "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_3BC23C327D414D8DACB49A7E4094E2D8"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverAllocationPolicy.yml"
-            "TargetName" = "8:LiverAllocationPolicy.yml"
-            "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_4084755D444842C695AE3D50B071B750"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\IntestineCandAntigenTbl.csv"
-            "TargetName" = "8:IntestineCandAntigenTbl.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_4ED5367AFD6D45879B6134EA0E007EE3"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\IntestineCandData_Limited.csv"
-            "TargetName" = "8:IntestineCandData_Limited.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_4FEBD16BE16E4D8BA14361E508E29104"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\IntestineDonHlaTbl.csv"
-            "TargetName" = "8:IntestineDonHlaTbl.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_61CC4715AAC640938A2A83E325B03F16"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverDerivedFields.yml"
-            "TargetName" = "8:LiverDerivedFields.yml"
-            "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_687F398938684428929477430B712FF2"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\IntestineDonData.csv"
-            "TargetName" = "8:IntestineDonData.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_7279362869754C29948A5724980BB4D6"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\IntestineAllocationPolicy.yml"
-            "TargetName" = "8:IntestineAllocationPolicy.yml"
-            "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_7B6296EFEFC44135B6A3D5974910FD44"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverScreenedFields.yml"
-            "TargetName" = "8:LiverScreenedFields.yml"
-            "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_7D4C12C34BC54423950F02726B0EA36B"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\screen_equiv_tbl.csv"
-            "TargetName" = "8:screen_equiv_tbl.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -670,12 +386,12 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8FDC71FD6A6B45719B24620D8E681158"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8D8FD66A587A45119D3FEE0D92A108DF"
             {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\IntestineABOChart.csv"
-            "TargetName" = "8:IntestineABOChart.csv"
+            "SourcePath" = "8:Assets\\Example_Policies\\example_younger_donor_data.csv"
+            "TargetName" = "8:example_younger_donor_data.csv"
             "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -690,12 +406,12 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_9AF3A97D81C649C38BE1BAB555D43E00"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_9214B268C4EB4D34966F51B86BFB7F76"
             {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\matchrun.csv"
-            "TargetName" = "8:matchrun.csv"
+            "SourcePath" = "8:Assets\\Example_Policies\\single_cand_grouping_policy.yml"
+            "TargetName" = "8:single_cand_grouping_policy.yml"
             "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -710,12 +426,32 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_9C53982E32B844789B085488FB122355"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_93CD293B2DB84C71B2AEE188B8ECC91E"
             {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\IntestineScreenedFields.yml"
-            "TargetName" = "8:IntestineScreenedFields.yml"
+            "SourcePath" = "8:Assets\\Example_Policies\\donor_filter_policy.yml"
+            "TargetName" = "8:donor_filter_policy.yml"
             "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_96746A5B14794CE7847BF791ED0D1CA4"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\distance_policy.yml"
+            "TargetName" = "8:distance_policy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -750,92 +486,12 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B5EE6857FE9B457EAF0AA0DACDADD3C1"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_ADB82CCC2B7F4833AC0E4C64C4A6A018"
             {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverTables.yml"
-            "TargetName" = "8:LiverTables.yml"
+            "SourcePath" = "8:Assets\\Example_Policies\\height_ratio_calc_derived_fields.yml"
+            "TargetName" = "8:height_ratio_calc_derived_fields.yml"
             "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B67A24C536D24643B5A1757D53E637ED"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Common\\ScreenEquivTbl.csv"
-            "TargetName" = "8:ScreenEquivTbl.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_8BCD10B866004C2FADBD1D4F9C693DA3"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_BA6B74B135D5467998DC6DDE25C33677"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\IntestineCandData.csv"
-            "TargetName" = "8:IntestineCandData.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_C4DCC85837A94097812790C7734FA0F4"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\IntestineDerivedFields.yml"
-            "TargetName" = "8:IntestineDerivedFields.yml"
-            "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_C8BF4D1CC37844C1A44CCFB8313B4428"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverABOChart.csv"
-            "TargetName" = "8:LiverABOChart.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -870,32 +526,12 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_EFB47C03DFC545889117717B2AF44936"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_DD43BC3D340C468E91A4C9516469EA4D"
             {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Liver Policy\\LiverDonData.csv"
-            "TargetName" = "8:LiverDonData.csv"
+            "SourcePath" = "8:Assets\\Example_Policies\\candidate_screening.yml"
+            "TargetName" = "8:candidate_screening.yml"
             "Tag" = "8:"
-            "Folder" = "8:_BD6DC655EBBF408CBF8456E9AA6FEF59"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_FEF547D0C96A4070A2A866EC70FADE9B"
-            {
-            "SourcePath" = "8:Assets\\Policy_Implementation\\Intestine Policy\\matchrun.csv"
-            "TargetName" = "8:matchrun.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_641664C06F37415D8AE40AFBCB7D9A13"
+            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -942,7 +578,7 @@
             "{1525181F-901A-416C-8A58-119130FE478E}:_49B1450FB2394E059951A31A9FA78C5D"
             {
             "Name" = "8:#1919"
-            "AlwaysCreate" = "11:FALSE"
+            "AlwaysCreate" = "11:TRUE"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Property" = "8:ProgramMenuFolder"
@@ -1024,59 +660,26 @@
                     "Property" = "8:_93002A51210A4369A0E1501718F6CDED"
                         "Folders"
                         {
-                            "{9EF0B969-E518-4E46-987F-47570745A589}:_C55E1A38E47F46C48864BBF4C0B422CA"
+                            "{9EF0B969-E518-4E46-987F-47570745A589}:_33A2384A4A3F4303BBF21697B5D94BB4"
                             {
-                            "Name" = "8:Policy_Implementation"
+                            "Name" = "8:Output"
                             "AlwaysCreate" = "11:FALSE"
                             "Condition" = "8:"
                             "Transitive" = "11:FALSE"
-                            "Property" = "8:_B1B37F230A434B58B796C8E39F1B5D91"
+                            "Property" = "8:_7B2C79501F83476B9B5C4D6AF391DE52"
                                 "Folders"
                                 {
-                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_641664C06F37415D8AE40AFBCB7D9A13"
-                                    {
-                                    "Name" = "8:Intestine Policy"
-                                    "AlwaysCreate" = "11:FALSE"
-                                    "Condition" = "8:"
-                                    "Transitive" = "11:FALSE"
-                                    "Property" = "8:_D975FCE2D7FC4E8DA76E5A253384B950"
-                                        "Folders"
-                                        {
-                                            "{9EF0B969-E518-4E46-987F-47570745A589}:_00B4345851764EF1958446885268DF85"
-                                            {
-                                            "Name" = "8:policy_validation"
-                                            "AlwaysCreate" = "11:FALSE"
-                                            "Condition" = "8:"
-                                            "Transitive" = "11:FALSE"
-                                            "Property" = "8:_A801EB3EF04846E19E2B17DA9AD78394"
-                                                "Folders"
-                                                {
-                                                }
-                                            }
-                                        }
-                                    }
-                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_8BCD10B866004C2FADBD1D4F9C693DA3"
-                                    {
-                                    "Name" = "8:Common"
-                                    "AlwaysCreate" = "11:FALSE"
-                                    "Condition" = "8:"
-                                    "Transitive" = "11:FALSE"
-                                    "Property" = "8:_94E36B6A84C74B5B8FD1CF65652530BC"
-                                        "Folders"
-                                        {
-                                        }
-                                    }
-                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_BD6DC655EBBF408CBF8456E9AA6FEF59"
-                                    {
-                                    "Name" = "8:Liver Policy"
-                                    "AlwaysCreate" = "11:FALSE"
-                                    "Condition" = "8:"
-                                    "Transitive" = "11:FALSE"
-                                    "Property" = "8:_AE24A6105F7B4DFFA74719E25AD23D34"
-                                        "Folders"
-                                        {
-                                        }
-                                    }
+                                }
+                            }
+                            "{9EF0B969-E518-4E46-987F-47570745A589}:_8FFCFAC342B1473BBA914290C7AB7935"
+                            {
+                            "Name" = "8:Example_Policies"
+                            "AlwaysCreate" = "11:FALSE"
+                            "Condition" = "8:"
+                            "Transitive" = "11:FALSE"
+                            "Property" = "8:_A6B5825F68CE4555B15AEFCC635BC375"
+                                "Folders"
+                                {
                                 }
                             }
                         }
@@ -1192,6 +795,20 @@
         }
         "Shortcut"
         {
+            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_01A2C5B6C2514AB29EB68951E097BD32"
+            {
+            "Name" = "8:Shortcut to User's Programs Menu"
+            "Arguments" = "8:"
+            "Description" = "8:"
+            "ShowCmd" = "3:1"
+            "IconIndex" = "3:0"
+            "Transitive" = "11:FALSE"
+            "Target" = "8:_49B1450FB2394E059951A31A9FA78C5D"
+            "Folder" = "8:_49B1450FB2394E059951A31A9FA78C5D"
+            "WorkingFolder" = "8:_49B1450FB2394E059951A31A9FA78C5D"
+            "Icon" = "8:"
+            "Feature" = "8:"
+            }
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_97A3103CA2174E21B16F1AF9F9A4C913"
             {
             "Name" = "8:MatchRunGUI"
