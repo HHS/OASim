@@ -1,120 +1,120 @@
 [
   {
     "name":" ",
-    "policy":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\single_cand_grouping_policy.yml",
+    "policy":"{MyDocLocation}\\Example_Policies\\single_cand_grouping_policy.yml",
     "derived": null,
     "screened": null,
     "tables": null,
-    "candidate_file": "{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_candidate_data.csv",
+    "candidate_file": "{MyDocLocation}\\Example_Policies\\example_candidate_data.csv",
     "candidate_query": null,
     "candidate_dsn": null,
     "candidate_type":0,
-    "donor_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_younger_donor_data.csv",
+    "donor_file":"{MyDocLocation}\\Example_Policies\\example_younger_donor_data.csv",
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\MatchRunGUI\\Output\\matchrun-ex01.csv"
+    "output_file":"{MyDocLocation}\\Output\\matchrun-ex01.csv"
   },
 
   {
     "name":"Ex01: 1 candidate group",
-    "policy":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\single_cand_grouping_policy.yml",
+    "policy":"{MyDocLocation}\\Example_Policies\\single_cand_grouping_policy.yml",
     "derived": null,
     "screened": null,
     "tables": null,
-    "candidate_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_candidate_data.csv",
+    "candidate_file":"{MyDocLocation}\\Example_Policies\\example_candidate_data.csv",
     "candidate_query": null,
     "candidate_dsn": null,
     "candidate_type":0,
-    "donor_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_younger_donor_data.csv",
+    "donor_file":"{MyDocLocation}\\Example_Policies\\example_younger_donor_data.csv",
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\MatchRunGUI\\Output\\matchrun-ex01.csv"
+    "output_file":"{MyDocLocation}\\Output\\matchrun-ex01.csv"
   },
 
   {
     "name":"Ex02: 2 candidate groups",
-    "policy":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\two_cand_groupings_policy.yml",
+    "policy":"{MyDocLocation}\\Example_Policies\\two_cand_groupings_policy.yml",
     "derived": null,
     "screened": null,
     "tables": null,
-    "candidate_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_candidate_data.csv",
+    "candidate_file":"{MyDocLocation}\\Example_Policies\\example_candidate_data.csv",
     "candidate_query": null,
     "candidate_dsn": null,
     "candidate_type":0,
-    "donor_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_younger_donor_data.csv",
+    "donor_file":"{MyDocLocation}\\Example_Policies\\example_younger_donor_data.csv",
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\MatchRunGUI\\Output\\matchrun-ex02.csv"
+    "output_file":"{MyDocLocation}\\Output\\matchrun-ex02.csv"
   },
 
   {
     "name":"Ex03: donor filter, younger",
-    "policy":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\donor_filter_policy.yml",
+    "policy":"{MyDocLocation}\\Example_Policies\\donor_filter_policy.yml",
     "derived": null,
     "screened": null,
     "tables": null,
-    "candidate_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_candidate_data.csv",
+    "candidate_file":"{MyDocLocation}\\Example_Policies\\example_candidate_data.csv",
     "candidate_query": null,
     "candidate_dsn": null,
     "candidate_type":0,
-    "donor_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_younger_donor_data.csv",
+    "donor_file":"{MyDocLocation}\\Example_Policies\\example_younger_donor_data.csv",
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\MatchRunGUI\\Output\\matchrun-ex03.csv"
+    "output_file":"{MyDocLocation}\\Output\\matchrun-ex03.csv"
   },
 
   {
     "name":"Ex04: screening, older",
-    "policy":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\donor_filter_policy.yml",
+    "policy":"{MyDocLocation}\\Example_Policies\\donor_filter_policy.yml",
     "derived": null,
-    "screened":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\candidate_screening.yml",
+    "screened":"{MyDocLocation}\\Example_Policies\\candidate_screening.yml",
     "tables": null,
-    "candidate_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_candidate_data.csv",
+    "candidate_file":"{MyDocLocation}\\Example_Policies\\example_candidate_data.csv",
     "candidate_query": null,
     "candidate_dsn": null,
     "candidate_type":0,
-    "donor_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_older_donor_data.csv",
+    "donor_file":"{MyDocLocation}\\Example_Policies\\example_older_donor_data.csv",
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\MatchRunGUI\\Output\\matchrun-ex04.csv"
+    "output_file":"{MyDocLocation}\\Output\\matchrun-ex04.csv"
   },
 
   {
     "name":"Ex05: screening, younger",
-    "policy":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\donor_filter_policy.yml",
+    "policy":"{MyDocLocation}\\Example_Policies\\donor_filter_policy.yml",
     "derived": null,
-    "screened":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\candidate_screening.yml",
+    "screened":"{MyDocLocation}\\Example_Policies\\candidate_screening.yml",
     "tables": null,
-    "candidate_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_candidate_data.csv",
+    "candidate_file":"{MyDocLocation}\\Example_Policies\\example_candidate_data.csv",
     "candidate_query": null,
     "candidate_dsn": null,
     "candidate_type":0,
-    "donor_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_younger_donor_data.csv",
+    "donor_file":"{MyDocLocation}\\Example_Policies\\example_younger_donor_data.csv",
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\MatchRunGUI\\Output\\matchrun-ex05.csv"
+    "output_file":"{MyDocLocation}\\Output\\matchrun-ex05.csv"
   },
 
   {
     "name":"Ex06: calculations",
-    "policy":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\donor_filter_policy.yml",
-    "derived":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\height_ratio_calc_derived_fields.yml",
-    "screened":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\candidate_screening.yml",
+    "policy":"{MyDocLocation}\\Example_Policies\\donor_filter_policy.yml",
+    "derived":"{MyDocLocation}\\Example_Policies\\height_ratio_calc_derived_fields.yml",
+    "screened":"{MyDocLocation}\\Example_Policies\\candidate_screening.yml",
     "tables": null,
-    "candidate_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_candidate_data.csv",
+    "candidate_file":"{MyDocLocation}\\Example_Policies\\example_candidate_data.csv",
     "candidate_query": null,
     "candidate_dsn": null,
     "candidate_type":0,
-    "donor_file":"{MyDocLocation}\\MatchRunGUI\\Example_Policies\\example_older_donor_data.csv",
+    "donor_file":"{MyDocLocation}\\Example_Policies\\example_older_donor_data.csv",
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\MatchRunGUI\\Output\\matchrun-ex06.csv"
+    "output_file":"{MyDocLocation}\\Output\\matchrun-ex06.csv"
   }
 ]
