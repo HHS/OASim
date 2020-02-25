@@ -629,7 +629,7 @@
                         {
                             "{9EF0B969-E518-4E46-987F-47570745A589}:_6A173D8FFDB94278BE5717726536B796"
                             {
-                            "Name" = "8:MatchRunGUI"
+                            "Name" = "8:MRCalc"
                             "AlwaysCreate" = "11:FALSE"
                             "Condition" = "8:"
                             "Transitive" = "11:FALSE"
@@ -701,9 +701,9 @@
         "Product"
         {
         "Name" = "8:Microsoft Visual Studio"
-        "ProductName" = "8:MatchRunGUI"
-        "ProductCode" = "8:{46EB7CCC-16BC-4DAB-ABE6-CB7040AD7FC0}"
-        "PackageCode" = "8:{23B633DD-9C0A-45BD-A170-9055FCBCF12C}"
+        "ProductName" = "8:MRCalc"
+        "ProductCode" = "8:{BF91EBA1-ADB5-4AD3-B746-0F324B5A59B5}"
+        "PackageCode" = "8:{99170F57-423C-484D-8131-66DAEE7963E8}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -717,8 +717,8 @@
         "Title" = "8:MatchRunInstaller"
         "Subject" = "8:"
         "ARPCONTACT" = "8:SRTR"
-        "Keywords" = "8:srtr, matchrungui,matchrun"
-        "ARPCOMMENTS" = "8:This is the MatchRunGUI installer"
+        "Keywords" = "8:srtr, matchrungui,matchrun,mrcalc"
+        "ARPCOMMENTS" = "8:This is the MRCalc installer"
         "ARPURLINFOABOUT" = "8:srtr.org"
         "ARPPRODUCTICON" = "8:_A8AB7FEA13004C1C9B0DB9DF717E7E6A"
         "ARPIconIndex" = "3:0"
@@ -811,7 +811,7 @@
             }
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_97A3103CA2174E21B16F1AF9F9A4C913"
             {
-            "Name" = "8:MatchRunGUI"
+            "Name" = "8:MRCalc"
             "Arguments" = "8:"
             "Description" = "8:"
             "ShowCmd" = "3:1"
@@ -1203,8 +1203,7 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_8461593802A943B79105A7845F497E24"
             {
-            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Debug\\netcoreapp3.1\\win-x64\\MatchRunGUI.exe"
-            "TargetName" = "8:"
+            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Debug\\netcoreapp3.1\\win-x64\\MRCalc.exe"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
             "Condition" = "8:"
