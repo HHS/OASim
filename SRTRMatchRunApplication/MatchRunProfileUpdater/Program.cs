@@ -56,7 +56,7 @@ namespace MatchRunProfileUpdater
             if (args.Length < 2) Environment.Exit(0);
             Console.WriteLine("Updating profile file...");
             var profile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SRTR", "MatchRunGUI", "profiles.json"));
-            var docpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MatchRunGUI");
+            var docpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Organ Allocation Policy Files");
 
             if (profile.Exists && Directory.Exists(docpath))
             {

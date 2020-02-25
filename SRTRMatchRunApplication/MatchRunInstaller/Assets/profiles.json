@@ -13,7 +13,7 @@
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\Output\\matchrun-ex01.csv"
+    "output_file":"{MyDocLocation}\\MRCalc Output\\matchrun-ex01.csv"
   },
 
   {
@@ -30,7 +30,7 @@
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\Output\\matchrun-ex01.csv"
+    "output_file":"{MyDocLocation}\\MRCalc Output\\matchrun-ex01.csv"
   },
 
   {
@@ -47,7 +47,7 @@
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\Output\\matchrun-ex02.csv"
+    "output_file":"{MyDocLocation}\\MRCalc Output\\matchrun-ex02.csv"
   },
 
   {
@@ -64,7 +64,7 @@
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\Output\\matchrun-ex03.csv"
+    "output_file":"{MyDocLocation}\\MRCalc Output\\matchrun-ex03.csv"
   },
 
   {
@@ -81,7 +81,7 @@
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\Output\\matchrun-ex04.csv"
+    "output_file":"{MyDocLocation}\\MRCalc Output\\matchrun-ex04.csv"
   },
 
   {
@@ -98,7 +98,7 @@
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\Output\\matchrun-ex05.csv"
+    "output_file":"{MyDocLocation}\\MRCalc Output\\matchrun-ex05.csv"
   },
 
   {
@@ -115,6 +115,6 @@
     "donor_query": null,
     "donor_dsn": null,
     "donor_type":0,
-    "output_file":"{MyDocLocation}\\Output\\matchrun-ex06.csv"
+    "output_file":"{MyDocLocation}\\MRCalc Output\\matchrun-ex06.csv"
   }
 ]
