@@ -876,6 +876,8 @@ namespace MatchRunEngine
 //
 //            SubExpressions.UnionWith(BooleanPairs.Keys);
 //=======
+            if (ExpressionString.Trim('[', ']', '(', ')').ToLower() == "true") ExpressionString = "true";
+            else if (ExpressionString.Trim('[', ']', '(', ')').ToLower() == "false") ExpressionString = "false";
             ExpressionsSplitByOrs = new HashSet<MRBooleanExpression>();
             DeclareProperties(ExpressionString, DataType.boolean);
             CheckFieldTypes();
