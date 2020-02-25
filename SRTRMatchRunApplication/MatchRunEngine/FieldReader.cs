@@ -53,9 +53,7 @@ namespace MatchRunEngine
             }
 
             return Fields;
-            //>>>>>>> develop
         }
-        //<<<<<<< HEAD
                 private static ITableDescriptor GetTableDescriptor(string table, List<ITableDescriptor> tables_list)
                 {
                     var tabledesc = tables_list.Find(x => x.Name == table);
