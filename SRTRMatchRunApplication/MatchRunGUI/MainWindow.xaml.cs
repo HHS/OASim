@@ -23,7 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using static MatchRunEngine.ValidationFunctions;
 
-namespace MatchRunGUI
+namespace MRCalc
 {
     public class MainWindow : Window
     {
@@ -530,7 +530,7 @@ namespace MatchRunGUI
             message += "The simulated allocation models (SAMs) make up a family of computer simulation programs developed by SRTR to simulate allocation of organs and outcomes of candidates on the waiting list and posttransplant.";
             message += Environment.NewLine + Environment.NewLine;
             message += "The program family consists of the liver simulated allocation model (LSAM), the thoracic simulated allocation model (TSAM), and the kidney-pancreas simulated allocation model (KPSAM).";
-            await MessageBox.ShowAbout(this, message, "About MatchRunGUI",350, 400);
+            await MessageBox.ShowAbout(this, message, "About MRCalc",350, 400);
         }
 
 

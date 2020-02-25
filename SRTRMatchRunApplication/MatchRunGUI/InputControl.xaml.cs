@@ -9,10 +9,10 @@ using System.Threading.Tasks;
 using System.Reactive.Linq;
 using System.IO;
 using static MatchRunEngine.DescriptorClass;
-using static MatchRunGUI.InputModel;
+using static MRCalc.InputModel;
 using static MatchRunEngine.MRFunction;
 
-namespace MatchRunGUI
+namespace MRCalc
 {
 
     public class InputControl : UserControl
