@@ -190,7 +190,7 @@ namespace MatchRunGUI
             FinishRun();
 
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
-            await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Result, 500, 350);
+            await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageType.Result, 500, 350);
             return;
         }
 
@@ -326,7 +326,7 @@ namespace MatchRunGUI
             FinishRun();
 
             var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
-            await MessageBox.Show(this, message, "Required Field Report Completed", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Result, 500, 350);
+            await MessageBox.Show(this, message, "Required Field Report Completed", MessageBox.MessageType.Result, 500, 350);
             return;
         }
 
@@ -336,7 +336,7 @@ namespace MatchRunGUI
             WriteToInfoBox(message);
             Log.Error(message);
             FinishRun();
-            await MessageBox.Show(this, lastinfo + message, "Error:", MessageBox.MessageBoxButtons.Ok, MessageBox.MessageBoxType.Error, 500, 350);
+            await MessageBox.Show(this, lastinfo + message, "Error:", MessageBox.MessageType.Error, 500, 350);
         }
 
         private void CancelOrWriteNextStep(string message)
@@ -477,7 +477,7 @@ namespace MatchRunGUI
                 if (matchrun)
                 {
                     var lastinfo = infobox.Text.Split(Environment.NewLine).SkipLast(1).TakeLast(1).First() + Environment.NewLine + Environment.NewLine;
-                    var answer = await MessageBox.Show(this, lastinfo + "Continue Matchrun?", "Error:", MessageBox.MessageBoxButtons.YesNo, MessageBox.MessageBoxType.Error, 500, 350);
+                    var answer = await MessageBox.Show(this, lastinfo + "Continue Matchrun?", "Error:", MessageBox.MessageType.ErrorContinue, 500, 350);
                     if (answer == MessageBox.MessageBoxResult.No)
                     {
                         cancelToken.Cancel();
@@ -530,7 +530,7 @@ namespace MatchRunGUI
             message += "The simulated allocation models (SAMs) make up a family of computer simulation programs developed by SRTR to simulate allocation of organs and outcomes of candidates on the waiting list and posttransplant.";
             message += Environment.NewLine + Environment.NewLine;
             message += "The program family consists of the liver simulated allocation model (LSAM), the thoracic simulated allocation model (TSAM), and the kidney-pancreas simulated allocation model (KPSAM).";
-            await MessageBox.ShowAbout(this, message, "About MatchRunGUI", MessageBox.MessageBoxButtons.None, MessageBox.MessageBoxType.Result,350, 400);
+            await MessageBox.ShowAbout(this, message, "About MatchRunGUI",350, 400);
         }
 
 

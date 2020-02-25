@@ -51,9 +51,20 @@
         <Setter Property="Width" Value="70"/>
         <Setter Property="Height" Value="30"/>
       </Style>
-      <Style Selector="Button.message">
+      <Style Selector="Button.msgbox_cont">
         <Setter Property="Width" Value="80"/>
         <Setter Property="Height" Value="40"/>
+      </Style>
+      <Style Selector="Button.msgbox_stop">
+        <Setter Property="Width" Value="80"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
+      </Style>
+      <Style Selector="Button.msgbox_stop:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
+      </Style>
+      <Style Selector="Button.msgbox_stop:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource srtr_red_hover}"/>
       </Style>
       <Style Selector="TextBlock.input_label">
         <Setter Property="Width" Value="86"/>

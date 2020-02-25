@@ -2,28 +2,24 @@
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
-using Avalonia.Platform;
-using Avalonia.Styling;
 
 namespace MatchRunGUI
 {
     class MessageBox : Window
     {
-        public enum MessageBoxButtons
+        public static TextBlock msgtext;
+        public static StackPanel buttonpanel;
+
+        public enum MessageType
         {
-            Ok,
-            OkCancel,
-            YesNo,
-            YesNoCancel,
-            None
+            Result,
+            Error,
+            ErrorContinue
         }
 
         public enum MessageBoxResult
@@ -46,65 +42,53 @@ namespace MatchRunGUI
             }
         }
 
-        public enum MessageBoxType
-        {
-            Result,
-            Error,
-        }
-
         public MessageBox()
         {
             AvaloniaXamlLoader.Load(this);
         }
 
         /// <summary>
-        /// Main message box, lets you select type and buttons
+        /// Main message box, lets you select type to show
         /// </summary>
-        public static Task<MessageBoxResult> Show(Window parent, string text, string title, MessageBoxButtons buttons, MessageBoxType type, int width, int height)
+        public static Task<MessageBoxResult> Show(Window parent, string text, string title, MessageType type, int width, int height)
         {
             var msgbox = new MessageBox()
             {
-                Title = title
+                Title = title,
+                Width = width,
+                Height = height
             };
-            msgbox.Width = width;
-            msgbox.Height = height;
-            var msgtext = msgbox.FindControl<TextBlock>("Text");
+            msgtext = msgbox.FindControl<TextBlock>("Text");
             msgtext.Text = text;
             msgtext.Width = width * 0.8;
             msgtext.Height = height * 0.8;
 
-            var buttonPanel = msgbox.FindControl<StackPanel>("Buttons");
-
-            var input = msgbox.FindControl<TextBox>("Input");
-            input.IsVisible = false;
+            buttonpanel = msgbox.FindControl<StackPanel>("Buttons");
 
             var res = MessageBoxResult.Ok;
 
-            void AddButton(string caption, MessageBoxResult r, bool def = false)
+            void AddButton(string caption, MessageBoxResult r, string type, bool def = false)
             {
                 var btn = new Button { Content = caption  };
-                btn.Classes.Add("message");
-                if (type == MessageBoxType.Error)
-                    btn.Classes.Add("stopbutton");
+                btn.Classes.Add(type);
                 btn.Click += (_, __) => {
                     res = r;
                     msgbox.Close();
                 };
-                buttonPanel.Children.Add(btn);
+                buttonpanel.Children.Add(btn);
                 if (def)
                     res = r;
             }
 
-            if (buttons == MessageBoxButtons.Ok || buttons == MessageBoxButtons.OkCancel)
-                AddButton("OK", MessageBoxResult.Ok, true);
-            if (buttons == MessageBoxButtons.YesNo || buttons == MessageBoxButtons.YesNoCancel)
+            if (type == MessageType.Result)               
+                AddButton("OK", MessageBoxResult.Ok, "msgbox_cont", true);
+            else if (type == MessageType.Error)
+                AddButton("OK", MessageBoxResult.Ok, "msgbox_stop", true);
+            else if (type == MessageType.ErrorContinue)
             {
-                AddButton("Yes", MessageBoxResult.Yes);
-                AddButton("No", MessageBoxResult.No, true);
+                AddButton("Yes", MessageBoxResult.Yes, "msgbox_cont");
+                AddButton("No", MessageBoxResult.No, "msgbox_stop", true);
             }
-            if (buttons == MessageBoxButtons.OkCancel || buttons == MessageBoxButtons.YesNoCancel)
-                AddButton("Cancel", MessageBoxResult.Cancel, true);
-
 
             var tcs = new TaskCompletionSource<MessageBoxResult>();
             msgbox.Closed += delegate { tcs.TrySetResult(res); };
@@ -116,50 +100,36 @@ namespace MatchRunGUI
         }
 
         /// <summary>
-        /// Main message box, lets you select type and buttons
+        /// Message box to show the about page with link to the credits
         /// </summary>
-        public static Task<MessageBoxResult> ShowAbout(Window parent, string text, string title, MessageBoxButtons buttons, MessageBoxType type, int width, int height)
+        public static Task<MessageBoxResult> ShowAbout(Window parent, string text, string title, int width, int height)
         {
             var msgbox = new MessageBox()
             {
-                Title = title
+                Title = title,
+                Width = width,
+                Height = height
             };
-            msgbox.Width = width;
-            msgbox.Height = height;
-            var msgtext = msgbox.FindControl<TextBlock>("Text");
+            msgtext = msgbox.FindControl<TextBlock>("Text");
             msgtext.Text = text;
             msgtext.Width = width * 0.8;
             msgtext.Height = height * 0.8;
 
-            var buttonPanel = msgbox.FindControl<StackPanel>("Buttons");
-
-            var input = msgbox.FindControl<TextBox>("Input");
-            input.IsVisible = false;
+            buttonpanel = msgbox.FindControl<StackPanel>("Buttons");
 
             var credits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MatchRunGUI", "credits.html");
 
             var res = MessageBoxResult.Ok;
 
-            void AddButton(string caption, MessageBoxResult r, bool def = false)
-            {
-                var btn = new Button { Content = caption };
-                btn.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
-                btn.Width = width * 0.5;
-                btn.Classes.Add("message");
-                btn.Click += (_, __) => {
-                    res = r;
-                    if (File.Exists(credits))
-                    {
-                        Process.Start(new ProcessStartInfo(credits) { UseShellExecute = true });
-                    }
-
-                };
-                buttonPanel.Children.Add(btn);
-                if (def)
-                    res = r;
-            }
-
-            AddButton("Open Source Credits", MessageBoxResult.Ok, true);
+            var btn = new Button { Content = "Open Source Credits" };
+            btn.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+            btn.Classes.Add("message");
+            btn.Click += (_, __) => {
+                res = MessageBoxResult.Ok;
+                if (File.Exists(credits))
+                    Process.Start(new ProcessStartInfo(credits) { UseShellExecute = true });
+            };
+            buttonpanel.Children.Add(btn);
 
             var tcs = new TaskCompletionSource<MessageBoxResult>();
             msgbox.Closed += delegate { tcs.TrySetResult(res); };
@@ -177,17 +147,17 @@ namespace MatchRunGUI
         {
             var msgbox = new MessageBox()
             {
-                Title = title
+                Title = title,
+                Width = width,
+                Height = height
             };
-            msgbox.Width = width;
-            msgbox.Height = height;
-
-            var msgtext = msgbox.FindControl<TextBlock>("Text");
+            msgtext = msgbox.FindControl<TextBlock>("Text");
             msgtext.Foreground = new SolidColorBrush(Colors.Red);
             msgtext.TextAlignment = TextAlignment.Center;
 
-            var buttonPanel = msgbox.FindControl<StackPanel>("Buttons");
+            buttonpanel = msgbox.FindControl<StackPanel>("Buttons");
             var input = msgbox.FindControl<TextBox>("Input");
+            input.IsVisible = true;
             input.Width *= .5;
 
             var res = MessageBoxResult.Ok;
@@ -198,13 +168,9 @@ namespace MatchRunGUI
                 if (b.Key == Key.Enter)
                 {
                     if (string.IsNullOrWhiteSpace(input.Text))
-                    {
                         msgtext.Text = "Please enter a valid name for your profile";
-                    }
                     else if (MainWindow.profilespanel.profiles.Select(x => x.name).Contains(input.Text))
-                    {
                         msgtext.Text = "Profile with that name already exists";
-                    }
                     else
                     {
                         res = MessageBoxResult.Ok;
@@ -224,24 +190,16 @@ namespace MatchRunGUI
                     if (res == MessageBoxResult.Ok)
                     {
                         if (string.IsNullOrWhiteSpace(input.Text))
-                        {
                             msgtext.Text = "Please enter a valid name for your profile";
-                        }
                         else if (MainWindow.profilespanel.profiles.Select(x => x.name).Contains(input.Text))
-                        {
                             msgtext.Text = "Profile with that name already exists";
-                        }
                         else
-                        {
                             msgbox.Close();
-                        }
                     }
                     else
-                    {
                         msgbox.Close();
-                    }
                 };
-                buttonPanel.Children.Add(btn);
+                buttonpanel.Children.Add(btn);
                 if (def)
                     res = r;
             }
@@ -257,8 +215,5 @@ namespace MatchRunGUI
             else msgbox.Show();
             return tcs.Task;
         }
-
-
     }
-
 }
