@@ -7,7 +7,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunEngine", "MatchRunE
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunTests", "MatchRunTests\MatchRunTests.csproj", "{0A3DC292-3DFD-4742-AD15-F189ED7606E8}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunGUI", "MatchRunGUI\MatchRunGUI.csproj", "{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MRCalc", "MRCalc\MRCalc.csproj", "{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
 	ProjectSection(ProjectDependencies) = postProject
 		{EC422C6C-C070-42E9-B583-2DE8C2B5BCB3} = {EC422C6C-C070-42E9-B583-2DE8C2B5BCB3}
 	EndProjectSection

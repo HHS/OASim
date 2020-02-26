@@ -8,7 +8,7 @@ using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 
-namespace MatchRunGUI
+namespace MRCalc
 {
     class MessageBox : Window
     {
@@ -117,7 +117,8 @@ namespace MatchRunGUI
 
             buttonpanel = msgbox.FindControl<StackPanel>("Buttons");
 
-            var credits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MatchRunGUI", "credits.html");
+            //var credits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "MRCalc", "credits.html");
+            var credits = Path.Combine("Assets", "credits.html");
 
             var res = MessageBoxResult.Ok;
 

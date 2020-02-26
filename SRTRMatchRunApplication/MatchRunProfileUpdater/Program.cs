@@ -55,7 +55,7 @@ namespace MatchRunProfileUpdater
         {
             if (args.Length < 2) Environment.Exit(0);
             Console.WriteLine("Updating profile file...");
-            var profile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SRTR", "MatchRunGUI", "profiles.json"));
+            var profile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SRTR", "MRCalc", "profiles.json"));
             var docpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Organ Allocation Policy Files");
 
             if (profile.Exists && Directory.Exists(docpath))
@@ -68,12 +68,12 @@ namespace MatchRunProfileUpdater
             }
             Console.WriteLine("Profile file updated to point to {0}", docpath);
 
-            var mrgui = ";" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MatchRunGUI");
+            var mrgui = ";" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "MRCalc");
             var env = Registry.CurrentUser.OpenSubKey(@"Environment", true);
             var currentpath = env.GetValue("Path").ToString();
             string newpath = "";
 
-            if ((args[1] == "add") && !currentpath.Contains("MatchRunGUI"))
+            if ((args[1] == "add") && !currentpath.Contains("MRCalc"))
             {
                 newpath = Path.Combine(currentpath, mrgui);
                 env.SetValue("Path", newpath);

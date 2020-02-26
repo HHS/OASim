@@ -2,7 +2,7 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 
-namespace MatchRunGUI
+namespace MRCalc
 {
     public class App : Application
     {

@@ -27,6 +27,12 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_1F3298AB1CD246C28315E7BBD63ABEDD"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_220F9D674E6B42FDA244C703FBDA9355"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -63,19 +69,13 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_8461593802A943B79105A7845F497E24"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_859E160D7C32416796F65F6DA6ECDED0"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
         "MsmKey" = "8:_8D8FD66A587A45119D3FEE0D92A108DF"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_90C2F8CB73764F9EBA76B30CE9A07CF5"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -99,19 +99,19 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_A8AB7FEA13004C1C9B0DB9DF717E7E6A"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
         "MsmKey" = "8:_ADB82CCC2B7F4833AC0E4C64C4A6A018"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
-        "MsmKey" = "8:_CD65D1E686BB469AB05DF192396B87E9"
+        "MsmKey" = "8:_BB35DC0E41EF42B6BD1210CB3E226C59"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_CF5E4197EE054401910BE60A55E26ED3"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -272,6 +272,26 @@
             "TargetName" = "8:distance_calc_derived_fields.yml"
             "Tag" = "8:"
             "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_1F3298AB1CD246C28315E7BBD63ABEDD"
+            {
+            "SourcePath" = "8:..\\MRCalc\\Assets\\credits.html"
+            "TargetName" = "8:credits.html"
+            "Tag" = "8:"
+            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -466,26 +486,6 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_A8AB7FEA13004C1C9B0DB9DF717E7E6A"
-            {
-            "SourcePath" = "8:Assets\\srtr.ico"
-            "TargetName" = "8:srtr.ico"
-            "Tag" = "8:"
-            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_ADB82CCC2B7F4833AC0E4C64C4A6A018"
             {
             "SourcePath" = "8:Assets\\Example_Policies\\height_ratio_calc_derived_fields.yml"
@@ -506,10 +506,10 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_CD65D1E686BB469AB05DF192396B87E9"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_BB35DC0E41EF42B6BD1210CB3E226C59"
             {
-            "SourcePath" = "8:..\\MatchRunGUI\\Assets\\credits.html"
-            "TargetName" = "8:credits.html"
+            "SourcePath" = "8:..\\MRCalc\\Assets\\srtr.ico"
+            "TargetName" = "8:srtr.ico"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
             "Condition" = "8:"
@@ -599,7 +599,7 @@
             }
             "{994432C3-9487-495D-8656-3E829A8DBDDE}:_640504F652E6474BB8F2958E4C6A421C"
             {
-            "DefaultLocation" = "8:[LocalAppDataFolder][ProductName]"
+            "DefaultLocation" = "8:[LocalAppDataFolder]\\SRTR\\[ProductName]"
             "Name" = "8:User's Local AppData folder"
             "AlwaysCreate" = "11:FALSE"
             "Condition" = "8:"
@@ -629,7 +629,7 @@
                         {
                             "{9EF0B969-E518-4E46-987F-47570745A589}:_6A173D8FFDB94278BE5717726536B796"
                             {
-                            "Name" = "8:MatchRunGUI"
+                            "Name" = "8:MRCalc"
                             "AlwaysCreate" = "11:FALSE"
                             "Condition" = "8:"
                             "Transitive" = "11:FALSE"
@@ -701,9 +701,9 @@
         "Product"
         {
         "Name" = "8:Microsoft Visual Studio"
-        "ProductName" = "8:MatchRunGUI"
-        "ProductCode" = "8:{46EB7CCC-16BC-4DAB-ABE6-CB7040AD7FC0}"
-        "PackageCode" = "8:{23B633DD-9C0A-45BD-A170-9055FCBCF12C}"
+        "ProductName" = "8:MRCalc"
+        "ProductCode" = "8:{BF91EBA1-ADB5-4AD3-B746-0F324B5A59B5}"
+        "PackageCode" = "8:{0BA79959-9668-4A17-8404-2762B10BB050}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -717,10 +717,10 @@
         "Title" = "8:MatchRunInstaller"
         "Subject" = "8:"
         "ARPCONTACT" = "8:SRTR"
-        "Keywords" = "8:srtr, matchrungui,matchrun"
-        "ARPCOMMENTS" = "8:This is the MatchRunGUI installer"
+        "Keywords" = "8:srtr, matchrungui,matchrun,mrcalc"
+        "ARPCOMMENTS" = "8:This is the MRCalc installer"
         "ARPURLINFOABOUT" = "8:srtr.org"
-        "ARPPRODUCTICON" = "8:_A8AB7FEA13004C1C9B0DB9DF717E7E6A"
+        "ARPPRODUCTICON" = "8:_BB35DC0E41EF42B6BD1210CB3E226C59"
         "ARPIconIndex" = "3:0"
         "SearchPath" = "8:"
         "UseSystemSearchPath" = "11:TRUE"
@@ -795,32 +795,18 @@
         }
         "Shortcut"
         {
-            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_01A2C5B6C2514AB29EB68951E097BD32"
+            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_946C718D09404C59B499D2A866DC8CDF"
             {
-            "Name" = "8:Shortcut to User's Programs Menu"
+            "Name" = "8:MRCalc"
             "Arguments" = "8:"
             "Description" = "8:"
             "ShowCmd" = "3:1"
             "IconIndex" = "3:0"
             "Transitive" = "11:FALSE"
-            "Target" = "8:_49B1450FB2394E059951A31A9FA78C5D"
-            "Folder" = "8:_49B1450FB2394E059951A31A9FA78C5D"
-            "WorkingFolder" = "8:_49B1450FB2394E059951A31A9FA78C5D"
-            "Icon" = "8:"
-            "Feature" = "8:"
-            }
-            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_97A3103CA2174E21B16F1AF9F9A4C913"
-            {
-            "Name" = "8:MatchRunGUI"
-            "Arguments" = "8:"
-            "Description" = "8:"
-            "ShowCmd" = "3:1"
-            "IconIndex" = "3:0"
-            "Transitive" = "11:FALSE"
-            "Target" = "8:_8461593802A943B79105A7845F497E24"
+            "Target" = "8:_CF5E4197EE054401910BE60A55E26ED3"
             "Folder" = "8:_5D9DDAA5B5AB47A0950269911D7FABB9"
             "WorkingFolder" = "8:_640504F652E6474BB8F2958E4C6A421C"
-            "Icon" = "8:_A8AB7FEA13004C1C9B0DB9DF717E7E6A"
+            "Icon" = "8:_BB35DC0E41EF42B6BD1210CB3E226C59"
             "Feature" = "8:"
             }
         }
@@ -1201,36 +1187,7 @@
                 {
                 }
             }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_8461593802A943B79105A7845F497E24"
-            {
-            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Debug\\netcoreapp3.1\\win-x64\\MatchRunGUI.exe"
-            "TargetName" = "8:"
-            "Tag" = "8:"
-            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            "ProjectOutputGroupRegister" = "3:1"
-            "OutputConfiguration" = "8:"
-            "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
-            "OutputProjectGuid" = "8:{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
-            "ShowKeyOutput" = "11:TRUE"
-            "PublishProfilePath" = "8:Properties\\PublishProfiles\\win-x64 release.pubxml"
-                "ExcludeFilters"
-                {
-                }
-            }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_859E160D7C32416796F65F6DA6ECDED0"
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_90C2F8CB73764F9EBA76B30CE9A07CF5"
             {
             "SourcePath" = "8:..\\MatchRunCLI\\obj\\Debug\\netcoreapp3.1\\MatchRunCLI.exe"
             "TargetName" = "8:"
@@ -1253,6 +1210,34 @@
             "OutputConfiguration" = "8:"
             "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
             "OutputProjectGuid" = "8:{F6776D62-5255-43B6-A35C-05A37E3A9C20}"
+            "ShowKeyOutput" = "11:TRUE"
+                "ExcludeFilters"
+                {
+                }
+            }
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_CF5E4197EE054401910BE60A55E26ED3"
+            {
+            "SourcePath" = "8:..\\MRCalc\\obj\\Debug\\netcoreapp3.1\\MRCalc.exe"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            "ProjectOutputGroupRegister" = "3:1"
+            "OutputConfiguration" = "8:"
+            "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
+            "OutputProjectGuid" = "8:{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
             "ShowKeyOutput" = "11:TRUE"
                 "ExcludeFilters"
                 {

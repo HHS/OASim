@@ -5,13 +5,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using static MatchRunGUI.MainWindow;
-using static MatchRunGUI.InputModel;
+using static MRCalc.MainWindow;
+using static MRCalc.InputModel;
 using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 
-namespace MatchRunGUI
+namespace MRCalc
 {
     public class Profiles: UserControl
     {
@@ -22,7 +22,7 @@ namespace MatchRunGUI
         public static TextBlock unsavedprofile;
 
         private static readonly FileInfo profileinfo = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "SRTR", "MatchRunGUI", "profiles.json"));
+        "SRTR", "MRCalc", "profiles.json"));
 
         public static string defaultprofile = " ";
 
