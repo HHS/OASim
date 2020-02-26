@@ -599,7 +599,7 @@
             }
             "{994432C3-9487-495D-8656-3E829A8DBDDE}:_640504F652E6474BB8F2958E4C6A421C"
             {
-            "DefaultLocation" = "8:[LocalAppDataFolder][ProductName]"
+            "DefaultLocation" = "8:[LocalAppDataFolder]\\SRTR\\[ProductName]"
             "Name" = "8:User's Local AppData folder"
             "AlwaysCreate" = "11:FALSE"
             "Condition" = "8:"
@@ -703,7 +703,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:MRCalc"
         "ProductCode" = "8:{BF91EBA1-ADB5-4AD3-B746-0F324B5A59B5}"
-        "PackageCode" = "8:{2A1A8722-C4CE-49B9-BE11-76547AC4E02D}"
+        "PackageCode" = "8:{0BA79959-9668-4A17-8404-2762B10BB050}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"

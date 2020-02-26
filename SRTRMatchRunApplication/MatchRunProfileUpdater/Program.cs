@@ -68,7 +68,7 @@ namespace MatchRunProfileUpdater
             }
             Console.WriteLine("Profile file updated to point to {0}", docpath);
 
-            var mrgui = ";" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MRCalc");
+            var mrgui = ";" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "MRCalc");
             var env = Registry.CurrentUser.OpenSubKey(@"Environment", true);
             var currentpath = env.GetValue("Path").ToString();
             string newpath = "";
