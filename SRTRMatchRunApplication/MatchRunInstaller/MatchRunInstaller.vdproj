@@ -63,12 +63,6 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_8461593802A943B79105A7845F497E24"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
         "MsmKey" = "8:_859E160D7C32416796F65F6DA6ECDED0"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -106,6 +100,12 @@
         "Entry"
         {
         "MsmKey" = "8:_ADB82CCC2B7F4833AC0E4C64C4A6A018"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_B6E681DC1AFD4053A54692B9A39968CF"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -703,7 +703,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:MRCalc"
         "ProductCode" = "8:{BF91EBA1-ADB5-4AD3-B746-0F324B5A59B5}"
-        "PackageCode" = "8:{99170F57-423C-484D-8131-66DAEE7963E8}"
+        "PackageCode" = "8:{773E1675-BD8A-45B8-BE41-1B4B620A7A79}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -795,20 +795,6 @@
         }
         "Shortcut"
         {
-            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_01A2C5B6C2514AB29EB68951E097BD32"
-            {
-            "Name" = "8:Shortcut to User's Programs Menu"
-            "Arguments" = "8:"
-            "Description" = "8:"
-            "ShowCmd" = "3:1"
-            "IconIndex" = "3:0"
-            "Transitive" = "11:FALSE"
-            "Target" = "8:_49B1450FB2394E059951A31A9FA78C5D"
-            "Folder" = "8:_49B1450FB2394E059951A31A9FA78C5D"
-            "WorkingFolder" = "8:_49B1450FB2394E059951A31A9FA78C5D"
-            "Icon" = "8:"
-            "Feature" = "8:"
-            }
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_97A3103CA2174E21B16F1AF9F9A4C913"
             {
             "Name" = "8:MRCalc"
@@ -817,7 +803,7 @@
             "ShowCmd" = "3:1"
             "IconIndex" = "3:0"
             "Transitive" = "11:FALSE"
-            "Target" = "8:_8461593802A943B79105A7845F497E24"
+            "Target" = "8:_B6E681DC1AFD4053A54692B9A39968CF"
             "Folder" = "8:_5D9DDAA5B5AB47A0950269911D7FABB9"
             "WorkingFolder" = "8:_640504F652E6474BB8F2958E4C6A421C"
             "Icon" = "8:_A8AB7FEA13004C1C9B0DB9DF717E7E6A"
@@ -1201,34 +1187,6 @@
                 {
                 }
             }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_8461593802A943B79105A7845F497E24"
-            {
-            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Debug\\netcoreapp3.1\\win-x64\\MRCalc.exe"
-            "Tag" = "8:"
-            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            "ProjectOutputGroupRegister" = "3:1"
-            "OutputConfiguration" = "8:"
-            "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
-            "OutputProjectGuid" = "8:{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
-            "ShowKeyOutput" = "11:TRUE"
-            "PublishProfilePath" = "8:Properties\\PublishProfiles\\win-x64 release.pubxml"
-                "ExcludeFilters"
-                {
-                }
-            }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_859E160D7C32416796F65F6DA6ECDED0"
             {
             "SourcePath" = "8:..\\MatchRunCLI\\obj\\Debug\\netcoreapp3.1\\MatchRunCLI.exe"
@@ -1252,6 +1210,34 @@
             "OutputConfiguration" = "8:"
             "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
             "OutputProjectGuid" = "8:{F6776D62-5255-43B6-A35C-05A37E3A9C20}"
+            "ShowKeyOutput" = "11:TRUE"
+                "ExcludeFilters"
+                {
+                }
+            }
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_B6E681DC1AFD4053A54692B9A39968CF"
+            {
+            "SourcePath" = "8:..\\MatchRunGUI\\obj\\Debug\\netcoreapp3.1\\MRCalc.exe"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            "ProjectOutputGroupRegister" = "3:1"
+            "OutputConfiguration" = "8:"
+            "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
+            "OutputProjectGuid" = "8:{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
             "ShowKeyOutput" = "11:TRUE"
                 "ExcludeFilters"
                 {
