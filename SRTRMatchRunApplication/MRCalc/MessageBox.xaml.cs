@@ -117,7 +117,8 @@ namespace MRCalc
 
             buttonpanel = msgbox.FindControl<StackPanel>("Buttons");
 
-            var credits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MRCalc", "credits.html");
+            //var credits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "MRCalc", "credits.html");
+            var credits = Path.Combine("Assets", "credits.html");
 
             var res = MessageBoxResult.Ok;
 
