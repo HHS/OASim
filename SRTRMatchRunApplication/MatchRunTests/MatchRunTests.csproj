@@ -19,7 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\MatchRunCLI\MatchRunCLI.csproj" />
     <ProjectReference Include="..\MatchRunEngine\MatchRunEngine.csproj" />
-    <ProjectReference Include="..\MatchRunGUI\MRCalc.csproj" />
+    <ProjectReference Include="..\MRCalc\MRCalc.csproj" />
   </ItemGroup>
 
 </Project>
