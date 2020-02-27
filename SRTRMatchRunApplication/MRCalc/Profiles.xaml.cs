@@ -87,41 +87,34 @@ namespace MRCalc
 
         public void SaveProfile(string name)
         {
-            try
-            {
-                var profile = new Input();
-                if (profiles.Any(x => x.name == name))
-                    profile = profiles.Single(x => x.name == name);
-                else
-                    profiles.Add(profile);
+            var profile = new Input();
+            if (profiles.Any(x => x.name == name))
+                profile = profiles.Single(x => x.name == name);
+            else
+                profiles.Add(profile);
 
-                profile.name = name;
-                profile.policy = inputpanel.policy_file.textbox.Text;
-                profile.derived = inputpanel.derived_file.textbox.Text;
-                profile.screened = inputpanel.screened_file.textbox.Text;
-                profile.tables = inputpanel.tables_file.textbox.Text;
-                profile.candidate_file = inputpanel.candidate_file.textbox.Text;
-                profile.candidate_query = inputpanel.candidate_query.textbox.Text;
-                profile.candidate_dsn = inputpanel.candidate_dsn.textbox.Text;
-                profile.donor_file = inputpanel.donor_file.textbox.Text;
-                profile.donor_query = inputpanel.donor_query.textbox.Text;
-                profile.donor_dsn = inputpanel.donor_dsn.textbox.Text;
-                profile.output_file = inputpanel.output_file.textbox.Text;
+            profile.name = name;
+            profile.policy = inputpanel.policy_file.textbox.Text;
+            profile.derived = inputpanel.derived_file.textbox.Text;
+            profile.screened = inputpanel.screened_file.textbox.Text;
+            profile.tables = inputpanel.tables_file.textbox.Text;
+            profile.candidate_file = inputpanel.candidate_file.textbox.Text;
+            profile.candidate_query = inputpanel.candidate_query.textbox.Text;
+            profile.candidate_dsn = inputpanel.candidate_dsn.textbox.Text;
+            profile.donor_file = inputpanel.donor_file.textbox.Text;
+            profile.donor_query = inputpanel.donor_query.textbox.Text;
+            profile.donor_dsn = inputpanel.donor_dsn.textbox.Text;
+            profile.output_file = inputpanel.output_file.textbox.Text;
 
-                if (inputpanel.cand_file_checker.IsChecked == true)
-                    profile.candidate_type = datatype.file;
-                else
-                    profile.candidate_type = datatype.dsn;
+            if (inputpanel.cand_file_checker.IsChecked == true)
+                profile.candidate_type = datatype.file;
+            else
+                profile.candidate_type = datatype.dsn;
 
-                if (inputpanel.don_file_checker.IsChecked == true)
-                    profile.donor_type = datatype.file;
-                else
-                    profile.donor_type = datatype.dsn;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("Error writing app settings " + e.Message);
-            }
+            if (inputpanel.don_file_checker.IsChecked == true)
+                profile.donor_type = datatype.file;
+            else
+                profile.donor_type = datatype.dsn;
         }
 
         private void ProfileChanged(object sender, SelectionChangedEventArgs e)
@@ -185,8 +178,15 @@ namespace MRCalc
 
         public void UpdateProfiles(string name)
         {
-            SaveProfile(name);
-            WriteProfiles(profiles);
+            try
+            {
+                SaveProfile(name);
+                WriteProfiles(profiles);
+            }
+            catch (Exception e)
+            {
+                WriteToInfoBox("Error writing app settings " + e.Message);
+            }
         }
 
         public void DeleteProfile(object sender, RoutedEventArgs e)

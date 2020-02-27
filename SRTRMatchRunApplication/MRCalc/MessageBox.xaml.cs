@@ -119,6 +119,8 @@ namespace MRCalc
 
             //var credits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "MRCalc", "credits.html");
             var credits = Path.Combine("Assets", "credits.html");
+            if (!File.Exists(credits))
+                credits = "http://192.168.65.125/docs/develop/credits/";
 
             var res = MessageBoxResult.Ok;
 
@@ -127,8 +129,7 @@ namespace MRCalc
             btn.Classes.Add("message");
             btn.Click += (_, __) => {
                 res = MessageBoxResult.Ok;
-                if (File.Exists(credits))
-                    Process.Start(new ProcessStartInfo(credits) { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(credits) { UseShellExecute = true });
             };
             buttonpanel.Children.Add(btn);
 
