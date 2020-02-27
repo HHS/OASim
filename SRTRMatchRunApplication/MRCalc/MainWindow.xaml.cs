@@ -63,7 +63,7 @@ namespace MRCalc
 
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
-            WriteToInfoBox($"MatchRun GUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion}");
+            WriteToInfoBox($"MRCalc Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion}");
             WriteToInfoBox(linebreak);
 
             try
@@ -526,10 +526,15 @@ namespace MRCalc
 
         public async void AboutMenuItemAsync()
         {
-            var message = "This is the about page" + Environment.NewLine + Environment.NewLine + Environment.NewLine;
-            message += "The simulated allocation models (SAMs) make up a family of computer simulation programs developed by SRTR to simulate allocation of organs and outcomes of candidates on the waiting list and posttransplant.";
-            message += Environment.NewLine + Environment.NewLine;
-            message += "The program family consists of the liver simulated allocation model (LSAM), the thoracic simulated allocation model (TSAM), and the kidney-pancreas simulated allocation model (KPSAM).";
+            string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
+            var message =
+                $"MRCalc Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} (Preview Release 1, 2/27/2020)." +
+                Environment.NewLine + Environment.NewLine + Environment.NewLine +
+                "MRCalc is one of a family of tools for studying the organ allocation system. " +
+                "For more information, contact the Scientific Registry of Transplant Recipients at srtr@srtr.org." +
+                Environment.NewLine + Environment.NewLine + Environment.NewLine +
+                "Please do not distribute this preview release.";
             await MessageBox.ShowAbout(this, message, "About MRCalc",350, 400);
         }
 
