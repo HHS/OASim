@@ -103,7 +103,7 @@
 
   {
     "name":"Ex06: calculations",
-    "policy":"{MyDocLocation}\\Example_Policies\\donor_filter_policy.yml",
+    "policy":"{MyDocLocation}\\Example_Policies\\height_ratio_policy.yml",
     "derived":"{MyDocLocation}\\Example_Policies\\height_ratio_calc_derived_fields.yml",
     "screened":"{MyDocLocation}\\Example_Policies\\candidate_screening.yml",
     "tables": null,

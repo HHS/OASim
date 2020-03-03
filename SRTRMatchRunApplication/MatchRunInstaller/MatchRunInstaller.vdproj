@@ -21,12 +21,6 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_19D5331CE6494D9D8389D2DFA8F5B101"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
         "MsmKey" = "8:_1F3298AB1CD246C28315E7BBD63ABEDD"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -88,12 +82,6 @@
         "Entry"
         {
         "MsmKey" = "8:_93CD293B2DB84C71B2AEE188B8ECC91E"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_96746A5B14794CE7847BF791ED0D1CA4"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -250,26 +238,6 @@
             {
             "SourcePath" = "8:Assets\\Example_Policies\\example_older_donor_data.csv"
             "TargetName" = "8:example_older_donor_data.csv"
-            "Tag" = "8:"
-            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_19D5331CE6494D9D8389D2DFA8F5B101"
-            {
-            "SourcePath" = "8:Assets\\Example_Policies\\distance_calc_derived_fields.yml"
-            "TargetName" = "8:distance_calc_derived_fields.yml"
             "Tag" = "8:"
             "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
@@ -450,26 +418,6 @@
             {
             "SourcePath" = "8:Assets\\Example_Policies\\donor_filter_policy.yml"
             "TargetName" = "8:donor_filter_policy.yml"
-            "Tag" = "8:"
-            "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_96746A5B14794CE7847BF791ED0D1CA4"
-            {
-            "SourcePath" = "8:Assets\\Example_Policies\\distance_policy.yml"
-            "TargetName" = "8:distance_policy.yml"
             "Tag" = "8:"
             "Folder" = "8:_8FFCFAC342B1473BBA914290C7AB7935"
             "Condition" = "8:"
@@ -703,7 +651,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:MRCalc"
         "ProductCode" = "8:{BF91EBA1-ADB5-4AD3-B746-0F324B5A59B5}"
-        "PackageCode" = "8:{0BA79959-9668-4A17-8404-2762B10BB050}"
+        "PackageCode" = "8:{869E5A8A-7C1A-4D4D-8484-349CDEAAC952}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
