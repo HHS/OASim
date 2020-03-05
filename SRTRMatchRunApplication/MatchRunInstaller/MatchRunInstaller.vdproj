@@ -651,7 +651,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:MRCalc"
         "ProductCode" = "8:{BF91EBA1-ADB5-4AD3-B746-0F324B5A59B5}"
-        "PackageCode" = "8:{869E5A8A-7C1A-4D4D-8484-349CDEAAC952}"
+        "PackageCode" = "8:{E33FF39E-714D-4F03-9CCB-63244C993D3E}"
         "UpgradeCode" = "8:{CAAD28ED-F6C6-4382-933D-6D8EC230A9E7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -1109,7 +1109,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_3AF991B9E83C44028E890C37B3E121BE"
             {
-            "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Debug\\netcoreapp3.1\\MatchRunProfileUpdater.exe"
+            "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Release\\netcoreapp3.1\\MatchRunProfileUpdater.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1131,13 +1131,14 @@
             "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
             "OutputProjectGuid" = "8:{98484D99-EA51-44CF-8614-EBDC30767719}"
             "ShowKeyOutput" = "11:TRUE"
+            "PublishProfilePath" = "8:Properties\\PublishProfiles\\FolderProfile.pubxml"
                 "ExcludeFilters"
                 {
                 }
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_90C2F8CB73764F9EBA76B30CE9A07CF5"
             {
-            "SourcePath" = "8:..\\MatchRunCLI\\obj\\Debug\\netcoreapp3.1\\MatchRunCLI.exe"
+            "SourcePath" = "8:..\\MatchRunCLI\\obj\\Release\\netcoreapp3.1\\MatchRunCLI.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1159,13 +1160,14 @@
             "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
             "OutputProjectGuid" = "8:{F6776D62-5255-43B6-A35C-05A37E3A9C20}"
             "ShowKeyOutput" = "11:TRUE"
+            "PublishProfilePath" = "8:Properties\\PublishProfiles\\win-x64 release.pubxml"
                 "ExcludeFilters"
                 {
                 }
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_CF5E4197EE054401910BE60A55E26ED3"
             {
-            "SourcePath" = "8:..\\MRCalc\\obj\\Debug\\netcoreapp3.1\\MRCalc.exe"
+            "SourcePath" = "8:..\\MRCalc\\obj\\Release\\netcoreapp3.1\\win-x64\\MRCalc.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1187,6 +1189,7 @@
             "OutputGroupCanonicalName" = "8:PublishItemsOutputGroup"
             "OutputProjectGuid" = "8:{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
             "ShowKeyOutput" = "11:TRUE"
+            "PublishProfilePath" = "8:Properties\\PublishProfiles\\win-x64 release.pubxml"
                 "ExcludeFilters"
                 {
                 }
