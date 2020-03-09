@@ -65,6 +65,7 @@ namespace MatchRunEngine
                     if (interval_combo[key].Minimum.Equals(double.NegativeInfinity) &&
                         interval_combo[key].Maximum.Equals(double.PositiveInfinity))
                     {
+                        out_string += key + " > -Inf && " + key + " < Inf";
                         continue;
                     }
                     if (interval_combo[key].Minimum.Equals(double.NegativeInfinity) ||
@@ -189,6 +190,35 @@ namespace MatchRunEngine
             return out_string;
         }
 
+
+        static public string Incomplete_Combos_To_String(List<MRBoolean_Intersection> Incomplete_Combos)
+        {
+            string out_string = "    The following combinations are not allocated to:\n";
+
+            foreach (MRBoolean_Intersection combo in Incomplete_Combos)
+            {
+                string amper = "        ";
+                if (combo.factor_intersection_results != null)
+                {
+                    string factor_string = Factor_Combo_To_string(combo.factor_intersection_results);
+                    if (factor_string.Length > 0)
+                    {
+                        out_string += amper + factor_string;
+                        amper = " && ";
+                    }
+                }
+                if (combo.interval_intersection_results != null)
+                {
+                    string interval_string = Interval_Combo_To_string(combo.interval_intersection_results);
+                    if (interval_string.Length > 0)
+                    {
+                        out_string += amper + interval_string;
+                    }
+                }
+                out_string += "\n";
+            }
+            return out_string;
+        }
         static public string Incomplete_Intervals_To_String(Dictionary<MRBooleanExpression, List<NDimension_Interval>> Incomplete_Intervals)
         {
             string out_string = "    Has incomplete intervals:\n";
@@ -297,6 +327,10 @@ namespace MatchRunEngine
             if (validation_results.Intersecting_Tiers.Count > 0)
             {
                 out_string += Overlapping_Tiers_To_String(validation_results.Intersecting_Tiers);
+            }
+            if(validation_results.Incomplete_Combos.Count > 0)
+            {
+                out_string += Incomplete_Combos_To_String(validation_results.Incomplete_Combos);
             }
             return out_string;
         }
