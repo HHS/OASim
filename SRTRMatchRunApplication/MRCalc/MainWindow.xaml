@@ -56,10 +56,13 @@
           <views:InputControl Name="Inputs"/>
           <TextBox Classes="infopanel" Name="infotext"></TextBox>
         </StackPanel>
+        <DockPanel>
+          <Image Source="resm:MRCalc.Assets.srtr_logo.png"  Height="60" HorizontalAlignment="Left" Margin="10"></Image>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
           <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" HorizontalAlignment="Right" Click="RunMatchRun">GO!</Button>
           <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" HorizontalAlignment="Right" Click="StopMatchRun">STOP</Button>
         </StackPanel>
+        </DockPanel>
       </StackPanel>
     </DockPanel>
     </Viewbox>

@@ -27,12 +27,14 @@
     <AvaloniaResource Include="Assets\*" />
   </ItemGroup>
   <ItemGroup>
+    <AvaloniaResource Remove="Assets\srtr_logo.png" />
     <AvaloniaResource Remove="InputControl.xaml" />
     <AvaloniaResource Remove="MessageBox.xaml" />
     <AvaloniaResource Remove="Profiles.xaml" />
   </ItemGroup>
   <ItemGroup>
     <None Remove="Assets\credits.html" />
+    <None Remove="Assets\srtr_logo.png" />
     <None Remove="InputControl.xaml" />
     <None Remove="MessageBox.xaml" />
     <None Remove="Profiles.xaml" />
@@ -41,6 +43,7 @@
     <Content Include="Assets\credits.html">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Assets\srtr_logo.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="0.9.3" />
@@ -61,6 +64,8 @@
       <Generator>MSBuild:Compile</Generator>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets\srtr.ico">
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets\srtr_logo.png">
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
