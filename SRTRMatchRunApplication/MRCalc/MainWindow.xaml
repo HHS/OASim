@@ -8,7 +8,7 @@
         Title="MRCalc"
         Width="1340"
         Height="800"
-        Icon="/Assets/srtr.ico"
+        Icon="resm:MRCalc.Assets.srtr.ico"
         FontFamily="Open Sans"
         x:Name="MainWindow"
         DataContext="{Binding ElementName=MainWindow}">

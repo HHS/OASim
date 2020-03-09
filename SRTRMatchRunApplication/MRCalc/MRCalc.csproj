@@ -60,6 +60,8 @@
     <EmbeddedResource Include="InputControl.xaml">
       <Generator>MSBuild:Compile</Generator>
     </EmbeddedResource>
+    <EmbeddedResource Include="Assets\srtr.ico">
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="MessageBox.xaml">
