@@ -169,33 +169,11 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string Incomplete_Factors_To_String(Dictionary<NDimension_Interval, List<NDimension_Factor>> Incomplete_Factors)
-        {
-            string out_string = "    Has incomplete factor combinations:\n";
-
-            foreach (NDimension_Interval interval_key in Incomplete_Factors.Keys)
-            {
-                string interval_string = Interval_Combo_To_string(interval_key);
-                if (interval_string.Length > 0) 
-                {
-                out_string += "        For the interval: " + interval_string + "\n";
-                }
-                out_string += "        The following combinations are not allocated to:\n";
-                foreach (NDimension_Factor factor_combos in Incomplete_Factors[interval_key])
-                {
-                    out_string += "            " + Factor_Combo_To_string(factor_combos) + "\n";
-                }
-                out_string += "\n";
-            }
-            return out_string;
-        }
-
-
-        static public string Incomplete_Combos_To_String(List<MRBoolean_Intersection> Incomplete_Combos)
+        static public string Incomplete_Combos_To_String(List<NDimension_MRBoolean> Incomplete_Combos)
         {
             string out_string = "    The following combinations are not allocated to:\n";
 
-            foreach (MRBoolean_Intersection combo in Incomplete_Combos)
+            foreach (NDimension_MRBoolean combo in Incomplete_Combos)
             {
                 string amper = "        ";
                 if (combo.factor_intersection_results != null)
@@ -219,39 +197,12 @@ namespace MatchRunEngine
             }
             return out_string;
         }
-        static public string Incomplete_Intervals_To_String(Dictionary<MRBooleanExpression, List<NDimension_Interval>> Incomplete_Intervals)
-        {
-            string out_string = "    Has incomplete intervals:\n";
 
-            foreach (MRBooleanExpression factor_key in Incomplete_Intervals.Keys)
-            {
-                string factor_string = Factor_Combo_To_string(new NDimension_Factor(factor_key.CategoricalPairs));
-                if (factor_string.Length > 0)
-                {
-                    out_string += "        For the factor combination: " + factor_string + "\n";
-                }
-                out_string += "        The following intervals are not allocated to:\n";
-                if (Incomplete_Intervals[factor_key] != null)
-                {
-                    foreach (Dictionary<string, Interval> NDim_Interval in Incomplete_Intervals[factor_key])
-                    {
-                        out_string += "            " + Interval_Combo_To_string(NDim_Interval) + "\n";
-                    }
-                }
-                else
-                {
-                    out_string += "            There are incomplete intervals at higher dimension.\n";
-                }
-                out_string += "\n";
-            }
-            return out_string;
-        }
-
-        static public string Overlapping_Tiers_To_String(List<MRBoolean_Intersection_Result> Overlapping_Tiers)
+        static public string Overlapping_Tiers_To_String(List<NDimension_MRBoolean_Intersection_Result> Overlapping_Tiers)
         {
             string out_string = "    There are overlapping filters:\n";
 
-            foreach (MRBoolean_Intersection_Result intersect_results in Overlapping_Tiers)
+            foreach (NDimension_MRBoolean_Intersection_Result intersect_results in Overlapping_Tiers)
             {
                 out_string += "        These two filters:\n          Filter 1: " + MRBoolExp_To_String(intersect_results.Expression_1) +
                                         ", and\n          Filter 2: " +
@@ -316,21 +267,13 @@ namespace MatchRunEngine
                     out_string += "        " + ValidationError_To_Message(problem) + "\n";
                 }
             }
-            if (validation_results.Incomplete_Factors.Count > 0)
+            if (validation_results.Incomplete_Combos.Count > 0)
             {
-                out_string += Incomplete_Factors_To_String(validation_results.Incomplete_Factors);
-            }
-            if (validation_results.Incomplete_Intervals.Count > 0)
-            {
-                out_string += Incomplete_Intervals_To_String(validation_results.Incomplete_Intervals);
+                out_string += Incomplete_Combos_To_String(validation_results.Incomplete_Combos);
             }
             if (validation_results.Intersecting_Tiers.Count > 0)
             {
                 out_string += Overlapping_Tiers_To_String(validation_results.Intersecting_Tiers);
-            }
-            if(validation_results.Incomplete_Combos.Count > 0)
-            {
-                out_string += Incomplete_Combos_To_String(validation_results.Incomplete_Combos);
             }
             return out_string;
         }
