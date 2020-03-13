@@ -20,7 +20,7 @@ namespace MatchRunEngine
         /// <param name="field_level_reference_dictionary">A dictionary with all fields present in the entire policy, 
         /// and for each field all of the levels present</param>
         /// <returns>A dictionary with each field and all of its levels</returns>
-        static public Dictionary<string, HashSet<string>> GetAllCatBoolFieldsLevels(List<MRBooleanExpression> input_tier_list
+        static public Dictionary<string, HashSet<string>> GetAllFactorFieldsLevels(List<MRBooleanExpression> input_tier_list
                                                                                     , Dictionary<string, HashSet<string>> field_level_reference_dictionary)
         {
 
@@ -234,31 +234,36 @@ namespace MatchRunEngine
             return intersect_result;
         }
 
-        static public List<NDimension_Interval> Find_NDimension_IntervalDisjointUnion(NDimension_Interval reference_multid_interval
-                                                                            , NDimension_Interval compare_multid_interval
+        static public List<NDimension_Interval> Find_NDimension_IntervalDisjointUnion(NDimension_Interval reference_ndim_interval
+                                                                            , NDimension_Interval compare_ndim_interval
                                                                             )
         {
+
             List<NDimension_Interval> union_result = new List<NDimension_Interval>();
+
+            NDimension_Interval intersect_result = Find_NDimension_IntervalIntersection(reference_ndim_interval
+                                                                                          , compare_ndim_interval);
+            
 
             NDimension_Interval higher_dim_interval = new NDimension_Interval();
             NDimension_Interval lower_dim_interval = new NDimension_Interval();
 
-            if (reference_multid_interval.Count == 1 &&
-                compare_multid_interval.Count == 1)
+            if (reference_ndim_interval.Count == 1 &&
+                compare_ndim_interval.Count == 1)
             {
-                if (!reference_multid_interval.Keys.All(dim_name => compare_multid_interval.ContainsKey(dim_name)))
+                if (!reference_ndim_interval.Keys.All(dim_name => compare_ndim_interval.ContainsKey(dim_name)))
                 {
                     List<NDimension_Interval> union_null = new List<NDimension_Interval>();
-                    union_null.Add(reference_multid_interval);
-                    union_null.Add(compare_multid_interval);
+                    union_null.Add(reference_ndim_interval);
+                    union_null.Add(compare_ndim_interval);
                     return union_null;
                 }
                 else
                 {
-                    foreach (string numeric_var in reference_multid_interval.Keys.ToList())
+                    foreach (string numeric_var in reference_ndim_interval.Keys.ToList())
                     {
-                        List<Interval> inteval_holders = new List<Interval> { new Interval(compare_multid_interval[numeric_var])
-                                                                                ,new Interval(reference_multid_interval[numeric_var])};
+                        List<Interval> inteval_holders = new List<Interval> { new Interval(compare_ndim_interval[numeric_var])
+                                                                                ,new Interval(reference_ndim_interval[numeric_var])};
                         List<Interval> union_holder = new List<Interval>(Interval.Union(new List<Interval>(inteval_holders)));
                         foreach(Interval interval in union_holder)
                         {
@@ -271,15 +276,15 @@ namespace MatchRunEngine
                 }
             }
 
-            if (reference_multid_interval.Count >= compare_multid_interval.Count)
+            if (reference_ndim_interval.Count >= compare_ndim_interval.Count)
             {
-                higher_dim_interval = reference_multid_interval;
-                lower_dim_interval = compare_multid_interval;
+                higher_dim_interval = reference_ndim_interval;
+                lower_dim_interval = compare_ndim_interval;
             }
             else
             {
-                higher_dim_interval = compare_multid_interval;
-                lower_dim_interval = reference_multid_interval;
+                higher_dim_interval = compare_ndim_interval;
+                lower_dim_interval = reference_ndim_interval;
             }
 
 
@@ -288,29 +293,29 @@ namespace MatchRunEngine
             if(!lower_dim_interval.Keys.All(dim_name => higher_dim_interval.ContainsKey(dim_name)))
             {
                 List<NDimension_Interval> union_null = new List<NDimension_Interval>();
-                union_null.Add(reference_multid_interval);
-                union_null.Add(compare_multid_interval);
+                union_null.Add(reference_ndim_interval);
+                union_null.Add(compare_ndim_interval);
                 return union_null;
             }
 
             foreach (string numeric_var in lower_dim_interval.Keys)
             {
-                if (reference_multid_interval[numeric_var].IsEqual(compare_multid_interval[numeric_var]))
+                if (reference_ndim_interval[numeric_var].IsEqual(compare_ndim_interval[numeric_var]))
                 {
                     matching_dimensions++;
                 }
             }
             if (higher_dim_interval.Count == lower_dim_interval.Count)
             {
-                if (matching_dimensions == reference_multid_interval.Count)
+                if (matching_dimensions == reference_ndim_interval.Count)
                 {
-                    union_result.Add(reference_multid_interval);
+                    union_result.Add(reference_ndim_interval);
                     return union_result;
                 }
-                if (matching_dimensions != reference_multid_interval.Count - 1)
+                if (matching_dimensions != reference_ndim_interval.Count - 1)
                 {
-                    union_result.Add(reference_multid_interval);
-                    union_result.Add(compare_multid_interval);
+                    union_result.Add(reference_ndim_interval);
+                    union_result.Add(compare_ndim_interval);
                     return union_result;
                 }
             }
@@ -318,8 +323,8 @@ namespace MatchRunEngine
             {
                 if (matching_dimensions != lower_dim_interval.Count)
                 {
-                    union_result.Add(reference_multid_interval);
-                    union_result.Add(compare_multid_interval);
+                    union_result.Add(reference_ndim_interval);
+                    union_result.Add(compare_ndim_interval);
                     return union_result;
                 }
             }
@@ -330,13 +335,13 @@ namespace MatchRunEngine
 
             foreach (string numeric_var in lower_dim_interval.Keys)
             {
-                if (reference_multid_interval[numeric_var].IsEqual(compare_multid_interval[numeric_var]))
+                if (reference_ndim_interval[numeric_var].IsEqual(compare_ndim_interval[numeric_var]))
                 {
-                    result_holder.Add(numeric_var, new List<Interval> { reference_multid_interval[numeric_var] });
+                    result_holder.Add(numeric_var, new List<Interval> { reference_ndim_interval[numeric_var] });
                 }
-                if (!reference_multid_interval[numeric_var].IsEqual(compare_multid_interval[numeric_var]))
+                if (!reference_ndim_interval[numeric_var].IsEqual(compare_ndim_interval[numeric_var]))
                 {
-                    List<Interval> inteval_holders = new List<Interval> { reference_multid_interval[numeric_var], compare_multid_interval[numeric_var] };
+                    List<Interval> inteval_holders = new List<Interval> { reference_ndim_interval[numeric_var], compare_ndim_interval[numeric_var] };
                     List<Interval> union_holder = Interval.Union(inteval_holders);
                     if (union_holder.Count > 1)
                     {
@@ -1067,7 +1072,7 @@ namespace MatchRunEngine
                                                                             .ToList();
 
             //Find All Factor Combos at the Highest Dimension
-           Dictionary<string, HashSet<string>> all_cat_field_levels_present = GetAllCatBoolFieldsLevels(rule_for_validation
+           Dictionary<string, HashSet<string>> all_cat_field_levels_present = GetAllFactorFieldsLevels(rule_for_validation
                                                                                                           , RequiredFieldsList);
 
             List<NDimension_Factor> all_multid_factor_combos = GetCartesianProduct(all_cat_field_levels_present)
