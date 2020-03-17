@@ -601,7 +601,7 @@
                 {
                     "{9EF0B969-E518-4E46-987F-47570745A589}:_3CEF449A499A4356AAF57503AAB705D4"
                     {
-                    "Name" = "8:Organ Allocation Policy Files"
+                    "Name" = "8:Allocation Policies"
                     "AlwaysCreate" = "11:FALSE"
                     "Condition" = "8:"
                     "Transitive" = "11:FALSE"
@@ -1109,7 +1109,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_3AF991B9E83C44028E890C37B3E121BE"
             {
-            "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Debug\\netcoreapp3.1\\MatchRunProfileUpdater.exe"
+            "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Release\\netcoreapp3.1\\MatchRunProfileUpdater.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1137,7 +1137,7 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_90C2F8CB73764F9EBA76B30CE9A07CF5"
             {
-            "SourcePath" = "8:..\\MatchRunCLI\\obj\\Debug\\netcoreapp3.1\\MatchRunCLI.exe"
+            "SourcePath" = "8:..\\MatchRunCLI\\obj\\Release\\netcoreapp3.1\\MatchRunCLI.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1165,7 +1165,7 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_CF5E4197EE054401910BE60A55E26ED3"
             {
-            "SourcePath" = "8:..\\MRCalc\\obj\\Debug\\netcoreapp3.1\\MRCalc.exe"
+            "SourcePath" = "8:..\\MRCalc\\obj\\Release\\netcoreapp3.1\\MRCalc.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"

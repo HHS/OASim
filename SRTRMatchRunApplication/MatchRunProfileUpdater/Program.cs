@@ -56,7 +56,7 @@ namespace MatchRunProfileUpdater
             if (args.Length < 2) Environment.Exit(0);
             Console.WriteLine("Updating profile file...");
             var profile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SRTR", "MRCalc", "profiles.json"));
-            var docpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Allocation Policy");
+            var docpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Allocation Policies");
 
             if (profile.Exists && Directory.Exists(docpath))
             {
