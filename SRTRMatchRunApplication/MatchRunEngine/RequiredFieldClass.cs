@@ -58,6 +58,30 @@ namespace MatchRunEngine
         {
             cancelToken = token;
             var requiredfields = new Dictionary<string, RequiredField>();
+            // add all the fields and levels used in the policy
+            AddPolicyRequiredFields(Policy, requiredfields);
+            // add all the fields and levels used in screened fields
+            AddScreenedRequiredFields(screened_list, requiredfields);
+            // add all the fields and levels used in derived fields
+            AddDerivedFields(derived_list, tables_list, requiredfields, true);
+            // parse other derived fields if needed
+            if (outputType is MRFunction.OutputType.derivedfields || outputType is MRFunction.OutputType.allfields)
+                AddDerivedFields(derived_list, tables_list, requiredfields, false);
+
+            // add candid and donid as required fields that don't need validation and clear its levels
+            AddRequiredFields(requiredfields, DataClasses.candid, DataType.categorical, (false, null));
+            AddRequiredFields(requiredfields, DataClasses.donid, DataType.categorical, (false, null));
+            requiredfields[DataClasses.candid].Levels.Clear();
+            requiredfields[DataClasses.donid].Levels.Clear();
+
+            return requiredfields;
+        }
+
+        /// <summary>
+        /// Adds all the fields in the policy file that are required to run the policy
+        /// </summary>
+        public static void AddPolicyRequiredFields(PolicyClass Policy, Dictionary<string, RequiredField> requiredfields)
+        {
             // parse each Rule in the Policy
             foreach (var Rule in Policy.RuleList)
             {
@@ -79,27 +103,18 @@ namespace MatchRunEngine
                     }
                 }
             }
+        }
 
-            // add all the fields and levels used in screened fields to required fields
+        /// <summary>
+        /// Adds all the fields in the screened file that are required to run the policy
+        /// </summary>
+        public static void AddScreenedRequiredFields(List<ExpressionFieldDescriptor> screened_list, Dictionary<string, RequiredField> requiredfields)
+        {
             foreach (var field in screened_list)
             {
                 var screened_expression = new MRBooleanExpression(field.Expression);
                 AddExpressionFields(screened_expression, requiredfields);
             }
-
-            // add all the fields and levels used in derived fields to required fields
-            AddDerivedFields(derived_list, tables_list, requiredfields, true);
-            // parse other derived fields if needed
-            if (outputType is MRFunction.OutputType.derivedfields || outputType is MRFunction.OutputType.allfields)
-                AddDerivedFields(derived_list, tables_list, requiredfields, false);
-
-            // add candid and donid as required fields that don't need validation and clear its levels
-            AddRequiredFields(requiredfields, DataClasses.candid, DataType.categorical, (false, null));
-            AddRequiredFields(requiredfields, DataClasses.donid, DataType.categorical, (false, null));
-            requiredfields[DataClasses.candid].Levels.Clear();
-            requiredfields[DataClasses.donid].Levels.Clear();
-
-            return requiredfields;
         }
 
         /// <summary>
