@@ -451,7 +451,7 @@ namespace MRCalc
 
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
-            var policy_required = new Dictionary<string, HashSet<string>>();
+            var policy_required = new Dictionary<string, RequiredField>();
             AddPolicyRequiredFields(policy, policy_required);
             var validation_results = await Task.Run(() => Validate_Policy_File(policy, policy_required, screened_tiers));
 

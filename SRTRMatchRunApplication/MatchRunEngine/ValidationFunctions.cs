@@ -21,7 +21,7 @@ namespace MatchRunEngine
         /// and for each field all of the levels present</param>
         /// <returns>A dictionary with each field and all of its levels</returns>
         static public Dictionary<string, HashSet<string>> GetAllFactorFieldsLevels(List<MRBooleanExpression> input_tier_list
-                                                                                    , Dictionary<string, HashSet<string>> field_level_reference_dictionary)
+                                                                                    , Dictionary<string, RequiredField> field_level_reference_dictionary)
         {
 
             Dictionary<string, HashSet<string>> categorical_values = new Dictionary<string, HashSet<string>>();
@@ -30,7 +30,7 @@ namespace MatchRunEngine
                                                 Distinct().ToList();
 
             categorical_values = field_level_reference_dictionary.Where(item => cat_names.Any(names => names.Equals(item.Key))).
-                                               ToDictionary(item => item.Key, item => item.Value);
+                                               ToDictionary(item => item.Key, item => item.Value.Levels);
 
             List<string> bool_names = input_tier_list.SelectMany(item => item.BooleanPairs.Keys).
                                                  Distinct().ToList();
@@ -1050,7 +1050,7 @@ namespace MatchRunEngine
 
 
         static public List<NDimension_MRBoolean> FindAll_MissingCombinations(List<MRBooleanExpression> rule_for_validation
-                                                                        , Dictionary<string, HashSet<string>> RequiredFieldsList)
+                                                                        , Dictionary<string, RequiredField> RequiredFieldsList)
         {
             List<NDimension_MRBoolean> uncovered_combinations_return_list = new List<NDimension_MRBoolean>();
 
@@ -1217,7 +1217,7 @@ namespace MatchRunEngine
         }
 
         static public Validation_Results Validate_Ruleset(List<MRBooleanExpression> Long_Rule_Set
-                                                          , Dictionary<string, HashSet<string>> Required_Field_List) {
+                                                          , Dictionary<string, RequiredField> Required_Field_List) {
             var results = new Validation_Results();
             
             List<string> error_holder = new List<string>(Long_Rule_Set.Where(item => !item.ValidationFlag.can_be_validated)
@@ -1268,7 +1268,7 @@ namespace MatchRunEngine
 
             
         static public Validation_Results_Output Validate_Policy_File(PolicyClass Entire_Policy
-                                                                       , Dictionary<string, HashSet<string>> Required_Field_List
+                                                                       , Dictionary<string, RequiredField> Required_Field_List
                                                                        , List<ExpressionFieldDescriptor> screening_expressions) 
         {   
             Dictionary<string, Validation_Results> results_list = new Dictionary<string, Validation_Results>();
