@@ -1,5 +1,4 @@
-﻿using Avalonia;
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.Configuration;
@@ -355,7 +354,7 @@ namespace MRCalc
         /// Turns on and sets up the logger (Serilog)
         /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
         /// </summary>
-        public static void SetUpLogger(string level)
+        private static void SetUpLogger(string level)
         {
             if (level == "0")
             {
@@ -379,7 +378,7 @@ namespace MRCalc
             Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
         }
 
-        public void WriteTableCreateInfo()
+        private void WriteTableCreateInfo()
         {
             foreach (var msg in query_info)
             {

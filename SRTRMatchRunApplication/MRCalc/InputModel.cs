@@ -1,9 +1,4 @@
-﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.IO;
-
-namespace MRCalc
+﻿namespace MRCalc
 {
     public class InputModel
     {
