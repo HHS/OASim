@@ -451,9 +451,7 @@ namespace MRCalc
 
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
-            var policy_required = new Dictionary<string, RequiredField>();
-            AddPolicyRequiredFields(policy, policy_required);
-            AddScreenedRequiredFields(screened_tiers.Where(item => item.SpecificTier).ToList(), policy_required);
+            var policy_required = GetValidationFields(policy, screened_tiers);
             var validation_results = await Task.Run(() => Validate_Policy_File(policy, policy_required, screened_tiers));
 
             stopwatch.Stop();

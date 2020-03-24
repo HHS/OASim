@@ -48,7 +48,6 @@ namespace MatchRunEngine
         /// <summary>
         /// Returns the list of required fields and levels given a policy object
         /// </summary>
-        ///<param name="Policy"></param>
         public static Dictionary<string, RequiredField> GetRequiredFields(PolicyClass Policy
                                                                         , List<IDerivedFieldDescriptor> derived_list
                                                                         , List<ExpressionFieldDescriptor> screened_list
@@ -78,9 +77,23 @@ namespace MatchRunEngine
         }
 
         /// <summary>
+        /// Returns the list of required fields and levels needed to validate the policy
+        /// </summary>
+        public static Dictionary<string, RequiredField> GetValidationFields(PolicyClass Policy, List<ExpressionFieldDescriptor> screened_list)
+        {
+            var requiredfields = new Dictionary<string, RequiredField>();
+            // add all the fields and levels used in the policy
+            AddPolicyRequiredFields(Policy, requiredfields);
+            // add all the fields and levels used in screened fields when specifictier is true
+            AddScreenedRequiredFields(screened_list.Where(item => item.SpecificTier).ToList(), requiredfields);
+
+            return requiredfields;
+        }
+
+        /// <summary>
         /// Adds all the fields in the policy file that are required to run the policy
         /// </summary>
-        public static void AddPolicyRequiredFields(PolicyClass Policy, Dictionary<string, RequiredField> requiredfields)
+        private static void AddPolicyRequiredFields(PolicyClass Policy, Dictionary<string, RequiredField> requiredfields)
         {
             // parse each Rule in the Policy
             foreach (var Rule in Policy.RuleList)
@@ -108,7 +121,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Adds all the fields in the screened file that are required to run the policy
         /// </summary>
-        public static void AddScreenedRequiredFields(List<ExpressionFieldDescriptor> screened_list, Dictionary<string, RequiredField> requiredfields)
+        private static void AddScreenedRequiredFields(List<ExpressionFieldDescriptor> screened_list, Dictionary<string, RequiredField> requiredfields)
         {
             foreach (var field in screened_list)
             {
@@ -120,7 +133,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Adds all the fields in derived fields. Use flag to only get fields required in policy
         /// </summary>
-        public static void AddDerivedFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, Dictionary<string, RequiredField> requiredfields, bool reqfields)
+        private static void AddDerivedFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, Dictionary<string, RequiredField> requiredfields, bool reqfields)
         {
             List<string> FieldNames = null;
             List<string> innerleftover = new List<string>();
@@ -205,7 +218,7 @@ namespace MatchRunEngine
             }
         }
 
-        public static List<string> AddHLATables(HLACheckFieldDescriptor hlafield
+        private static List<string> AddHLATables(HLACheckFieldDescriptor hlafield
                                         , List<ITableDescriptor> tables_list
                                         , Dictionary<string, RequiredField> requiredfields)
         {
@@ -230,7 +243,7 @@ namespace MatchRunEngine
             return uniquefields;
         }
 
-        public static List<string> AddTableFields(ITableDescriptor tabledesc
+        private static List<string> AddTableFields(ITableDescriptor tabledesc
                                           , Dictionary<string, RequiredField> requiredfields
                                           , string column = null)
         {
@@ -258,7 +271,7 @@ namespace MatchRunEngine
             return FieldNames;
         }
 
-        public static void AddExpressionFields(MRExpression expression, Dictionary<string, RequiredField> requiredfields)
+        private static void AddExpressionFields(MRExpression expression, Dictionary<string, RequiredField> requiredfields)
         {
             foreach (var field in expression.FieldRefs)
             {
@@ -276,7 +289,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Adds the field and its levels (if its a categorical) to the required field list
         /// </summary>
-        public static void AddRequiredFields(Dictionary<string, RequiredField> requiredfields
+        private static void AddRequiredFields(Dictionary<string, RequiredField> requiredfields
                                               , string fieldname
                                               , DataType type
                                               , (bool needs_validation, HashSet<string> levels) levelset)

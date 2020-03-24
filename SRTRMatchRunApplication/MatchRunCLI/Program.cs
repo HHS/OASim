@@ -172,9 +172,7 @@ namespace MatchRunCLI
         public static bool ValidatePolicy(PolicyClass Policy, string policyfile, List<ExpressionFieldDescriptor> screened_tiers, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
-            var policy_required = new Dictionary<string, RequiredField>();
-            AddPolicyRequiredFields(Policy, policy_required);
-            AddScreenedRequiredFields(screened_tiers.Where(item => item.SpecificTier).ToList(), policy_required);
+            var policy_required = GetValidationFields(Policy, screened_tiers);
             var validation_results = Validate_Policy_File(Policy, policy_required, screened_tiers);
             Console.WriteLine("Validation completed");
             if (!validation_results.All_Rules_Valid)
