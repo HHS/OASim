@@ -453,6 +453,7 @@ namespace MRCalc
 
             var policy_required = new Dictionary<string, RequiredField>();
             AddPolicyRequiredFields(policy, policy_required);
+            AddScreenedRequiredFields(screened_tiers.Where(item => item.SpecificTier).ToList(), policy_required);
             var validation_results = await Task.Run(() => Validate_Policy_File(policy, policy_required, screened_tiers));
 
             stopwatch.Stop();
