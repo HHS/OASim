@@ -1,6 +1,5 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,6 +9,7 @@ using static MRCalc.InputModel;
 using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using System.Text.Json;
 
 namespace MRCalc
 {
@@ -64,17 +64,17 @@ namespace MRCalc
                 {
                     lastused
                 };
-                string modelstring = JsonConvert.SerializeObject(profilelist);
+                string modelstring = JsonSerializer.Serialize(profilelist);
 
                 File.WriteAllText(profileinfo.FullName, modelstring);
             }
-            List<Input> settings = JsonConvert.DeserializeObject<List<Input>>(File.ReadAllText(profileinfo.FullName));
+            List<Input> settings = JsonSerializer.Deserialize<List<Input>>(File.ReadAllText(profileinfo.FullName));
             return settings;
         }
 
         public static void WriteProfiles(List<Input> profilestoread)
         {
-            var serealizedprofiles = JsonConvert.SerializeObject(profilestoread);
+            var serealizedprofiles = JsonSerializer.Serialize(profilestoread);
             File.WriteAllText(profileinfo.FullName, serealizedprofiles);
         }
 
