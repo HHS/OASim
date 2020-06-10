@@ -189,6 +189,27 @@ namespace MRCalc
             }
         }
 
+
+        public void ImportNewProfiles(string path)
+        {
+            profiles = DeseralizeProfiles();
+            var profile = JsonSerializer.Deserialize<Input>(File.ReadAllText(path));
+
+            var location = Path.GetDirectoryName(path);
+            profile.policy = Path.Combine(location, profile.policy);
+            profile.derived = Path.Combine(location, profile.derived);
+            profile.screened = Path.Combine(location, profile.screened);
+            profile.tables = Path.Combine(location, profile.tables);
+            profile.output_file = Path.Combine(location, "output", "output.csv");
+
+            profiles.Add(profile);
+            WriteProfiles(profiles);
+            WriteToInfoBox(string.Format("Profile {0} added from {1}", profile.name, path));
+
+            profileSelector.DataContext = profiles.Select(x => x.name);
+            profileSelector.SelectedItem = profile.name;
+        }
+
         public void DeleteProfile(object sender, RoutedEventArgs e)
         {
             if ((profiles.Count > 0) && (profileSelector.SelectedItem.ToString() != defaultprofile))
@@ -200,6 +221,7 @@ namespace MRCalc
 
                 profileSelector.DataContext = profiles.Select(x => x.name);
                 profileSelector.SelectedItem = defaultprofile;
+                inputpanel.SetUpInput(profile);
                 WriteToInfoBox(string.Format("Profile {0} deleted", oldname));
             }
         }

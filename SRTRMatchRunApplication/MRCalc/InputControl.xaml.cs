@@ -85,15 +85,15 @@ namespace MRCalc
                 reports = false;
                 validation = false;
             }
-            else if ((cand_file_checker.IsChecked == true) && (candidate_file.value == ""))
+            else if ((cand_file_checker.IsChecked == true) && (string.IsNullOrEmpty(candidate_file.value)))
                 reports = false;
-            else if ((cand_file_checker.IsChecked == false) && ((candidate_query.value == "") || (candidate_dsn.value == "")))
+            else if ((cand_file_checker.IsChecked == false) && (string.IsNullOrEmpty((candidate_query.value)) || string.IsNullOrEmpty((candidate_dsn.value))))
                 reports = false;
-            else if ((don_file_checker.IsChecked == true) && (donor_file.value == ""))
+            else if ((don_file_checker.IsChecked == true) && (string.IsNullOrEmpty(donor_file.value)))
                 reports = false;
-            else if ((don_file_checker.IsChecked == false) && ((donor_query.value == "") || (donor_dsn.value == "")))
+            else if ((don_file_checker.IsChecked == false) && (string.IsNullOrEmpty((donor_query.value)) || string.IsNullOrEmpty((donor_dsn.value))))
                 reports = false;
-            else if (output_file.value == "")
+            else if (string.IsNullOrEmpty(output_file.value))
                 reports = false;
 
             run_button.IsEnabled = reports;
