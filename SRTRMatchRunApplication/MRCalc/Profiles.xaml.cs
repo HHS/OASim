@@ -200,6 +200,8 @@ namespace MRCalc
             profile.derived = Path.Combine(location, profile.derived);
             profile.screened = Path.Combine(location, profile.screened);
             profile.tables = Path.Combine(location, profile.tables);
+            profile.candidate_file = Path.Combine(location, profile.candidate_file);
+            profile.donor_file = Path.Combine(location, profile.donor_file);
             profile.output_file = Path.Combine(location, "output", "output.csv");
 
             profiles.Add(profile);
