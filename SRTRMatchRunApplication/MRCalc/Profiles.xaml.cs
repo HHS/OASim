@@ -198,17 +198,13 @@ namespace MRCalc
             profiles = DeseralizeProfiles();
             var profile = JsonSerializer.Deserialize<Input>(File.ReadAllText(path));
 
-            var spitter = new string[] { "//", "\\", "/", "//"};
-            var location = Path.GetDirectoryName(path).Split(spitter, StringSplitOptions.None);
-            profile.policy = Path.Combine(location.Concat(profile.policy.Split(spitter, StringSplitOptions.None)).ToArray());
-            profile.derived = Path.Combine(location.Concat(profile.derived.Split(spitter, StringSplitOptions.None)).ToArray());
-            profile.screened = Path.Combine(location.Concat(profile.screened.Split(spitter, StringSplitOptions.None)).ToArray());
-            profile.tables = Path.Combine(location.Concat(profile.tables.Split(spitter, StringSplitOptions.None)).ToArray());
-            profile.candidate_file = Path.Combine(location.Concat(profile.candidate_file.Split(spitter, StringSplitOptions.None)).ToArray());
-            profile.donor_file = Path.Combine(location.Concat(profile.donor_file.Split(spitter, StringSplitOptions.None)).ToArray());
-            profile.output_file = Path.Combine(location.Concat(new string[] { "output", "output.csv" }).ToArray());
-
-            UpdateTableFile(profile.tables, location);
+            profile.policy = CreateCompletePath(path, profile.policy);
+            profile.derived = CreateCompletePath(path, profile.derived);
+            profile.screened = CreateCompletePath(path, profile.screened);
+            profile.tables = CreateCompletePath(path, profile.tables);
+            profile.candidate_file = CreateCompletePath(path, profile.candidate_file);
+            profile.donor_file = CreateCompletePath(path, profile.donor_file);
+            profile.output_file = CreateCompletePath(path, "output\\output.csv");
 
             profiles.Add(profile);
             WriteProfiles(profiles);
@@ -234,28 +230,13 @@ namespace MRCalc
             }
         }
 
-        // update table file to use full correct paths
-        private void UpdateTableFile(string tablepath, string[] directory)
+        private string CreateCompletePath(string profilepath, string filepath)
         {
-            var spitter = new string[] { "//", "\\", "/", "//" };
-            var tables = DeseralizeTableInput(tablepath);
-            foreach (var table in tables)
-            {
-                if (table is FileTableDescriptor)
-                {
-                    (table as FileTableDescriptor).Path = Path.Combine(directory.Concat((table as FileTableDescriptor).Path.Split(spitter, StringSplitOptions.None)).ToArray());
-                }
-                else if (table is DbTableDescriptor)
-                {
-                    (table as DbTableDescriptor).DsnPath = Path.Combine(directory.Concat((table as DbTableDescriptor).DsnPath.Split(spitter, StringSplitOptions.None)).ToArray());
-                    (table as DbTableDescriptor).QueryPath = Path.Combine(directory.Concat((table as DbTableDescriptor).QueryPath.Split(spitter, StringSplitOptions.None)).ToArray());
-                }
-            }
-            var serializer = new SerializerBuilder()
-                            .WithTagMapping("!file", typeof(FileTableDescriptor))
-                            .WithTagMapping("!db", typeof(DbTableDescriptor))
-                            .Build();
-            File.WriteAllText(tablepath, serializer.Serialize(tables));
+            var spitter = new string[] { "//", "\\", "/", @"\" };
+            var location = Path.GetDirectoryName(profilepath).Split(spitter, StringSplitOptions.None);
+            var newpath = Path.Combine(location.Concat(filepath.Split(spitter, StringSplitOptions.None)).ToArray());
+
+            return newpath;
         }
     }
 }
