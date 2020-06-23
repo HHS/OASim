@@ -6,10 +6,13 @@ using System.IO;
 using System.Linq;
 using static MRCalc.MainWindow;
 using static MRCalc.InputModel;
+using static MatchRunEngine.DescriptorClass;
 using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using System.Text.Json;
+using MatchRunEngine;
+using YamlDotNet.Serialization;
 
 namespace MRCalc
 {
@@ -195,14 +198,17 @@ namespace MRCalc
             profiles = DeseralizeProfiles();
             var profile = JsonSerializer.Deserialize<Input>(File.ReadAllText(path));
 
-            var location = Path.GetDirectoryName(path);
-            profile.policy = Path.Combine(location, profile.policy);
-            profile.derived = Path.Combine(location, profile.derived);
-            profile.screened = Path.Combine(location, profile.screened);
-            profile.tables = Path.Combine(location, profile.tables);
-            profile.candidate_file = Path.Combine(location, profile.candidate_file);
-            profile.donor_file = Path.Combine(location, profile.donor_file);
-            profile.output_file = Path.Combine(location, "output", "output.csv");
+            var spitter = new string[] { "//", "\\", "/", "//"};
+            var location = Path.GetDirectoryName(path).Split(spitter, StringSplitOptions.None);
+            profile.policy = Path.Combine(location.Concat(profile.policy.Split(spitter, StringSplitOptions.None)).ToArray());
+            profile.derived = Path.Combine(location.Concat(profile.derived.Split(spitter, StringSplitOptions.None)).ToArray());
+            profile.screened = Path.Combine(location.Concat(profile.screened.Split(spitter, StringSplitOptions.None)).ToArray());
+            profile.tables = Path.Combine(location.Concat(profile.tables.Split(spitter, StringSplitOptions.None)).ToArray());
+            profile.candidate_file = Path.Combine(location.Concat(profile.candidate_file.Split(spitter, StringSplitOptions.None)).ToArray());
+            profile.donor_file = Path.Combine(location.Concat(profile.donor_file.Split(spitter, StringSplitOptions.None)).ToArray());
+            profile.output_file = Path.Combine(location.Concat(new string[] { "output", "output.csv" }).ToArray());
+
+            UpdateTableFile(profile.tables, location);
 
             profiles.Add(profile);
             WriteProfiles(profiles);
@@ -226,6 +232,30 @@ namespace MRCalc
                 inputpanel.SetUpInput(profile);
                 WriteToInfoBox(string.Format("Profile {0} deleted", oldname));
             }
+        }
+
+        // update table file to use full correct paths
+        private void UpdateTableFile(string tablepath, string[] directory)
+        {
+            var spitter = new string[] { "//", "\\", "/", "//" };
+            var tables = DeseralizeTableInput(tablepath);
+            foreach (var table in tables)
+            {
+                if (table is FileTableDescriptor)
+                {
+                    (table as FileTableDescriptor).Path = Path.Combine(directory.Concat((table as FileTableDescriptor).Path.Split(spitter, StringSplitOptions.None)).ToArray());
+                }
+                else if (table is DbTableDescriptor)
+                {
+                    (table as DbTableDescriptor).DsnPath = Path.Combine(directory.Concat((table as DbTableDescriptor).DsnPath.Split(spitter, StringSplitOptions.None)).ToArray());
+                    (table as DbTableDescriptor).QueryPath = Path.Combine(directory.Concat((table as DbTableDescriptor).QueryPath.Split(spitter, StringSplitOptions.None)).ToArray());
+                }
+            }
+            var serializer = new SerializerBuilder()
+                            .WithTagMapping("!file", typeof(FileTableDescriptor))
+                            .WithTagMapping("!db", typeof(DbTableDescriptor))
+                            .Build();
+            File.WriteAllText(tablepath, serializer.Serialize(tables));
         }
     }
 }
