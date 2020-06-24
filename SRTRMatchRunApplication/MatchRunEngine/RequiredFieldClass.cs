@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
@@ -173,6 +174,10 @@ namespace MatchRunEngine
                 MRExpr = new MRCategoricalExpression(expression);
             else
                 MRExpr = new MRBooleanExpression(expression);
+
+            if (MRExpr.FieldRefs.Keys.Contains(field.Name))
+                throw new Exception(string.Format("Expression error: Field '{0}' cannot reference itself in '{1}'", field.Name, expression));
+
             AddExpressionFields(MRExpr, requiredfields);
 
             return MRExpr.FieldRefs.Keys.ToList();
