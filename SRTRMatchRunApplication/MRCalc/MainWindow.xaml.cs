@@ -41,9 +41,9 @@ namespace MRCalc
         {
             
             InitializeComponent();
-#if DEBUG
-            this.AttachDevTools();
-#endif
+//#if DEBUG
+//            this.AttachDevTools();
+//#endif
         }
 
         private void InitializeComponent()
