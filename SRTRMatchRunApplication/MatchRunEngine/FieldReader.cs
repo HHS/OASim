@@ -230,7 +230,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Returns a DataTable with only the required columns and the index as the primary key
         /// </summary>
-        public static DataTable CreateRequiredDataTable(string index, Table table, Dictionary<string, RequiredField> requiredfields)
+        private static DataTable CreateRequiredDataTable(string index, Table table, Dictionary<string, RequiredField> requiredfields)
         {
             var reqid = new Dictionary<string, RequiredField>(requiredfields);
             if (!reqid.ContainsKey(index))
@@ -250,7 +250,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Verifies that the field value is correct and adds it to the dictionary 
         /// </summary>
-        public static void ParseField(string file_value
+        private static void ParseField(string file_value
                                       , string fieldname
                                       , Dictionary<string, RequiredField> requiredfields
                                       , Dictionary<string, double?> numericfields

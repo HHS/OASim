@@ -84,7 +84,6 @@ namespace MatchRunEngine
     {
         public static List<IDerivedFieldDescriptor> DeseralizeDerivedInput(string input)
         {
-            var fields = new List<IDerivedFieldDescriptor>();
             var derived_input = new StreamReader(input);
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
@@ -92,7 +91,7 @@ namespace MatchRunEngine
                 .WithTagMapping("!aggr", typeof(AggrFieldDescriptor))
                 .WithTagMapping("!hlacheck", typeof(HLACheckFieldDescriptor))
                 .Build();
-            fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
+            var fields = derived_deserializer.Deserialize<List<IDerivedFieldDescriptor>>(derived_input);
             derived_input.Close();
             // create empty list if nothing is deserialized
             if (fields == null)

@@ -424,7 +424,7 @@ namespace MatchRunEngine
 
         // class adapted from https://www.codeproject.com/Articles/18880/State-of-the-Art-Expression-Evaluation
         // that allows the code to extract the undefined parameters from an NCalc expression
-        public class ParameterExtractionVisitor : LogicalExpressionVisitor
+        private class ParameterExtractionVisitor : LogicalExpressionVisitor
         {
             public HashSet<string> Parameters = new HashSet<string>();
 
@@ -888,7 +888,7 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="expression"></param>
         /// <returns></returns>
-        public bool IsEqual_WithoutValues(MRBooleanExpression expression)
+        private bool IsEqual_WithoutValues(MRBooleanExpression expression)
         {
             return new HashSet<string>(FieldRefs.Keys).SetEquals(new HashSet<string>(expression.FieldRefs.Keys));
         }
@@ -900,7 +900,7 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="expression"></param>
         /// <returns></returns>
-        public bool IsEqual_WithValues(MRBooleanExpression expression)
+        private bool IsEqual_WithValues(MRBooleanExpression expression)
         {
             // checks that the contents of FieldNames are equal
             if (!IsEqual_WithoutValues(expression))
@@ -1086,7 +1086,7 @@ namespace MatchRunEngine
         /// <param name="expression"></param>
         /// <param name="expressions"></param>
         /// <param name="saved_string"></param>
-        public static void OrSplitter(MRBooleanExpression expression, ref HashSet<MRBooleanExpression> expressions, ref string saved_string)
+        private static void OrSplitter(MRBooleanExpression expression, ref HashSet<MRBooleanExpression> expressions, ref string saved_string)
         {
             // if it can't be validated, then the or splitter is unnecessary, so stop right away
             if (!expression.ValidationFlag.can_be_validated) return;
