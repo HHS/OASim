@@ -20,7 +20,7 @@ namespace MatchRunEngine
         /// <param name="field_level_reference_dictionary">A dictionary with all fields present in the entire policy, 
         /// and for each field all of the levels present</param>
         /// <returns>A dictionary with each field and all of its levels</returns>
-        static public Dictionary<string, HashSet<string>> GetAllFactorFieldsLevels(List<MRBooleanExpression> input_tier_list
+        static private Dictionary<string, HashSet<string>> GetAllFactorFieldsLevels(List<MRBooleanExpression> input_tier_list
                                                                                     , Dictionary<string, RequiredField> field_level_reference_dictionary)
         {
 
@@ -48,7 +48,7 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="input_tier_list">The list of tiers whose boolean fields are being transformed</param>
         /// <returns>A list of tiers with only CategoricalPairs and NumericPairs</returns>
-        static public List<MRBooleanExpression> BoolParamToCatParam(List<MRBooleanExpression> input_tier_list)
+        static private List<MRBooleanExpression> BoolParamToCatParam(List<MRBooleanExpression> input_tier_list)
         {
             List<MRBooleanExpression> output_tier_list = new List<MRBooleanExpression>();
 
@@ -165,7 +165,7 @@ namespace MatchRunEngine
         /// then the result will include the Keys from the higher dimension interval: 
         /// if the intersection in any dimension is empty the Values will all be null, otherwise the pairwise 
         /// intersections will be returned in Values, <see cref="Interval.Intersect"/></returns>
-        static public NDimension_Interval Find_NDimension_IntervalIntersection(NDimension_Interval interval_1
+        static private NDimension_Interval Find_NDimension_IntervalIntersection(NDimension_Interval interval_1
                                                                      , NDimension_Interval interval_2
                                                                      )
         {
@@ -234,7 +234,7 @@ namespace MatchRunEngine
             return intersect_result;
         }
 
-        static public List<NDimension_Interval> Find_NDimension_IntervalDisjointUnion(NDimension_Interval reference_ndim_interval
+        static private List<NDimension_Interval> Find_NDimension_IntervalDisjointUnion(NDimension_Interval reference_ndim_interval
                                                                             , NDimension_Interval compare_ndim_interval
                                                                             )
         {
@@ -399,7 +399,7 @@ namespace MatchRunEngine
             return union_result;
         }
 
-        static public List<NDimension_Interval> FindFirst_IntervalUnion(List<NDimension_Interval> interval_list)
+        static private List<NDimension_Interval> FindFirst_IntervalUnion(List<NDimension_Interval> interval_list)
         {
             List<NDimension_Interval> all_union_results = new List<NDimension_Interval>(interval_list);
 
@@ -421,7 +421,7 @@ namespace MatchRunEngine
             return all_union_results;
         }
 
-        static public List<NDimension_Interval> FindAll_IntervalUnions(List<NDimension_Interval> interval_list)
+        static private List<NDimension_Interval> FindAll_IntervalUnions(List<NDimension_Interval> interval_list)
         {
 
             List<NDimension_Interval> firstUnion = new List<NDimension_Interval>(FindFirst_IntervalUnion(interval_list));
@@ -438,7 +438,7 @@ namespace MatchRunEngine
         }
 
 
-        static public Dictionary<string, HashSet<Interval>> Construct_SmallestRightClosed1Dimension_Intervals(List<NDimension_Interval> NDimension_interval_list)
+        static private Dictionary<string, HashSet<Interval>> Construct_SmallestRightClosed1Dimension_Intervals(List<NDimension_Interval> NDimension_interval_list)
         {
             Dictionary<string, List<object>> all_cutpoints = new Dictionary<string, List<object>>();
             Dictionary<string, List<object>> all_cutpoints_distinct = new Dictionary<string, List<object>>();
@@ -494,7 +494,7 @@ namespace MatchRunEngine
             return smallest_intervals;
         }
 
-        static public List<NDimension_Interval> Decompose_RightCloseNDimension_Interval(NDimension_Interval right_closed_interval)
+        static private List<NDimension_Interval> Decompose_RightCloseNDimension_Interval(NDimension_Interval right_closed_interval)
         {
             List<NDimension_Interval> decomposed_results = new List<NDimension_Interval>();
 
@@ -653,7 +653,7 @@ namespace MatchRunEngine
         /// then the result will include the Keys from the higher dimension interval: 
         /// if the values in any dimension do not match the Values will all be null, otherwise higher dimension factor
         /// will be returned in Values</returns>
-        static public NDimension_Factor Find_NDimension_FactorIntersection(NDimension_Factor factor_1
+        static private NDimension_Factor Find_NDimension_FactorIntersection(NDimension_Factor factor_1
                                                                  , NDimension_Factor factor_2
                                                                  )
         {
@@ -732,7 +732,7 @@ namespace MatchRunEngine
             public NDimension_Factor factor_intersection_results { get; set; }
             public NDimension_Interval interval_intersection_results { get; set; }
 
-           //public int total_dimension_n = factor_intersection_results.Count + interval_intersection_results.Count
+            //private int total_dimension_n = factor_intersection_results.Count + interval_intersection_results.Count
 
             public NDimension_MRBoolean() { }
 
@@ -741,7 +741,7 @@ namespace MatchRunEngine
                 factor_intersection_results = new NDimension_Factor(existing_intersect.factor_intersection_results);
                 interval_intersection_results = new NDimension_Interval(existing_intersect.interval_intersection_results);
             }
-             
+
             public int dimension_n()
             {
                 int dim_n = 0;
@@ -869,7 +869,7 @@ namespace MatchRunEngine
         }
 
 
-        static public NDimension_MRBoolean Find_MRBooleanIntersection(NDimension_MRBoolean expression_1
+        static private NDimension_MRBoolean Find_MRBooleanIntersection(NDimension_MRBoolean expression_1
                                                                         , NDimension_MRBoolean expression_2
                                                                         )
         {
@@ -916,7 +916,7 @@ namespace MatchRunEngine
         /// and an N-dimension interval.
         /// If either is null the result will be null. 
         /// If the dimension level intersections are null all dimensions will be null</returns>
-        static public NDimension_MRBoolean Find_MRBooleanIntersection(MRBooleanExpression expression_1
+        static private NDimension_MRBoolean Find_MRBooleanIntersection(MRBooleanExpression expression_1
                                                                         , MRBooleanExpression expression_2
                                                                         )
         {
@@ -934,7 +934,7 @@ namespace MatchRunEngine
         }
 
 
-        static public NDimension_MRBoolean Find_MRBooleanIntersection(MRBooleanExpression expression_1
+        static private NDimension_MRBoolean Find_MRBooleanIntersection(MRBooleanExpression expression_1
                                                                         , NDimension_MRBoolean expression_2
                                                                         )
         {
@@ -958,7 +958,7 @@ namespace MatchRunEngine
             public NDimension_MRBoolean Intersection_Result { get; set; }
         }
 
-        static public List<NDimension_MRBoolean_Intersection_Result> FindAll_IntersectingTiers(List<MRBooleanExpression> Rule_For_Validation)
+        static private List<NDimension_MRBoolean_Intersection_Result> FindAll_IntersectingTiers(List<MRBooleanExpression> Rule_For_Validation)
         {
             List<MRBooleanExpression> Expression_List = BoolParamToCatParam(Rule_For_Validation);
             List<NDimension_MRBoolean_Intersection_Result> result_set = new List<NDimension_MRBoolean_Intersection_Result>();
@@ -997,7 +997,7 @@ namespace MatchRunEngine
         }
 
         //combinatorics
-        static public List<string> permutations(string text, List<string> result, int numberOfDigits, int numberOfChars)
+        static private List<string> permutations(string text, List<string> result, int numberOfDigits, int numberOfChars)
         {
             //List<string> holder = new List<string>();
             if (numberOfDigits > 0)
@@ -1007,7 +1007,7 @@ namespace MatchRunEngine
             return result;
         }
 
-        static public IEnumerable<IEnumerable<T>> CartesianProduct<T>(this IEnumerable<IEnumerable<T>> sequences)
+        static private IEnumerable<IEnumerable<T>> CartesianProduct<T>(this IEnumerable<IEnumerable<T>> sequences)
         {
             IEnumerable<IEnumerable<T>> emptyProduct = new[] { Enumerable.Empty<T>() };
             return sequences.Aggregate(
@@ -1019,7 +1019,7 @@ namespace MatchRunEngine
                 );
         }
 
-        static public List<Dictionary<string, T>> GetCartesianProduct<T>(Dictionary<string, HashSet<T>> input_dictionary)
+        static private List<Dictionary<string, T>> GetCartesianProduct<T>(Dictionary<string, HashSet<T>> input_dictionary)
         {
             List<IEnumerable<T>> combo_Tester = input_dictionary.Select(item => item.Value).CartesianProduct().ToList();
             List<Dictionary<string, T>> output_list = new List<Dictionary<string, T>>();
@@ -1039,7 +1039,7 @@ namespace MatchRunEngine
             return output_list;
         }
 
-        static public IEnumerable<IEnumerable<T>> GetPowerSet<T>(List<T> list)
+        static private IEnumerable<IEnumerable<T>> GetPowerSet<T>(List<T> list)
         {
             return from m in Enumerable.Range(0, 1 << list.Count)
                    select
@@ -1049,7 +1049,7 @@ namespace MatchRunEngine
         }
 
 
-        static public List<NDimension_MRBoolean> FindAll_MissingCombinations(List<MRBooleanExpression> rule_for_validation
+        static private List<NDimension_MRBoolean> FindAll_MissingCombinations(List<MRBooleanExpression> rule_for_validation
                                                                         , Dictionary<string, RequiredField> RequiredFieldsList)
         {
             List<NDimension_MRBoolean> uncovered_combinations_return_list = new List<NDimension_MRBoolean>();
@@ -1216,7 +1216,7 @@ namespace MatchRunEngine
             public List<string> Unhandled_Expressions { get; set; }
         }
 
-        static public Validation_Results Validate_Ruleset(List<MRBooleanExpression> Long_Rule_Set
+        static private Validation_Results Validate_Ruleset(List<MRBooleanExpression> Long_Rule_Set
                                                           , Dictionary<string, RequiredField> Required_Field_List) {
             var results = new Validation_Results();
             
@@ -1247,7 +1247,7 @@ namespace MatchRunEngine
             public List<string> Messages { get; set; }
         }
 
-        static public List<MRBooleanExpression> Trim_Single_Quote(List<MRBooleanExpression> mr_expression)
+        static private List<MRBooleanExpression> Trim_Single_Quote(List<MRBooleanExpression> mr_expression)
         {
             foreach (MRBooleanExpression filter in mr_expression)
             {

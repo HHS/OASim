@@ -9,7 +9,7 @@ namespace MatchRunEngine
     {
 
 
-        static public string Factor_Combo_To_string(NDimension_Factor factor_combo)
+        static private string Factor_Combo_To_string(NDimension_Factor factor_combo)
         {
             string out_string = "";
 
@@ -27,7 +27,7 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string Bool_Combo_To_string(Dictionary<string, MRExpression.NegationEnum> bool_combo)
+        static private string Bool_Combo_To_string(Dictionary<string, MRExpression.NegationEnum> bool_combo)
         {
             string out_string = "";
 
@@ -49,7 +49,7 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string Interval_Combo_To_string(Dictionary<string, Interval> interval_combo)
+        static private string Interval_Combo_To_string(Dictionary<string, Interval> interval_combo)
         {
             string out_string = "";
 
@@ -127,7 +127,7 @@ namespace MatchRunEngine
         }
 
 
-        static public string MRBoolExp_To_String(MRBooleanExpression MRBool_expression)
+        static private string MRBoolExp_To_String(MRBooleanExpression MRBool_expression)
         {
 
             string out_string = "";
@@ -169,7 +169,7 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string Incomplete_Combos_To_String(List<NDimension_MRBoolean> Incomplete_Combos)
+        static private string Incomplete_Combos_To_String(List<NDimension_MRBoolean> Incomplete_Combos)
         {
             string out_string = "    The following combinations are not allocated to:\n";
 
@@ -198,7 +198,7 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string Overlapping_Tiers_To_String(List<NDimension_MRBoolean_Intersection_Result> Overlapping_Tiers)
+        static private string Overlapping_Tiers_To_String(List<NDimension_MRBoolean_Intersection_Result> Overlapping_Tiers)
         {
             string out_string = "    There are overlapping filters:\n";
 
@@ -229,7 +229,7 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string ValidationError_To_Message(string error_enum)
+        static private string ValidationError_To_Message(string error_enum)
         {
 
             string message_string = "";
