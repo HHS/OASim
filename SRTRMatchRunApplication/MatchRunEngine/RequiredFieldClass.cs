@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
@@ -135,87 +136,79 @@ namespace MatchRunEngine
         /// </summary>
         private static void AddDerivedFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, Dictionary<string, RequiredField> requiredfields, bool reqfields)
         {
-            List<string> FieldNames = null;
-            List<string> innerleftover = new List<string>();
-            List<string> cleared_fields = new List<string>();
-            var table_dictionary = new Dictionary<string, HashSet<string>>();
-            // parse required derived fields to get all the fields they require
-            List<string> remainder;
+            HashSet<string> FieldNames = new HashSet<string>();
+            HashSet<string> addedfields = new HashSet<string>();
+            HashSet<string> remainder;
+
             if (reqfields)
-                remainder = derived_list.Where(x => requiredfields.Select(y => y.Key).Contains(x.Name)).Select(x => x.Name).ToList();
+                remainder = derived_list.Where(x => requiredfields.Select(y => y.Key).Contains(x.Name)).Select(x => x.Name).ToHashSet();
             else
-                remainder = derived_list.Select(x => x.Name).ToList();
+                remainder = derived_list.Select(x => x.Name).ToHashSet();
 
             while (remainder.Any())
             {
                 foreach (string fieldname in remainder)
                 {
                     var field = derived_list.Find(x => x.Name == fieldname);
-                    // Expression field
-                    if (field is ExpressionFieldDescriptor)
+                    // Expression and aggregation fields
+                    if (field is ExpressionFieldDescriptor || field is AggrFieldDescriptor)
                     {
-                        var expression = (field as ExpressionFieldDescriptor).Expression;
-                        MRExpression MRExpr;
-                        DataType type;
-                        if (requiredfields.ContainsKey(field.Name))
-                            type = requiredfields[field.Name].Type;
-                        else
-                        {
-                            type = MRExpression.ReturnType(expression);
-                            requiredfields.Add(field.Name, new RequiredField(field.Name, type, new HashSet<string>()));
-                        }
-
-                        if (type is DataType.numeric)
-                            MRExpr = new MRNumericExpression(expression);
-                        else if (type is DataType.categorical)
-                            MRExpr = new MRCategoricalExpression(expression);
-                        else
-                            MRExpr = new MRBooleanExpression(expression);
-                        FieldNames = MRExpr.FieldRefs.Keys.ToList();
-                        AddExpressionFields(MRExpr, requiredfields);
-                    }
-                    // Aggr field
-                    else if (field is AggrFieldDescriptor)
-                    {
-                        var expression = (field as AggrFieldDescriptor).Expression;
-                        MRExpression MRExpr;
-                        DataType type;
-                        if (requiredfields.ContainsKey(field.Name))
-                            type = requiredfields[field.Name].Type;
-                        else
-                        {
-                            type = MRExpression.ReturnType(expression);
-                            requiredfields.Add(field.Name, new RequiredField(field.Name, type, new HashSet<string>()));
-                        }
-
-                        if (type is DataType.numeric)
-                            MRExpr = new MRNumericExpression(expression);
-                        else if (type is DataType.categorical)
-                            MRExpr = new MRCategoricalExpression(expression);
-                        else
-                            MRExpr = new MRBooleanExpression(expression);
-                        FieldNames = MRExpr.FieldRefs.Keys.ToList();
-                        AddExpressionFields(MRExpr, requiredfields);
+                        FieldNames = FieldNames.Concat(ParseExpressionField(field, requiredfields)).ToHashSet();                        
                     }
                     // Column field
                     else if (field is LookupFieldDescriptor)
                     {
                         var tabledesc = tables_list.Find(x => x.Name == (field as LookupFieldDescriptor).Table);
                         var columnname = (field as LookupFieldDescriptor).Column;
-                        FieldNames = AddTableFields(tabledesc, requiredfields, columnname);
+                        FieldNames = FieldNames.Concat(AddTableFields(tabledesc, requiredfields, columnname)).ToHashSet();
                     }
                     // HLA field
                     else if (field is HLACheckFieldDescriptor)
                     {
-                        FieldNames = AddHLATables(field as HLACheckFieldDescriptor, tables_list, requiredfields);
+                        FieldNames = FieldNames.Concat(AddHLATables(field as HLACheckFieldDescriptor, tables_list, requiredfields)).ToHashSet();
                     }
-                    innerleftover = FieldNames.Intersect(derived_list.Select(x => x.Name)).ToList();
-                    remainder = remainder.Concat(innerleftover).ToList();
-                    cleared_fields.Add(fieldname);
                 }
-                remainder = remainder.Except(cleared_fields).ToList();
-                cleared_fields.Clear();
+                addedfields = addedfields.Concat(remainder).ToHashSet();
+                remainder = FieldNames.Except(addedfields).Intersect(derived_list.Select(x => x.Name)).ToHashSet();
             }
+        }
+
+        private static List<string> ParseExpressionField(IDerivedFieldDescriptor field, Dictionary<string, RequiredField> requiredfields)
+        {
+            string expression = null;
+            MRExpression MRExpr;
+            DataType type;
+
+            if (field is ExpressionFieldDescriptor)
+            {
+                expression = (field as ExpressionFieldDescriptor).Expression;
+            }
+            else if (field is AggrFieldDescriptor)
+            {
+                expression = (field as AggrFieldDescriptor).Expression;
+            }
+
+            if (requiredfields.ContainsKey(field.Name))
+                type = requiredfields[field.Name].Type;
+            else
+            {
+                type = MRExpression.ReturnType(expression);
+                requiredfields.Add(field.Name, new RequiredField(field.Name, type, new HashSet<string>()));
+            }
+
+            if (type is DataType.numeric)
+                MRExpr = new MRNumericExpression(expression);
+            else if (type is DataType.categorical)
+                MRExpr = new MRCategoricalExpression(expression);
+            else
+                MRExpr = new MRBooleanExpression(expression);
+
+            if (MRExpr.FieldRefs.Keys.Contains(field.Name))
+                throw new Exception(string.Format("Expression error: Field '{0}' cannot reference itself in '{1}'", field.Name, expression));
+
+            AddExpressionFields(MRExpr, requiredfields);
+
+            return MRExpr.FieldRefs.Keys.ToList();
         }
 
         private static List<string> AddHLATables(HLACheckFieldDescriptor hlafield
