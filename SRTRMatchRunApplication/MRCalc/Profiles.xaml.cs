@@ -233,7 +233,8 @@ namespace MRCalc
         private string CreateCompletePath(string profilepath, string filepath)
         {
             var spitter = new string[] { "//", "\\", "/", @"\" };
-            var location = Path.GetDirectoryName(profilepath).Split(spitter, StringSplitOptions.None);
+            var directory = Path.GetDirectoryName(Path.GetFullPath(profilepath));
+            var location = directory.Split(spitter, StringSplitOptions.None);
             var newpath = Path.Combine(location.Concat(filepath.Split(spitter, StringSplitOptions.None)).ToArray());
 
             return newpath;
