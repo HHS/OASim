@@ -234,7 +234,12 @@ namespace MRCalc
         {
             var spitter = new string[] { "//", "\\", "/", @"\" };
             var location = Path.GetDirectoryName(profilepath).Split(spitter, StringSplitOptions.None);
-            var newpath = Path.GetFullPath(Path.Combine(location.Concat(filepath.Split(spitter, StringSplitOptions.None)).ToArray()));
+            var patharray = location.Concat(filepath.Split(spitter, StringSplitOptions.None)).ToArray();
+
+            if (profilepath.StartsWith('/'))
+                patharray[0] = string.Concat('/', patharray[0]);
+
+            var newpath = Path.Combine(patharray);
 
             return newpath;
         }
