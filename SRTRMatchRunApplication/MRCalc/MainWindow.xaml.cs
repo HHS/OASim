@@ -575,7 +575,10 @@ namespace MRCalc
             file_selector.Filters.Add(filter);
 
             var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
-            profilespanel.ImportNewProfiles(file_selected);
+            if (file_selected != null)
+            {
+                profilespanel.ImportNewProfiles(file_selected);
+            }
         }
     }
 }
