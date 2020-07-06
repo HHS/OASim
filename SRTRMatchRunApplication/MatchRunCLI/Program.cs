@@ -71,7 +71,7 @@ namespace MatchRunCLI
             });
         }
 
-        private static void RunMatchRun(Options options)
+        public static void RunMatchRun(Options options)
         {
             if (options.loglevel != null) SetUpLogger(options.loglevel);
             Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
@@ -172,8 +172,7 @@ namespace MatchRunCLI
         public static bool ValidatePolicy(PolicyClass Policy, string policyfile, List<ExpressionFieldDescriptor> screened_tiers, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
-            var policy_required = new Dictionary<string, HashSet<string>>();
-            AddPolicyRequiredFields(Policy, policy_required);
+            var policy_required = GetValidationFields(Policy, screened_tiers);
             var validation_results = Validate_Policy_File(Policy, policy_required, screened_tiers);
             Console.WriteLine("Validation completed");
             if (!validation_results.All_Rules_Valid)
@@ -207,7 +206,7 @@ namespace MatchRunCLI
             }
             return true;
         }
-        private static void GenerateReqFieldReport(Options options)
+        public static void GenerateReqFieldReport(Options options)
         {
             Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
             var filepath = Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv");
@@ -286,7 +285,7 @@ namespace MatchRunCLI
             }
         }
 
-        public static void WriteTableCreateInfo()
+        private static void WriteTableCreateInfo()
         {
             foreach (var msg in query_info)
             {
@@ -323,7 +322,7 @@ namespace MatchRunCLI
         /// Turns on and sets up the logger (Serilog)
         /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
         /// </summary>
-        public static void SetUpLogger(string level)
+        private static void SetUpLogger(string level)
         {
             if (level == "0")
             {
