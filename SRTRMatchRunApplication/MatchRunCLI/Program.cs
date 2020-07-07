@@ -104,7 +104,7 @@ namespace MatchRunCLI
                 }
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
-                PolicySystem.GenerateRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
+                PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
                 WriteTableCreateInfo();
 
                 // read the candidate and donor file headers to check if they have all the required fields
@@ -129,8 +129,7 @@ namespace MatchRunCLI
                 }
 
                 // create the set of Fields and Tables from the RequiredFieldsList
-                var FieldList = CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
-                var ScreeenList = CreateScreenedFields(screenedfile_list);
+                PolicySystem.SetFields(cand_headers, don_headers, derivedfile_list, tablesfile_list);
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
                 var candidates = ParseCandidateTable(cand_table, PolicySystem.requiredfields, options.output_type == OutputType.allfields);
@@ -142,7 +141,7 @@ namespace MatchRunCLI
 
                 // run the matchrun to get the sorted list of candidates
                 Console.WriteLine("Running matchrun function...");
-                var mr_result = RunMRFunction(Policy, candidates, donors[0], FieldList, ScreeenList);
+                var mr_result = PolicySystem.RunMatchRun(candidates, donors[0]);
                 // if any candidates couldn't be matched because of null values, output them to file
                 if (mr_result.null_cand_ids.Count > 0)
                 {
@@ -152,7 +151,7 @@ namespace MatchRunCLI
                     Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                WriteCandidatesToFile(mr_result.parsed_candidates, donors[0], FieldList, options.output_type, options.output_file);
+                WriteCandidatesToFile(mr_result.parsed_candidates, donors[0], PolicySystem.Fields, options.output_type, options.output_file);
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {

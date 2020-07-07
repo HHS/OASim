@@ -124,7 +124,7 @@ namespace MRCalc
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                await Task.Run(() => PolicySystem.GenerateRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
+                await Task.Run(() => PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
@@ -138,9 +138,8 @@ namespace MRCalc
                 WriteToInfoBox("Validating that all required fields are present in input data...");
                 await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
 
-                // Create fields and screened fields and read in and validate input values
-                var FieldList = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                var ScreeenList = await Task.Run(() => CreateScreenedFields(screenedfile_list));
+                // Create fields and read in and validate input values
+                await Task.Run(() => PolicySystem.SetFields(cand_headers, don_headers, derivedfile_list, tablesfile_list));
                 CancelOrWriteNextStep("Parsing candidate file...");
                 var candidates = await Task.Run(() => ParseCandidateTable(cand_table, PolicySystem.requiredfields, inputpanel.output_type == OutputType.allfields));
                 CancelOrWriteNextStep("Parsing donor file...");
@@ -150,7 +149,7 @@ namespace MRCalc
                 don_table.Clear();
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
-                await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, PolicySystem.Screens);
+                await RunMRFunctionAsync(PolicySystem, candidates, donors[0]);
 
                 stopwatch.Stop();
                 WriteToInfoBox(string.Format("Matchrun completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
@@ -422,13 +421,9 @@ namespace MRCalc
         /// Runs the matchrun, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunMRFunctionAsync(PolicyClass policy
-                                                      , List<DataClasses.Candidate> candidates
-                                                      , DataClasses.Donor donor
-                                                      , Dictionary<string,IField> FieldList
-                                                      , List<ExpressionField> screened_list)
+        private async Task RunMRFunctionAsync(PolicySystem policySystem, List<DataClasses.Candidate> candidates, DataClasses.Donor donor)
         {
-            var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list, cancelToken.Token));
+            var mr_result = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
             // if any candidates couldn't be matched because of null values, output them to file
             if (mr_result.null_cand_ids.Count > 0)
@@ -440,7 +435,7 @@ namespace MRCalc
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, donor, FieldList, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
+            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, donor, policySystem.Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
         }
 
         /// <summary>

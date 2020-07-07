@@ -73,7 +73,7 @@ namespace MatchRunTests
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var tables_list = DeseralizeTableInput(tables_file);
                 var PolicySystem = new PolicySystem(Policy, screened_list);
-                PolicySystem.GenerateRequiredFields(derived_list, tables_list, MRFunction.OutputType.reqfields);
+                PolicySystem.SetRequiredFields(derived_list, tables_list, MRFunction.OutputType.reqfields);
                 PolicySystem.Policy.RuleList.Count.Should().Be(2);
                 PolicySystem.Screens.Count.Should().Be(4);
                 PolicySystem.requiredfields.Count.Should().Be(30);
