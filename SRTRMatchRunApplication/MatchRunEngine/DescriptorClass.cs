@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using YamlDotNet.Serialization;
 
 namespace MatchRunEngine
@@ -127,17 +129,16 @@ namespace MatchRunEngine
             if (fields == null)
                 fields = new List<ITableDescriptor>();
             // check if any table is using a relative path and convert it to full
-            var current_directory = Path.GetDirectoryName(input);
-            foreach (var field in fields)
+            foreach (var table in fields)
             {
-                if (field is FileTableDescriptor)
+                if (table is FileTableDescriptor)
                 {
-                    (field as FileTableDescriptor).Path = ReturnFullPath((field as FileTableDescriptor).Path, current_directory);
+                    (table as FileTableDescriptor).Path = ReturnFullPath((table as FileTableDescriptor).Path, input);
                 }
-                else if (field is DbTableDescriptor)
+                else if (table is DbTableDescriptor)
                 {
-                    (field as DbTableDescriptor).DsnPath = ReturnFullPath((field as DbTableDescriptor).DsnPath, current_directory);
-                    (field as DbTableDescriptor).QueryPath = ReturnFullPath((field as DbTableDescriptor).QueryPath, current_directory);
+                    (table as DbTableDescriptor).DsnPath = ReturnFullPath((table as DbTableDescriptor).DsnPath, input);
+                    (table as DbTableDescriptor).QueryPath = ReturnFullPath((table as DbTableDescriptor).QueryPath, input);
                 }
             }
             return fields;
@@ -155,14 +156,23 @@ namespace MatchRunEngine
             }
         }
 
+        // checks if path exists, if not tries to create absolute path using current_directory
         private static string ReturnFullPath(string path, string current_directory)
         {
-            var created_filepath = Path.GetFullPath(Path.Combine(current_directory, path));
-            if (File.Exists(created_filepath))
+            if (File.Exists(path))
             {
-                return created_filepath;
+                return path;
             }
-            return path;
+            var spitter = new string[] { "//", "\\", "/", @"\" };
+            var location = Path.GetDirectoryName(current_directory).Split(spitter, StringSplitOptions.None);
+            var patharray = location.Concat(path.Split(spitter, StringSplitOptions.None)).ToArray();
+
+            if (current_directory.StartsWith('/'))
+                patharray[0] = string.Concat('/', patharray[0]);
+
+            var newpath = Path.GetFullPath(Path.Combine(patharray));
+
+            return newpath;
         }
     }
 }

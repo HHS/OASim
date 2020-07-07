@@ -18,6 +18,7 @@
         <NativeMenuItem.Menu>
           <NativeMenu>
             <NativeMenuItem Header="Clear Form" Command="{Binding ClearFormMenuItem}"/>
+            <NativeMenuItem Header="Import Profile" Command="{Binding ImportProfile}"/>
             <NativeMenuItemSeperator />
             <NativeMenuItem Header="Exit" Command="{Binding ExitMenuItem}"/>           
           </NativeMenu>

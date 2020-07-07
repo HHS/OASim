@@ -21,6 +21,7 @@ using static MatchRunEngine.RequiredField;
 using System.Threading;
 using System.Diagnostics;
 using static MatchRunEngine.ValidationFunctions;
+using Avalonia.VisualTree;
 
 namespace MRCalc
 {
@@ -555,6 +556,27 @@ namespace MRCalc
         {
             inputpanel.ClearForm();
             Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
+        }
+
+        public async void ImportProfile()
+        {
+            OpenFileDialog file_selector = new OpenFileDialog
+            {
+                Title = "Select profile to import",
+                AllowMultiple = false,
+            };
+            var filter = new FileDialogFilter
+            {
+                Name = "policy"
+            };
+            filter.Extensions.Add("json");
+            file_selector.Filters.Add(filter);
+
+            var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
+            if (file_selected != null)
+            {
+                profilespanel.ImportNewProfiles(file_selected);
+            }
         }
     }
 }
