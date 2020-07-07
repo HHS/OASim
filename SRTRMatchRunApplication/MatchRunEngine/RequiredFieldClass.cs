@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
@@ -48,7 +49,6 @@ namespace MatchRunEngine
         /// <summary>
         /// Returns the list of required fields and levels given a policy object
         /// </summary>
-        ///<param name="Policy"></param>
         public static Dictionary<string, RequiredField> GetRequiredFields(PolicyClass Policy
                                                                         , List<IDerivedFieldDescriptor> derived_list
                                                                         , List<ExpressionFieldDescriptor> screened_list
@@ -58,6 +58,44 @@ namespace MatchRunEngine
         {
             cancelToken = token;
             var requiredfields = new Dictionary<string, RequiredField>();
+            // add all the fields and levels used in the policy
+            AddPolicyRequiredFields(Policy, requiredfields);
+            // add all the fields and levels used in screened fields
+            AddScreenedRequiredFields(screened_list, requiredfields);
+            // add all the fields and levels used in derived fields
+            AddDerivedFields(derived_list, tables_list, requiredfields, true);
+            // parse other derived fields if needed
+            if (outputType is MRFunction.OutputType.derivedfields || outputType is MRFunction.OutputType.allfields)
+                AddDerivedFields(derived_list, tables_list, requiredfields, false);
+
+            // add candid and donid as required fields that don't need validation and clear its levels
+            AddRequiredFields(requiredfields, DataClasses.candid, DataType.categorical, (false, null));
+            AddRequiredFields(requiredfields, DataClasses.donid, DataType.categorical, (false, null));
+            requiredfields[DataClasses.candid].Levels.Clear();
+            requiredfields[DataClasses.donid].Levels.Clear();
+
+            return requiredfields;
+        }
+
+        /// <summary>
+        /// Returns the list of required fields and levels needed to validate the policy
+        /// </summary>
+        public static Dictionary<string, RequiredField> GetValidationFields(PolicyClass Policy, List<ExpressionFieldDescriptor> screened_list)
+        {
+            var requiredfields = new Dictionary<string, RequiredField>();
+            // add all the fields and levels used in the policy
+            AddPolicyRequiredFields(Policy, requiredfields);
+            // add all the fields and levels used in screened fields when specifictier is true
+            AddScreenedRequiredFields(screened_list.Where(item => item.SpecificTier).ToList(), requiredfields);
+
+            return requiredfields;
+        }
+
+        /// <summary>
+        /// Adds all the fields in the policy file that are required to run the policy
+        /// </summary>
+        private static void AddPolicyRequiredFields(PolicyClass Policy, Dictionary<string, RequiredField> requiredfields)
+        {
             // parse each Rule in the Policy
             foreach (var Rule in Policy.RuleList)
             {
@@ -79,118 +117,101 @@ namespace MatchRunEngine
                     }
                 }
             }
+        }
 
-            // add all the fields and levels used in screened fields to required fields
+        /// <summary>
+        /// Adds all the fields in the screened file that are required to run the policy
+        /// </summary>
+        private static void AddScreenedRequiredFields(List<ExpressionFieldDescriptor> screened_list, Dictionary<string, RequiredField> requiredfields)
+        {
             foreach (var field in screened_list)
             {
                 var screened_expression = new MRBooleanExpression(field.Expression);
                 AddExpressionFields(screened_expression, requiredfields);
             }
-
-            // add all the fields and levels used in derived fields to required fields
-            AddDerivedFields(derived_list, tables_list, requiredfields, true);
-            // parse other derived fields if needed
-            if (outputType is MRFunction.OutputType.derivedfields || outputType is MRFunction.OutputType.allfields)
-                AddDerivedFields(derived_list, tables_list, requiredfields, false);
-
-            // add candid and donid as required fields that don't need validation and clear its levels
-            AddRequiredFields(requiredfields, DataClasses.candid, DataType.categorical, (false, null));
-            AddRequiredFields(requiredfields, DataClasses.donid, DataType.categorical, (false, null));
-            requiredfields[DataClasses.candid].Levels.Clear();
-            requiredfields[DataClasses.donid].Levels.Clear();
-
-            return requiredfields;
         }
 
         /// <summary>
         /// Adds all the fields in derived fields. Use flag to only get fields required in policy
         /// </summary>
-        public static void AddDerivedFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, Dictionary<string, RequiredField> requiredfields, bool reqfields)
+        private static void AddDerivedFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, Dictionary<string, RequiredField> requiredfields, bool reqfields)
         {
-            List<string> FieldNames = null;
-            List<string> innerleftover = new List<string>();
-            List<string> cleared_fields = new List<string>();
-            var table_dictionary = new Dictionary<string, HashSet<string>>();
-            // parse required derived fields to get all the fields they require
-            List<string> remainder;
+            HashSet<string> FieldNames = new HashSet<string>();
+            HashSet<string> addedfields = new HashSet<string>();
+            HashSet<string> remainder;
+
             if (reqfields)
-                remainder = derived_list.Where(x => requiredfields.Select(y => y.Key).Contains(x.Name)).Select(x => x.Name).ToList();
+                remainder = derived_list.Where(x => requiredfields.Select(y => y.Key).Contains(x.Name)).Select(x => x.Name).ToHashSet();
             else
-                remainder = derived_list.Select(x => x.Name).ToList();
+                remainder = derived_list.Select(x => x.Name).ToHashSet();
 
             while (remainder.Any())
             {
                 foreach (string fieldname in remainder)
                 {
                     var field = derived_list.Find(x => x.Name == fieldname);
-                    // Expression field
-                    if (field is ExpressionFieldDescriptor)
+                    // Expression and aggregation fields
+                    if (field is ExpressionFieldDescriptor || field is AggrFieldDescriptor)
                     {
-                        var expression = (field as ExpressionFieldDescriptor).Expression;
-                        MRExpression MRExpr;
-                        DataType type;
-                        if (requiredfields.ContainsKey(field.Name))
-                            type = requiredfields[field.Name].Type;
-                        else
-                        {
-                            type = MRExpression.ReturnType(expression);
-                            requiredfields.Add(field.Name, new RequiredField(field.Name, type, new HashSet<string>()));
-                        }
-
-                        if (type is DataType.numeric)
-                            MRExpr = new MRNumericExpression(expression);
-                        else if (type is DataType.categorical)
-                            MRExpr = new MRCategoricalExpression(expression);
-                        else
-                            MRExpr = new MRBooleanExpression(expression);
-                        FieldNames = MRExpr.FieldRefs.Keys.ToList();
-                        AddExpressionFields(MRExpr, requiredfields);
-                    }
-                    // Aggr field
-                    else if (field is AggrFieldDescriptor)
-                    {
-                        var expression = (field as AggrFieldDescriptor).Expression;
-                        MRExpression MRExpr;
-                        DataType type;
-                        if (requiredfields.ContainsKey(field.Name))
-                            type = requiredfields[field.Name].Type;
-                        else
-                        {
-                            type = MRExpression.ReturnType(expression);
-                            requiredfields.Add(field.Name, new RequiredField(field.Name, type, new HashSet<string>()));
-                        }
-
-                        if (type is DataType.numeric)
-                            MRExpr = new MRNumericExpression(expression);
-                        else if (type is DataType.categorical)
-                            MRExpr = new MRCategoricalExpression(expression);
-                        else
-                            MRExpr = new MRBooleanExpression(expression);
-                        FieldNames = MRExpr.FieldRefs.Keys.ToList();
-                        AddExpressionFields(MRExpr, requiredfields);
+                        FieldNames = FieldNames.Concat(ParseExpressionField(field, requiredfields)).ToHashSet();                        
                     }
                     // Column field
                     else if (field is LookupFieldDescriptor)
                     {
                         var tabledesc = tables_list.Find(x => x.Name == (field as LookupFieldDescriptor).Table);
                         var columnname = (field as LookupFieldDescriptor).Column;
-                        FieldNames = AddTableFields(tabledesc, requiredfields, columnname);
+                        FieldNames = FieldNames.Concat(AddTableFields(tabledesc, requiredfields, columnname)).ToHashSet();
                     }
                     // HLA field
                     else if (field is HLACheckFieldDescriptor)
                     {
-                        FieldNames = AddHLATables(field as HLACheckFieldDescriptor, tables_list, requiredfields);
+                        FieldNames = FieldNames.Concat(AddHLATables(field as HLACheckFieldDescriptor, tables_list, requiredfields)).ToHashSet();
                     }
-                    innerleftover = FieldNames.Intersect(derived_list.Select(x => x.Name)).ToList();
-                    remainder = remainder.Concat(innerleftover).ToList();
-                    cleared_fields.Add(fieldname);
                 }
-                remainder = remainder.Except(cleared_fields).ToList();
-                cleared_fields.Clear();
+                addedfields = addedfields.Concat(remainder).ToHashSet();
+                remainder = FieldNames.Except(addedfields).Intersect(derived_list.Select(x => x.Name)).ToHashSet();
             }
         }
 
-        public static List<string> AddHLATables(HLACheckFieldDescriptor hlafield
+        private static List<string> ParseExpressionField(IDerivedFieldDescriptor field, Dictionary<string, RequiredField> requiredfields)
+        {
+            string expression = null;
+            MRExpression MRExpr;
+            DataType type;
+
+            if (field is ExpressionFieldDescriptor)
+            {
+                expression = (field as ExpressionFieldDescriptor).Expression;
+            }
+            else if (field is AggrFieldDescriptor)
+            {
+                expression = (field as AggrFieldDescriptor).Expression;
+            }
+
+            if (requiredfields.ContainsKey(field.Name))
+                type = requiredfields[field.Name].Type;
+            else
+            {
+                type = MRExpression.ReturnType(expression);
+                requiredfields.Add(field.Name, new RequiredField(field.Name, type, new HashSet<string>()));
+            }
+
+            if (type is DataType.numeric)
+                MRExpr = new MRNumericExpression(expression);
+            else if (type is DataType.categorical)
+                MRExpr = new MRCategoricalExpression(expression);
+            else
+                MRExpr = new MRBooleanExpression(expression);
+
+            if (MRExpr.FieldRefs.Keys.Contains(field.Name))
+                throw new Exception(string.Format("Expression error: Field '{0}' cannot reference itself in '{1}'", field.Name, expression));
+
+            AddExpressionFields(MRExpr, requiredfields);
+
+            return MRExpr.FieldRefs.Keys.ToList();
+        }
+
+        private static List<string> AddHLATables(HLACheckFieldDescriptor hlafield
                                         , List<ITableDescriptor> tables_list
                                         , Dictionary<string, RequiredField> requiredfields)
         {
@@ -215,7 +236,7 @@ namespace MatchRunEngine
             return uniquefields;
         }
 
-        public static List<string> AddTableFields(ITableDescriptor tabledesc
+        private static List<string> AddTableFields(ITableDescriptor tabledesc
                                           , Dictionary<string, RequiredField> requiredfields
                                           , string column = null)
         {
@@ -227,7 +248,7 @@ namespace MatchRunEngine
                 table = Table.BuildTableFromDescriptor(tabledesc, column, cancelToken);
                 loaded_tables.Add(table.Name, table);
             }
-            FieldNames = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+            FieldNames = table.Values.Columns.Cast<DataColumn>().Where(x => x.ColumnName != column).Select(y => y.ColumnName).ToList();
             foreach (var table_field in FieldNames)
             {
                 var columnindex = table.Values.Columns.IndexOf(table_field);
@@ -243,7 +264,7 @@ namespace MatchRunEngine
             return FieldNames;
         }
 
-        public static void AddExpressionFields(MRExpression expression, Dictionary<string, RequiredField> requiredfields)
+        private static void AddExpressionFields(MRExpression expression, Dictionary<string, RequiredField> requiredfields)
         {
             foreach (var field in expression.FieldRefs)
             {
@@ -261,7 +282,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Adds the field and its levels (if its a categorical) to the required field list
         /// </summary>
-        public static void AddRequiredFields(Dictionary<string, RequiredField> requiredfields
+        private static void AddRequiredFields(Dictionary<string, RequiredField> requiredfields
                                               , string fieldname
                                               , DataType type
                                               , (bool needs_validation, HashSet<string> levels) levelset)

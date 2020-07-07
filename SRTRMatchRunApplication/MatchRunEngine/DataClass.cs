@@ -82,7 +82,7 @@ namespace MatchRunEngine
             }
 
             /// <summary>
-            /// Compares candidates by tier and then their sort fields
+            /// Compares candidates by tier and then their sort fields. Either candidate can be null
             /// </summary>
             public int CompareTo(Candidate other)
             {

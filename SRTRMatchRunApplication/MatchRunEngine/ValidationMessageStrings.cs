@@ -9,7 +9,7 @@ namespace MatchRunEngine
     {
 
 
-        static public string Factor_Combo_To_string(NDimension_Factor factor_combo)
+        static private string Factor_Combo_To_string(NDimension_Factor factor_combo)
         {
             string out_string = "";
 
@@ -27,7 +27,7 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string Bool_Combo_To_string(Dictionary<string, MRExpression.NegationEnum> bool_combo)
+        static private string Bool_Combo_To_string(Dictionary<string, MRExpression.NegationEnum> bool_combo)
         {
             string out_string = "";
 
@@ -49,7 +49,7 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string Interval_Combo_To_string(Dictionary<string, Interval> interval_combo)
+        static private string Interval_Combo_To_string(Dictionary<string, Interval> interval_combo)
         {
             string out_string = "";
 
@@ -65,6 +65,7 @@ namespace MatchRunEngine
                     if (interval_combo[key].Minimum.Equals(double.NegativeInfinity) &&
                         interval_combo[key].Maximum.Equals(double.PositiveInfinity))
                     {
+                        out_string += key + " > -Inf && " + key + " < Inf";
                         continue;
                     }
                     if (interval_combo[key].Minimum.Equals(double.NegativeInfinity) ||
@@ -126,7 +127,7 @@ namespace MatchRunEngine
         }
 
 
-        static public string MRBoolExp_To_String(MRBooleanExpression MRBool_expression)
+        static private string MRBoolExp_To_String(MRBooleanExpression MRBool_expression)
         {
 
             string out_string = "";
@@ -168,60 +169,40 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string Incomplete_Factors_To_String(Dictionary<NDimension_Interval, List<NDimension_Factor>> Incomplete_Factors)
+        static private string Incomplete_Combos_To_String(List<NDimension_MRBoolean> Incomplete_Combos)
         {
-            string out_string = "    Has incomplete factor combinations:\n";
+            string out_string = "    The following combinations are not allocated to:\n";
 
-            foreach (NDimension_Interval interval_key in Incomplete_Factors.Keys)
+            foreach (NDimension_MRBoolean combo in Incomplete_Combos)
             {
-                string interval_string = Interval_Combo_To_string(interval_key);
-                if (interval_string.Length > 0) 
+                string amper = "        ";
+                if (combo.factor_intersection_results != null)
                 {
-                out_string += "        For the interval: " + interval_string + "\n";
-                }
-                out_string += "        The following combinations are not allocated to:\n";
-                foreach (NDimension_Factor factor_combos in Incomplete_Factors[interval_key])
-                {
-                    out_string += "            " + Factor_Combo_To_string(factor_combos) + "\n";
-                }
-                out_string += "\n";
-            }
-            return out_string;
-        }
-
-        static public string Incomplete_Intervals_To_String(Dictionary<MRBooleanExpression, List<NDimension_Interval>> Incomplete_Intervals)
-        {
-            string out_string = "    Has incomplete intervals:\n";
-
-            foreach (MRBooleanExpression factor_key in Incomplete_Intervals.Keys)
-            {
-                string factor_string = Factor_Combo_To_string(new NDimension_Factor(factor_key.CategoricalPairs));
-                if (factor_string.Length > 0)
-                {
-                    out_string += "        For the factor combination: " + factor_string + "\n";
-                }
-                out_string += "        The following intervals are not allocated to:\n";
-                if (Incomplete_Intervals[factor_key] != null)
-                {
-                    foreach (Dictionary<string, Interval> NDim_Interval in Incomplete_Intervals[factor_key])
+                    string factor_string = Factor_Combo_To_string(combo.factor_intersection_results);
+                    if (factor_string.Length > 0)
                     {
-                        out_string += "            " + Interval_Combo_To_string(NDim_Interval) + "\n";
+                        out_string += amper + factor_string;
+                        amper = " && ";
                     }
                 }
-                else
+                if (combo.interval_intersection_results != null)
                 {
-                    out_string += "            There are incomplete intervals at higher dimension.\n";
+                    string interval_string = Interval_Combo_To_string(combo.interval_intersection_results);
+                    if (interval_string.Length > 0)
+                    {
+                        out_string += amper + interval_string;
+                    }
                 }
                 out_string += "\n";
             }
             return out_string;
         }
 
-        static public string Overlapping_Tiers_To_String(List<MRBoolean_Intersection_Result> Overlapping_Tiers)
+        static private string Overlapping_Tiers_To_String(List<NDimension_MRBoolean_Intersection_Result> Overlapping_Tiers)
         {
             string out_string = "    There are overlapping filters:\n";
 
-            foreach (MRBoolean_Intersection_Result intersect_results in Overlapping_Tiers)
+            foreach (NDimension_MRBoolean_Intersection_Result intersect_results in Overlapping_Tiers)
             {
                 out_string += "        These two filters:\n          Filter 1: " + MRBoolExp_To_String(intersect_results.Expression_1) +
                                         ", and\n          Filter 2: " +
@@ -248,7 +229,7 @@ namespace MatchRunEngine
             return out_string;
         }
 
-        static public string ValidationError_To_Message(string error_enum)
+        static private string ValidationError_To_Message(string error_enum)
         {
 
             string message_string = "";
@@ -286,13 +267,9 @@ namespace MatchRunEngine
                     out_string += "        " + ValidationError_To_Message(problem) + "\n";
                 }
             }
-            if (validation_results.Incomplete_Factors.Count > 0)
+            if (validation_results.Incomplete_Combos.Count > 0)
             {
-                out_string += Incomplete_Factors_To_String(validation_results.Incomplete_Factors);
-            }
-            if (validation_results.Incomplete_Intervals.Count > 0)
-            {
-                out_string += Incomplete_Intervals_To_String(validation_results.Incomplete_Intervals);
+                out_string += Incomplete_Combos_To_String(validation_results.Incomplete_Combos);
             }
             if (validation_results.Intersecting_Tiers.Count > 0)
             {

@@ -54,7 +54,7 @@ namespace MRCalc
             unsavedprofile.IsVisible = false;
         }
       
-        public static List<Input> DeseralizeProfiles()
+        private static List<Input> DeseralizeProfiles()
         {
             if (!profileinfo.Exists)
             {
@@ -75,7 +75,7 @@ namespace MRCalc
             return settings;
         }
 
-        public static void WriteProfiles(List<Input> profilestoread)
+        private static void WriteProfiles(List<Input> profilestoread)
         {
             var serealizedprofiles = JsonSerializer.Serialize(profilestoread);
             File.WriteAllText(profileinfo.FullName, serealizedprofiles);
@@ -88,7 +88,7 @@ namespace MRCalc
             profileinfo.Refresh();
         }
 
-        public void SaveProfile(string name)
+        private void SaveProfile(string name)
         {
             var profile = new Input();
             if (profiles.Any(x => x.name == name))
