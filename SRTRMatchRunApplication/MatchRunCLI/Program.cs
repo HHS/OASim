@@ -104,7 +104,7 @@ namespace MatchRunCLI
                 }
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
-                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, options.output_type);
+                PolicySystem.GenerateRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
                 WriteTableCreateInfo();
 
                 // read the candidate and donor file headers to check if they have all the required fields
@@ -117,7 +117,7 @@ namespace MatchRunCLI
                 var cand_headers = ReturnTableColumns(cand_table);
                 var don_headers = ReturnTableColumns(don_table);
                 Console.WriteLine("Validating that all required fields are present in input data...");
-                var validate_result = ValidateFields(cand_headers, don_headers, RequiredFields, derivedfile_list);
+                var validate_result = ValidateFields(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
                 if (!validate_result.valid)
                 {
                     var missing_message = "Error: The following required fields are missing: ";
@@ -129,13 +129,13 @@ namespace MatchRunCLI
                 }
 
                 // create the set of Fields and Tables from the RequiredFieldsList
-                var FieldList = CreateFields(RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+                var FieldList = CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
                 var ScreeenList = CreateScreenedFields(screenedfile_list);
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
-                var candidates = ParseCandidateTable(cand_table, RequiredFields, options.output_type == OutputType.allfields);
+                var candidates = ParseCandidateTable(cand_table, PolicySystem.requiredfields, options.output_type == OutputType.allfields);
                 Console.WriteLine("Parsing donor file...");
-                var donors = ParseDonorTable(don_table, RequiredFields, options.output_type == OutputType.allfields);
+                var donors = ParseDonorTable(don_table, PolicySystem.requiredfields, options.output_type == OutputType.allfields);
                 // clear tables
                 cand_table.Clear();
                 don_table.Clear();
@@ -235,7 +235,7 @@ namespace MatchRunCLI
 
                 // create the required fields list from the Policy object
                 Console.WriteLine("Creating list of required fields and levels...");
-                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, OutputType.reqfields);
+                var RequiredFields = GetRequiredFields(Policy, derivedfile_list, CreateScreenedFields(screenedfile_list), tablesfile_list, OutputType.reqfields);
                 WriteTableCreateInfo();
 
                 // read the candidate and donor file headers to check if they have all the required fields

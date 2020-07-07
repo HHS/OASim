@@ -88,7 +88,7 @@ namespace MatchRunEngine
                                                                                                         , List<DataClasses.Candidate> candidates
                                                                                                         , DataClasses.Donor donor
                                                                                                         , Dictionary<string, IField> FieldList
-                                                                                                        , Dictionary<string, ExpressionField> screened_list
+                                                                                                        , List<ExpressionField> screened_list
                                                                                                         , CancellationToken token = default)
         {
             var parsed_candidates = new List<DataClasses.Candidate>();
@@ -100,10 +100,10 @@ namespace MatchRunEngine
 
             Dictionary<string, int> screening_counts = new Dictionary<string, int>();
 
-            foreach (string key in screened_list.Keys)
+            foreach (var screen in screened_list)
             {
                 //screening_counts.Add(key, new List<string>());
-                screening_counts.Add(key, 0);
+                screening_counts.Add(screen.Name, 0);
             }
 
             bool screen_passed;
@@ -112,7 +112,7 @@ namespace MatchRunEngine
             {
                 token.ThrowIfCancellationRequested();
                 screen_passed = true;
-                foreach (var field in screened_list.Values)
+                foreach (var field in screened_list)
                 {
                     var candinfo = new { candidate.id, field.Name };
                     if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, FieldList, null, ref null_cand_ids))

@@ -124,7 +124,7 @@ namespace MRCalc
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
+                await Task.Run(() => PolicySystem.GenerateRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
@@ -136,21 +136,21 @@ namespace MRCalc
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
                 WriteToInfoBox("Validating that all required fields are present in input data...");
-                await ValidateReqFieldsAsync(cand_headers, don_headers, RequiredFields, derivedfile_list);
+                await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
 
                 // Create fields and screened fields and read in and validate input values
-                var FieldList = await Task.Run(() => CreateFields(RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
+                var FieldList = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
                 var ScreeenList = await Task.Run(() => CreateScreenedFields(screenedfile_list));
                 CancelOrWriteNextStep("Parsing candidate file...");
-                var candidates = await Task.Run(() => ParseCandidateTable(cand_table, RequiredFields, inputpanel.output_type == OutputType.allfields));
+                var candidates = await Task.Run(() => ParseCandidateTable(cand_table, PolicySystem.requiredfields, inputpanel.output_type == OutputType.allfields));
                 CancelOrWriteNextStep("Parsing donor file...");
-                var donors = await Task.Run(() => ParseDonorTable(don_table, RequiredFields, inputpanel.output_type == OutputType.allfields));
+                var donors = await Task.Run(() => ParseDonorTable(don_table, PolicySystem.requiredfields, inputpanel.output_type == OutputType.allfields));
                 // clear tables
                 cand_table.Clear();
                 don_table.Clear();
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
-                await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, ScreeenList);
+                await RunMRFunctionAsync(Policy, candidates, donors[0], FieldList, PolicySystem.Screens);
 
                 stopwatch.Stop();
                 WriteToInfoBox(string.Format("Matchrun completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
@@ -280,7 +280,7 @@ namespace MRCalc
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, screenedfile_list, tablesfile_list, OutputType.reqfields, cancelToken.Token));
+                var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, CreateScreenedFields(screenedfile_list), tablesfile_list, OutputType.reqfields, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
@@ -426,7 +426,7 @@ namespace MRCalc
                                                       , List<DataClasses.Candidate> candidates
                                                       , DataClasses.Donor donor
                                                       , Dictionary<string,IField> FieldList
-                                                      , Dictionary<string, ExpressionField> screened_list)
+                                                      , List<ExpressionField> screened_list)
         {
             var mr_result = await Task.Run(() => RunMRFunction(policy, candidates, donor, FieldList, screened_list, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
