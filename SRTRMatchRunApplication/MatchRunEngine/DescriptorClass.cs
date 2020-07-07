@@ -166,8 +166,13 @@ namespace MatchRunEngine
             }
             var spitter = new string[] { "//", "\\", "/", @"\" };
             var location = Path.GetDirectoryName(current_directory).Split(spitter, StringSplitOptions.None);
-            var paths = path.Split(spitter, StringSplitOptions.None);
-            var newpath = Path.GetFullPath(Path.Combine(location.Concat(paths).ToArray()));
+            var patharray = location.Concat(path.Split(spitter, StringSplitOptions.None)).ToArray();
+
+            if (current_directory.StartsWith('/'))
+                patharray[0] = string.Concat('/', patharray[0]);
+
+            var newpath = Path.GetFullPath(Path.Combine(patharray));
+
             return newpath;
         }
     }

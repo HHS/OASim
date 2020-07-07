@@ -239,7 +239,7 @@ namespace MRCalc
             if (profilepath.StartsWith('/'))
                 patharray[0] = string.Concat('/', patharray[0]);
 
-            var newpath = Path.Combine(patharray);
+            var newpath = Path.GetFullPath(Path.Combine(patharray));
 
             return newpath;
         }
