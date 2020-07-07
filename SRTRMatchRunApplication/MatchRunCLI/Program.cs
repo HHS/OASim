@@ -86,7 +86,8 @@ namespace MatchRunCLI
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
                 var Policy = DeseralizePolicy(options.policy_file);
-				if (!ValidatePolicy(Policy, options.policy_file, screenedfile_list, true))
+                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
+                if (!ValidatePolicy(PolicySystem, options.policy_file, true))
                     return;
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.derived_file))
@@ -169,18 +170,15 @@ namespace MatchRunCLI
         }
 
 
-        public static bool ValidatePolicy(PolicyClass Policy, string policyfile, List<ExpressionFieldDescriptor> screened_tiers, bool matchrun)
+        public static bool ValidatePolicy(PolicySystem policySystem, string policyfile, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
-            var policy_required = GetValidationFields(Policy, screened_tiers);
-            var validation_results = Validate_Policy_File(Policy, policy_required, screened_tiers);
-            Console.WriteLine("Validation completed");
-            if (!validation_results.All_Rules_Valid)
+            if (!policySystem.validation_results.All_Rules_Valid)
             {
                 var directory = Path.Combine(new FileInfo(policyfile).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, validation_results.Messages);
+                File.WriteAllLines(policydoc, policySystem.validation_results.Messages);
 
                 Console.WriteLine(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
 
@@ -276,7 +274,8 @@ namespace MatchRunCLI
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
                 var Policy = DeseralizePolicy(options.policy_file);
-                ValidatePolicy(Policy, options.policy_file, screenedfile_list, false);
+                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
+                ValidatePolicy(PolicySystem, options.policy_file, false);
             }
             catch (Exception ex)
             {

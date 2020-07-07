@@ -107,8 +107,10 @@ namespace MRCalc
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading allocation file...");
                 var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
+                // create a new PolicySystem 
+                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
 				// Validate the Policy
-                await ValidatePolicyAsync(Policy, screenedfile_list, true);
+                await ValidatePolicyAsync(PolicySystem, true);
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
@@ -217,7 +219,8 @@ namespace MRCalc
                 WriteToInfoBox("Reading allocation file...");
                 var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
                 // Validate the Policy
-                await ValidatePolicyAsync(Policy, screenedfile_list, false);
+                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
+                await ValidatePolicyAsync(PolicySystem, false);
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -443,31 +446,22 @@ namespace MRCalc
         /// <summary>
         /// Runs validation on policy, prints out any errors found and asks if the user wants to continue
         /// </summary>
-        private async Task ValidatePolicyAsync(PolicyClass policy, List<ExpressionFieldDescriptor> screened_tiers, bool matchrun)
+        private async Task ValidatePolicyAsync(PolicySystem policySystem, bool matchrun)
         {
-            var stopwatch = new Stopwatch();
-            stopwatch.Start();
-
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
-            var policy_required = GetValidationFields(policy, screened_tiers);
-            var validation_results = await Task.Run(() => Validate_Policy_File(policy, policy_required, screened_tiers));
-
-            stopwatch.Stop();
-            WriteToInfoBox(string.Format("   Validation completed in {0} seconds", Math.Round(stopwatch.Elapsed.TotalSeconds, 4)));
-
-            if (!validation_results.All_Rules_Valid)
+            if (!policySystem.validation_results.All_Rules_Valid)
             {
                 var directory = Path.Combine(new FileInfo(inputpanel.policy_file.value).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, validation_results.Messages);
+                File.WriteAllLines(policydoc, policySystem.validation_results.Messages);
 
-                if (validation_results.Messages.Count <= 25)
-                    WriteToInfoBox(string.Join(Environment.NewLine, validation_results.Messages));
+                if (policySystem.validation_results.Messages.Count <= 25)
+                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.validation_results.Messages));
                 else
                 {
-                    WriteToInfoBox(string.Join(Environment.NewLine, validation_results.Messages.Take(24)));
+                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.validation_results.Messages.Take(24)));
                     WriteToInfoBox("...more than 25 lines in policy validation report.");
                 }
                 WriteToInfoBox(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
