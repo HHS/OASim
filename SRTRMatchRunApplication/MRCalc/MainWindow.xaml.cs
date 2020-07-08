@@ -20,7 +20,6 @@ using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using System.Threading;
 using System.Diagnostics;
-using static MatchRunEngine.ValidationFunctions;
 
 namespace MRCalc
 {
@@ -98,19 +97,15 @@ namespace MRCalc
                 var stopwatch = new Stopwatch();
                 stopwatch.Start();
 
+                // Deserialize the inputs
+                WriteToInfoBox("Reading allocation file...");
+                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
                 var screenedfile_list = new List<ExpressionFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
                 {
                     CancelOrWriteNextStep("Reading screened fields file...");
                     screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
                 }
-                // Read in policy and field information and create a list of Required Fields and levels
-                WriteToInfoBox("Reading allocation file...");
-                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                // create a new PolicySystem 
-                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
-				// Validate the Policy
-                await ValidatePolicyAsync(PolicySystem, true);
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
@@ -123,6 +118,9 @@ namespace MRCalc
                     CancelOrWriteNextStep("Reading tables file...");
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
+                // create a new PolicySystem, validate it and get required fields
+                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
+                await ValidatePolicyAsync(PolicySystem, true);
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
                 await Task.Run(() => PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
@@ -137,9 +135,7 @@ namespace MRCalc
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
                 WriteToInfoBox("Validating that all required fields are present in input data...");
                 await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
-
-                // Create fields and read in and validate input values
-                await Task.Run(() => PolicySystem.SetFields(cand_headers, don_headers, derivedfile_list, tablesfile_list));
+                // Create candidate and donor lists
                 CancelOrWriteNextStep("Parsing candidate file...");
                 var candidates = await Task.Run(() => ParseCandidateTable(cand_table, PolicySystem.requiredfields, inputpanel.output_type == OutputType.allfields));
                 CancelOrWriteNextStep("Parsing donor file...");
@@ -149,9 +145,11 @@ namespace MRCalc
                 don_table.Clear();
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
+                await Task.Run(() => PolicySystem.SetFields(cand_headers, don_headers, derivedfile_list, tablesfile_list));
                 await RunMRFunctionAsync(PolicySystem, candidates, donors[0]);
 
                 stopwatch.Stop();
+
                 WriteToInfoBox(string.Format("Matchrun completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
                 if (inputpanel.log_level != "0")
                 {
@@ -423,19 +421,19 @@ namespace MRCalc
         /// </summary>
         private async Task RunMRFunctionAsync(PolicySystem policySystem, List<DataClasses.Candidate> candidates, DataClasses.Donor donor)
         {
-            var mr_result = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, cancelToken.Token));
+            var (parsed_candidates, null_cand_ids) = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
             // if any candidates couldn't be matched because of null values, output them to file
-            if (mr_result.null_cand_ids.Count > 0)
+            if (null_cand_ids.Count > 0)
             {
                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
                 WriteToInfoBox("Candidates could not be matched due to null values");
-                await Task.Run(() => WriteNullCandidateIDsToFile(mr_result.null_cand_ids.ToList(), null_cands_output_file));
+                await Task.Run(() => WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file));
                 WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => WriteCandidatesToFile(mr_result.parsed_candidates, donor, policySystem.Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
+            await Task.Run(() => WriteCandidatesToFile(parsed_candidates, donor, policySystem.Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
         }
 
         /// <summary>
