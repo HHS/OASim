@@ -145,8 +145,8 @@ namespace MRCalc
                 don_table.Clear();
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
-                await Task.Run(() => PolicySystem.SetFields(cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                await RunMRFunctionAsync(PolicySystem, candidates, donors[0]);
+                var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
+                await RunMRFunctionAsync(PolicySystem, candidates, donors[0], Fields);
 
                 stopwatch.Stop();
 
@@ -419,9 +419,9 @@ namespace MRCalc
         /// Runs the matchrun, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunMRFunctionAsync(PolicySystem policySystem, List<DataClasses.Candidate> candidates, DataClasses.Donor donor)
+        private async Task RunMRFunctionAsync(PolicySystem policySystem, List<DataClasses.Candidate> candidates, DataClasses.Donor donor, Dictionary<string, IField> Fields)
         {
-            var (parsed_candidates, null_cand_ids) = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, cancelToken.Token));
+            var (parsed_candidates, null_cand_ids) = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, Fields, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
             // if any candidates couldn't be matched because of null values, output them to file
             if (null_cand_ids.Count > 0)
@@ -433,7 +433,7 @@ namespace MRCalc
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => WriteCandidatesToFile(parsed_candidates, donor, policySystem.Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
+            await Task.Run(() => WriteCandidatesToFile(parsed_candidates, donor, Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
         }
 
         /// <summary>
