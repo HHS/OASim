@@ -138,13 +138,13 @@ namespace MatchRunEngine
             return Fields;
         }
 
-        public static Dictionary<string, ExpressionField> CreateScreenedFields(List<ExpressionFieldDescriptor> screened_descriptors)
+        public static List<ExpressionField> CreateScreenedFields(List<ExpressionFieldDescriptor> screened_descriptors)
         {
-            var ScreenedFields = new Dictionary<string, ExpressionField>();
+            var ScreenedFields = new List<ExpressionField>();
             foreach (var screen in screened_descriptors)
             {
                 var expression = screen.Expression;
-                ScreenedFields.Add(screen.Name, new ExpressionField(screen.Name, expression, DataType.boolean));
+                ScreenedFields.Add(new ExpressionField(screen.Name, expression, DataType.boolean));
             }
             return ScreenedFields;
         }

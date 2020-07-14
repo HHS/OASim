@@ -4,6 +4,7 @@ using System.Data;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using static MatchRunEngine.FieldReader;
 
 namespace MatchRunEngine
 {
@@ -51,7 +52,7 @@ namespace MatchRunEngine
         /// </summary>
         public static Dictionary<string, RequiredField> GetRequiredFields(PolicyClass Policy
                                                                         , List<IDerivedFieldDescriptor> derived_list
-                                                                        , List<ExpressionFieldDescriptor> screened_list
+                                                                        , List<ExpressionField> screened_list
                                                                         , List<ITableDescriptor> tables_list
                                                                         , MRFunction.OutputType outputType
                                                                         , CancellationToken token = default)
@@ -86,7 +87,8 @@ namespace MatchRunEngine
             // add all the fields and levels used in the policy
             AddPolicyRequiredFields(Policy, requiredfields);
             // add all the fields and levels used in screened fields when specifictier is true
-            AddScreenedRequiredFields(screened_list.Where(item => item.SpecificTier).ToList(), requiredfields);
+            var screens = CreateScreenedFields(screened_list.Where(item => item.SpecificTier).ToList());
+            AddScreenedRequiredFields(screens, requiredfields);
 
             return requiredfields;
         }
@@ -122,12 +124,11 @@ namespace MatchRunEngine
         /// <summary>
         /// Adds all the fields in the screened file that are required to run the policy
         /// </summary>
-        private static void AddScreenedRequiredFields(List<ExpressionFieldDescriptor> screened_list, Dictionary<string, RequiredField> requiredfields)
+        private static void AddScreenedRequiredFields(List<ExpressionField> screened_list, Dictionary<string, RequiredField> requiredfields)
         {
             foreach (var field in screened_list)
             {
-                var screened_expression = new MRBooleanExpression(field.Expression);
-                AddExpressionFields(screened_expression, requiredfields);
+                AddExpressionFields(field.Expression, requiredfields);
             }
         }
 
