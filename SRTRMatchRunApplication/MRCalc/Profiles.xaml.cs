@@ -6,10 +6,13 @@ using System.IO;
 using System.Linq;
 using static MRCalc.MainWindow;
 using static MRCalc.InputModel;
+using static MatchRunEngine.DescriptorClass;
 using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using System.Text.Json;
+using MatchRunEngine;
+using YamlDotNet.Serialization;
 
 namespace MRCalc
 {
@@ -189,6 +192,28 @@ namespace MRCalc
             }
         }
 
+
+        public void ImportNewProfiles(string path)
+        {
+            profiles = DeseralizeProfiles();
+            var profile = JsonSerializer.Deserialize<Input>(File.ReadAllText(path));
+
+            profile.policy = CreateCompletePath(path, profile.policy);
+            profile.derived = CreateCompletePath(path, profile.derived);
+            profile.screened = CreateCompletePath(path, profile.screened);
+            profile.tables = CreateCompletePath(path, profile.tables);
+            profile.candidate_file = CreateCompletePath(path, profile.candidate_file);
+            profile.donor_file = CreateCompletePath(path, profile.donor_file);
+            profile.output_file = CreateCompletePath(path, "output\\output.csv");
+
+            profiles.Add(profile);
+            WriteProfiles(profiles);
+            WriteToInfoBox(string.Format("Profile {0} added from {1}", profile.name, path));
+
+            profileSelector.DataContext = profiles.Select(x => x.name);
+            profileSelector.SelectedItem = profile.name;
+        }
+
         public void DeleteProfile(object sender, RoutedEventArgs e)
         {
             if ((profiles.Count > 0) && (profileSelector.SelectedItem.ToString() != defaultprofile))
@@ -200,8 +225,23 @@ namespace MRCalc
 
                 profileSelector.DataContext = profiles.Select(x => x.name);
                 profileSelector.SelectedItem = defaultprofile;
+                inputpanel.SetUpInput(profile);
                 WriteToInfoBox(string.Format("Profile {0} deleted", oldname));
             }
+        }
+
+        private string CreateCompletePath(string profilepath, string filepath)
+        {
+            var spitter = new string[] { "//", "\\", "/", @"\" };
+            var location = Path.GetDirectoryName(profilepath).Split(spitter, StringSplitOptions.None);
+            var patharray = location.Concat(filepath.Split(spitter, StringSplitOptions.None)).ToArray();
+
+            if (profilepath.StartsWith('/'))
+                patharray[0] = string.Concat('/', patharray[0]);
+
+            var newpath = Path.GetFullPath(Path.Combine(patharray));
+
+            return newpath;
         }
     }
 }

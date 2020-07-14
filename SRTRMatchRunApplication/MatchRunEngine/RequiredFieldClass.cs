@@ -249,7 +249,7 @@ namespace MatchRunEngine
                 table = Table.BuildTableFromDescriptor(tabledesc, column, cancelToken);
                 loaded_tables.Add(table.Name, table);
             }
-            FieldNames = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+            FieldNames = table.Values.Columns.Cast<DataColumn>().Where(x => x.ColumnName != column).Select(y => y.ColumnName).ToList();
             foreach (var table_field in FieldNames)
             {
                 var columnindex = table.Values.Columns.IndexOf(table_field);
