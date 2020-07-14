@@ -24,6 +24,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimulationEngine", "Simulat
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "OASimCLI", "OASimCLI\OASimCLI.csproj", "{0961DFFE-D56C-435D-BE3A-5D30EEAB4109}"
+	ProjectSection(ProjectDependencies) = postProject
+		{BBB80C44-E1B0-4945-BF23-1C5425124DF3} = {BBB80C44-E1B0-4945-BF23-1C5425124DF3}
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

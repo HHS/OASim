@@ -8,6 +8,7 @@ namespace MatchRunEngine
 
         public static readonly string donid = "don_id";
         public static readonly string candid = "cand_id";
+        public static readonly string eventtime = "eventdatetime";
 
         /// <summary>
         /// Donor represents a single donor and all of their

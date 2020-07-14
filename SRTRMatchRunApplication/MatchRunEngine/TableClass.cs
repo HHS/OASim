@@ -27,7 +27,7 @@ namespace MatchRunEngine
             Name = name;
             Values = CreateTable(path, column);
 
-            if (Values.Columns.Contains("eventdatetime"))
+            if (Values.Columns.Contains(DataClasses.eventtime))
                 Type = tabletype.timevarying;
                 
         }
@@ -37,7 +37,7 @@ namespace MatchRunEngine
             Name = name;
             Values = CreateTableAsync(dsn_path, query_path, column).Result;
 
-            if (Values.Columns.Contains("eventdatetime"))
+            if (Values.Columns.Contains(DataClasses.eventtime))
                 Type = tabletype.timevarying;
         }
 
@@ -74,6 +74,10 @@ namespace MatchRunEngine
             }
 
             var tables = new List<Table>();
+            foreach (var table in Directory.EnumerateFiles(directory))
+            {
+                tables.Add(new Table(Path.GetFileNameWithoutExtension(table), table));
+            }
             foreach (var folder in Directory.EnumerateDirectories(directory))
             {
                 foreach (var table in Directory.EnumerateFiles(folder))
