@@ -18,6 +18,7 @@ using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
+using static MatchRunEngine.DataClasses;
 using System.Threading;
 using System.Diagnostics;
 using Avalonia.VisualTree;

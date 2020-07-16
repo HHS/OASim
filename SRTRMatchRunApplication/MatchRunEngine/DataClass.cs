@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using static MatchRunEngine.Table;
 
 namespace MatchRunEngine
 {
@@ -8,7 +11,7 @@ namespace MatchRunEngine
 
         public static readonly string donid = "don_id";
         public static readonly string candid = "cand_id";
-        public static readonly string eventtime = "eventdatetime";
+        public static readonly string eventtime = "event_datetime";
 
         /// <summary>
         /// Donor represents a single donor and all of their
@@ -110,5 +113,248 @@ namespace MatchRunEngine
             }
         }
 
+        /// <summary>
+        /// Creates a list of candidate objects with required fields from given table. Use allfields flag to save the original fields
+        /// </summary>
+        public static List<Candidate> ParseCandidateTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        {
+            var candidatelist = new List<Candidate>();
+            if (!table.Values.Columns.Contains(candid))
+            {
+                throw new Exception(string.Format("candidate id must be specified in the input data as {0}", candid));
+            }
+            var reqtable = CreateRequiredDataTable(candid, table, requiredfields);
+            foreach (DataRow row in reqtable.Rows)
+            {
+                var numericfields = new Dictionary<string, double?>();
+                var categoricalfields = new Dictionary<string, string>();
+                var booleanvalues = new Dictionary<string, bool>();
+                var origfields = new Dictionary<string, string>();
+                var rowindex = reqtable.Rows.IndexOf(row);
+                var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
+
+                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
+                candidatelist.Add(candidate);
+            }
+            return candidatelist;
+        }
+
+        /// <summary>
+        /// Creates a list of candidate objects with required fields from given list of static tables. Use allfields flag to save the original fields
+        /// </summary>
+        public static List<Candidate> ParseCandidateTables(List<Table> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        {
+            var candidatelist = new List<Candidate>();
+            foreach (var table in tables.Where(x => x.Type == tabletype.stable))
+            {
+                if (!ReturnTableColumns(table).Contains(candid))
+                {
+                    throw new Exception(string.Format("candidate id must be specified in the input data as {0}", candid));
+                }
+                var reqtable = CreateRequiredDataTable(candid, table, requiredfields);
+                foreach (DataRow row in reqtable.Rows)
+                {
+                    var numericfields = new Dictionary<string, double?>();
+                    var categoricalfields = new Dictionary<string, string>();
+                    var booleanvalues = new Dictionary<string, bool>();
+                    var origfields = new Dictionary<string, string>();
+                    var rowindex = reqtable.Rows.IndexOf(row);
+                    var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
+
+                    ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+
+                    if (!candidatelist.Exists(x => x.id == patid))
+                    {
+                        var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
+                        candidatelist.Add(candidate);
+                    }
+                    else
+                    {
+                        var candidate = candidatelist.Where(x => x.id == patid).FirstOrDefault();
+                        candidate.BooleanValues.Concat(booleanvalues);
+                        candidate.CategoricalValues.Concat(categoricalfields);
+                        candidate.NumericValues.Concat(numericfields);
+                        candidate.OriginalFields.Concat(origfields);
+                    }
+                }
+            }
+            return candidatelist;
+        }
+
+        /// <summary>
+        /// Creates a list of donor objects with required fields from given input file. Use allfields flag to save the original fields
+        /// </summary>
+        public static List<Donor> ParseDonorTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        {
+            var donorlist = new List<Donor>();
+            if (!table.Values.Columns.Contains(donid))
+            {
+                throw new Exception(string.Format("donor id must be specified in the input data as {0}", donid));
+            }
+            var reqtable = CreateRequiredDataTable(donid, table, requiredfields);
+            foreach (DataRow row in reqtable.Rows)
+            {
+                var numericfields = new Dictionary<string, double?>();
+                var categoricalfields = new Dictionary<string, string>();
+                var booleanvalues = new Dictionary<string, bool>();
+                var origfields = new Dictionary<string, string>();
+                var rowindex = reqtable.Rows.IndexOf(row);
+                var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
+
+                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                var donor = new Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
+                donorlist.Add(donor);
+            }
+            return donorlist;
+        }
+
+        /// <summary>
+        /// Creates a list of donor objects with required fields from given list of static tables. Use allfields flag to save the original fields
+        /// </summary>
+        public static List<Donor> ParseDonorTables(List<Table> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        {
+            var donorlist = new List<Donor>();
+            foreach (var table in tables.Where(x => x.Type == tabletype.stable))
+            {
+                if (!ReturnTableColumns(table).Contains(donid))
+                {
+                    throw new Exception(string.Format("donor id must be specified in the input data as {0}", donid));
+                }
+                var reqtable = CreateRequiredDataTable(donid, table, requiredfields);
+                foreach (DataRow row in reqtable.Rows)
+                {
+                    var numericfields = new Dictionary<string, double?>();
+                    var categoricalfields = new Dictionary<string, string>();
+                    var booleanvalues = new Dictionary<string, bool>();
+                    var origfields = new Dictionary<string, string>();
+                    var rowindex = reqtable.Rows.IndexOf(row);
+                    var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
+
+                    ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+
+                    if (!donorlist.Exists(x => x.id == patid))
+                    {
+                        var donor = new Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
+                        donorlist.Add(donor);
+                    }
+                    else
+                    {
+                        var donor = donorlist.Where(x => x.id == patid).FirstOrDefault();
+                        donor.BooleanValues.Concat(booleanvalues);
+                        donor.CategoricalValues.Concat(categoricalfields);
+                        donor.NumericValues.Concat(numericfields);
+                        donor.OriginalFields.Concat(origfields);
+                    }
+                }
+            }
+            return donorlist;
+        }
+
+        /// <summary>
+        /// Parses a given row and fills in numeric and required field dictionaries
+        /// </summary>
+        private static void ParsePatientRow(string patid
+                                            , DataTable table
+                                            , int rowindex
+                                            , Dictionary<string, RequiredField> requiredfields
+                                            , Dictionary<string, double?> numericfields
+                                            , Dictionary<string, string> categoricalfields
+                                            , Dictionary<string, bool> booleanfields
+                                            , Dictionary<string, string> origfields
+                                            , bool allfields)
+        {
+            foreach (DataColumn col in table.Columns)
+            {
+                var origval = table.Rows[rowindex][col.ColumnName];
+                var value = origval.ToString().Trim();
+                if (allfields)
+                    origfields.Add(col.ColumnName, value);
+                if (value == "") value = "NULL";
+                ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, booleanfields, patid);
+            }
+        }
+
+        /// <summary>
+        /// Returns a DataTable with only the required columns and the index as the primary key
+        /// </summary>
+        private static DataTable CreateRequiredDataTable(string index, Table table, Dictionary<string, RequiredField> requiredfields)
+        {
+            var reqid = new Dictionary<string, RequiredField>(requiredfields);
+            if (!reqid.ContainsKey(index))
+            {
+                reqid.Add(index, new RequiredField(index, DataType.categorical, new HashSet<string>()));
+            }
+            var headers = ReturnTableColumns(table);
+            var removecolumns = headers.Except(reqid.Select(x => x.Key));
+            foreach (var col in removecolumns)
+            {
+                table.Values.Columns.Remove(col);
+            }
+            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[index] };
+            return table.Values;
+        }
+
+        /// <summary>
+        /// Verifies that the field value is correct and adds it to the dictionary 
+        /// </summary>
+        private static void ParseField(string file_value
+                                      , string fieldname
+                                      , Dictionary<string, RequiredField> requiredfields
+                                      , Dictionary<string, double?> numericfields
+                                      , Dictionary<string, string> categoricalfields
+                                      , Dictionary<string, bool> booleanfields
+                                      , string id)
+        {
+            var field = requiredfields[fieldname];
+            // check for null value
+            if (file_value == "NULL")
+            {
+                if (field.Type == DataType.numeric)
+                {
+                    numericfields.Add(fieldname, null);
+                }
+                else if (field.Type == DataType.categorical)
+                {
+                    categoricalfields.Add(fieldname, null);
+                }
+                else
+                {
+                    booleanfields.Add(fieldname, false);
+                }
+            }
+            else
+            {
+                if (field.Type == DataType.numeric)
+                {
+                    // try parsing the value as a double and exit with an error message if it fails
+                    if (!double.TryParse(file_value, out double numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
+                    {
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + fieldname);
+                    }
+                    numericfields.Add(fieldname, numeric_value);
+                }
+                else if (field.Type == DataType.categorical)
+                {
+                    if (field.checkLevels && !field.Levels.Contains(file_value))
+                    {
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + fieldname);
+                    }
+                    categoricalfields.Add(fieldname, file_value);
+                }
+                else
+                {
+                    var boolval = file_value.ToLower() switch
+                    {
+                        "1" => true,
+                        "0" => false,
+                        "t" => true,
+                        "f" => false,
+                        _ => Convert.ToBoolean(file_value),
+                    };
+                    booleanfields.Add(fieldname, boolval);
+                }
+            }
+        }
     }
 }

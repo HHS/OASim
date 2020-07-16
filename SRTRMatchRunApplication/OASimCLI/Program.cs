@@ -10,7 +10,7 @@ using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
-using static SimulationEngine.AllocationSystem;
+using static MatchRunEngine.DataClasses;
 using MatchRunEngine;
 using System.IO;
 using System.Linq;
