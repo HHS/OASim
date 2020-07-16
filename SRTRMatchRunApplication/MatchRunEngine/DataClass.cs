@@ -8,10 +8,11 @@ namespace MatchRunEngine
 {
     public class DataClasses
     {
+        public static readonly string candid = "cand_id";
+        public static readonly string cand_event_datetime = "cand_event_datetime";
 
         public static readonly string donid = "don_id";
-        public static readonly string candid = "cand_id";
-        public static readonly string eventtime = "event_datetime";
+        public static readonly string don_event_datetime = "don_event_datetime";
 
         /// <summary>
         /// Donor represents a single donor and all of their

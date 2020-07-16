@@ -27,7 +27,7 @@ namespace MatchRunEngine
             Name = name;
             Values = CreateTable(path, column);
 
-            if (Values.Columns.Contains(DataClasses.eventtime))
+            if (Values.Columns.Contains(DataClasses.cand_event_datetime) || Values.Columns.Contains(DataClasses.don_event_datetime))
                 Type = tabletype.timevarying;
                 
         }
@@ -37,7 +37,7 @@ namespace MatchRunEngine
             Name = name;
             Values = CreateTableAsync(dsn_path, query_path, column).Result;
 
-            if (Values.Columns.Contains(DataClasses.eventtime))
+            if (Values.Columns.Contains(DataClasses.cand_event_datetime) || Values.Columns.Contains(DataClasses.don_event_datetime))
                 Type = tabletype.timevarying;
         }
 
