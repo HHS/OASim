@@ -10,6 +10,7 @@ using FluentAssertions;
 using MatchRunEngine;
 using System.Linq;
 using static MatchRunEngine.MRFunction;
+using static MatchRunEngine.DataClasses;
 
 [assembly: CollectionBehavior(CollectionBehavior.CollectionPerAssembly)]
 

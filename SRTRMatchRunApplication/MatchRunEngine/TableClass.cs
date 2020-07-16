@@ -11,10 +11,13 @@ using System.Threading.Tasks;
 
 namespace MatchRunEngine
 {
+    public enum tabletype { stable, timevarying}; 
+
     public class Table
     {
         public string Name { get; set; }
         public DataTable Values { get; set; }
+        public tabletype Type { get; set; }
 
         public static List<(string name, double time, int rowcount)> query_info = new List<(string, double, int)>();
         private static CancellationToken cancelToken;
@@ -23,12 +26,19 @@ namespace MatchRunEngine
         {
             Name = name;
             Values = CreateTable(path, column);
+
+            if (Values.Columns.Contains(DataClasses.cand_event_datetime) || Values.Columns.Contains(DataClasses.don_event_datetime))
+                Type = tabletype.timevarying;
+                
         }
 
         public Table(string name, string dsn_path, string query_path, string column = null)
         {
             Name = name;
             Values = CreateTableAsync(dsn_path, query_path, column).Result;
+
+            if (Values.Columns.Contains(DataClasses.cand_event_datetime) || Values.Columns.Contains(DataClasses.don_event_datetime))
+                Type = tabletype.timevarying;
         }
 
         public void Clear()
@@ -55,10 +65,43 @@ namespace MatchRunEngine
             return table;
         }
 
+        // creates a list of tables by parsing the given directory
+        public static List<Table> BuildTablesFromDirectory(string directory)
+        {
+            if (!Directory.Exists(directory))
+            {
+                throw new Exception("directory does not exist: " + directory);
+            }
+
+            var tables = new List<Table>();
+            foreach (var table in Directory.EnumerateFiles(directory))
+            {
+                tables.Add(new Table(Path.GetFileNameWithoutExtension(table), table));
+            }
+            foreach (var folder in Directory.EnumerateDirectories(directory))
+            {
+                foreach (var table in Directory.EnumerateFiles(folder))
+                {
+                    tables.Add(new Table(Path.GetFileNameWithoutExtension(table), table));
+                }
+            }
+            return tables;
+        }
+
         public static List<string> ReturnTableColumns(Table table)
         {
             var columns = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
             return columns;
+        }
+
+        public static List<string> ReturnTableColumns(List<Table> tables)
+        {
+            var columns = new List<string>();
+            foreach (var table in tables)
+            {
+                columns.AddRange(ReturnTableColumns(table));
+            }
+            return columns.Distinct().ToList();
         }
 
         // create a table from a flat file
