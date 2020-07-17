@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "OASimCLI": {
+      "commandName": "Project"
+    },
+    "MVP testing": {
+      "commandName": "Project",
+      "commandLineArgs": "--allocation \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\\\Scratch_And_Prototypes\\\\Minimum_Viable_Prototype\\\\MVP_AllocationPolicy.yml\" --candidate_folder \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Minimum_Viable_Prototype\\\\candidate\" --donor_folder \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Minimum_Viable_Prototype\\\\donor\" --output ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Minimum_Viable_Prototype\\\\output\\\\LungMatchrun.csv --loglevel 0  --output_type reqfields"
+    }
+  }
+}
