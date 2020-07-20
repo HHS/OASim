@@ -255,7 +255,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Parses a given row and fills in numeric and required field dictionaries
         /// </summary>
-        private static void ParsePatientRow(string patid
+        public static void ParsePatientRow(string patid
                                             , DataTable table
                                             , int rowindex
                                             , Dictionary<string, RequiredField> requiredfields
@@ -267,12 +267,14 @@ namespace MatchRunEngine
         {
             foreach (DataColumn col in table.Columns)
             {
-                var origval = table.Rows[rowindex][col.ColumnName];
-                var value = origval.ToString().Trim();
-                if (allfields)
-                    origfields.Add(col.ColumnName, value);
-                if (value == "") value = "NULL";
-                ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, booleanfields, patid);
+                if (requiredfields.ContainsKey(col.ColumnName)){
+                    var origval = table.Rows[rowindex][col.ColumnName];
+                    var value = origval.ToString().Trim();
+                    if (allfields)
+                        origfields.Add(col.ColumnName, value);
+                    if (value == "") value = "NULL";
+                    ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, booleanfields, patid);
+                }
             }
         }
 
@@ -281,18 +283,35 @@ namespace MatchRunEngine
         /// </summary>
         private static DataTable CreateRequiredDataTable(string index, Table table, Dictionary<string, RequiredField> requiredfields)
         {
-            var reqid = new Dictionary<string, RequiredField>(requiredfields);
-            if (!reqid.ContainsKey(index))
-            {
-                reqid.Add(index, new RequiredField(index, DataType.categorical, new HashSet<string>()));
-            }
             var headers = ReturnTableColumns(table);
-            var removecolumns = headers.Except(reqid.Select(x => x.Key));
+            var reqfields = new List<string>(requiredfields.Keys);
+            if (!reqfields.Contains(index))
+            {
+                reqfields.Add(index);
+            }
+            var removecolumns = headers.Except(reqfields);
             foreach (var col in removecolumns)
             {
                 table.Values.Columns.Remove(col);
             }
             table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[index] };
+            return table.Values;
+        }
+
+        public static DataTable CreateRequiredTimeVaryingDataTable(string index, string eventdatetime, Table table, Dictionary<string, RequiredField> requiredfields)
+        {
+            var headers = ReturnTableColumns(table);
+            var reqfields = new HashSet<string>(requiredfields.Keys)
+            {
+                index,
+                eventdatetime
+            };
+            var removecolumns = headers.Except(reqfields);
+            foreach (var col in removecolumns)
+            {
+                table.Values.Columns.Remove(col);
+            }
+            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[index], table.Values.Columns[eventdatetime] };
             return table.Values;
         }
 
