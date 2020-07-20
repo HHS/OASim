@@ -122,24 +122,64 @@ namespace OASimCLI
                 var candidates = ParseCandidateTables(cand_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
                 var all_events = ParseEvents(cand_tables, don_tables, allocationSystem.policySystem.requiredfields);
                 Console.WriteLine("Parsing donor file...");
-                var donors = ParseDonorTables(don_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
+                //var donors = ParseDonorTables(don_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
                 // clear tables
                 cand_tables.Clear();
                 don_tables.Clear();
-                // run the matchrun to get the sorted list of candidates
-                Console.WriteLine("Running matchrun function...");
+
                 var Fields = CreateFields(allocationSystem.policySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
-                var (parsed_candidates, null_cand_ids) = allocationSystem.policySystem.RunMatchRun(candidates, donors[0], Fields);
-                // if any candidates couldn't be matched because of null values, output them to file
-                if (null_cand_ids.Count > 0)
+                // run the matchrun to get the sorted list of candidates
+                // run through events
+                Console.WriteLine("Running through the events...");
+                int count = 1;
+                var ready_cands = new List<Candidate>();
+                foreach (var cand in candidates)
                 {
-                    var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
-                    Console.WriteLine("Candidates could not be matched due to null values");
-                    WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
-                    Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
+                    var cand_fields = cand.BooleanValues.Keys.Concat(cand.CategoricalValues.Keys).Concat(cand.NumericValues.Keys).ToList();
+                    var inputfields = Fields.Where(x => x.Value is InputField).Where(y => (y.Value as InputField).Source == InputSource.candidate).Select(x => x.Key);
+                    if (inputfields.All(x => cand_fields.Any(y => y == x))){
+                        ready_cands.Add(cand);
+                    }
                 }
-                // output the sorted candidates to file
-                WriteCandidatesToFile(parsed_candidates, donors[0], Fields, options.output_type, options.output_file);
+
+                foreach (var update in all_events)
+                {
+                    if (update is Don_Event)
+                    {
+                        var donor = (update as Don_Event).GetDonor();
+                        Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
+                        var (parsed_candidates, null_cand_ids) = allocationSystem.policySystem.RunMatchRun(ready_cands, donor, Fields);
+                        // if any candidates couldn't be matched because of null values, output them to file
+                        if (null_cand_ids.Count > 0)
+                        {
+                            var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
+                            Console.WriteLine("Candidates could not be matched due to null values");
+                            WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                            Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
+                        }
+                        // output the sorted candidates to file
+                        var filename = options.output_file.Split(".csv")[0] + count.ToString() + ".csv";
+                        WriteCandidatesToFile(parsed_candidates, donor, Fields, options.output_type, filename);
+                        count++;
+                        // remove from list
+                        ready_cands.Remove(parsed_candidates[0]);
+                    }
+                    else if (update is Cand_Event)
+                    {
+                        Console.WriteLine("Candidate event for id {0} at {1}", update.Id, update.Event_datetime);
+                        (update as Cand_Event).AddOrUpdateCand(candidates);
+                        var newcand = candidates.Where(x => x.id == update.Id).First();
+                        if (!ready_cands.Contains(newcand))
+                        {
+                            var cand_fields = newcand.BooleanValues.Keys.Concat(newcand.CategoricalValues.Keys).Concat(newcand.NumericValues.Keys).ToList();
+                            var inputfields = Fields.Where(x => x.Value is InputField).Where(y => (y.Value as InputField).Source == InputSource.candidate);
+                            if (cand_fields.All(x => inputfields.Any(y => y.Key == y.Key)))
+                            {
+                                ready_cands.Add(newcand);
+                            }
+                        }
+                    }
+                }                
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {

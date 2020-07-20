@@ -14,6 +14,23 @@ namespace MatchRunEngine
         public static readonly string donid = "don_id";
         public static readonly string don_event_datetime = "don_event_datetime";
 
+        public static Dictionary<string,T> MergeDictionaries<T>(Dictionary<string, T> dict1, Dictionary<string, T> dict2)
+        {
+            foreach (var entry in dict2)
+            {
+                if (dict1.ContainsKey(entry.Key))
+                {
+                    dict1[entry.Key] = entry.Value;
+                }
+                else
+                {
+                    dict1.Add(entry.Key, entry.Value);
+                }
+            }
+
+            return dict1;
+        }
+
         /// <summary>
         /// Donor represents a single donor and all of their
         /// input data (id, organ type, and input values - numeric, 
@@ -173,10 +190,10 @@ namespace MatchRunEngine
                     else
                     {
                         var candidate = candidatelist.Where(x => x.id == patid).FirstOrDefault();
-                        candidate.BooleanValues.Concat(booleanvalues);
-                        candidate.CategoricalValues.Concat(categoricalfields);
-                        candidate.NumericValues.Concat(numericfields);
-                        candidate.OriginalFields.Concat(origfields);
+                        candidate.BooleanValues = MergeDictionaries(candidate.BooleanValues, booleanvalues);
+                        candidate.CategoricalValues = MergeDictionaries(candidate.CategoricalValues, categoricalfields);
+                        candidate.NumericValues = MergeDictionaries(candidate.NumericValues, numericfields);
+                        candidate.OriginalFields = MergeDictionaries(candidate.OriginalFields, origfields);
                     }
                 }
             }
@@ -242,10 +259,10 @@ namespace MatchRunEngine
                     else
                     {
                         var donor = donorlist.Where(x => x.id == patid).FirstOrDefault();
-                        donor.BooleanValues.Concat(booleanvalues);
-                        donor.CategoricalValues.Concat(categoricalfields);
-                        donor.NumericValues.Concat(numericfields);
-                        donor.OriginalFields.Concat(origfields);
+                        donor.BooleanValues = MergeDictionaries(donor.BooleanValues, booleanvalues);
+                        donor.CategoricalValues = MergeDictionaries(donor.CategoricalValues, categoricalfields);
+                        donor.NumericValues = MergeDictionaries(donor.NumericValues, numericfields);
+                        donor.OriginalFields = MergeDictionaries(donor.OriginalFields, origfields);
                     }
                 }
             }

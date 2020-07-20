@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static MatchRunEngine.Table;
 using static MatchRunEngine.DataClasses;
 using System.Data;
 
@@ -18,22 +17,29 @@ namespace SimulationEngine
     {
         public string Id { get; set; }
         public DateTime Event_datetime { get; set; }
-        public Dictionary<string, double?> NumericValues { get; set; }
-        public Dictionary<string, string> CategoricalValues { get; set; }
-        public Dictionary<string, bool> BooleanValues { get; set; }
+        public Candidate Candidate { get; set; }
 
-        public Cand_Event(string id, DateTime event_datetime, Dictionary<string, double?> numericValues, Dictionary<string, string> categoricalValues, Dictionary<string, bool> booleanValues)
+        public Cand_Event(string id, DateTime event_datetime, Candidate candidate)
         {
             Id = id;
             Event_datetime = event_datetime;
-            NumericValues = numericValues ?? new Dictionary<string, double?>();
-            CategoricalValues = categoricalValues ?? new Dictionary<string, string>();
-            BooleanValues = booleanValues ?? new Dictionary<string, bool>();
+            Candidate = candidate;
         }
 
         public void AddOrUpdateCand(List<Candidate> candidates)
         {
-            
+            if (!candidates.Exists(x => x.id == Id))
+            {
+                candidates.Add(Candidate);
+            }
+            else
+            {
+                var cand = candidates.Where(x => x.id == Id).FirstOrDefault();
+                cand.BooleanValues = MergeDictionaries(cand.BooleanValues, Candidate.BooleanValues);
+                cand.CategoricalValues = MergeDictionaries(cand.CategoricalValues, Candidate.CategoricalValues);
+                cand.NumericValues = MergeDictionaries(cand.NumericValues, Candidate.NumericValues);
+                cand.OriginalFields = MergeDictionaries(cand.OriginalFields, Candidate.OriginalFields);
+            }
         }
     }
 
@@ -41,22 +47,18 @@ namespace SimulationEngine
     {
         public string Id { get; set; }
         public DateTime Event_datetime { get; set; }
-        public Dictionary<string, double?> NumericValues { get; set; }
-        public Dictionary<string, string> CategoricalValues { get; set; }
-        public Dictionary<string, bool> BooleanValues { get; set; }
+        public Donor Donor { get; set; }
 
-        public Don_Event(string id, DateTime event_datetime, Dictionary<string, double?> numericValues, Dictionary<string, string> categoricalValues, Dictionary<string, bool> booleanValues)
+        public Don_Event(string id, DateTime event_datetime, Donor donor)
         {
             Id = id;
             Event_datetime = event_datetime;
-            NumericValues = numericValues ?? new Dictionary<string, double?>();
-            CategoricalValues = categoricalValues ?? new Dictionary<string, string>();
-            BooleanValues = booleanValues ?? new Dictionary<string, bool>();
+            Donor = donor;
         }
 
-        public Donor CreateDonor()
+        public Donor GetDonor()
         {
-            return null;
+            return Donor;
         }
     }
 
@@ -84,8 +86,9 @@ namespace SimulationEngine
                     var event_datetime = DateTime.Parse(reqtable.Rows[rowindex][cand_event_datetime].ToString());
 
                     ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                    var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
 
-                    eventlist.Add(new Cand_Event(patid, event_datetime, numericfields, categoricalfields, booleanvalues));
+                    eventlist.Add(new Cand_Event(patid, event_datetime, candidate));
                 }
             }
             foreach (var table in don_tables.Where(x => x.Type == tabletype.timevarying))
@@ -106,8 +109,9 @@ namespace SimulationEngine
                     var event_datetime = DateTime.Parse(reqtable.Rows[rowindex][don_event_datetime].ToString());
 
                     ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                    var donor = new Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
 
-                    eventlist.Add(new Don_Event(patid, event_datetime, numericfields, categoricalfields, booleanvalues));
+                    eventlist.Add(new Don_Event(patid, event_datetime, donor));
                 }
             }
 
