@@ -131,6 +131,14 @@ namespace MatchRunEngine
             }
         }
 
+        public struct Dictionaries
+        {
+            public Dictionary<string, double?> NumericValues { get; set; }
+            public Dictionary<string, string> CategoricalValues { get; set; }
+            public Dictionary<string, bool> BooleanValues { get; set; }
+            public Dictionary<string, string> OriginalFields { get; set; }
+        }
+
         /// <summary>
         /// Creates a list of candidate objects with required fields from given table. Use allfields flag to save the original fields
         /// </summary>
@@ -144,15 +152,11 @@ namespace MatchRunEngine
             table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[candid] };
             foreach (DataRow row in table.Values.Rows)
             {
-                var numericfields = new Dictionary<string, double?>();
-                var categoricalfields = new Dictionary<string, string>();
-                var booleanvalues = new Dictionary<string, bool>();
-                var origfields = new Dictionary<string, string>();
                 var rowindex = table.Values.Rows.IndexOf(row);
                 var patid = table.Values.Rows[rowindex][candid].ToString().Trim();
 
-                ParsePatientRow(patid, table.Values, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
-                var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
+                var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
+                var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, dictionaries.NumericValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields);
                 candidatelist.Add(candidate);
             }
             return candidatelist;
@@ -173,27 +177,23 @@ namespace MatchRunEngine
                 table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[candid] };
                 foreach (DataRow row in table.Values.Rows)
                 {
-                    var numericfields = new Dictionary<string, double?>();
-                    var categoricalfields = new Dictionary<string, string>();
-                    var booleanvalues = new Dictionary<string, bool>();
-                    var origfields = new Dictionary<string, string>();
                     var rowindex = table.Values.Rows.IndexOf(row);
                     var patid = table.Values.Rows[rowindex][candid].ToString().Trim();
 
-                    ParsePatientRow(patid, table.Values, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                    var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
 
                     if (!candidatelist.Exists(x => x.id == patid))
                     {
-                        var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
+                        var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, dictionaries.NumericValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields);
                         candidatelist.Add(candidate);
                     }
                     else
                     {
                         var candidate = candidatelist.Where(x => x.id == patid).FirstOrDefault();
-                        candidate.BooleanValues = MergeDictionaries(candidate.BooleanValues, booleanvalues);
-                        candidate.CategoricalValues = MergeDictionaries(candidate.CategoricalValues, categoricalfields);
-                        candidate.NumericValues = MergeDictionaries(candidate.NumericValues, numericfields);
-                        candidate.OriginalFields = MergeDictionaries(candidate.OriginalFields, origfields);
+                        candidate.BooleanValues = MergeDictionaries(candidate.BooleanValues, dictionaries.BooleanValues);
+                        candidate.CategoricalValues = MergeDictionaries(candidate.CategoricalValues, dictionaries.CategoricalValues);
+                        candidate.NumericValues = MergeDictionaries(candidate.NumericValues, dictionaries.NumericValues);
+                        candidate.OriginalFields = MergeDictionaries(candidate.OriginalFields, dictionaries.OriginalFields);
                     }
                 }
             }
@@ -213,15 +213,11 @@ namespace MatchRunEngine
             table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[donid] };
             foreach (DataRow row in table.Values.Rows)
             {
-                var numericfields = new Dictionary<string, double?>();
-                var categoricalfields = new Dictionary<string, string>();
-                var booleanvalues = new Dictionary<string, bool>();
-                var origfields = new Dictionary<string, string>();
                 var rowindex = table.Values.Rows.IndexOf(row);
                 var patid = table.Values.Rows[rowindex][donid].ToString().Trim();
 
-                ParsePatientRow(patid, table.Values, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
-                var donor = new Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
+                var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
+                var donor = new Donor(patid, "organ_1", dictionaries.NumericValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields);
                 donorlist.Add(donor);
             }
             return donorlist;
@@ -241,28 +237,24 @@ namespace MatchRunEngine
                 }
                 table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[donid] };
                 foreach (DataRow row in table.Values.Rows)
-                {
-                    var numericfields = new Dictionary<string, double?>();
-                    var categoricalfields = new Dictionary<string, string>();
-                    var booleanvalues = new Dictionary<string, bool>();
-                    var origfields = new Dictionary<string, string>();
+                {           
                     var rowindex = table.Values.Rows.IndexOf(row);
                     var patid = table.Values.Rows[rowindex][donid].ToString().Trim();
 
-                    ParsePatientRow(patid, table.Values, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                    var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
 
                     if (!donorlist.Exists(x => x.id == patid))
                     {
-                        var donor = new Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
+                        var donor = new Donor(patid, "organ_1", dictionaries.NumericValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields);
                         donorlist.Add(donor);
                     }
                     else
                     {
                         var donor = donorlist.Where(x => x.id == patid).FirstOrDefault();
-                        donor.BooleanValues = MergeDictionaries(donor.BooleanValues, booleanvalues);
-                        donor.CategoricalValues = MergeDictionaries(donor.CategoricalValues, categoricalfields);
-                        donor.NumericValues = MergeDictionaries(donor.NumericValues, numericfields);
-                        donor.OriginalFields = MergeDictionaries(donor.OriginalFields, origfields);
+                        donor.BooleanValues = MergeDictionaries(donor.BooleanValues, dictionaries.BooleanValues);
+                        donor.CategoricalValues = MergeDictionaries(donor.CategoricalValues, dictionaries.CategoricalValues);
+                        donor.NumericValues = MergeDictionaries(donor.NumericValues, dictionaries.NumericValues);
+                        donor.OriginalFields = MergeDictionaries(donor.OriginalFields, dictionaries.OriginalFields);
                     }
                 }
             }
@@ -272,75 +264,68 @@ namespace MatchRunEngine
         /// <summary>
         /// Parses a given row and fills in numeric and required field dictionaries
         /// </summary>
-        public static void ParsePatientRow(string patid
-                                            , DataTable table
-                                            , int rowindex
-                                            , Dictionary<string, RequiredField> requiredfields
-                                            , Dictionary<string, double?> numericfields
-                                            , Dictionary<string, string> categoricalfields
-                                            , Dictionary<string, bool> booleanfields
-                                            , Dictionary<string, string> origfields
-                                            , bool allfields)
+        public static Dictionaries ParsePatientRow(string patid, DataTable table, int rowindex, Dictionary<string, RequiredField> requiredfields, bool allfields)
         {
+            var dictionaries = new Dictionaries
+            {
+                NumericValues = new Dictionary<string, double?>(),
+                CategoricalValues = new Dictionary<string, string>(),
+                BooleanValues = new Dictionary<string, bool>(),
+                OriginalFields = new Dictionary<string, string>()
+            };
             foreach (DataColumn col in table.Columns)
             {
                 if (requiredfields.ContainsKey(col.ColumnName)){
                     var origval = table.Rows[rowindex][col.ColumnName];
                     var value = origval.ToString().Trim();
                     if (allfields)
-                        origfields.Add(col.ColumnName, value);
+                        dictionaries.OriginalFields.Add(col.ColumnName, value);
                     if (value == "") value = "NULL";
-                    ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, booleanfields, patid);
+                    ParseField(patid, value, requiredfields[col.ColumnName], dictionaries);
                 }
             }
+            return dictionaries;
         }
 
         /// <summary>
         /// Verifies that the field value is correct and adds it to the dictionary 
         /// </summary>
-        private static void ParseField(string file_value
-                                      , string fieldname
-                                      , Dictionary<string, RequiredField> requiredfields
-                                      , Dictionary<string, double?> numericfields
-                                      , Dictionary<string, string> categoricalfields
-                                      , Dictionary<string, bool> booleanfields
-                                      , string id)
+        private static void ParseField(string id, string file_value, RequiredField requiredfield, Dictionaries dictionaries)
         {
-            var field = requiredfields[fieldname];
             // check for null value
             if (file_value == "NULL")
             {
-                if (field.Type == DataType.numeric)
+                if (requiredfield.Type == DataType.numeric)
                 {
-                    numericfields.Add(fieldname, null);
+                    dictionaries.NumericValues.Add(requiredfield.Name, null);
                 }
-                else if (field.Type == DataType.categorical)
+                else if (requiredfield.Type == DataType.categorical)
                 {
-                    categoricalfields.Add(fieldname, null);
+                    dictionaries.CategoricalValues.Add(requiredfield.Name, null);
                 }
                 else
                 {
-                    booleanfields.Add(fieldname, false);
+                    dictionaries.BooleanValues.Add(requiredfield.Name, false);
                 }
             }
             else
             {
-                if (field.Type == DataType.numeric)
+                if (requiredfield.Type == DataType.numeric)
                 {
                     // try parsing the value as a double and exit with an error message if it fails
                     if (!double.TryParse(file_value, out double numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
                     {
-                        throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + fieldname);
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + requiredfield.Name);
                     }
-                    numericfields.Add(fieldname, numeric_value);
+                    dictionaries.NumericValues.Add(requiredfield.Name, numeric_value);
                 }
-                else if (field.Type == DataType.categorical)
+                else if (requiredfield.Type == DataType.categorical)
                 {
-                    if (field.checkLevels && !field.Levels.Contains(file_value))
+                    if (requiredfield.checkLevels && !requiredfield.Levels.Contains(file_value))
                     {
-                        throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + fieldname);
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + requiredfield.Name);
                     }
-                    categoricalfields.Add(fieldname, file_value);
+                    dictionaries.CategoricalValues.Add(requiredfield.Name, file_value);
                 }
                 else
                 {
@@ -352,7 +337,7 @@ namespace MatchRunEngine
                         "f" => false,
                         _ => Convert.ToBoolean(file_value),
                     };
-                    booleanfields.Add(fieldname, boolval);
+                    dictionaries.BooleanValues.Add(requiredfield.Name, boolval);
                 }
             }
         }

@@ -102,24 +102,18 @@ namespace SimulationEngine
                 table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[idcol], table.Values.Columns[eventcol] };
                 foreach (DataRow row in table.Values.Rows)
                 {
-                    var numericfields = new Dictionary<string, double?>();
-                    var categoricalfields = new Dictionary<string, string>();
-                    var booleanvalues = new Dictionary<string, bool>();
-                    var origfields = new Dictionary<string, string>();
                     var rowindex = table.Values.Rows.IndexOf(row);
                     var patid = table.Values.Rows[rowindex][idcol].ToString().Trim();
                     var event_datetime = DateTime.Parse(table.Values.Rows[rowindex][eventcol].ToString());
 
-                    ParsePatientRow(patid, table.Values, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                    var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
                     if (idcol == candid)
                     {
-                        var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
-                        eventlist.Add(new Cand_Event(patid, event_datetime, numericfields, categoricalfields, booleanvalues, origfields));
+                        eventlist.Add(new Cand_Event(patid, event_datetime, dictionaries.NumericValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields));
                     }
                     else if (idcol == donid)
                     {
-                        var donor = new Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
-                        eventlist.Add(new Don_Event(patid, event_datetime, numericfields, categoricalfields, booleanvalues, origfields));
+                        eventlist.Add(new Don_Event(patid, event_datetime, dictionaries.NumericValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields));
                     }
                 }
             }
