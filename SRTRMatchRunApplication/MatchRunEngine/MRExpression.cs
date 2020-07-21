@@ -267,44 +267,58 @@ namespace MatchRunEngine
             // evaluate a field that exists in one of the donor/candidate numeric/categorical dictionaries
             void InputFieldEval(string param, InputField my_field)
             {
-                if (my_field.Source == InputSource.candidate)
+                try
                 {
-                    if (my_field.Type == DataType.boolean)
+                    if (my_field.Source == InputSource.candidate)
                     {
-                        ParserExpression.Parameters[param] = Candidate.BooleanValues[param];
-                        return;
+                        if (my_field.Type == DataType.boolean)
+                        {
+                            ParserExpression.Parameters[param] = Candidate.BooleanValues[param];
+                            return;
+                        }
+                        if (my_field.Type == DataType.categorical)
+                        {
+                            ParserExpression.Parameters[param] = Candidate.CategoricalValues[param];
+                            return;
+                        }
+                        if (my_field.Type == DataType.numeric)
+                        {
+                            ParserExpression.Parameters[param] = Candidate.NumericValues[param];
+                            return;
+                        }
+                        else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
                     }
-                    if (my_field.Type == DataType.categorical)
-                    {
-                        ParserExpression.Parameters[param] = Candidate.CategoricalValues[param];
-                        return;
-                    }
-                    if (my_field.Type == DataType.numeric)
-                    {
-                        ParserExpression.Parameters[param] = Candidate.NumericValues[param];
-                        return;
-                    }
-                    else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
-                }
 
-                if (my_field.Source == InputSource.donor)
+                    if (my_field.Source == InputSource.donor)
+                    {
+                        if (my_field.Type == DataType.boolean)
+                        {
+                            ParserExpression.Parameters[param] = Donor.BooleanValues[param];
+                            return;
+                        }
+                        if (my_field.Type == DataType.categorical)
+                        {
+                            ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
+                            return;
+                        }
+                        if (my_field.Type == DataType.numeric)
+                        {
+                            ParserExpression.Parameters[param] = Donor.NumericValues[param];
+                            return;
+                        }
+                        else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
+                    }
+                }
+                catch (KeyNotFoundException e)
                 {
-                    if (my_field.Type == DataType.boolean)
+                    if (my_field.Source == InputSource.candidate)
                     {
-                        ParserExpression.Parameters[param] = Donor.BooleanValues[param];
-                        return;
+                        throw new KeyNotFoundException(string.Format("Value for {0} not found for candidate {1}", param, Candidate.id));
                     }
-                    if (my_field.Type == DataType.categorical)
+                    else
                     {
-                        ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
-                        return;
+                        throw new KeyNotFoundException(string.Format("Value for {0} not found for donor {1}", param, Donor.id));
                     }
-                    if (my_field.Type == DataType.numeric)
-                    {
-                        ParserExpression.Parameters[param] = Donor.NumericValues[param];
-                        return;
-                    }
-                    else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
                 }
 
                 throw new ArgumentException("Field was not given an input source: " + my_field.Name);
