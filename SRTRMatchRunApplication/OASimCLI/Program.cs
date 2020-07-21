@@ -120,7 +120,7 @@ namespace OASimCLI
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
                 var candidates = ParseCandidateTables(cand_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
-                var all_events = ParseEvents(cand_tables, don_tables, allocationSystem.policySystem.requiredfields);
+                var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.policySystem.requiredfields);
                 Console.WriteLine("Parsing donor file...");
                 //var donors = ParseDonorTables(don_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
                 // clear tables

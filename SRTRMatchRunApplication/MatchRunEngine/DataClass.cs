@@ -141,17 +141,17 @@ namespace MatchRunEngine
             {
                 throw new Exception(string.Format("candidate id must be specified in the input data as {0}", candid));
             }
-            var reqtable = CreateRequiredDataTable(candid, table, requiredfields);
-            foreach (DataRow row in reqtable.Rows)
+            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[candid] };
+            foreach (DataRow row in table.Values.Rows)
             {
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var booleanvalues = new Dictionary<string, bool>();
                 var origfields = new Dictionary<string, string>();
-                var rowindex = reqtable.Rows.IndexOf(row);
-                var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
+                var rowindex = table.Values.Rows.IndexOf(row);
+                var patid = table.Values.Rows[rowindex][candid].ToString().Trim();
 
-                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                ParsePatientRow(patid, table.Values, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
                 var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
                 candidatelist.Add(candidate);
             }
@@ -170,17 +170,17 @@ namespace MatchRunEngine
                 {
                     throw new Exception(string.Format("candidate id must be specified in the input data as {0}", candid));
                 }
-                var reqtable = CreateRequiredDataTable(candid, table, requiredfields);
-                foreach (DataRow row in reqtable.Rows)
+                table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[candid] };
+                foreach (DataRow row in table.Values.Rows)
                 {
                     var numericfields = new Dictionary<string, double?>();
                     var categoricalfields = new Dictionary<string, string>();
                     var booleanvalues = new Dictionary<string, bool>();
                     var origfields = new Dictionary<string, string>();
-                    var rowindex = reqtable.Rows.IndexOf(row);
-                    var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
+                    var rowindex = table.Values.Rows.IndexOf(row);
+                    var patid = table.Values.Rows[rowindex][candid].ToString().Trim();
 
-                    ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                    ParsePatientRow(patid, table.Values, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
 
                     if (!candidatelist.Exists(x => x.id == patid))
                     {
@@ -210,17 +210,17 @@ namespace MatchRunEngine
             {
                 throw new Exception(string.Format("donor id must be specified in the input data as {0}", donid));
             }
-            var reqtable = CreateRequiredDataTable(donid, table, requiredfields);
-            foreach (DataRow row in reqtable.Rows)
+            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[donid] };
+            foreach (DataRow row in table.Values.Rows)
             {
                 var numericfields = new Dictionary<string, double?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var booleanvalues = new Dictionary<string, bool>();
                 var origfields = new Dictionary<string, string>();
-                var rowindex = reqtable.Rows.IndexOf(row);
-                var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
+                var rowindex = table.Values.Rows.IndexOf(row);
+                var patid = table.Values.Rows[rowindex][donid].ToString().Trim();
 
-                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                ParsePatientRow(patid, table.Values, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
                 var donor = new Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
                 donorlist.Add(donor);
             }
@@ -239,17 +239,17 @@ namespace MatchRunEngine
                 {
                     throw new Exception(string.Format("donor id must be specified in the input data as {0}", donid));
                 }
-                var reqtable = CreateRequiredDataTable(donid, table, requiredfields);
-                foreach (DataRow row in reqtable.Rows)
+                table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[donid] };
+                foreach (DataRow row in table.Values.Rows)
                 {
                     var numericfields = new Dictionary<string, double?>();
                     var categoricalfields = new Dictionary<string, string>();
                     var booleanvalues = new Dictionary<string, bool>();
                     var origfields = new Dictionary<string, string>();
-                    var rowindex = reqtable.Rows.IndexOf(row);
-                    var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
+                    var rowindex = table.Values.Rows.IndexOf(row);
+                    var patid = table.Values.Rows[rowindex][donid].ToString().Trim();
 
-                    ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                    ParsePatientRow(patid, table.Values, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
 
                     if (!donorlist.Exists(x => x.id == patid))
                     {
@@ -293,43 +293,6 @@ namespace MatchRunEngine
                     ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, booleanfields, patid);
                 }
             }
-        }
-
-        /// <summary>
-        /// Returns a DataTable with only the required columns and the index as the primary key
-        /// </summary>
-        private static DataTable CreateRequiredDataTable(string index, Table table, Dictionary<string, RequiredField> requiredfields)
-        {
-            var headers = ReturnTableColumns(table);
-            var reqfields = new List<string>(requiredfields.Keys);
-            if (!reqfields.Contains(index))
-            {
-                reqfields.Add(index);
-            }
-            var removecolumns = headers.Except(reqfields);
-            foreach (var col in removecolumns)
-            {
-                table.Values.Columns.Remove(col);
-            }
-            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[index] };
-            return table.Values;
-        }
-
-        public static DataTable CreateRequiredTimeVaryingDataTable(string index, string eventdatetime, Table table, Dictionary<string, RequiredField> requiredfields)
-        {
-            var headers = ReturnTableColumns(table);
-            var reqfields = new HashSet<string>(requiredfields.Keys)
-            {
-                index,
-                eventdatetime
-            };
-            var removecolumns = headers.Except(reqfields);
-            foreach (var col in removecolumns)
-            {
-                table.Values.Columns.Remove(col);
-            }
-            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[index], table.Values.Columns[eventdatetime] };
-            return table.Values;
         }
 
         /// <summary>
