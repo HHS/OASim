@@ -421,7 +421,7 @@ namespace MRCalc
         /// Runs the matchrun, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunMRFunctionAsync(PolicySystem policySystem, List<DataClasses.Candidate> candidates, DataClasses.Donor donor, Dictionary<string, IField> Fields)
+        private async Task RunMRFunctionAsync(PolicySystem policySystem, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields)
         {
             var (parsed_candidates, null_cand_ids) = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, Fields, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
@@ -435,7 +435,7 @@ namespace MRCalc
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => new MRFunction().WriteCandidatesToFile(parsed_candidates, donor, Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
+            await Task.Run(() => policySystem.mrFunction.WriteCandidatesToFile(parsed_candidates, donor, Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
         }
 
         /// <summary>

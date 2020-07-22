@@ -147,7 +147,7 @@ namespace MatchRunCLI
                     Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                new MRFunction().WriteCandidatesToFile(parsed_candidates, donors[0], Fields, options.output_type, options.output_file);
+                PolicySystem.mrFunction.WriteCandidatesToFile(parsed_candidates, donors[0], Fields, options.output_type, options.output_file);
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
