@@ -8,8 +8,8 @@ using static MatchRunEngine.HLACheckFieldDescriptor;
 namespace MatchRunEngine
 {
     public enum InputSource { candidate, donor };
-    public enum DataType { categorical, numeric, boolean };
-
+    public enum DataType { categorical, numeric, boolean, datetime};
+    
     public interface IField
     {
         string Name { get; }
@@ -38,7 +38,8 @@ namespace MatchRunEngine
             Name = name;
             if (datatype == DataType.boolean) Expression = new MRBooleanExpression(expression);
             else if (datatype == DataType.categorical) Expression = new MRCategoricalExpression(expression);
-            else Expression = new MRNumericExpression(expression);
+            else if (datatype == DataType.numeric) Expression = new MRNumericExpression(expression);
+            else Expression = new MRDateTimeExpression(expression);
             ExpressionText = expression;
         }
     }

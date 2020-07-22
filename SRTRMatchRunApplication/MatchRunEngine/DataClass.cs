@@ -26,6 +26,7 @@ namespace MatchRunEngine
             public Dictionary<string, double?> NumericValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
             public Dictionary<string, bool> BooleanValues { get; set; }
+            public Dictionary<string, DateTime?> DatetimeValues { get; set; }
             public Dictionary<string, string> OriginalFields { get; set; }
 
             public Donor(string id
@@ -33,6 +34,7 @@ namespace MatchRunEngine
                               , Dictionary<string, double?> NumericValues
                               , Dictionary<string, string> CategoricalValues
                               , Dictionary<string, bool> BooleanValues
+                              , Dictionary<string, DateTime?>  DatetimeValues
                               , Dictionary<string, string> OriginalFields)
             {
                 this.id = id;
@@ -45,6 +47,7 @@ namespace MatchRunEngine
                 this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
                 this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
                 this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
+                this.DatetimeValues = DatetimeValues ?? new Dictionary<string, DateTime?>();
                 this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
             }
 
@@ -62,6 +65,7 @@ namespace MatchRunEngine
             public Dictionary<string, double?> NumericValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
             public Dictionary<string, bool> BooleanValues { get; set; }
+            public Dictionary<string, DateTime?> DatetimeValues { get; set; }
             public Dictionary<string, string> OriginalFields { get; set; }
 
             public MRFunction.MRResult MatchRunResult { get; set; }
@@ -71,6 +75,7 @@ namespace MatchRunEngine
                                   , Dictionary<string, double?> NumericValues
                                   , Dictionary<string, string> CategoricalValues
                                   , Dictionary<string, bool> BooleanValues
+                                  , Dictionary<string, DateTime?> DatetimeValues
                                   , Dictionary<string, string> OriginalFields)
             {
                 this.id = id;
@@ -83,6 +88,7 @@ namespace MatchRunEngine
                 this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
                 this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
                 this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
+                this.DatetimeValues = DatetimeValues ?? new Dictionary<string, DateTime?>();
                 this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
             }
 

@@ -1240,4 +1240,38 @@ namespace MatchRunEngine
             return result;
         }
     }
+
+    /// <summary>
+    /// stores an expression that will return a datetime (i.e. "if (a, don_event_datetime, cand_event_datetime")
+    /// </summary>
+    public class MRDateTimeExpression : MRExpression
+    {
+        public MRDateTimeExpression(string ExpressionString)
+        {
+            DeclareProperties(ExpressionString, DataType.datetime);
+            CheckFieldTypes();
+        }
+
+        // allows for conversion between strings and MRExpressions for yaml deserialization
+        // documented in https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/implicit
+        public static implicit operator MRDateTimeExpression(string ExpressionString)
+        {
+            return new MRDateTimeExpression(ExpressionString);
+        }
+
+        public DateTime Evaluate(DataClasses.Donor Donor
+                               , DataClasses.Candidate Candidate
+                               , Dictionary<string, IField> Fields
+                               , List<DataClasses.Candidate> GroupForSorting
+                               , ref HashSet<string> CandsWithNulls)
+        {
+            var result = evaluate<DateTime>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
+            if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
+            {
+                var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            }
+            return result;
+        }
+    }
 }
