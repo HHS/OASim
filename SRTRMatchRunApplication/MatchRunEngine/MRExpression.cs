@@ -65,6 +65,8 @@ namespace MatchRunEngine
         /// </summary>
         public (bool can_be_validated, ValidationError? error_type) ValidationFlag { get; protected set; }
 
+        public MRFunction.FieldCache _cache { get; set; }
+
         protected T evaluate<T>(DataClasses.Donor Donor
                                 , DataClasses.Candidate Candidate
                                 , Dictionary<string, IField> Fields
@@ -115,8 +117,10 @@ namespace MatchRunEngine
                 IField current_field = Fields[param];
                 Type fieldtype = current_field.GetType();
 
-                if (MRFunction.CandDonValues.TryGetValue(current_field, Candidate?.id, Donor?.id, out object result))
+                if (_cache != null && _cache.TryGetValue(current_field, Candidate?.id, Donor?.id, out object result))
+                {
                     ParserExpression.Parameters[param] = result;
+                }
                 else
                 {
                     if (fieldtype.Equals(typeof(InputField)))
@@ -145,7 +149,10 @@ namespace MatchRunEngine
                         AggrFieldEval(param, my_field, ref CandsWithNulls);
                     }
 
-                    MRFunction.CandDonValues.Add(current_field, Candidate?.id, Donor?.id, ParserExpression.Parameters[param]);
+                    if (_cache != null)
+                    {
+                        _cache.Add(current_field, Candidate?.id, Donor?.id, ParserExpression.Parameters[param]);
+                    }
                 }
                 // log the resuls of the evaluation
                 var evalresults = new { cand_id = Candidate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
@@ -885,8 +892,10 @@ namespace MatchRunEngine
                              , DataClasses.Candidate Candidate
                              , Dictionary<string, IField> Fields
                              , List<DataClasses.Candidate> GroupForSorting
-                             , ref HashSet<string> CandsWithNulls)
+                             , ref HashSet<string> CandsWithNulls
+                              , MRFunction.FieldCache cache = null)
         {
+            _cache = cache;
             var result = evaluate<bool>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
@@ -1210,8 +1219,10 @@ namespace MatchRunEngine
                                , DataClasses.Candidate Candidate
                                , Dictionary<string, IField> Fields
                                , List<DataClasses.Candidate> GroupForSorting
-                               , ref HashSet<string> CandsWithNulls)
+                               , ref HashSet<string> CandsWithNulls
+                               , MRFunction.FieldCache cache = null)
         {
+            _cache = cache;
             var result = evaluate<string>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
@@ -1243,8 +1254,10 @@ namespace MatchRunEngine
                                , DataClasses.Candidate Candidate
                                , Dictionary<string, IField> Fields
                                , List<DataClasses.Candidate> GroupForSorting
-                               , ref HashSet<string> CandsWithNulls)
+                               , ref HashSet<string> CandsWithNulls
+                               , MRFunction.FieldCache cache = null)
         {
+            _cache = cache;
             var result = evaluate<double>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {

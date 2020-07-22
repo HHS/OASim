@@ -31,7 +31,7 @@ namespace MatchRunEngine
 
         public (List<DataClasses.Candidate> parsed_candidates, HashSet<string> null_cand_ids) RunMatchRun(List<DataClasses.Candidate> candidates, DataClasses.Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
         {
-            return RunMRFunction(Policy, candidates, donor, Fields, Screens, token);
+            return new MRFunction().RunMRFunction(Policy, candidates, donor, Fields, Screens, token);
         }
     }
 }
