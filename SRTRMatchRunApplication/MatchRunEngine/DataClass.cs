@@ -31,6 +31,14 @@ namespace MatchRunEngine
             return dict1;
         }
 
+        public struct Dictionaries
+        {
+            public Dictionary<string, double?> NumericValues { get; set; }
+            public Dictionary<string, string> CategoricalValues { get; set; }
+            public Dictionary<string, bool> BooleanValues { get; set; }
+            public Dictionary<string, string> OriginalFields { get; set; }
+        }
+
         /// <summary>
         /// Donor represents a single donor and all of their
         /// input data (id, organ type, and input values - numeric, 
@@ -72,7 +80,7 @@ namespace MatchRunEngine
         /// input data (id, organ(s) needed, and input values - numeric, 
         /// categorical, and boolean)
         /// </summary>
-        public class Candidate : IComparable<Candidate>
+        public class Candidate
         {
             public string id { get; set; }
             public List<string> organsNeeded { get; set; } = new List<string>();
@@ -102,41 +110,6 @@ namespace MatchRunEngine
                 this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
                 this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
             }
-
-            /// <summary>
-            /// Compares candidates by tier and then their sort fields. Either candidate can be null
-            /// </summary>
-            public int CompareTo(Candidate other)
-            {
-                int ret;
-                if (other.MatchRunResult is null)
-                    ret = 1;
-                else if (MatchRunResult is null)
-                    ret = -1;
-                else
-                    ret = MatchRunResult.tier.CompareTo(other.MatchRunResult.tier);
-
-                if (ret == 0)
-                {
-                    for (int i = 0; i < MatchRunResult.sortfields.Count; i++)
-                    {
-                        ret = other.MatchRunResult.sortfields[i].value.CompareTo(MatchRunResult.sortfields[i].value);
-                        if (ret != 0)
-                        {
-                            return ret;
-                        }
-                    }
-                }
-                return ret;
-            }
-        }
-
-        public struct Dictionaries
-        {
-            public Dictionary<string, double?> NumericValues { get; set; }
-            public Dictionary<string, string> CategoricalValues { get; set; }
-            public Dictionary<string, bool> BooleanValues { get; set; }
-            public Dictionary<string, string> OriginalFields { get; set; }
         }
 
         /// <summary>

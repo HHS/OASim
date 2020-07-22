@@ -59,7 +59,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Candidate matchrun info
         /// </summary>
-        public class MRResult
+        public class MRResult : IComparable<MRResult>
         {
             public int tier { get; set; }
             public string cand_id { get; set; }
@@ -78,6 +78,33 @@ namespace MatchRunEngine
                 this.rulename = rulename;
                 this.tiername = tiername;
                 this.sortfields = sortfields;
+            }
+
+            /// <summary>
+            /// Compares candidates by tier and then their sort fields. Either candidate can be null
+            /// </summary>
+            public int CompareTo(MRResult other)
+            {
+                int ret;
+                if (other is null)
+                    ret = 1;
+                else if (this is null)
+                    ret = -1;
+                else
+                    ret = tier.CompareTo(other.tier);
+
+                if (ret == 0)
+                {
+                    for (int i = 0; i < sortfields.Count; i++)
+                    {
+                        ret = other.sortfields[i].value.CompareTo(sortfields[i].value);
+                        if (ret != 0)
+                        {
+                            return ret;
+                        }
+                    }
+                }
+                return ret;
             }
         }
 
@@ -181,7 +208,9 @@ namespace MatchRunEngine
                         }
                     }
                     // sort the candidates by their tier and then their sort fields
-                    parsed_candidates.Sort();
+                    var resultlist = parsed_candidates.Select(x => x.MatchRunResult).ToList();
+                    resultlist.Sort();
+                    parsed_candidates = parsed_candidates.OrderBy(x => resultlist.IndexOf(x.MatchRunResult)).ToList();
                     break;
                 }
                 Log.Information("Donor does not match filter {@doninfo}", doninfo);
