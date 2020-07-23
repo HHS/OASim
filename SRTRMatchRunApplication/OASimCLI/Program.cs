@@ -149,7 +149,7 @@ namespace OASimCLI
                         }
                         // output the sorted candidates to file
                         var filename = options.output_file.Split(".csv")[0] + count.ToString() + ".csv";
-                        WriteCandidatesToFile(parsed_candidates, donor, Fields, options.output_type, filename);
+                        allocationSystem.policySystem.mrFunction.WriteCandidatesToFile(parsed_candidates, donor, Fields, options.output_type, filename);
                         count++;
                         // remove from list
                         candidates.Remove(parsed_candidates[0]);
