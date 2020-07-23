@@ -1,30 +1,45 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Collections.Generic;
 using static MatchRunEngine.DataClasses;
+using System.IO;
+using YamlDotNet.Serialization;
 
 namespace SimulationEngine
 {
-    public abstract class PlacementModel
+    interface IPlacementModel
     {
-        protected string place_organ(List<Candidate> candidates, int index)
-        {
-            return candidates[index].id;
-        }
+        string PlaceOrgan(Donor donor, List<Candidate> candidates);
     }
 
-    public class FirstOfferModel : PlacementModel
+    public class FixedOfferModel : IPlacementModel
     {
-        public FirstOfferModel(string file_path)
+        public string Name { get; protected set; }
+        public int Index { get; protected set; }
+
+        /// <summary>
+        /// parameterless constructor for yaml deserialization
+        /// </summary>
+        public FixedOfferModel() { }
+
+        public FixedOfferModel(string file_path)
         {
-            // Once config file design is decided upon, this will take in the file path 
-            // and create the model based on the info in the file
-            // FirstOfferModel may also be switched to a more generic ExpressionModel
+            FixedOfferModel model = DeserializeFile(file_path);
+            Name = model.Name;
+            Index = model.Index;
         }
 
         public string PlaceOrgan(Donor donor, List<Candidate> candidates)
         {
-            return place_organ(candidates, 0);
+            return candidates[Index].id;
+        }
+
+        protected FixedOfferModel DeserializeFile(string file_path)
+        {
+            var input = new StreamReader(file_path);
+            var deserializer = new Deserializer();
+            var model = deserializer.Deserialize<FixedOfferModel>(input);
+            input.Close();
+
+            return model;
         }
     }
 }

@@ -34,6 +34,9 @@ namespace OASimCLI
             [Option("tables", Required = false, HelpText = "This is the tables file in yaml format.")]
             public string tables_file { get; set; }
 
+            [Option("model", Required = true, HelpText = "This is the placement model file in yaml format.")]
+            public string model_file { get; set; }
+
             [Option("candidate_folder", Required = true, HelpText = "This is the candidate folder. All the files inside will be parsed to build data")]
             public string candidate_folder { get; set; }
 
