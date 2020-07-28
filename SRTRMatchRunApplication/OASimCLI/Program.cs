@@ -35,6 +35,12 @@ namespace OASimCLI
             [Option("tables", Required = false, HelpText = "This is the tables file in yaml format.")]
             public string tables_file { get; set; }
 
+            [Option("model_type", Required = true, HelpText = "This is the type of model being used (fixed_offer, poisson, or logistic_regression")]
+            public IPlacementModel.model_type model_type { get; set; }
+
+            [Option("model", Required = true, HelpText = "This is the placement model file in yaml format.")]
+            public string model_file { get; set; }
+
             [Option("candidate_folder", Required = true, HelpText = "This is the candidate folder. All the files inside will be parsed to build data")]
             public string candidate_folder { get; set; }
 
@@ -90,6 +96,10 @@ namespace OASimCLI
                     Console.WriteLine("Reading tables file...");
                     tablesfile_list = DeseralizeTableInput(options.tables_file);
                 }
+                // TO DO (after the MVP): add the other model_type options
+                // we could use an if/else or switch statement to assign the placement model the 
+                // appropriate class type based on the enum model_type argument
+                IPlacementModel placement_model = new FixedOfferModel(options.model_file);
                 // Create the allocation system and validate it
                 var allocationSystem = new AllocationSystem(new PolicySystem(Policy, screenedfile_list));
                 if (!ValidatePolicy(allocationSystem.policySystem, options.policy_file, true))
