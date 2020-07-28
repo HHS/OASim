@@ -12,6 +12,10 @@ namespace SimulationEngine
     {
         public enum model_type { fixed_offer, poisson, logistic_regression }
         /// <summary>
+        /// Name of the model, found in the yaml config file
+        /// </summary>
+        public string Name { get; set; }
+        /// <summary>
         /// returns the id of the candidate who received the organ
         /// and returns null if the organ was discarded
         /// </summary>
@@ -23,10 +27,7 @@ namespace SimulationEngine
 
     public class FixedOfferModel : IPlacementModel
     {
-        /// <summary>
-        /// Name of the fixed offer model, found in the yaml config file
-        /// </summary>
-        public string Name { get; protected set; }
+        public string Name { get; set; }
         /// <summary>
         /// Index of the candidate in the sorted candidate list who will receive the organ
         /// </summary>
