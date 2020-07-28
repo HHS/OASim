@@ -71,6 +71,10 @@ namespace OASimCLI
         public static void RunMatchRun(Options options)
         {
             if (options.loglevel != null) SetUpLogger(options.loglevel);
+            var allocation_results = new List<(string cand_id, string don_id)>
+                {
+                    ("cand_id", "don_id")
+                };
             Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
             try
             {
@@ -99,9 +103,8 @@ namespace OASimCLI
                 // TO DO (after the MVP): add the other model_type options
                 // we could use an if/else or switch statement to assign the placement model the 
                 // appropriate class type based on the enum model_type argument
-                IPlacementModel placement_model = new FixedOfferModel(options.model_file);
                 // Create the allocation system and validate it
-                var allocationSystem = new AllocationSystem(new PolicySystem(Policy, screenedfile_list));
+                var allocationSystem = new AllocationSystem(new PolicySystem(Policy, screenedfile_list), new FixedOfferModel(options.model_file));
                 if (!ValidatePolicy(allocationSystem.policySystem, options.policy_file, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
@@ -138,17 +141,18 @@ namespace OASimCLI
                 don_tables.Clear();
 
                 var Fields = CreateFields(allocationSystem.policySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
-                // run the matchrun to get the sorted list of candidates
                 // run through events
                 Console.WriteLine("Running through the events...");
-                int count = 1;
+                var removed_cands = new List<Candidate>();
                 foreach (var update in all_events)
                 {
                     if (update is Don_Event)
                     {
                         var donor = (update as Don_Event).GetDonor();
                         Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
-                        var (parsed_candidates, null_cand_ids) = allocationSystem.policySystem.RunMatchRun(candidates, donor, Fields);
+                        var (cand_id, null_cand_ids) = allocationSystem.Allocate(candidates, donor, Fields);
+                        // add to output
+                        allocation_results.Add((cand_id, donor.id));
                         // if any candidates couldn't be matched because of null values, output them to file
                         if (null_cand_ids.Count > 0)
                         {
@@ -157,14 +161,12 @@ namespace OASimCLI
                             WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
                             Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                         }
-                        // output the sorted candidates to file
-                        var filename = options.output_file.Split(".csv")[0] + count.ToString() + ".csv";
-                        allocationSystem.policySystem.mrFunction.WriteCandidatesToFile(parsed_candidates, donor, Fields, options.output_type, filename);
-                        count++;
                         // remove from list
-                        candidates.Remove(parsed_candidates[0]);
+                        var placed_cand = candidates.Find(x => x.id == cand_id);
+                        removed_cands.Add(placed_cand);
+                        candidates.Remove(placed_cand);
                     }
-                    else if (update is Cand_Event)
+                    else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
                     {
                         Console.WriteLine("Candidate event for id {0} at {1}", update.Id, update.Event_datetime);
                         (update as Cand_Event).AddOrUpdateCand(candidates);
@@ -182,6 +184,7 @@ namespace OASimCLI
                 Console.WriteLine(ex.Message);
                 return;
             }
+            File.WriteAllLines(options.output_file, allocation_results.Select(x => x.ToString());
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
         }
