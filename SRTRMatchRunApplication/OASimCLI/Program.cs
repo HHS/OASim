@@ -71,9 +71,9 @@ namespace OASimCLI
         public static void RunMatchRun(Options options)
         {
             if (options.loglevel != null) SetUpLogger(options.loglevel);
-            var allocation_results = new List<(string cand_id, string don_id)>
+            var allocation_results = new List<string>
                 {
-                    ("cand_id", "don_id")
+                    ("cand_id, don_id")
                 };
             Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
             try
@@ -152,7 +152,7 @@ namespace OASimCLI
                         Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
                         var (cand_id, null_cand_ids) = allocationSystem.Allocate(candidates, donor, Fields);
                         // add to output
-                        allocation_results.Add((cand_id, donor.id));
+                        allocation_results.Add(cand_id + "," + donor.id);
                         // if any candidates couldn't be matched because of null values, output them to file
                         if (null_cand_ids.Count > 0)
                         {
@@ -184,7 +184,8 @@ namespace OASimCLI
                 Console.WriteLine(ex.Message);
                 return;
             }
-            File.WriteAllLines(options.output_file, allocation_results.Select(x => x.ToString());
+            new FileInfo(options.output_file).Directory.Create();
+            File.WriteAllLines(options.output_file, allocation_results);
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
         }

@@ -14,7 +14,7 @@ namespace SimulationEngine
         public AllocationSystem(PolicySystem policysystem, IPlacementModel placementmodel)
         {
             policySystem = policysystem;
-            placementModel = placementModel;
+            placementModel = placementmodel;
         }
 
         public (string cand_id, HashSet<string> null_cand_ids) Allocate(List<DataClasses.Candidate> candidates, DataClasses.Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
