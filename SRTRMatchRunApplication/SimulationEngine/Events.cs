@@ -32,19 +32,19 @@ namespace SimulationEngine
             OriginalFields = originalfields;
         }
 
-        public void AddOrUpdateCand(List<Candidate> candidates)
+        public void UpdateCand(CandidateInfo cand)
         {
-            if (!candidates.Exists(x => x.id == Id))
+            cand.Candidate.BooleanValues = MergeDictionaries(cand.Candidate.BooleanValues, BooleanValues);
+            cand.Candidate.CategoricalValues = MergeDictionaries(cand.Candidate.CategoricalValues,CategoricalValues);
+            cand.Candidate.NumericValues = MergeDictionaries(cand.Candidate.NumericValues, NumericValues);
+            cand.Candidate.OriginalFields = MergeDictionaries(cand.Candidate.OriginalFields, OriginalFields);
+
+            if (!cand.Eligible)
             {
-                candidates.Add(new Candidate(Id, new[] { "", "" }, NumericValues, CategoricalValues, BooleanValues, OriginalFields));
-            }
-            else
-            {
-                var cand = candidates.Where(x => x.id == Id).FirstOrDefault();
-                cand.BooleanValues = MergeDictionaries(cand.BooleanValues, BooleanValues);
-                cand.CategoricalValues = MergeDictionaries(cand.CategoricalValues,CategoricalValues);
-                cand.NumericValues = MergeDictionaries(cand.NumericValues, NumericValues);
-                cand.OriginalFields = MergeDictionaries(cand.OriginalFields, OriginalFields);
+                if (Event_datetime == cand.Eligibility_date)
+                {
+                    cand.Eligible = true;
+                }
             }
         }
     }

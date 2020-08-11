@@ -26,11 +26,11 @@ namespace SimulationEngine
 
     public class CandidateInfoHelper
     {
-        public List<CandidateInfo> CreateCandidateInfo(List<Table> cand_tables, List<Cand_Event> cand_events, Dictionary<string, RequiredField> requiredfields)
+        public static List<CandidateInfo> CreateCandidateInfo(List<Table> cand_tables, List<Cand_Event> cand_events, Dictionary<string, RequiredField> requiredfields)
         {
             var candinfo_list = new List<CandidateInfo>();
             var first_event = cand_events.First().Event_datetime;
-            var cand_req_fields = ReturnTableColumns(cand_tables).Except(requiredfields.Select(x => x.Key)).ToList();
+            var cand_req_fields = ReturnTableColumns(cand_tables).Intersect(requiredfields.Select(x => x.Key)).ToList();
             var candidates = ParseCandidateTables(cand_tables, requiredfields, false);
             foreach (var cand in candidates)
             {
@@ -58,11 +58,14 @@ namespace SimulationEngine
                 if (same_eventtime.Any())
                 {
                     var fields = new List<string>();
-                    foreach (Cand_Event thing in same_eventtime)
+                    foreach (var thing in same_eventtime)
                     {
-                        fields.AddRange(thing.BooleanValues.Keys.ToList());
-                        fields.AddRange(thing.CategoricalValues.Keys.ToList());
-                        fields.AddRange(thing.NumericValues.Keys.ToList());
+                        foreach (Cand_Event candevent in thing)
+                        {
+                            fields.AddRange(candevent.BooleanValues.Keys.ToList());
+                            fields.AddRange(candevent.CategoricalValues.Keys.ToList());
+                            fields.AddRange(candevent.NumericValues.Keys.ToList());
+                        }
                     }
                     if (fields.Count != fields.Distinct().Count())
                     {
