@@ -39,7 +39,7 @@ namespace MatchRunEngine
         /// <summary>
         /// a dictionary holding all of the field names mentioned in the
         /// expression together with their inferred data types (boolean,
-        /// categorical, or numeric)
+        /// categorical, datetime, or numeric)
         /// </summary>
         public Dictionary<string, DataType?> FieldRefs { get; protected set; }
         /// <summary>
@@ -76,7 +76,7 @@ namespace MatchRunEngine
 
         /// <summary>
         /// Evaluates a mathematical expression
-        /// and returns the result as a boolean, categorical, or double
+        /// and returns the result as a boolean, categorical, datetime, or double
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="Donor"></param>
@@ -87,6 +87,7 @@ namespace MatchRunEngine
         /// <param name="CheckForCorrectType"></param>
         /// <returns> Returns a boolean when called by an MRBooleanExpression object, 
         /// returns a string when called by an MRCategoricalExpression object, 
+        /// returns a datetime when called by an MRDateTimeExpression object,
         /// and returns a double when called by an MRNumericExpression object </returns>
         protected T evaluate<T>(DataClasses.Donor Donor
                                 , DataClasses.Candidate Candidate
@@ -96,6 +97,33 @@ namespace MatchRunEngine
                                 , bool CheckForCorrectType = false)
         {
             List<string> column_names = new List<string>();
+
+            //HashSet<string> cands_with_nulls = CandsWithNulls;
+
+            ParserExpression.EvaluateFunction += delegate (string name, FunctionArgs args)
+            {
+                if (name == "datetime")
+                {
+                    if (CheckForCorrectType)
+                    {
+                        args.Result = new DateTime();
+                    }
+
+                    else if (args.Parameters.Length == 1)
+                    {
+                        MRDateTimeExpression dt_exp = new MRDateTimeExpression(args.Parameters[0].ParsedExpression.ToString());
+                        // LOOK INTO THIS
+                        args.Result = dt_exp.evaluate<DateTime>(Donor, Candidate, Fields);
+                    }
+
+                    else if (args.Parameters.Length == 3)
+                    {
+                        args.Result = new DateTime((int)args.Parameters[0].Evaluate(), (int)args.Parameters[1].Evaluate(), (int)args.Parameters[2].Evaluate());
+                    }
+                }
+            };
+
+            //CandsWithNulls = cands_with_nulls;
 
             // define all the parameters in the expression
             foreach (string param in FieldRefs.Keys)
@@ -185,6 +213,7 @@ namespace MatchRunEngine
                         {
                             if (FieldRefs[entry.Key] == DataType.boolean) values_to_replace.Add(entry.Key, false);
                             else if (FieldRefs[entry.Key] == DataType.categorical) values_to_replace.Add(entry.Key, "");
+                            else if (FieldRefs[entry.Key] == DataType.datetime) values_to_replace.Add(entry.Key, null);
                             else values_to_replace.Add(entry.Key, double.NaN);
                         }
                     }
@@ -194,6 +223,7 @@ namespace MatchRunEngine
 
                 if (this is MRBooleanExpression) new_expression = new MRBooleanExpression(expression_string);
                 else if (this is MRCategoricalExpression) new_expression = new MRCategoricalExpression(expression_string);
+                else if (this is MRDateTimeExpression) new_expression = new MRDateTimeExpression(expression_string);
                 else new_expression = new MRNumericExpression(expression_string);
 
                 new_expression.ParserExpression.Parameters = old_parameters;
@@ -213,6 +243,8 @@ namespace MatchRunEngine
                 return (T)(object)Convert.ToBoolean(new_expression.ParserExpression.Evaluate());
             if (typeof(T) == typeof(string) && !(new_expression.ParserExpression.Evaluate() is string))
                 return (T)(object)Convert.ToString(new_expression.ParserExpression.Evaluate());
+            if (typeof(T) == typeof(DateTime) && !(new_expression.ParserExpression.Evaluate() is DateTime))
+                return (T)(object)Convert.ToDateTime(new_expression.ParserExpression.Evaluate());
             if (typeof(T) == typeof(double) && !(new_expression.ParserExpression.Evaluate() is double))
                 return (T)(object)Convert.ToDouble(new_expression.ParserExpression.Evaluate());
 
@@ -225,6 +257,8 @@ namespace MatchRunEngine
                     ParserExpression.Parameters[param] = (my_field.Expression as MRBooleanExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
                 else if (my_field.Expression is MRCategoricalExpression)
                     ParserExpression.Parameters[param] = (my_field.Expression as MRCategoricalExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
+                else if (my_field.Expression is MRDateTimeExpression)
+                    ParserExpression.Parameters[param] = (my_field.Expression as MRDateTimeExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
                 else ParserExpression.Parameters[param] = (my_field.Expression as MRNumericExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
             }
 
@@ -279,6 +313,11 @@ namespace MatchRunEngine
                         ParserExpression.Parameters[param] = Candidate.CategoricalValues[param];
                         return;
                     }
+                    if (my_field.Type == DataType.datetime)
+                    {
+                        ParserExpression.Parameters[param] = Candidate.DatetimeValues[param];
+                        return;
+                    }
                     if (my_field.Type == DataType.numeric)
                     {
                         ParserExpression.Parameters[param] = Candidate.NumericValues[param];
@@ -297,6 +336,11 @@ namespace MatchRunEngine
                     if (my_field.Type == DataType.categorical)
                     {
                         ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
+                        return;
+                    }
+                    if (my_field.Type == DataType.datetime)
+                    {
+                        ParserExpression.Parameters[param] = Donor.DatetimeValues[param];
                         return;
                     }
                     if (my_field.Type == DataType.numeric)
@@ -343,36 +387,55 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// returns the likely type of an expression string - it cannot tell type for an if function and will always
-        /// return boolean for an if function. It also cannot tell type for anything that returns a 1 or 0; these will
-        /// also return boolean type
+        /// Returns null if the expression is an if function since the type cannot be determined.
+        /// Returns datetime if the entire expression is inside a datetime() function.
+        /// Otherwise returns the likely type of an expression string.
         /// </summary>
         /// <param name="ExpressionString"></param>
         /// <returns></returns>
-        public static DataType ReturnType(string ExpressionString)
+        public static DataType? ReturnType(string ExpressionString)
         {
+            LogicalExpression exp = Expression.Compile(ExpressionString, false);
+            ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
+            exp.Accept(visitor);
+
+            // cannot check the return type of an if function since an if function will always return a 1 when checking for correct type
+            if (exp.GetType() == typeof(Function) && (exp as Function).Identifier.ToString().Trim('[', ']') == "if")
+                return null;
+
+            if (exp.GetType() == typeof(Function) && (exp as Function).Identifier.ToString().Trim('[', ']') == "datetime")
+                return DataType.datetime;
+
             try
             {
-                MRBooleanExpression exp = new MRBooleanExpression(ExpressionString);
+                MRBooleanExpression expression = new MRBooleanExpression(ExpressionString);
                 return DataType.boolean;
             }
             catch (ArgumentException)
             {
                 try
                 {
-                    MRCategoricalExpression exp = new MRCategoricalExpression(ExpressionString);
+                    MRCategoricalExpression expression = new MRCategoricalExpression(ExpressionString);
                     return DataType.categorical;
                 }
                 catch (ArgumentException)
                 {
                     try
                     {
-                        MRNumericExpression exp = new MRNumericExpression(ExpressionString);
+                        MRNumericExpression expression = new MRNumericExpression(ExpressionString);
                         return DataType.numeric;
                     }
                     catch (ArgumentException)
                     {
-                        throw new Exception("type could not be determined: " + ExpressionString);
+                        try
+                        {
+                            MRDateTimeExpression expression = new MRDateTimeExpression(ExpressionString);
+                            return DataType.datetime;
+                        }
+                        catch
+                        {
+                            throw new Exception("type could not be determined: " + ExpressionString);
+                        }
                     }
                 }
             }
@@ -399,7 +462,14 @@ namespace MatchRunEngine
 
             object result = evaluate<object>(null, null, null, true);
 
-            if (type == DataType.boolean)
+            if (type == DataType.datetime)
+            {
+                // it's only a datetime if it's directly declared to be one by the datetime() function
+                if (!(exp.GetType() == typeof(Function) && (exp as Function).Identifier.ToString().Trim('[', ']') == "datetime") && FieldRefs.Count != 1)
+                    throw new ArgumentException("Expected a datetime expression and didn't get it: " + ExpressionString);
+            }
+
+            else if (type == DataType.boolean)
             {
                 // the result should either be a boolean (i.e. "1 < 1" is bool) or 1/0 if it's a stand-alone boolean
                 if (!(result is bool) && !(Convert.ToDouble(result) == 1) && !(Convert.ToDouble(result) == 0))
@@ -558,6 +628,7 @@ namespace MatchRunEngine
                     AddBooleanToDictionary(ExpressionString.Trim('[', ']'), NegationEnum.not_negated);
                 }
                 else if (this is MRNumericExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.numeric);
+                else if (this is MRDateTimeExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.datetime);
                 else AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.categorical);
             }
 
@@ -584,6 +655,10 @@ namespace MatchRunEngine
 
                 List<LogicalExpression> parameters = (expression as Function).Expressions.ToList();
 
+                if ((expression as Function).Identifier.ToString().Trim('[', ']') == "datetime")
+                    if (parameters.Count == 1)
+                        AddToFieldRefs(parameters[0].ToString().Trim('[',']'), DataType.datetime);
+
                 if ((expression as Function).Identifier.ToString().Trim('[', ']') == "if")
                 {
                     MRBooleanExpression temp_exp = new MRBooleanExpression(parameters[0].ToString());
@@ -597,10 +672,10 @@ namespace MatchRunEngine
                         CombineNumericEntries(entry.Key, entry.Value);
 
                     parameters.Remove(parameters[0]);
-                }
 
-                foreach (LogicalExpression param in parameters)
-                    FindFieldTypesAndLevels(param.ToString());
+                    foreach (LogicalExpression param in parameters)
+                        FindFieldTypesAndLevels(param.ToString());
+                }
             }
 
             // check if it's a binary expression
@@ -642,8 +717,23 @@ namespace MatchRunEngine
 
                     SubExpressions.Add(expression.ToString());
 
-                    MRNumericExpression tempexp1 = new MRNumericExpression(LeftExp.ToString());
-                    MRNumericExpression tempexp2 = new MRNumericExpression(RightExp.ToString());
+                    DataType? type1 = ReturnType(LeftExp.ToString());
+                    DataType? type2 = ReturnType(RightExp.ToString());
+
+                    MRExpression tempexp1;
+                    MRExpression tempexp2;
+
+                    if (type1 == DataType.datetime && type2 == DataType.datetime)
+                    {
+                        tempexp1 = new MRDateTimeExpression(LeftExp.ToString());
+                        tempexp2 = new MRDateTimeExpression(RightExp.ToString());
+                    }
+
+                    else
+                    {
+                        tempexp1 = new MRNumericExpression(LeftExp.ToString());
+                        tempexp2 = new MRNumericExpression(RightExp.ToString());
+                    }
 
                     foreach (KeyValuePair<string, DataType?> entry in tempexp1.FieldRefs)
                         FieldRefs[entry.Key] = entry.Value;

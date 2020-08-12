@@ -315,6 +315,10 @@ namespace MatchRunEngine
                     {
                         value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
                     }
+                    else if (calcfield.Expression is MRDateTimeExpression)
+                    {
+                        value = (calcfield.Expression as MRDateTimeExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                    }
                     else
                         value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
                 }
@@ -339,6 +343,10 @@ namespace MatchRunEngine
                     else if ((field as InputField).Type is DataType.categorical)
                     {
                         value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                    }
+                    else if ((field as InputField).Type is DataType.datetime)
+                    {
+                        value = new MRDateTimeExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
                     }
                     else
                         value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);

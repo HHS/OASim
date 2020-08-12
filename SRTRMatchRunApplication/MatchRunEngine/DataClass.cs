@@ -17,24 +17,24 @@ namespace MatchRunEngine
         /// <summary>
         /// Donor represents a single donor and all of their
         /// input data (id, organ type, and input values - numeric, 
-        /// categorical, and boolean)
+        /// datetime, categorical, and boolean)
         /// </summary>
         public class Donor
         {
             public string id { get; set; }
             public string organType { get; set; }
             public Dictionary<string, double?> NumericValues { get; set; }
+            public Dictionary<string, DateTime?> DatetimeValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
             public Dictionary<string, bool> BooleanValues { get; set; }
-            public Dictionary<string, DateTime?> DatetimeValues { get; set; }
             public Dictionary<string, string> OriginalFields { get; set; }
 
             public Donor(string id
                               , string organType
                               , Dictionary<string, double?> NumericValues
+                              , Dictionary<string, DateTime?> DatetimeValues
                               , Dictionary<string, string> CategoricalValues
                               , Dictionary<string, bool> BooleanValues
-                              , Dictionary<string, DateTime?>  DatetimeValues
                               , Dictionary<string, string> OriginalFields)
             {
                 this.id = id;
@@ -45,9 +45,9 @@ namespace MatchRunEngine
                 // ... this functionality is used in unit tests and could hypothetically be used
                 // throughout the program
                 this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
+                this.DatetimeValues = DatetimeValues ?? new Dictionary<string, DateTime?>();
                 this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
                 this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
-                this.DatetimeValues = DatetimeValues ?? new Dictionary<string, DateTime?>();
                 this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
             }
 
@@ -56,16 +56,16 @@ namespace MatchRunEngine
         /// <summary>
         /// Candidate represents a single candidate and all of their
         /// input data (id, organ(s) needed, and input values - numeric, 
-        /// categorical, and boolean)
+        /// datetime, categorical, and boolean)
         /// </summary>
         public class Candidate : IComparable<Candidate>
         {
             public string id { get; set; }
             public List<string> organsNeeded { get; set; } = new List<string>();
             public Dictionary<string, double?> NumericValues { get; set; }
+            public Dictionary<string, DateTime?> DatetimeValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
             public Dictionary<string, bool> BooleanValues { get; set; }
-            public Dictionary<string, DateTime?> DatetimeValues { get; set; }
             public Dictionary<string, string> OriginalFields { get; set; }
 
             public MRFunction.MRResult MatchRunResult { get; set; }
@@ -73,9 +73,9 @@ namespace MatchRunEngine
             public Candidate(string id
                                   , string[] organsNeeded
                                   , Dictionary<string, double?> NumericValues
+                                  , Dictionary<string, DateTime?> DatetimeValues
                                   , Dictionary<string, string> CategoricalValues
                                   , Dictionary<string, bool> BooleanValues
-                                  , Dictionary<string, DateTime?> DatetimeValues
                                   , Dictionary<string, string> OriginalFields)
             {
                 this.id = id;
@@ -86,9 +86,9 @@ namespace MatchRunEngine
                 // ... this functionality is used in unit tests and could hypothetically be used
                 // throughout the program
                 this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
+                this.DatetimeValues = DatetimeValues ?? new Dictionary<string, DateTime?>();
                 this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
                 this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
-                this.DatetimeValues = DatetimeValues ?? new Dictionary<string, DateTime?>();
                 this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
             }
 
@@ -134,14 +134,15 @@ namespace MatchRunEngine
             foreach (DataRow row in reqtable.Rows)
             {
                 var numericfields = new Dictionary<string, double?>();
+                var datetimefields = new Dictionary<string, DateTime?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var booleanvalues = new Dictionary<string, bool>();
                 var origfields = new Dictionary<string, string>();
                 var rowindex = reqtable.Rows.IndexOf(row);
                 var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
 
-                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
-                var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
+                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, datetimefields, categoricalfields, booleanvalues, origfields, allfields);
+                var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, datetimefields, categoricalfields, booleanvalues, origfields);
                 candidatelist.Add(candidate);
             }
             return candidatelist;
@@ -163,17 +164,18 @@ namespace MatchRunEngine
                 foreach (DataRow row in reqtable.Rows)
                 {
                     var numericfields = new Dictionary<string, double?>();
+                    var datetimefields = new Dictionary<string, DateTime?>();
                     var categoricalfields = new Dictionary<string, string>();
                     var booleanvalues = new Dictionary<string, bool>();
                     var origfields = new Dictionary<string, string>();
                     var rowindex = reqtable.Rows.IndexOf(row);
                     var patid = reqtable.Rows[rowindex][candid].ToString().Trim();
 
-                    ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                    ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, datetimefields, categoricalfields, booleanvalues, origfields, allfields);
 
                     if (!candidatelist.Exists(x => x.id == patid))
                     {
-                        var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, categoricalfields, booleanvalues, origfields);
+                        var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, numericfields, datetimefields, categoricalfields, booleanvalues, origfields);
                         candidatelist.Add(candidate);
                     }
                     else
@@ -181,6 +183,7 @@ namespace MatchRunEngine
                         var candidate = candidatelist.Where(x => x.id == patid).FirstOrDefault();
                         candidate.BooleanValues.Concat(booleanvalues);
                         candidate.CategoricalValues.Concat(categoricalfields);
+                        candidate.DatetimeValues.Concat(datetimefields);
                         candidate.NumericValues.Concat(numericfields);
                         candidate.OriginalFields.Concat(origfields);
                     }
@@ -203,14 +206,15 @@ namespace MatchRunEngine
             foreach (DataRow row in reqtable.Rows)
             {
                 var numericfields = new Dictionary<string, double?>();
+                var datetimefields = new Dictionary<string, DateTime?>();
                 var categoricalfields = new Dictionary<string, string>();
                 var booleanvalues = new Dictionary<string, bool>();
                 var origfields = new Dictionary<string, string>();
                 var rowindex = reqtable.Rows.IndexOf(row);
                 var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
 
-                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
-                var donor = new Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
+                ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, datetimefields, categoricalfields, booleanvalues, origfields, allfields);
+                var donor = new Donor(patid, "organ_1", numericfields, datetimefields, categoricalfields, booleanvalues, origfields);
                 donorlist.Add(donor);
             }
             return donorlist;
@@ -232,17 +236,18 @@ namespace MatchRunEngine
                 foreach (DataRow row in reqtable.Rows)
                 {
                     var numericfields = new Dictionary<string, double?>();
+                    var datetimefields = new Dictionary<string, DateTime?>();
                     var categoricalfields = new Dictionary<string, string>();
                     var booleanvalues = new Dictionary<string, bool>();
                     var origfields = new Dictionary<string, string>();
                     var rowindex = reqtable.Rows.IndexOf(row);
                     var patid = reqtable.Rows[rowindex][donid].ToString().Trim();
 
-                    ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, categoricalfields, booleanvalues, origfields, allfields);
+                    ParsePatientRow(patid, reqtable, rowindex, requiredfields, numericfields, datetimefields, categoricalfields, booleanvalues, origfields, allfields);
 
                     if (!donorlist.Exists(x => x.id == patid))
                     {
-                        var donor = new Donor(patid, "organ_1", numericfields, categoricalfields, booleanvalues, origfields);
+                        var donor = new Donor(patid, "organ_1", numericfields, datetimefields, categoricalfields, booleanvalues, origfields);
                         donorlist.Add(donor);
                     }
                     else
@@ -250,6 +255,7 @@ namespace MatchRunEngine
                         var donor = donorlist.Where(x => x.id == patid).FirstOrDefault();
                         donor.BooleanValues.Concat(booleanvalues);
                         donor.CategoricalValues.Concat(categoricalfields);
+                        donor.DatetimeValues.Concat(datetimefields);
                         donor.NumericValues.Concat(numericfields);
                         donor.OriginalFields.Concat(origfields);
                     }
@@ -266,6 +272,7 @@ namespace MatchRunEngine
                                             , int rowindex
                                             , Dictionary<string, RequiredField> requiredfields
                                             , Dictionary<string, double?> numericfields
+                                            , Dictionary<string, DateTime?> datetimefields
                                             , Dictionary<string, string> categoricalfields
                                             , Dictionary<string, bool> booleanfields
                                             , Dictionary<string, string> origfields
@@ -278,7 +285,7 @@ namespace MatchRunEngine
                 if (allfields)
                     origfields.Add(col.ColumnName, value);
                 if (value == "") value = "NULL";
-                ParseField(value, col.ColumnName, requiredfields, numericfields, categoricalfields, booleanfields, patid);
+                ParseField(value, col.ColumnName, requiredfields, numericfields, datetimefields, categoricalfields, booleanfields, patid);
             }
         }
 
@@ -309,6 +316,7 @@ namespace MatchRunEngine
                                       , string fieldname
                                       , Dictionary<string, RequiredField> requiredfields
                                       , Dictionary<string, double?> numericfields
+                                      , Dictionary<string, DateTime?> datetimefields
                                       , Dictionary<string, string> categoricalfields
                                       , Dictionary<string, bool> booleanfields
                                       , string id)
@@ -320,6 +328,10 @@ namespace MatchRunEngine
                 if (field.Type == DataType.numeric)
                 {
                     numericfields.Add(fieldname, null);
+                }
+                else if (field.Type == DataType.datetime)
+                {
+                    datetimefields.Add(fieldname, null);
                 }
                 else if (field.Type == DataType.categorical)
                 {
@@ -335,11 +347,19 @@ namespace MatchRunEngine
                 if (field.Type == DataType.numeric)
                 {
                     // try parsing the value as a double and exit with an error message if it fails
-                    if (!double.TryParse(file_value, out double numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
+                    if (!double.TryParse(file_value, out double numeric_value))
                     {
-                        throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + fieldname);
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has an unparsable value of " + file_value + " for " + fieldname);
                     }
                     numericfields.Add(fieldname, numeric_value);
+                }
+                else if (field.Type == DataType.datetime)
+                {
+                    if (!DateTime.TryParse(file_value, out DateTime datetime_value))
+                    {
+                        throw new ArgumentException("Error: Candidate with ID " + id + " has an unparsable value of " + file_value + " for " + fieldname);
+                    }
+                    datetimefields.Add(fieldname, datetime_value);
                 }
                 else if (field.Type == DataType.categorical)
                 {
