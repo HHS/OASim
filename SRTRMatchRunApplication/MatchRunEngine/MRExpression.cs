@@ -109,16 +109,26 @@ namespace MatchRunEngine
                         args.Result = new DateTime();
                     }
 
-                    else if (args.Parameters.Length == 1)
+                    else if (args.Parameters.Length == 1) // datetime(field_name) format
                     {
                         MRDateTimeExpression dt_exp = new MRDateTimeExpression(args.Parameters[0].ParsedExpression.ToString());
                         // LOOK INTO THIS
                         args.Result = dt_exp.evaluate<DateTime>(Donor, Candidate, Fields);
                     }
 
-                    else if (args.Parameters.Length == 3)
+                    else if (args.Parameters.Length == 3) // datetime(year, month, day) format
                     {
                         args.Result = new DateTime((int)args.Parameters[0].Evaluate(), (int)args.Parameters[1].Evaluate(), (int)args.Parameters[2].Evaluate());
+                    }
+
+                    else if (args.Parameters.Length == 6) // datetime(year, month, day, hour, minute, second) format
+                    {
+                        args.Result = new DateTime((int)args.Parameters[0].Evaluate(), (int)args.Parameters[1].Evaluate(), (int)args.Parameters[2].Evaluate(), (int)args.Parameters[3].Evaluate(), (int)args.Parameters[4].Evaluate(), (int)args.Parameters[5].Evaluate());
+                    }
+
+                    else
+                    {
+                        throw new ArgumentException("datetime() function requires 1, 3, or 6 arguments (datetime(field_name), datetime(year, month, day), or datetime(year, month, day, hour, minute, second)): " + ParserExpression.ParsedExpression.ToString());
                     }
                 }
             };
@@ -248,7 +258,13 @@ namespace MatchRunEngine
             if (typeof(T) == typeof(double) && !(new_expression.ParserExpression.Evaluate() is double))
                 return (T)(object)Convert.ToDouble(new_expression.ParserExpression.Evaluate());
 
-            return (T)new_expression.ParserExpression.Evaluate();
+            T end_result = (T)new_expression.ParserExpression.Evaluate();
+
+            if (CheckForCorrectType)
+                foreach (string param in FieldRefs.Keys)
+                    ParserExpression.Parameters[param] = null;
+
+            return end_result;
 
             // evaluate a derived field
             void ExpressionFieldEval(string param, ExpressionField my_field, ref HashSet<string> cands_with_nulls)
