@@ -26,9 +26,9 @@ namespace SimulationEngine
 
     public class CandidateInfoHelper
     {
-        public static List<CandidateInfo> CreateCandidateInfo(List<Table> cand_tables, List<Cand_Event> cand_events, Dictionary<string, RequiredField> requiredfields)
+        public static Dictionary<string, CandidateInfo> CreateCandidateInfo(List<Table> cand_tables, List<Cand_Event> cand_events, Dictionary<string, RequiredField> requiredfields)
         {
-            var candinfo_list = new List<CandidateInfo>();
+            var candinfo_dict = new Dictionary<string, CandidateInfo>();
             var first_event = cand_events.First().Event_datetime;
             var cand_req_fields = ReturnTableColumns(cand_tables).Intersect(requiredfields.Select(x => x.Key)).ToList();
             var candidates = ParseCandidateTables(cand_tables, requiredfields, false);
@@ -40,7 +40,7 @@ namespace SimulationEngine
                 candfields.AddRange(cand.NumericValues.Keys.ToList());
                 if (candfields.Except(cand_req_fields).Any())
                 {
-                    candinfo_list.Add(new CandidateInfo(cand));
+                    candinfo_dict.Add(cand.id, new CandidateInfo(cand));
                 }
                 else
                 {
@@ -48,7 +48,7 @@ namespace SimulationEngine
                     {
                         Eligibility_date = first_event
                     };
-                    candinfo_list.Add(newcandinfo);
+                    candinfo_dict.Add(cand.id, newcandinfo);
                 }
             }
             foreach (var cand_event in cand_events.GroupBy(x => x.Id))
@@ -73,12 +73,12 @@ namespace SimulationEngine
                     }
                 }
                 // add and/or check eligiblity
-                if (!candinfo_list.Select(x => x.Candidate.id).Contains(cand_event.First().Id))
+                if (!candinfo_dict.ContainsKey(cand_event.First().Id))
                 {
                     var cand = new Candidate(cand_event.First().Id, new[] { "", "" }, new Dictionary<string, double?>(), new Dictionary<string, string>(), new Dictionary<string, bool>(), new Dictionary<string, string>());
-                    candinfo_list.Add(new CandidateInfo(cand));
+                    candinfo_dict.Add(cand.id, new CandidateInfo(cand));
                 }
-                var candidateInfo = candinfo_list.Find(x => x.Candidate.id == cand_event.First().Id);
+                var candidateInfo = candinfo_dict[cand_event.First().Id];
                 if (candidateInfo.Eligible) continue;
                 var first_events = new List<DateTime>();
                 foreach (var field in cand_req_fields)
@@ -103,7 +103,7 @@ namespace SimulationEngine
                 }
                 candidateInfo.Eligibility_date = first_events.OrderByDescending(x => x).First();
             }
-            return candinfo_list;
+            return candinfo_dict;
         }
 
 
