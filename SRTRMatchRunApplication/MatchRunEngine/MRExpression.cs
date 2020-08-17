@@ -98,42 +98,7 @@ namespace MatchRunEngine
         {
             List<string> column_names = new List<string>();
 
-            //HashSet<string> cands_with_nulls = CandsWithNulls;
-
-            ParserExpression.EvaluateFunction += delegate (string name, FunctionArgs args)
-            {
-                if (name == "datetime")
-                {
-                    if (CheckForCorrectType)
-                    {
-                        args.Result = new DateTime();
-                    }
-
-                    else if (args.Parameters.Length == 1) // datetime(field_name) format
-                    {
-                        MRDateTimeExpression dt_exp = new MRDateTimeExpression(args.Parameters[0].ParsedExpression.ToString());
-                        // LOOK INTO THIS
-                        args.Result = dt_exp.evaluate<DateTime>(Donor, Candidate, Fields);
-                    }
-
-                    else if (args.Parameters.Length == 3) // datetime(year, month, day) format
-                    {
-                        args.Result = new DateTime((int)args.Parameters[0].Evaluate(), (int)args.Parameters[1].Evaluate(), (int)args.Parameters[2].Evaluate());
-                    }
-
-                    else if (args.Parameters.Length == 6) // datetime(year, month, day, hour, minute, second) format
-                    {
-                        args.Result = new DateTime((int)args.Parameters[0].Evaluate(), (int)args.Parameters[1].Evaluate(), (int)args.Parameters[2].Evaluate(), (int)args.Parameters[3].Evaluate(), (int)args.Parameters[4].Evaluate(), (int)args.Parameters[5].Evaluate());
-                    }
-
-                    else
-                    {
-                        throw new ArgumentException("datetime() function requires 1, 3, or 6 arguments (datetime(field_name), datetime(year, month, day), or datetime(year, month, day, hour, minute, second)): " + ParserExpression.ParsedExpression.ToString());
-                    }
-                }
-            };
-
-            //CandsWithNulls = cands_with_nulls;
+            ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
 
             // define all the parameters in the expression
             foreach (string param in FieldRefs.Keys)
@@ -244,6 +209,8 @@ namespace MatchRunEngine
                 }
             }
             else new_expression = this;
+
+            new_expression.ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
 
             // this will catch type mismatches that shouldn't exist
             // i.e. an MRBooleanExpression trying to return a 1/0 instead of true/false
@@ -400,6 +367,40 @@ namespace MatchRunEngine
                     ParserExpression.Parameters[param] = results.Sum();
                 else throw new Exception("aggregate type not defined: " + my_field.Type.ToString());
             }
+
+            void NCalcExtensionFunctions(string name, FunctionArgs args)
+            {
+                if (name == "datetime")
+                {
+                    if (CheckForCorrectType)
+                    {
+                        args.Result = new DateTime();
+                    }
+
+                    else if (args.Parameters.Length == 1) // datetime(field_name) format
+                    {
+                        MRDateTimeExpression dt_exp = new MRDateTimeExpression(args.Parameters[0].ParsedExpression.ToString());
+                        // LOOK INTO THIS
+                        DateTime? result = dt_exp.evaluate<DateTime?>(Donor, Candidate, Fields);
+                        args.Result = result ?? throw new Exception();
+                    }
+
+                    else if (args.Parameters.Length == 3) // datetime(year, month, day) format
+                    {
+                        args.Result = new DateTime((int)args.Parameters[0].Evaluate(), (int)args.Parameters[1].Evaluate(), (int)args.Parameters[2].Evaluate());
+                    }
+
+                    else if (args.Parameters.Length == 6) // datetime(year, month, day, hour, minute, second) format
+                    {
+                        args.Result = new DateTime((int)args.Parameters[0].Evaluate(), (int)args.Parameters[1].Evaluate(), (int)args.Parameters[2].Evaluate(), (int)args.Parameters[3].Evaluate(), (int)args.Parameters[4].Evaluate(), (int)args.Parameters[5].Evaluate());
+                    }
+
+                    else
+                    {
+                        throw new ArgumentException("datetime() function requires 1, 3, or 6 arguments (datetime(field_name), datetime(year, month, day), or datetime(year, month, day, hour, minute, second)): " + ParserExpression.ParsedExpression.ToString());
+                    }
+                }
+            };
         }
 
         /// <summary>
@@ -414,6 +415,9 @@ namespace MatchRunEngine
             LogicalExpression exp = Expression.Compile(ExpressionString, false);
             ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
             exp.Accept(visitor);
+
+            if (exp.GetType() == typeof(Identifier))
+                return null;
 
             // cannot check the return type of an if function since an if function will always return a 1 when checking for correct type
             if (exp.GetType() == typeof(Function) && (exp as Function).Identifier.ToString().Trim('[', ']') == "if")
