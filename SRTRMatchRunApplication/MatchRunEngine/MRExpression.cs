@@ -208,6 +208,7 @@ namespace MatchRunEngine
                     new_expression.ParserExpression.Parameters[entry.Key] = values_to_replace[entry.Key];
                 }
             }
+
             else new_expression = this;
 
             new_expression.ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
@@ -379,10 +380,10 @@ namespace MatchRunEngine
 
                     else if (args.Parameters.Length == 1) // datetime(field_name) format
                     {
-                        MRDateTimeExpression dt_exp = new MRDateTimeExpression(args.Parameters[0].ParsedExpression.ToString());
-                        // LOOK INTO THIS
-                        DateTime? result = dt_exp.evaluate<DateTime?>(Donor, Candidate, Fields);
-                        args.Result = result ?? throw new Exception();
+                        string datetime_field_name = args.Parameters[0].ParsedExpression.ToString().Trim('[',']');
+                        if (!ParserExpression.Parameters.ContainsKey(datetime_field_name) || ParserExpression.Parameters[datetime_field_name] == null)
+                            throw new ArgumentException("datetime field " + datetime_field_name + " has null value for donor with id " + Donor?.id + " and candidate with id " + Candidate?.id);
+                        args.Result = ParserExpression.Parameters[datetime_field_name];
                     }
 
                     else if (args.Parameters.Length == 3) // datetime(year, month, day) format
