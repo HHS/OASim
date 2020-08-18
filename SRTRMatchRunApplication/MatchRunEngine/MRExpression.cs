@@ -693,10 +693,11 @@ namespace MatchRunEngine
                         CombineNumericEntries(entry.Key, entry.Value);
 
                     parameters.Remove(parameters[0]);
+                }                
 
+                if ((expression as Function).Identifier.ToString().Trim('[', ']') != "datetime")
                     foreach (LogicalExpression param in parameters)
                         FindFieldTypesAndLevels(param.ToString());
-                }
             }
 
             // check if it's a binary expression
