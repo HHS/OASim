@@ -60,6 +60,46 @@ namespace MatchRunTests
         }
 
         [Fact]
+        public void ReturnTypeNewTest()
+        {
+            string string1 = "a";
+            string string2 = "a < b";
+            string string3 = "a + b";
+            string string4 = "'a'";
+            string string5 = "datetime(a)";
+            string string6 = "if (a < b, datetime(c), datetime(d))";
+            string string7 = "if (a < b, c < d, e < f)";
+            string string8 = "if (a < b, c, d)";
+            string string9 = "if (a < b, c < d, e)";
+            string string10 = "Asin(a)";
+            string string11 = "if (a, if (b, c, d), e + f)";
+
+            DataType? type1 = ReturnType(string1);
+            DataType? type2 = ReturnType(string2);
+            DataType? type3 = ReturnType(string3);
+            DataType? type4 = ReturnType(string4);
+            DataType? type5 = ReturnType(string5);
+            DataType? type6 = ReturnType(string6);
+            DataType? type7 = ReturnType(string7);
+            DataType? type8 = ReturnType(string8);
+            DataType? type9 = ReturnType(string9);
+            DataType? type10 = ReturnType(string10);
+            DataType? type11 = ReturnType(string11);
+
+            Assert.True(type1 == null && 
+                type2 == DataType.boolean && 
+                type3 == DataType.numeric && 
+                type4 == DataType.categorical && 
+                type5 == DataType.datetime && 
+                type6 == DataType.datetime &&
+                type7 == DataType.boolean &&
+                type8 == null &&
+                type9 == DataType.boolean &&
+                type10 == DataType.numeric &&
+                type11 == DataType.numeric);
+        }
+
+        [Fact]
         public void EvaluateMethodBooleanTest()
         {
             MRFunction.CandDonValues.Clear();
@@ -580,26 +620,6 @@ namespace MatchRunTests
         {
             MRBooleanExpression e = new MRBooleanExpression(expstring);
             e.BooleanPairs.Should().BeEmpty();
-        }
-
-        [Fact]
-        public void ReturnTypeTest()
-        {
-            string ExpressionString1 = "if (param1, param2, param3)";
-            string ExpressionString2 = "param1 > param2";
-            //string ExpressionString3 = "Asin(param)";
-            string ExpressionString4 = "param";
-            string ExpressionString5 = "param1 + param2";
-            string ExpressionString6 = "(param1 * param2/180)/2";
-            
-            DataType? type1 = ReturnType(ExpressionString1);
-            DataType? type2 = ReturnType(ExpressionString2);
-            //DataType? type3 = ReturnType(ExpressionString3);
-            DataType? type4 = ReturnType(ExpressionString4);
-            DataType? type5 = ReturnType(ExpressionString5);
-            DataType? type6 = ReturnType(ExpressionString6);
-
-            Assert.True(type1 == null && type2 == DataType.boolean && type4 == null && type5 == DataType.numeric && type6 == DataType.numeric);
         }
     }
 }
