@@ -13,7 +13,7 @@ namespace SimulationEngine
     /// </summary>
     public interface IPlacementModel
     {
-        public enum model_type { fixed_offer, poisson, logistic_regression }
+        public enum model_type { fixed_offer, poisson, offer_acceptance }
         /// <summary>
         /// Name of the model, found in the yaml config file
         /// </summary>
@@ -68,6 +68,71 @@ namespace SimulationEngine
             var input = new StreamReader(file_path);
             var deserializer = new Deserializer();
             var model = deserializer.Deserialize<FixedOfferModel>(input);
+            input.Close();
+
+            return model;
+        }
+    }
+    public class OfferAcceptanceModel : IPlacementModel
+    {
+        public string Name { get; set; }
+
+        /// <summary>
+        /// Linear combination of model terms
+        /// </summary>
+        public MRNumericExpression Terms { get; protected set; }
+
+        /// <summary>
+        /// Number of offers to make before cutting off the offer process and discarding the organ
+        /// </summary>
+        public int Cutoff { get; protected set; }
+
+        /// <summary>
+        /// parameterless constructor for yaml deserialization
+        /// </summary>
+        public OfferAcceptanceModel() { }
+
+        /// <summary>
+        /// deserializes the placement model config file and creates a fixed offer model
+        /// </summary>
+        /// <param name="file_path"></param>
+        public OfferAcceptanceModel(string file_path)
+        {
+            OfferAcceptanceModel model = DeserializeFile(file_path);
+            Name = model.Name;
+            Terms = model.Terms;
+            Cutoff = model.Cutoff;
+        }
+
+        public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields)
+        {
+            string selected_id = null;
+            var rand = new Random();
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                HashSet<string> CandsWithNulls = new HashSet<string>();
+                var result = Terms.Evaluate(donor, candidates[i], fields, null, ref CandsWithNulls);
+                var acceptance_probability = Math.Exp(result) / (1 + Math.Exp(result));
+                var draw = rand.NextDouble();
+                if (draw <= acceptance_probability)
+                {
+                    selected_id = candidates[i].id;
+                    break;
+                }
+            }
+            return selected_id;
+        }
+
+        /// <summary>
+        /// deserializes yaml config file
+        /// </summary>
+        /// <param name="file_path"></param>
+        /// <returns></returns>
+        protected  OfferAcceptanceModel DeserializeFile(string file_path)
+        {
+            var input = new StreamReader(file_path);
+            var deserializer = new Deserializer();
+            var model = deserializer.Deserialize<OfferAcceptanceModel>(input);
             input.Close();
 
             return model;
