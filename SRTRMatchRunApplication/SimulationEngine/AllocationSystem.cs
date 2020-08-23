@@ -21,7 +21,7 @@ namespace SimulationEngine
         {
             policySystem.mrFunction.CandDonValues.Clear();
             var (parsed_candidates, null_cand_ids) = policySystem.RunMatchRun(candidates, donor, Fields, token);
-            var selected_cand = placementModel.PlaceOrgan(donor, parsed_candidates);
+            var selected_cand = placementModel.PlaceOrgan(donor, parsed_candidates, Fields);
             return ValueTuple.Create(selected_cand, null_cand_ids);
         }
     }

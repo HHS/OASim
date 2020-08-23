@@ -2,6 +2,9 @@
 using static MatchRunEngine.DataClasses;
 using System.IO;
 using YamlDotNet.Serialization;
+using MatchRunEngine;
+using System.Diagnostics.CodeAnalysis;
+using System;
 
 namespace SimulationEngine
 {
@@ -22,7 +25,7 @@ namespace SimulationEngine
         /// <param name="donor"></param>
         /// <param name="candidates"></param>
         /// <returns></returns>
-        public string PlaceOrgan(Donor donor, List<Candidate> candidates);
+        public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields);
     }
 
     public class FixedOfferModel : IPlacementModel
@@ -49,7 +52,7 @@ namespace SimulationEngine
             Index = model.Index;
         }
 
-        public string PlaceOrgan(Donor donor, List<Candidate> candidates)
+        public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields)
         {
             if (Index == null || Index >= candidates.Count) return null;
             return candidates[Index.GetValueOrDefault()].id;
