@@ -93,7 +93,7 @@ namespace SimulationEngine
         public OfferAcceptanceModel() { }
 
         /// <summary>
-        /// deserializes the placement model config file and creates a fixed offer model
+        /// deserializes the placement model config file and creates an offer acceptance model
         /// </summary>
         /// <param name="file_path"></param>
         public OfferAcceptanceModel(string file_path)
@@ -110,6 +110,7 @@ namespace SimulationEngine
             var rand = new Random();
             for (int i = 0; i < candidates.Count; i++)
             {
+                if (i > Cutoff) break;
                 HashSet<string> CandsWithNulls = new HashSet<string>();
                 var result = Terms.Evaluate(donor, candidates[i], fields, null, ref CandsWithNulls);
                 var acceptance_probability = Math.Exp(result) / (1 + Math.Exp(result));
