@@ -103,8 +103,22 @@ namespace OASimCLI
                 // TO DO (after the MVP): add the other model_type options
                 // we could use an if/else or switch statement to assign the placement model the 
                 // appropriate class type based on the enum model_type argument
+                // Load the placement model
+                IPlacementModel placement_model;
+                switch (options.model_type)
+                {
+                    case IPlacementModel.model_type.fixed_offer:
+                        placement_model = new FixedOfferModel(options.model_file);
+                        break;
+                    case IPlacementModel.model_type.offer_acceptance:
+                        placement_model = new OfferAcceptanceModel(options.model_file);
+                        break;
+                    default:
+                        throw new NotImplementedException();
+                }
+
                 // Create the allocation system and validate it
-                var allocationSystem = new AllocationSystem(new PolicySystem(Policy, screenedfile_list), new FixedOfferModel(options.model_file));
+                var allocationSystem = new AllocationSystem(new PolicySystem(Policy, screenedfile_list), placement_model);
                 if (!ValidatePolicy(allocationSystem.policySystem, options.policy_file, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
