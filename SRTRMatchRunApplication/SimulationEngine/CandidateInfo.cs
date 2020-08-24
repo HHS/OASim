@@ -13,14 +13,11 @@ namespace SimulationEngine
     {
         public Candidate Candidate { get; set; }
 
-        public bool Eligible { get; set; }
-
         public DateTime Eligibility_date { get; set; }
 
-        public CandidateInfo(Candidate cand, bool eligible = false)
+        public CandidateInfo(Candidate cand)
         {
             Candidate = cand;
-            Eligible = eligible;
         }
     }
 
@@ -44,7 +41,7 @@ namespace SimulationEngine
                 }
                 else
                 {
-                    var newcandinfo = new CandidateInfo(cand, true)
+                    var newcandinfo = new CandidateInfo(cand)
                     {
                         Eligibility_date = first_event
                     };
@@ -58,9 +55,9 @@ namespace SimulationEngine
                 if (same_eventtime.Any())
                 {
                     var fields = new List<string>();
-                    foreach (var thing in same_eventtime)
+                    foreach (var eventtime in same_eventtime)
                     {
-                        foreach (Cand_Event candevent in thing)
+                        foreach (Cand_Event candevent in eventtime)
                         {
                             fields.AddRange(candevent.BooleanValues.Keys.ToList());
                             fields.AddRange(candevent.CategoricalValues.Keys.ToList());
@@ -79,7 +76,6 @@ namespace SimulationEngine
                     candinfo_dict.Add(cand.id, new CandidateInfo(cand));
                 }
                 var candidateInfo = candinfo_dict[cand_event.First().Id];
-                if (candidateInfo.Eligible) continue;
                 var first_events = new List<DateTime>();
                 foreach (var field in cand_req_fields)
                 {
@@ -107,9 +103,9 @@ namespace SimulationEngine
         }
 
 
-        public List<Candidate> ReturnEligibleCandidates(List<CandidateInfo> candinfo)
+        public static List<Candidate> ReturnEligibleCandidates(Dictionary<string, CandidateInfo> candinfo, DateTime update)
         {
-            return candinfo.Where(x => x.Eligible).Select(y => y.Candidate).ToList();
+            return candinfo.Where(x => x.Value.Eligibility_date < update).Select(y => y.Value.Candidate).ToList();
         }
     }
 }

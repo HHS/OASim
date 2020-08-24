@@ -38,14 +38,6 @@ namespace SimulationEngine
             cand.Candidate.CategoricalValues = MergeDictionaries(cand.Candidate.CategoricalValues,CategoricalValues);
             cand.Candidate.NumericValues = MergeDictionaries(cand.Candidate.NumericValues, NumericValues);
             cand.Candidate.OriginalFields = MergeDictionaries(cand.Candidate.OriginalFields, OriginalFields);
-
-            if (!cand.Eligible)
-            {
-                if (Event_datetime == cand.Eligibility_date)
-                {
-                    cand.Eligible = true;
-                }
-            }
         }
     }
 

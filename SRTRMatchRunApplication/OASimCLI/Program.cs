@@ -152,8 +152,7 @@ namespace OASimCLI
                     {
                         var donor = (update as Don_Event).GetDonor();
                         Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
-                        //var (cand_id, null_cand_ids) = allocationSystem.Allocate(candinfo.Where(x => x.Eligible).Select(y => y.Candidate).ToList(), donor, Fields);
-                        var (cand_id, null_cand_ids) = allocationSystem.Allocate(candinfo.Where(x => x.Value.Eligibility_date < update.Event_datetime).Select(y => y.Value.Candidate).ToList(), donor, Fields);
+                        var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields);
                         // add to output
                         allocation_results.Add(cand_id + "," + donor.id);
                         // if any candidates couldn't be matched because of null values, output them to file
