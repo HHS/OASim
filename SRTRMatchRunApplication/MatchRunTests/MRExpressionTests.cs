@@ -38,28 +38,6 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public void NullDatetimeInputDtExpTest()
-        {
-            Dictionary<string, IField> Fields = new Dictionary<string, IField>
-            {
-                { "input_date", new InputField("input_date", InputSource.candidate, DataType.datetime) }
-            };
-
-            Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "input_date", null } };
-            string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, cand_dt_dictionary, null, null, null);
-
-            MRDateTimeExpression expression = new MRDateTimeExpression("datetime(input_date)");
-
-            HashSet<string> cands_with_nulls = new HashSet<string>();
-
-            Action evaluating_expression = () => expression.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls);
-            Exception ex = Record.Exception(evaluating_expression);
-
-            Assert.NotNull(ex);
-        }
-
-        [Fact]
         public void ReturnTypeNewTest()
         {
             string string1 = "a";

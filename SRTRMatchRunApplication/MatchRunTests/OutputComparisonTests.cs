@@ -68,9 +68,31 @@ namespace MatchRunTests
             var new_output = File.ReadLines(temp_output_path);
             var standard_output = File.ReadLines(file_to_compare);
 
+            var new_ids = ReadSingleColumn(temp_output_path, 2);
+            var standard_ids = ReadSingleColumn(file_to_compare, 2);
+
+            new_ids.Should().BeEquivalentTo(standard_ids);
             new_output.Should().BeEquivalentTo(standard_output);
 
             File.Delete(temp_output_path);
+        }
+
+        public List<string> ReadSingleColumn(string file_path, int index)
+        {
+            List<string> column_vals = new List<string>();
+            using (var reader = new StreamReader(file_path))
+            {
+                List<string> listA = new List<string>();
+                List<string> listB = new List<string>();
+                while (!reader.EndOfStream)
+                {
+                    string line = reader.ReadLine();
+                    List<string> values = line.Split(',').ToList();
+
+                    column_vals.Add(values[index]);
+                }
+            }
+            return column_vals;
         }
 
         [Theory]
