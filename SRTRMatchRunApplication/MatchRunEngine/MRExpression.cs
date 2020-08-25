@@ -15,7 +15,7 @@ namespace MatchRunEngine
     /// and supplies a member function evaluate() to
     /// evaluate the expression
     /// </summary>
-    public abstract class MRExpression
+    public class MRExpression
     {
         public enum NegationEnum { negated, not_negated }
         /// <summary>
@@ -64,6 +64,31 @@ namespace MatchRunEngine
         /// a tuple that tells if the expression can be validated and if not, why
         /// </summary>
         public (bool can_be_validated, ValidationError? error_type) ValidationFlag { get; protected set; }
+
+        protected MRExpression() { }
+
+        protected MRExpression(string ExpressionString)
+        {
+            DeclareProperties(ExpressionString);
+        }
+
+        protected object Evaluate(DataClasses.Donor Donor
+                                , DataClasses.Candidate Candidate
+                                , Dictionary<string, IField> Fields
+                                , bool CheckForCorrectType = false)
+        {
+            HashSet<string> CandsWithNulls = new HashSet<string>();
+            return evaluate<object>(Donor, Candidate, Fields, null, ref CandsWithNulls, CheckForCorrectType);
+        }
+
+        // allows for conversion between strings and MRExpressions for yaml deserialization
+        // documented in https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/implicit
+        public static implicit operator MRExpression(string ExpressionString)
+        {
+            if (ReturnType(ExpressionString) == DataType.datetime)
+                return new MRDateTimeExpression(ExpressionString);
+            else return new MRNumericExpression(ExpressionString);
+        }
 
         /// <summary>
         /// Evaluates a mathematical expression
@@ -188,6 +213,7 @@ namespace MatchRunEngine
                 Dictionary<string, object> old_parameters = ParserExpression.Parameters;
 
                 ParserExpression = new Expression(expression_string) { Parameters = old_parameters };
+                ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
 
                 foreach (KeyValuePair<string, object> entry in values_to_replace)
                 {
@@ -362,8 +388,8 @@ namespace MatchRunEngine
                     {
                         string datetime_field_name = args.Parameters[0].ParsedExpression.ToString().Trim('[',']');
                         if (!ParserExpression.Parameters.ContainsKey(datetime_field_name) || ParserExpression.Parameters[datetime_field_name] == null)
-                            throw new ArgumentException("datetime field " + datetime_field_name + " has null value for donor with id " + Donor?.id + " and candidate with id " + Candidate?.id);
-                        args.Result = ParserExpression.Parameters[datetime_field_name];
+                            args.Result = new DateTime(); //throw new ArgumentException("datetime field " + datetime_field_name + " has null value for donor with id " + Donor?.id + " and candidate with id " + Candidate?.id);
+                        else args.Result = ParserExpression.Parameters[datetime_field_name];
                     }
 
                     else if (args.Parameters.Length == 3) // datetime(year, month, day) format
@@ -424,7 +450,7 @@ namespace MatchRunEngine
             if (expression.GetType() == typeof(Function) && (expression as Function).Identifier.ToString().Trim('[', ']') == "datetime")
                 return DataType.datetime;
 
-            MRObjectExpression object_expression = new MRObjectExpression(ExpressionString);
+            MRExpression object_expression = new MRExpression(ExpressionString);
             object result = object_expression.Evaluate(null, null, null, true);
 
             if (result is bool) return DataType.boolean;
@@ -518,7 +544,7 @@ namespace MatchRunEngine
                 FieldRefs.Add(param, null);
             }
 
-            if (!(this is MRObjectExpression))
+            if (this is MRBooleanExpression || this is MRCategoricalExpression || this is MRDateTimeExpression || this is MRNumericExpression) //!(this is MRObjectExpression))
             {
                 // make sure the expression has the correct type
                 DataType? inferred_type = ReturnType(ExpressionString);
@@ -880,26 +906,6 @@ namespace MatchRunEngine
                 }
                 UndefinedFields = UndefinedFields.Remove(UndefinedFields.Length - 2);
                 throw new Exception("type could not be identified for field(s): " + UndefinedFields);
-            }
-        }
-
-        /// <summary>
-        /// used only internally to check types
-        /// </summary>
-        protected class MRObjectExpression : MRExpression
-        {
-            public MRObjectExpression(string ExpressionString)
-            {
-                DeclareProperties(ExpressionString);
-            }
-
-            public object Evaluate(DataClasses.Donor Donor
-                                , DataClasses.Candidate Candidate
-                                , Dictionary<string, IField> Fields
-                                , bool CheckForCorrectType = false)
-            {
-                HashSet<string> CandsWithNulls = new HashSet<string>();
-                return evaluate<object>(Donor, Candidate, Fields, null, ref CandsWithNulls, CheckForCorrectType);
             }
         }
     }

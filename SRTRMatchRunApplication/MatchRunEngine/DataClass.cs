@@ -109,7 +109,12 @@ namespace MatchRunEngine
                 {
                     for (int i = 0; i < MatchRunResult.sortfields.Count; i++)
                     {
-                        ret = other.MatchRunResult.sortfields[i].value.CompareTo(MatchRunResult.sortfields[i].value);
+                        if (other.MatchRunResult.sortfields[i].value is DateTime && MatchRunResult.sortfields[i].value is DateTime)
+                            ret = (Convert.ToDateTime(other.MatchRunResult.sortfields[i].value)).CompareTo(Convert.ToDateTime(MatchRunResult.sortfields[i].value));
+                        else if (other.MatchRunResult.sortfields[i].value is double && MatchRunResult.sortfields[i].value is double)
+                            ret = (Convert.ToDouble(other.MatchRunResult.sortfields[i].value)).CompareTo(Convert.ToDouble(MatchRunResult.sortfields[i].value));
+                        else throw new Exception("candidates could not be compared: " + other.id + ", " + id);
+
                         if (ret != 0)
                         {
                             return ret;

@@ -65,13 +65,13 @@ namespace MatchRunEngine
             public string cand_id { get; set; }
             public string rulename { get; set; }
             public string tiername { get; set; }
-            public List<(string name, double value)> sortfields { get; set; }
+            public List<(string name, object value)> sortfields { get; set; }
 
             public MRResult(int tier
                             ,string cand_id
                             ,string rulename
                             ,string tiername
-                            , List<(string, double)> sortfields)
+                            , List<(string, object)> sortfields)
             {
                 this.tier = tier;
                 this.cand_id = cand_id;
@@ -121,7 +121,7 @@ namespace MatchRunEngine
                         screening_counts[field.Name] += 1;
                         // TODO: need number for tier, is -1 right?
                         var expression_string = field.ExpressionText;
-                        candidate.MatchRunResult = new MRResult(-2, candidate.id, field.Name, expression_string, new List<(string,double)>());
+                        candidate.MatchRunResult = new MRResult(-2, candidate.id, field.Name, expression_string, new List<(string,object)>());
                         removed_candidates.Add(candidate);
                         screen_passed = false;
                         Log.Information("Candidate screened out {@candinfo}", candinfo);
@@ -170,10 +170,15 @@ namespace MatchRunEngine
                         if (cands.Count == 0) continue;
                         foreach (var cand in cands)
                         {
-                            var sortresults = new List<(string, double)>();
+                            var sortresults = new List<(string, object)>();
                             foreach (var sortfield in Rule.TierList[i].SortFields)
                             {
-                                var value = sortfield.SortNumber.Evaluate(donor, cand, FieldList, cands, ref null_cand_ids);
+                                object value;
+                                if (sortfield.SortNumber is MRDateTimeExpression)
+                                    value = (sortfield.SortNumber as MRDateTimeExpression).Evaluate(donor, cand, FieldList, cands, ref null_cand_ids);
+                                else if (sortfield.SortNumber is MRNumericExpression)
+                                    value = (sortfield.SortNumber as MRNumericExpression).Evaluate(donor, cand, FieldList, cands, ref null_cand_ids);
+                                else throw new ArgumentException("sort numbers can only be numbers or datetimes: " + sortfield.SortNumberText);
                                 sortresults.Add((sortfield.SortNumberText, value));
                             }
                             cand.MatchRunResult = new MRResult(i, cand.id, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
@@ -272,7 +277,7 @@ namespace MatchRunEngine
 
                 // set rank for candidates with a null result to -2 in the output file
                 if (candidate.MatchRunResult is null)
-                    candidate.MatchRunResult = new MRResult(-3, candidate.id, "", "", new List<(string, double)>());
+                    candidate.MatchRunResult = new MRResult(-3, candidate.id, "", "", new List<(string, object)>());
 
                 string cand_string = string.Join(
                         delimiter

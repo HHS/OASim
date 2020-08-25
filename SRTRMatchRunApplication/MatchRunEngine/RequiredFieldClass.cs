@@ -112,9 +112,11 @@ namespace MatchRunEngine
                     foreach (var Sort in Tier.SortFields)
                     {
                         // parse the SortNumber numeric fields and add them to the required field list
-                        foreach (var numericfield in Sort.SortNumber.FieldRefs.Keys)
+                        foreach (var field in Sort.SortNumber.FieldRefs.Keys)
                         {
-                            AddRequiredFields(requiredfields, numericfield, DataType.numeric, (false, null));
+                            if (Sort.SortNumber.FieldRefs[field] == DataType.datetime)
+                                AddRequiredFields(requiredfields, field, DataType.datetime, (false, null));
+                            else AddRequiredFields(requiredfields, field, DataType.numeric, (false, null));
                         }
                     }
                 }
