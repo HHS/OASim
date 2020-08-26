@@ -100,9 +100,7 @@ namespace OASimCLI
                     Console.WriteLine("Reading tables file...");
                     tablesfile_list = DeseralizeTableInput(options.tables_file);
                 }
-                // TO DO (after the MVP): add the other model_type options
-                // we could use an if/else or switch statement to assign the placement model the 
-                // appropriate class type based on the enum model_type argument
+                // TODO make the default case more informative to the user
                 // Load the placement model
                 IPlacementModel placement_model;
                 switch (options.model_type)
