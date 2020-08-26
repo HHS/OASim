@@ -38,7 +38,7 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public void ReturnTypeNewTest()
+        public void ReturnTypeTest()
         {
             string string1 = "a";
             string string2 = "a < b";

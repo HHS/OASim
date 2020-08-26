@@ -206,7 +206,7 @@ namespace MatchRunEngine
             else if (type is DataType.categorical)
                 MRExpr = new MRCategoricalExpression(expression);
             else if (type is DataType.datetime)
-                MRExpr = new MRDateTimeExpression(expression);
+                MRExpr = new MRDatetimeExpression(expression);
             else
                 MRExpr = new MRBooleanExpression(expression);
 

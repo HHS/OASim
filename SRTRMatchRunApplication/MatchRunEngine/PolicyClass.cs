@@ -125,9 +125,10 @@ namespace MatchRunEngine
 
         public SortClass(string ExpressionString)
         {
+            // LOOK INTO THIS CONSTRUCTOR
             SortNumberText = ExpressionString;
             if (MRExpression.ReturnType(ExpressionString) == DataType.datetime)
-                SortNumber = new MRDateTimeExpression(ExpressionString);
+                SortNumber = new MRDatetimeExpression(ExpressionString);
             else SortNumber = new MRNumericExpression(ExpressionString);
         }
 

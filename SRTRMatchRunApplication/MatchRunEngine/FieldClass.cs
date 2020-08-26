@@ -39,7 +39,7 @@ namespace MatchRunEngine
             if (datatype == DataType.boolean) Expression = new MRBooleanExpression(expression);
             else if (datatype == DataType.categorical) Expression = new MRCategoricalExpression(expression);
             else if (datatype == DataType.numeric) Expression = new MRNumericExpression(expression);
-            else Expression = new MRDateTimeExpression(expression);
+            else Expression = new MRDatetimeExpression(expression);
             ExpressionText = expression;
         }
     }

@@ -174,8 +174,8 @@ namespace MatchRunEngine
                             foreach (var sortfield in Rule.TierList[i].SortFields)
                             {
                                 object value;
-                                if (sortfield.SortNumber is MRDateTimeExpression)
-                                    value = (sortfield.SortNumber as MRDateTimeExpression).Evaluate(donor, cand, FieldList, cands, ref null_cand_ids);
+                                if (sortfield.SortNumber is MRDatetimeExpression)
+                                    value = (sortfield.SortNumber as MRDatetimeExpression).Evaluate(donor, cand, FieldList, cands, ref null_cand_ids);
                                 else if (sortfield.SortNumber is MRNumericExpression)
                                     value = (sortfield.SortNumber as MRNumericExpression).Evaluate(donor, cand, FieldList, cands, ref null_cand_ids);
                                 else throw new ArgumentException("sort numbers can only be numbers or datetimes: " + sortfield.SortNumberText);
@@ -320,9 +320,9 @@ namespace MatchRunEngine
                     {
                         value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
                     }
-                    else if (calcfield.Expression is MRDateTimeExpression)
+                    else if (calcfield.Expression is MRDatetimeExpression)
                     {
-                        value = (calcfield.Expression as MRDateTimeExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                        value = (calcfield.Expression as MRDatetimeExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
                     }
                     else
                         value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
@@ -351,7 +351,7 @@ namespace MatchRunEngine
                     }
                     else if ((field as InputField).Type is DataType.datetime)
                     {
-                        value = new MRDateTimeExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                        value = new MRDatetimeExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
                     }
                     else
                         value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);

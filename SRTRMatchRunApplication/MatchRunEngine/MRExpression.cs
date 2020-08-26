@@ -86,7 +86,7 @@ namespace MatchRunEngine
         public static implicit operator MRExpression(string ExpressionString)
         {
             if (ReturnType(ExpressionString) == DataType.datetime)
-                return new MRDateTimeExpression(ExpressionString);
+                return new MRDatetimeExpression(ExpressionString);
             else return new MRNumericExpression(ExpressionString);
         }
 
@@ -247,8 +247,8 @@ namespace MatchRunEngine
                     ParserExpression.Parameters[param] = (my_field.Expression as MRBooleanExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
                 else if (my_field.Expression is MRCategoricalExpression)
                     ParserExpression.Parameters[param] = (my_field.Expression as MRCategoricalExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
-                else if (my_field.Expression is MRDateTimeExpression)
-                    ParserExpression.Parameters[param] = (my_field.Expression as MRDateTimeExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
+                else if (my_field.Expression is MRDatetimeExpression)
+                    ParserExpression.Parameters[param] = (my_field.Expression as MRDatetimeExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
                 else ParserExpression.Parameters[param] = (my_field.Expression as MRNumericExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
             }
 
@@ -544,7 +544,7 @@ namespace MatchRunEngine
                 FieldRefs.Add(param, null);
             }
 
-            if (this is MRBooleanExpression || this is MRCategoricalExpression || this is MRDateTimeExpression || this is MRNumericExpression) //!(this is MRObjectExpression))
+            if (this is MRBooleanExpression || this is MRCategoricalExpression || this is MRDatetimeExpression || this is MRNumericExpression) //!(this is MRObjectExpression))
             {
                 // make sure the expression has the correct type
                 DataType? inferred_type = ReturnType(ExpressionString);
@@ -554,7 +554,7 @@ namespace MatchRunEngine
                         throw new ArgumentException("Expected a logical expression and didn't get it: " + ExpressionString);
                     else if (this is MRCategoricalExpression && inferred_type != DataType.categorical)
                         throw new ArgumentException("Expected a categorical expression and didn't get it: " + ExpressionString);
-                    else if (this is MRDateTimeExpression && inferred_type != DataType.datetime)
+                    else if (this is MRDatetimeExpression && inferred_type != DataType.datetime)
                         throw new ArgumentException("Expected a datetime expression and didn't get it: " + ExpressionString);
                     else if (this is MRNumericExpression && inferred_type != DataType.numeric)
                         throw new ArgumentException("Expected a numeric expression and didn't get it: " + ExpressionString);
@@ -611,7 +611,7 @@ namespace MatchRunEngine
                     AddBooleanToDictionary(ExpressionString.Trim('[', ']'), NegationEnum.not_negated);
                 }
                 else if (this is MRNumericExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.numeric);
-                else if (this is MRDateTimeExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.datetime);
+                else if (this is MRDatetimeExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.datetime);
                 else AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.categorical);
             }
 
@@ -709,8 +709,8 @@ namespace MatchRunEngine
 
                     if (type1 == DataType.datetime && type2 == DataType.datetime)
                     {
-                        tempexp1 = new MRDateTimeExpression(LeftExp.ToString());
-                        tempexp2 = new MRDateTimeExpression(RightExp.ToString());
+                        tempexp1 = new MRDatetimeExpression(LeftExp.ToString());
+                        tempexp2 = new MRDatetimeExpression(RightExp.ToString());
                     }
 
                     else
@@ -1318,9 +1318,9 @@ namespace MatchRunEngine
     /// <summary>
     /// stores an expression that will return a datetime (i.e. "if (a, don_event_datetime, cand_event_datetime")
     /// </summary>
-    public class MRDateTimeExpression : MRExpression
+    public class MRDatetimeExpression : MRExpression
     {
-        public MRDateTimeExpression(string ExpressionString)
+        public MRDatetimeExpression(string ExpressionString)
         {
             DeclareProperties(ExpressionString);
             CheckFieldTypes();
@@ -1328,9 +1328,9 @@ namespace MatchRunEngine
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
         // documented in https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/implicit
-        public static implicit operator MRDateTimeExpression(string ExpressionString)
+        public static implicit operator MRDatetimeExpression(string ExpressionString)
         {
-            return new MRDateTimeExpression(ExpressionString);
+            return new MRDatetimeExpression(ExpressionString);
         }
 
         public DateTime Evaluate(DataClasses.Donor Donor
