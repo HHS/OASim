@@ -5,6 +5,7 @@ using YamlDotNet.Serialization;
 using MatchRunEngine;
 using System.Diagnostics.CodeAnalysis;
 using System;
+using Serilog;
 
 namespace SimulationEngine
 {
@@ -106,19 +107,29 @@ namespace SimulationEngine
 
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields)
         {
+            Log.Information("Placing donor {@donor} using model {@Name}.",donor.id,Name);
             string selected_id = null;
             var rand = new Random();
             for (int i = 0; i < candidates.Count; i++)
             {
-                if (i > Cutoff) break;
+                if (i > Cutoff)
+                {
+                    Log.Information("Reached offer cutoff of {@Cutoff}.",Cutoff);
+                    break;
+                }
                 HashSet<string> CandsWithNulls = new HashSet<string>();
                 var result = Terms.Evaluate(donor, candidates[i], fields, null, ref CandsWithNulls);
                 var acceptance_probability = Math.Exp(result) / (1 + Math.Exp(result));
                 var draw = rand.NextDouble();
                 if (draw <= acceptance_probability)
                 {
+                    Log.Information("Offer {@i} accepted by {@candidate}: probability {@acceptance_probability}, draw {@draw}.",i,candidates[i].id,acceptance_probability,draw);
                     selected_id = candidates[i].id;
                     break;
+                }
+                else
+                {
+                    Log.Debug("Offer {@i} rejected by {@candidate}: probability {@acceptance_probability}, draw {@draw}.",i,candidates[i].id,acceptance_probability,draw);
                 }
             }
             return selected_id;
