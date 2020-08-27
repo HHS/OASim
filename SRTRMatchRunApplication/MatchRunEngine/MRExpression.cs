@@ -72,6 +72,7 @@ namespace MatchRunEngine
             DeclareProperties(ExpressionString);
         }
 
+        // used internally to improve ReturnType() method
         protected object Evaluate(DataClasses.Donor Donor
                                 , DataClasses.Candidate Candidate
                                 , Dictionary<string, IField> Fields
@@ -83,6 +84,7 @@ namespace MatchRunEngine
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
         // documented in https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/implicit
+        // used for SortClass to turn sort numbers into either MRDatetimeExpressions or MRNumericExpressions
         public static implicit operator MRExpression(string ExpressionString)
         {
             if (ReturnType(ExpressionString) == DataType.datetime)
@@ -379,32 +381,115 @@ namespace MatchRunEngine
             {
                 if (name == "datetime")
                 {
-                    if (CheckForCorrectType)
-                    {
-                        args.Result = new DateTime();
-                    }
+                    if (args.Parameters.Length != 1 && args.Parameters.Length != 3 && args.Parameters.Length != 6)
+                        throw new ArgumentException("datetime() function requires 1, 3, or 6 arguments (datetime(field_name), datetime(year, month, day), or datetime(year, month, day, hour, minute, second)): " + ParserExpression.ParsedExpression.ToString());
+
+                    if (CheckForCorrectType) args.Result = new DateTime();
 
                     else if (args.Parameters.Length == 1) // datetime(field_name) format
                     {
-                        string datetime_field_name = args.Parameters[0].ParsedExpression.ToString().Trim('[',']');
-                        if (!ParserExpression.Parameters.ContainsKey(datetime_field_name) || ParserExpression.Parameters[datetime_field_name] == null)
-                            args.Result = new DateTime(); //throw new ArgumentException("datetime field " + datetime_field_name + " has null value for donor with id " + Donor?.id + " and candidate with id " + Candidate?.id);
-                        else args.Result = ParserExpression.Parameters[datetime_field_name];
+                        string field_name = args.Parameters[0].ParsedExpression.ToString().Trim('[',']');
+                        if (FieldRefs.ContainsKey(field_name))
+                        {
+                            if (!ParserExpression.Parameters.ContainsKey(field_name) || ParserExpression.Parameters[field_name] == null)
+                                args.Result = new DateTime(); // null gets converted to Datetime(0001, 1, 1)
+                            else args.Result = ParserExpression.Parameters[field_name];
+                        }
+                        else throw new ArgumentException("when datetime() has only 1 argument, it needs to be a field name: " + ParserExpression.ParsedExpression.ToString());
                     }
 
                     else if (args.Parameters.Length == 3) // datetime(year, month, day) format
                     {
-                        args.Result = new DateTime((int)args.Parameters[0].Evaluate(), (int)args.Parameters[1].Evaluate(), (int)args.Parameters[2].Evaluate());
+                        bool bool0 = int.TryParse(Convert.ToString(args.Parameters[0].Evaluate()), out int value0);
+                        bool bool1 = int.TryParse(Convert.ToString(args.Parameters[1].Evaluate()), out int value1);
+                        bool bool2 = int.TryParse(Convert.ToString(args.Parameters[2].Evaluate()), out int value2);
+
+                        if (bool0 && bool1 && bool2)
+                            args.Result = new DateTime(value0, value1, value2);
+                        else throw new ArgumentException("when datetime() has 3 arguments, they all need to be integers in the form datetime(year, month, day): " + ParserExpression.ParsedExpression.ToString());
                     }
 
                     else if (args.Parameters.Length == 6) // datetime(year, month, day, hour, minute, second) format
                     {
-                        args.Result = new DateTime((int)args.Parameters[0].Evaluate(), (int)args.Parameters[1].Evaluate(), (int)args.Parameters[2].Evaluate(), (int)args.Parameters[3].Evaluate(), (int)args.Parameters[4].Evaluate(), (int)args.Parameters[5].Evaluate());
+                        bool bool0 = int.TryParse(Convert.ToString(args.Parameters[0].Evaluate()), out int value0);
+                        bool bool1 = int.TryParse(Convert.ToString(args.Parameters[1].Evaluate()), out int value1);
+                        bool bool2 = int.TryParse(Convert.ToString(args.Parameters[2].Evaluate()), out int value2);
+                        bool bool3 = int.TryParse(Convert.ToString(args.Parameters[3].Evaluate()), out int value3);
+                        bool bool4 = int.TryParse(Convert.ToString(args.Parameters[4].Evaluate()), out int value4);
+                        bool bool5 = int.TryParse(Convert.ToString(args.Parameters[5].Evaluate()), out int value5);
+
+                        if (bool0 && bool1 && bool2 && bool3 && bool4 && bool5)
+                            args.Result = new DateTime(value0, value1, value2, value3, value4, value5);
+                        else throw new ArgumentException("when datetime() has 6 arguments, they all need to be integers in the form datetime(year, month, day, hour, minute, second): " + ParserExpression.ParsedExpression.ToString());
+                    }
+                }
+
+                if (name == "TimeSpanDays")
+                {
+                    if (args.Parameters.Length != 1 && args.Parameters.Length != 2)
+                        throw new ArgumentException("TimeSpanDays() requires 1 or 2 arguments (TimeSpanDays(number_of_days) or TimeSpanDays(datetime(date1), datetime(date2))): " + ParserExpression.ParsedExpression.ToString());
+
+                    if (CheckForCorrectType) args.Result = 1;
+
+                    else if (args.Parameters.Length == 1) // TimeSpanDays(number_of_days)
+                    {
+                        string field_name = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
+                        if (double.TryParse(Convert.ToString(args.Parameters[0].Evaluate()), out double result) || FieldRefs.ContainsKey(field_name))
+                            args.Result = result;
+                        else throw new ArgumentException("when TimeSpanDays() has 1 argument, it needs to be either a number or a field name: " + ParserExpression.ParsedExpression.ToString());
                     }
 
-                    else
+                    else if (args.Parameters.Length == 2) // TimeSpanDays(datetime(field1), datetime(field2))
                     {
-                        throw new ArgumentException("datetime() function requires 1, 3, or 6 arguments (datetime(field_name), datetime(year, month, day), or datetime(year, month, day, hour, minute, second)): " + ParserExpression.ParsedExpression.ToString());
+                        LogicalExpression expression0 = args.Parameters[0].ParsedExpression;
+                        LogicalExpression expression1 = args.Parameters[1].ParsedExpression;
+
+                        bool bool0 = DateTime.TryParse(Convert.ToString(args.Parameters[0].Evaluate()), out DateTime datetime0) && expression0.GetType() == typeof(Function) && (expression0 as Function).Identifier.ToString().Trim('[', ']') == "datetime";
+                        bool bool1 = DateTime.TryParse(Convert.ToString(args.Parameters[1].Evaluate()), out DateTime datetime1) && expression1.GetType() == typeof(Function) && (expression1 as Function).Identifier.ToString().Trim('[', ']') == "datetime";
+
+                        if (bool0 && bool1)
+                            args.Result = (datetime1 - datetime0).TotalDays;
+                        else throw new ArgumentException("when TimeSpanDays() has 2 arguments, they need to be datetimes in the form of TimeSpanDays(datetime(date1), datetime(date2)): " + ParserExpression.ParsedExpression.ToString());
+                    }
+                }
+
+                if (name == "AddTimeSpan")
+                {
+                    if (args.Parameters.Length != 2)
+                        throw new ArgumentException("AddTimeSpan() requires 2 arguments in the form (AddTimeSpan(datetime(), TimeSpanDays()): " + ParserExpression.ParsedExpression.ToString());
+
+                    if (CheckForCorrectType) args.Result = new DateTime();
+
+                    else if (args.Parameters.Length == 2)
+                    {
+                        LogicalExpression expression0 = args.Parameters[0].ParsedExpression;
+                        LogicalExpression expression1 = args.Parameters[1].ParsedExpression;
+
+                        bool bool0 = DateTime.TryParse(Convert.ToString(args.Parameters[0].Evaluate()), out DateTime my_datetime) && expression0.GetType() == typeof(Function) && (expression0 as Function).Identifier.ToString().Trim('[', ']') == "datetime";
+                        bool bool1 = double.TryParse(Convert.ToString(args.Parameters[1].Evaluate()), out double my_double) && expression1.GetType() == typeof(Function) && (expression1 as Function).Identifier.ToString().Trim('[', ']') == "TimeSpanDays";
+
+                        if (bool0 && bool1) args.Result = (my_datetime).AddDays(my_double);
+                        else throw new ArgumentException("AddTimeSpan() requires 2 arguments in the form (AddTimeSpan(datetime(), TimeSpanDays()): " + ParserExpression.ParsedExpression.ToString());
+                    }
+                }
+
+                if (name == "SubtractTimeSpan")
+                {
+                    if (args.Parameters.Length != 2)
+                        throw new ArgumentException("SubtractTimeSpan() requires 2 arguments in the form (SubtractTimeSpan(datetime(), TimeSpanDays()): " + ParserExpression.ParsedExpression.ToString());
+
+                    if (CheckForCorrectType) args.Result = new DateTime();
+
+                    else if (args.Parameters.Length == 2)
+                    {
+                        LogicalExpression expression0 = args.Parameters[0].ParsedExpression;
+                        LogicalExpression expression1 = args.Parameters[1].ParsedExpression;
+
+                        bool bool0 = DateTime.TryParse(Convert.ToString(args.Parameters[0].Evaluate()), out DateTime my_datetime) && expression0.GetType() == typeof(Function) && (expression0 as Function).Identifier.ToString().Trim('[', ']') == "datetime";
+                        bool bool1 = double.TryParse(Convert.ToString(args.Parameters[1].Evaluate()), out double my_double) && expression1.GetType() == typeof(Function) && (expression1 as Function).Identifier.ToString().Trim('[', ']') == "TimeSpanDays";
+
+                        if (bool0 && bool1) args.Result = (my_datetime).AddDays(-my_double);
+                        else throw new ArgumentException("SubtractTimeSpan() requires 2 arguments in the form (SubtractTimeSpan(datetime(), TimeSpanDays()): " + ParserExpression.ParsedExpression.ToString());
                     }
                 }
             };
@@ -446,9 +531,6 @@ namespace MatchRunEngine
 
                 return first_type;
             }
-
-            if (expression.GetType() == typeof(Function) && (expression as Function).Identifier.ToString().Trim('[', ']') == "datetime")
-                return DataType.datetime;
 
             MRExpression object_expression = new MRExpression(ExpressionString);
             object result = object_expression.Evaluate(null, null, null, true);
