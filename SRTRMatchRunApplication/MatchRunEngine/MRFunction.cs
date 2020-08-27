@@ -13,7 +13,12 @@ namespace MatchRunEngine
 
         public enum OutputType { standard, reqfields, derivedfields, allfields };
 
-        public static FieldCache CandDonValues = new FieldCache();
+        public FieldCache CandDonValues { get; set; }
+
+        public MRFunction()
+        {
+            CandDonValues = new FieldCache();
+        }
 
         /// <summary>
         /// Stores results of expression evaluations 
@@ -59,7 +64,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Candidate matchrun info
         /// </summary>
-        public class MRResult
+        public class MRResult : IComparable<MRResult>
         {
             public int tier { get; set; }
             public string cand_id { get; set; }
@@ -79,12 +84,44 @@ namespace MatchRunEngine
                 this.tiername = tiername;
                 this.sortfields = sortfields;
             }
+
+            /// <summary>
+            /// Compares candidates by tier and then their sort fields. Either candidate can be null
+            /// </summary>
+            public int CompareTo(MRResult other)
+            {
+                int ret;
+                if (other is null)
+                    ret = 1;
+                else if (this is null)
+                    ret = -1;
+                else
+                    ret = tier.CompareTo(other.tier);
+
+                if (ret == 0)
+                {
+                    for (int i = 0; i < sortfields.Count; i++)
+                    {
+                        if (other.sortfields[i].value is DateTime && sortfields[i].value is DateTime)
+                            ret = (Convert.ToDateTime(other.sortfields[i].value)).CompareTo(Convert.ToDateTime(sortfields[i].value));
+                        else if (other.sortfields[i].value is double && sortfields[i].value is double)
+                            ret = (Convert.ToDouble(other.sortfields[i].value)).CompareTo(Convert.ToDouble(sortfields[i].value));
+                        else throw new Exception("candidates could not be compared: " + other.cand_id + ", " + cand_id);
+
+                        if (ret != 0)
+                        {
+                            return ret;
+                        }
+                    }
+                }
+                return ret;
+            }
         }
 
         /// <summary>
         /// Returns a sorted list of candidates based on the donor and policy
         /// </summary>
-        public static (List<DataClasses.Candidate> parsed_candidates, HashSet<string> null_cand_ids) RunMRFunction(PolicyClass policy
+        public (List<DataClasses.Candidate> parsed_candidates, HashSet<string> null_cand_ids) RunMRFunction(PolicyClass policy
                                                                                                         , List<DataClasses.Candidate> candidates
                                                                                                         , DataClasses.Donor donor
                                                                                                         , Dictionary<string, IField> FieldList
@@ -115,7 +152,7 @@ namespace MatchRunEngine
                 foreach (var field in screened_list)
                 {
                     var candinfo = new { candidate.id, field.Name };
-                    if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, FieldList, null, ref null_cand_ids))
+                    if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, FieldList, null, ref null_cand_ids, CandDonValues))
                     {
                         //screening_counts[field.Key].Add(candidate.id);
                         screening_counts[field.Name] += 1;
@@ -142,7 +179,7 @@ namespace MatchRunEngine
             {
                 var doninfo = new { donid = donor.id, filter = Rule.DonorFilterText };
                 // the donor matches this rule
-                if (Rule.DonorFilter.Evaluate(donor, null, FieldList, null, ref null_cand_ids))
+                if (Rule.DonorFilter.Evaluate(donor, null, FieldList, null, ref null_cand_ids, CandDonValues))
                 {
                     Log.Information("Donor matches filter {@doninfo}", doninfo);
                     // go through the candidates and assign them to tiers
@@ -152,7 +189,7 @@ namespace MatchRunEngine
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             var candinfo = new { candid = candidate.id, rulename = Rule.Name, rulenum = i };
-                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList, screened_candidates, ref null_cand_ids))
+                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList, screened_candidates, ref null_cand_ids, CandDonValues))
                             {
                                 Log.Information("Candidate matches filter {@candinfo}", candinfo);
                                 cands_in_tiers.Add((i, candidate));
@@ -186,7 +223,9 @@ namespace MatchRunEngine
                         }
                     }
                     // sort the candidates by their tier and then their sort fields
-                    parsed_candidates.Sort();
+                    var resultlist = parsed_candidates.Select(x => x.MatchRunResult).ToList();
+                    resultlist.Sort();
+                    parsed_candidates = parsed_candidates.OrderBy(x => resultlist.IndexOf(x.MatchRunResult)).ToList();
                     break;
                 }
                 Log.Information("Donor does not match filter {@doninfo}", doninfo);
@@ -204,7 +243,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Writes a list of MRCandidate objects to the given file location
         /// </summary>
-        public static void WriteCandidatesToFile(List<DataClasses.Candidate> candidates
+        public void WriteCandidatesToFile(List<DataClasses.Candidate> candidates
                                                 ,DataClasses.Donor donor
                                                 ,Dictionary<string, IField> Fields
                                                 ,OutputType outputType
@@ -299,7 +338,7 @@ namespace MatchRunEngine
             File.WriteAllLines(output, candidate_output);
         }
 
-        private static object GetCalculatedValue(IField field
+        private object GetCalculatedValue(IField field
                                 , DataClasses.Donor donor
                                 , DataClasses.Candidate candidate
                                 , Dictionary<string, IField> FieldList
@@ -314,22 +353,22 @@ namespace MatchRunEngine
                     var calcfield = field as ExpressionField;
                     if (calcfield.Expression is MRBooleanExpression)
                     {
-                        value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                        value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids, CandDonValues);
                     }
                     else if (calcfield.Expression is MRCategoricalExpression)
                     {
-                        value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                        value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids, CandDonValues);
                     }
                     else if (calcfield.Expression is MRDatetimeExpression)
                     {
                         value = (calcfield.Expression as MRDatetimeExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
                     }
                     else
-                        value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                        value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids, CandDonValues);
                 }
                 else if (field is LookupField)
                 {
-                    value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                    value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids, CandDonValues);
                 }
                 else if (field is AggrField)
                 {
@@ -337,24 +376,24 @@ namespace MatchRunEngine
                 }
                 else if (field is HLACheckField)
                 {
-                    value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                    value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids, CandDonValues);
                 }
                 else if (field is InputField)
                 {
                     if ((field as InputField).Type is DataType.boolean)
                     {
-                        value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                        value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids, CandDonValues);
                     }
                     else if ((field as InputField).Type is DataType.categorical)
                     {
-                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids, CandDonValues);
                     }
                     else if ((field as InputField).Type is DataType.datetime)
                     {
                         value = new MRDatetimeExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
                     }
                     else
-                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids);
+                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, ref null_cand_ids, CandDonValues);
                 }
 
                 CandDonValues.Add(field, candidate.id, donor.id, value);

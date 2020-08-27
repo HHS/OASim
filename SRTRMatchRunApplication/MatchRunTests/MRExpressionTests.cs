@@ -12,6 +12,8 @@ namespace MatchRunTests
     {
         private readonly ITestOutputHelper output;
 
+        private readonly MRFunction MRFunction = new MRFunction();
+
         public MRExpressionTests(ITestOutputHelper output)
         {
             this.output = output;

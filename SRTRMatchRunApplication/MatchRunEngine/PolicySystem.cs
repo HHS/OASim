@@ -17,11 +17,14 @@ namespace MatchRunEngine
 
         public Dictionary<string, RequiredField> requiredfields { get; set; }
 
+        public MRFunction mrFunction { get; set; }
+
         public PolicySystem(PolicyClass policy, List<ExpressionFieldDescriptor> screens)
         {
             Policy = policy;
             Screens = CreateScreenedFields(screens);
             validation_results = Validate_Policy_File(policy, GetValidationFields(policy, screens), screens);
+            mrFunction = new MRFunction();
         }
 
         public void SetRequiredFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, OutputType outputType, CancellationToken token = default)
@@ -31,7 +34,7 @@ namespace MatchRunEngine
 
         public (List<DataClasses.Candidate> parsed_candidates, HashSet<string> null_cand_ids) RunMatchRun(List<DataClasses.Candidate> candidates, DataClasses.Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
         {
-            return RunMRFunction(Policy, candidates, donor, Fields, Screens, token);
+            return mrFunction.RunMRFunction(Policy, candidates, donor, Fields, Screens, token);
         }
     }
 }

@@ -20,8 +20,6 @@ namespace MatchRunTests
         [Fact]
         public void datetimeBasicTest()
         {
-            MRFunction.CandDonValues.Clear();
-
             MRDatetimeExpression exp1 = new MRDatetimeExpression("datetime(field_name)");
             MRDatetimeExpression exp2 = new MRDatetimeExpression("datetime(2001, 1, 1)");
             MRDatetimeExpression exp3 = new MRDatetimeExpression("datetime(2002, 2, 2, 2, 2, 2)");
@@ -57,8 +55,6 @@ namespace MatchRunTests
         [Fact]
         public void datetimeIncorrectArgumentTypeTest()
         {
-            MRFunction.CandDonValues.Clear();
-
             MRDatetimeExpression expression = new MRDatetimeExpression("datetime(2010, 9.5, 8)");
 
             HashSet<string> hashset = new HashSet<string>();
@@ -72,8 +68,6 @@ namespace MatchRunTests
         [Fact]
         public void datetimeNullTest()
         {
-            MRFunction.CandDonValues.Clear();
-
             MRDatetimeExpression exp1 = new MRDatetimeExpression("datetime(field_name)");
 
             Dictionary<string, IField> Fields = new Dictionary<string, IField>
@@ -95,8 +89,6 @@ namespace MatchRunTests
         [Fact]
         public void TimeSpanDaysBasicTest()
         {
-            MRFunction.CandDonValues.Clear();
-
             MRNumericExpression exp1 = new MRNumericExpression("TimeSpanDays(11.5)");
             MRNumericExpression exp2 = new MRNumericExpression("TimeSpanDays(datetime(2001, 1, 1, 10, 10, 10), datetime(2002, 1, 1, 16, 10, 10))");
 

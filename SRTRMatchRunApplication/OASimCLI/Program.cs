@@ -11,6 +11,8 @@ using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.DataClasses;
+using static SimulationEngine.EventHelper;
+using static SimulationEngine.CandidateInfoHelper;
 using MatchRunEngine;
 using System.IO;
 using System.Linq;
@@ -33,6 +35,12 @@ namespace OASimCLI
 
             [Option("tables", Required = false, HelpText = "This is the tables file in yaml format.")]
             public string tables_file { get; set; }
+
+            [Option("model_type", Required = true, HelpText = "This is the type of model being used (fixed_offer, poisson, or logistic_regression")]
+            public IPlacementModel.model_type model_type { get; set; }
+
+            [Option("model", Required = true, HelpText = "This is the placement model file in yaml format.")]
+            public string model_file { get; set; }
 
             [Option("candidate_folder", Required = true, HelpText = "This is the candidate folder. All the files inside will be parsed to build data")]
             public string candidate_folder { get; set; }
@@ -64,6 +72,10 @@ namespace OASimCLI
         public static void RunMatchRun(Options options)
         {
             if (options.loglevel != null) SetUpLogger(options.loglevel);
+            var allocation_results = new List<string>
+                {
+                    ("cand_id, don_id")
+                };
             Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
             try
             {
@@ -89,8 +101,11 @@ namespace OASimCLI
                     Console.WriteLine("Reading tables file...");
                     tablesfile_list = DeseralizeTableInput(options.tables_file);
                 }
+                // TO DO (after the MVP): add the other model_type options
+                // we could use an if/else or switch statement to assign the placement model the 
+                // appropriate class type based on the enum model_type argument
                 // Create the allocation system and validate it
-                var allocationSystem = new AllocationSystem(new PolicySystem(Policy, screenedfile_list));
+                var allocationSystem = new AllocationSystem(new PolicySystem(Policy, screenedfile_list), new FixedOfferModel(options.model_file));
                 if (!ValidatePolicy(allocationSystem.policySystem, options.policy_file, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
@@ -118,26 +133,47 @@ namespace OASimCLI
                 }
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
-                var candidates = ParseCandidateTables(cand_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
+                var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.policySystem.requiredfields);
+                //var candidates = ParseCandidateTables(cand_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
+                var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), allocationSystem.policySystem.requiredfields);
                 Console.WriteLine("Parsing donor file...");
-                var donors = ParseDonorTables(don_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
+                //var donors = ParseDonorTables(don_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
                 // clear tables
                 cand_tables.Clear();
                 don_tables.Clear();
-                // run the matchrun to get the sorted list of candidates
-                Console.WriteLine("Running matchrun function...");
+
                 var Fields = CreateFields(allocationSystem.policySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
-                var (parsed_candidates, null_cand_ids) = allocationSystem.policySystem.RunMatchRun(candidates, donors[0], Fields);
-                // if any candidates couldn't be matched because of null values, output them to file
-                if (null_cand_ids.Count > 0)
+                // run through events
+                Console.WriteLine("Running through the events...");
+                var removed_cands = new List<Candidate>();
+                foreach (var update in all_events)
                 {
-                    var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
-                    Console.WriteLine("Candidates could not be matched due to null values");
-                    WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
-                    Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
-                }
-                // output the sorted candidates to file
-                WriteCandidatesToFile(parsed_candidates, donors[0], Fields, options.output_type, options.output_file);
+                    if (update is Don_Event)
+                    {
+                        var donor = (update as Don_Event).GetDonor();
+                        Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
+                        var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields);
+                        // add to output
+                        allocation_results.Add(cand_id + "," + donor.id);
+                        // if any candidates couldn't be matched because of null values, output them to file
+                        if (null_cand_ids.Count > 0)
+                        {
+                            var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
+                            Console.WriteLine("Candidates could not be matched due to null values");
+                            WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                            Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
+                        }
+                        // remove from list
+                        var placed_cand = candinfo[cand_id];
+                        removed_cands.Add(placed_cand.Candidate);
+                        candinfo.Remove(cand_id);
+                    }
+                    else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
+                    {
+                        Console.WriteLine("Candidate event for id {0} at {1}", update.Id, update.Event_datetime);
+                        (update as Cand_Event).UpdateCand(candinfo[update.Id]);
+                    }
+                }                
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
@@ -150,6 +186,8 @@ namespace OASimCLI
                 Console.WriteLine(ex.Message);
                 return;
             }
+            new FileInfo(options.output_file).Directory.Create();
+            File.WriteAllLines(options.output_file, allocation_results);
             var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
         }
