@@ -120,7 +120,7 @@ namespace OASimCLI
                 if (!ValidatePolicy(allocationSystem.policySystem, options.policy_file, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
-                allocationSystem.policySystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
+                allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
                 WriteTableCreateInfo();
                 // read the candidate and donor file headers to check if they have all the required fields
                 Console.WriteLine("Creating candidate table...");
@@ -132,7 +132,7 @@ namespace OASimCLI
                 var cand_headers = ReturnTableColumns(cand_tables);
                 var don_headers = ReturnTableColumns(don_tables);
                 Console.WriteLine("Validating that all required fields are present in input data...");
-                var validate_result = ValidateFields(cand_headers, don_headers, allocationSystem.policySystem.requiredfields, derivedfile_list);
+                var validate_result = ValidateFields(cand_headers, don_headers,allocationSystem.requiredFields, derivedfile_list);
                 if (!validate_result.valid)
                 {
                     var missing_message = "Error: The following required fields are missing: ";
@@ -144,10 +144,10 @@ namespace OASimCLI
                 }
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
-                var candidates = ParseCandidateTables(cand_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
-                var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.policySystem.requiredfields);
+                var candidates = ParseCandidateTables(cand_tables,allocationSystem.requiredFields, options.output_type == OutputType.allfields);
+                var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(),allocationSystem.requiredFields);
                 Console.WriteLine("Parsing donor file...");
-                //var donors = ParseDonorTables(don_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
+                //var donors = ParseDonorTables(don_tables,allocationSystem.requiredFields, options.output_type == OutputType.allfields);
                 // clear tables
                 cand_tables.Clear();
                 don_tables.Clear();

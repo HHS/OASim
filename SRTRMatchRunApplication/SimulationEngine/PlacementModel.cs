@@ -27,6 +27,13 @@ namespace SimulationEngine
         /// <param name="candidates"></param>
         /// <returns></returns>
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields);
+
+        /// <summary>
+        /// Adds the fields required by this placement model to the given collection of required fields.
+        /// Implementing classes which don't require any fields can use an empty method.
+        /// </summary>
+        /// <param name="required_fields">A dictionary of required fields for adding to.</param>
+        public void AddRequiredFields(Dictionary<string, RequiredField> required_fields);
     }
 
     public class FixedOfferModel : IPlacementModel
@@ -58,6 +65,13 @@ namespace SimulationEngine
             if (Index == null || Index >= candidates.Count) return null;
             return candidates[Index.GetValueOrDefault()].id;
         }
+
+        /// <summary>
+        /// Adds the fields required by the <c>FixedOfferModel</c> to the given set of required fields.
+        /// Implemented as an empty method because the fixed-offer model doesn't use any fields.
+        /// </summary>
+        /// <param name="required_fields"></param>
+        public void AddRequiredFields(Dictionary<string, RequiredField> required_fields) { }
 
         /// <summary>
         /// deserializes yaml config file
@@ -105,6 +119,13 @@ namespace SimulationEngine
             Cutoff = model.Cutoff;
         }
 
+        /// <summary>
+        /// Place the given organ using this offer acceptance model.
+        /// </summary>
+        /// <param name="donor"></param>
+        /// <param name="candidates"></param>
+        /// <param name="fields"></param>
+        /// <returns></returns>
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields)
         {
             Log.Information("Placing donor {@donor} using model {@Name}.",donor.id,Name);
@@ -133,6 +154,15 @@ namespace SimulationEngine
                 }
             }
             return selected_id;
+        }
+
+        /// <summary>
+        /// Adds the fields required by the <c>Terms</c> expression to the given set.
+        /// </summary>
+        /// <param name="required_fields"></param>
+        public void AddRequiredFields(Dictionary<string, RequiredField> required_fields)
+        {
+            RequiredField.AddExpressionFields(Terms,required_fields);
         }
 
         /// <summary>
