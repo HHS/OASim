@@ -128,14 +128,14 @@ namespace SimulationEngine
         /// <returns></returns>
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields)
         {
-            Log.Information("Placing donor {@donor} using model {@Name}.",donor.id,Name);
+            Log.Information("Placing donor {@donor} using model {@Name}",donor.id,Name);
             string selected_id = null;
             var rand = new Random();
             for (int i = 0; i < candidates.Count; i++)
             {
                 if (i > Cutoff)
                 {
-                    Log.Information("Reached offer cutoff of {@Cutoff}.",Cutoff);
+                    Log.Information("Reached offer cutoff of {@Cutoff}",Cutoff);
                     break;
                 }
                 HashSet<string> CandsWithNulls = new HashSet<string>();
@@ -144,15 +144,16 @@ namespace SimulationEngine
                 var draw = rand.NextDouble();
                 if (draw <= acceptance_probability)
                 {
-                    Log.Information("Offer {@i} accepted by {@candidate}: probability {@acceptance_probability}, draw {@draw}.",i,candidates[i].id,acceptance_probability,draw);
+                    Log.Information("Offer {@i} accepted by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].id,acceptance_probability,draw);
                     selected_id = candidates[i].id;
                     break;
                 }
                 else
                 {
-                    Log.Debug("Offer {@i} rejected by {@candidate}: probability {@acceptance_probability}, draw {@draw}.",i,candidates[i].id,acceptance_probability,draw);
+                    Log.Debug("Offer {@i} rejected by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].id,acceptance_probability,draw);
                 }
             }
+            if (selected_id is null) Log.Debug("Discarding organ from {@donor}",donor.id);
             return selected_id;
         }
 

@@ -173,10 +173,13 @@ namespace OASimCLI
                             WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
                             Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                         }
-                        // remove from list
-                        var placed_cand = candidates.Find(x => x.id == cand_id);
-                        removed_cands.Add(placed_cand);
-                        candidates.Remove(placed_cand);
+                        // if organ was placed, remove recipient from list
+                        if (cand_id != null)
+                        {
+                            var placed_cand = candidates.Find(x => x.id == cand_id);
+                            removed_cands.Add(placed_cand);
+                            candidates.Remove(placed_cand);
+                        }
                     }
                     else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
                     {
