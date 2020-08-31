@@ -265,7 +265,7 @@ namespace MatchRunEngine
             return FieldNames;
         }
 
-        private static void AddExpressionFields(MRExpression expression, Dictionary<string, RequiredField> requiredfields)
+        public static void AddExpressionFields(MRExpression expression, Dictionary<string, RequiredField> requiredfields)
         {
             foreach (var field in expression.FieldRefs)
             {
@@ -283,7 +283,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Adds the field and its levels (if its a categorical) to the required field list
         /// </summary>
-        private static void AddRequiredFields(Dictionary<string, RequiredField> requiredfields
+        public static void AddRequiredFields(Dictionary<string, RequiredField> requiredfields
                                               , string fieldname
                                               , DataType type
                                               , (bool needs_validation, HashSet<string> levels) levelset)

@@ -101,15 +101,27 @@ namespace OASimCLI
                     Console.WriteLine("Reading tables file...");
                     tablesfile_list = DeseralizeTableInput(options.tables_file);
                 }
-                // TO DO (after the MVP): add the other model_type options
-                // we could use an if/else or switch statement to assign the placement model the 
-                // appropriate class type based on the enum model_type argument
+                // TODO make the default case more informative to the user
+                // Load the placement model
+                IPlacementModel placement_model;
+                switch (options.model_type)
+                {
+                    case IPlacementModel.model_type.fixed_offer:
+                        placement_model = new FixedOfferModel(options.model_file);
+                        break;
+                    case IPlacementModel.model_type.offer_acceptance:
+                        placement_model = new OfferAcceptanceModel(options.model_file);
+                        break;
+                    default:
+                        throw new NotImplementedException();
+                }
+
                 // Create the allocation system and validate it
-                var allocationSystem = new AllocationSystem(new PolicySystem(Policy, screenedfile_list), new FixedOfferModel(options.model_file));
+                var allocationSystem = new AllocationSystem(new PolicySystem(Policy, screenedfile_list), placement_model);
                 if (!ValidatePolicy(allocationSystem.policySystem, options.policy_file, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
-                allocationSystem.policySystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
+                allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
                 WriteTableCreateInfo();
                 // read the candidate and donor file headers to check if they have all the required fields
                 Console.WriteLine("Creating candidate table...");
@@ -121,7 +133,7 @@ namespace OASimCLI
                 var cand_headers = ReturnTableColumns(cand_tables);
                 var don_headers = ReturnTableColumns(don_tables);
                 Console.WriteLine("Validating that all required fields are present in input data...");
-                var validate_result = ValidateFields(cand_headers, don_headers, allocationSystem.policySystem.requiredfields, derivedfile_list);
+                var validate_result = ValidateFields(cand_headers, don_headers,allocationSystem.requiredFields, derivedfile_list);
                 if (!validate_result.valid)
                 {
                     var missing_message = "Error: The following required fields are missing: ";
@@ -133,11 +145,10 @@ namespace OASimCLI
                 }
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
-                var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.policySystem.requiredfields);
-                //var candidates = ParseCandidateTables(cand_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
-                var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), allocationSystem.policySystem.requiredfields);
+                var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
+                var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), allocationSystem.requiredFields);
                 Console.WriteLine("Parsing donor file...");
-                //var donors = ParseDonorTables(don_tables, allocationSystem.policySystem.requiredfields, options.output_type == OutputType.allfields);
+                //var donors = ParseDonorTables(don_tables,allocationSystem.requiredFields, options.output_type == OutputType.allfields);
                 // clear tables
                 cand_tables.Clear();
                 don_tables.Clear();
@@ -163,10 +174,13 @@ namespace OASimCLI
                             WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
                             Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                         }
-                        // remove from list
-                        var placed_cand = candinfo[cand_id];
-                        removed_cands.Add(placed_cand.Candidate);
-                        candinfo.Remove(cand_id);
+                        // if organ was placed, remove recipient from list
+                        if (cand_id != null)
+                        {
+                            var placed_cand = candinfo[cand_id];
+                            removed_cands.Add(placed_cand.Candidate);
+                            candinfo.Remove(cand_id);
+                        }
                     }
                     else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
                     {
