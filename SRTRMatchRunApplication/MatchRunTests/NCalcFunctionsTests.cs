@@ -91,13 +91,27 @@ namespace MatchRunTests
         {
             MRNumericExpression exp1 = new MRNumericExpression("TimeSpanDays(11.5)");
             MRNumericExpression exp2 = new MRNumericExpression("TimeSpanDays(datetime(2001, 1, 1, 10, 10, 10), datetime(2002, 1, 1, 16, 10, 10))");
+            MRNumericExpression exp3 = new MRNumericExpression("TimeSpanDays(datetime(2002, 1, 1, 16, 10, 10), datetime(2001, 1, 1, 10, 10, 10))");
+            MRNumericExpression exp4 = new MRNumericExpression("TimeSpanDays(datetime(field1), datetime(field2))");
+
+            Dictionary<string, IField> Fields = new Dictionary<string, IField>
+            {
+                { "field1", new InputField("field1", InputSource.candidate, DataType.datetime) }
+                , {"field2", new InputField("field2", InputSource.candidate, DataType.datetime) }
+            };
+
+            Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "field1", new DateTime(2002, 1, 1, 16, 10, 10) }, { "field2", new DateTime(2001, 1, 1, 10, 10, 10) } };
+            string[] organsNeeded = new[] { "organ1", "organ2" };
+            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, cand_dt_dictionary, null, null, null);
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
             double double1 = exp1.Evaluate(null, null, null, null, ref cands_with_nulls);
             double double2 = exp2.Evaluate(null, null, null, null, ref cands_with_nulls);
+            double double3 = exp3.Evaluate(null, null, null, null, ref cands_with_nulls);
+            double double4 = exp4.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls);
 
-            Assert.True(double1 == 11.5 && double2 == 365.25);
+            Assert.True(double1 == 11.5 && double2 == 365.25 && double2 == double3 && double3 == double4);
         }
 
         [Fact]

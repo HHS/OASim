@@ -469,7 +469,10 @@ namespace MatchRunEngine
                         bool bool1 = DateTime.TryParse(Convert.ToString(args.Parameters[1].Evaluate()), out DateTime datetime1) && expression1.GetType() == typeof(Function) && (expression1 as Function).Identifier.ToString().Trim('[', ']') == "datetime";
 
                         if (bool0 && bool1)
-                            args.Result = (datetime1 - datetime0).TotalDays;
+                        {
+                            if (datetime0 >= datetime1) args.Result = (datetime0 - datetime1).TotalDays;
+                            else args.Result = (datetime1 - datetime0).TotalDays;
+                        }
                         else throw new ArgumentException("when TimeSpanDays() has 2 arguments, they need to be datetimes in the form of TimeSpanDays(datetime(date1), datetime(date2)): " + ParserExpression.ParsedExpression.ToString());
                     }
                 }
