@@ -12,6 +12,7 @@ using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.DataClasses;
 using static SimulationEngine.EventHelper;
+using static SimulationEngine.CandidateInfoHelper;
 using MatchRunEngine;
 using System.IO;
 using System.Linq;
@@ -144,8 +145,8 @@ namespace OASimCLI
                 }
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
-                var candidates = ParseCandidateTables(cand_tables,allocationSystem.requiredFields, options.output_type == OutputType.allfields);
-                var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(),allocationSystem.requiredFields);
+                var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
+                var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), allocationSystem.requiredFields);
                 Console.WriteLine("Parsing donor file...");
                 //var donors = ParseDonorTables(don_tables,allocationSystem.requiredFields, options.output_type == OutputType.allfields);
                 // clear tables
@@ -162,7 +163,7 @@ namespace OASimCLI
                     {
                         var donor = (update as Don_Event).GetDonor();
                         Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
-                        var (cand_id, null_cand_ids) = allocationSystem.Allocate(candidates, donor, Fields);
+                        var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields);
                         // add to output
                         allocation_results.Add(cand_id + "," + donor.id);
                         // if any candidates couldn't be matched because of null values, output them to file
@@ -176,15 +177,15 @@ namespace OASimCLI
                         // if organ was placed, remove recipient from list
                         if (cand_id != null)
                         {
-                            var placed_cand = candidates.Find(x => x.id == cand_id);
-                            removed_cands.Add(placed_cand);
-                            candidates.Remove(placed_cand);
+                            var placed_cand = candinfo[cand_id];
+                            removed_cands.Add(placed_cand.Candidate);
+                            candinfo.Remove(cand_id);
                         }
                     }
                     else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
                     {
                         Console.WriteLine("Candidate event for id {0} at {1}", update.Id, update.Event_datetime);
-                        (update as Cand_Event).AddOrUpdateCand(candidates);
+                        (update as Cand_Event).UpdateCand(candinfo[update.Id]);
                     }
                 }                
 

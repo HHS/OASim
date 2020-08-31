@@ -196,22 +196,25 @@ namespace MRCalc
         public void ImportNewProfiles(string path)
         {
             profiles = DeseralizeProfiles();
-            var profile = JsonSerializer.Deserialize<Input>(File.ReadAllText(path));
+            var newprofiles = JsonSerializer.Deserialize<List<Input>>(File.ReadAllText(path));
 
-            profile.policy = CreateCompletePath(path, profile.policy);
-            profile.derived = CreateCompletePath(path, profile.derived);
-            profile.screened = CreateCompletePath(path, profile.screened);
-            profile.tables = CreateCompletePath(path, profile.tables);
-            profile.candidate_file = CreateCompletePath(path, profile.candidate_file);
-            profile.donor_file = CreateCompletePath(path, profile.donor_file);
-            profile.output_file = CreateCompletePath(path, "output\\output.csv");
+            foreach (var profile in newprofiles)
+            {
+                profile.policy = CreateCompletePath(path, profile.policy);
+                profile.derived = CreateCompletePath(path, profile.derived);
+                profile.screened = CreateCompletePath(path, profile.screened);
+                profile.tables = CreateCompletePath(path, profile.tables);
+                profile.candidate_file = CreateCompletePath(path, profile.candidate_file);
+                profile.donor_file = CreateCompletePath(path, profile.donor_file);
+                profile.output_file = CreateCompletePath(path, "output\\output.csv");
 
-            profiles.Add(profile);
+                profiles.Add(profile);
+                WriteToInfoBox(string.Format("Profile {0} added from {1}", profile.name, path));
+            }
+
             WriteProfiles(profiles);
-            WriteToInfoBox(string.Format("Profile {0} added from {1}", profile.name, path));
-
             profileSelector.DataContext = profiles.Select(x => x.name);
-            profileSelector.SelectedItem = profile.name;
+            profileSelector.SelectedItem = newprofiles.First().name;
         }
 
         public void DeleteProfile(object sender, RoutedEventArgs e)
