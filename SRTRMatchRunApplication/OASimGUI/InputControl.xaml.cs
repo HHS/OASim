@@ -11,6 +11,7 @@ using System.IO;
 using static MatchRunEngine.DescriptorClass;
 using static OASimGUI.InputModel;
 using static MatchRunEngine.MRFunction;
+using System.Collections.Generic;
 
 namespace OASimGUI
 {
@@ -51,23 +52,13 @@ namespace OASimGUI
         public InputFile derived_file { get; set; }
         public InputFile screened_file { get; set; }
         public InputFile tables_file { get; set; }
-        public InputFile candidate_file { get; set; }
-        public InputFile candidate_query { get; set; }
-        public InputFile candidate_dsn { get; set; }
-        public InputFile donor_file { get; set; }
-        public InputFile donor_query { get; set; }
-        public InputFile donor_dsn { get; set; }
+        public InputFile candidate_folder { get; set; }
+        public InputFile donor_folder{ get; set; }
         public InputFile output_file { get; set; }
-
-        public MatchRunEngine.ITableDescriptor candidate_table { get; set; }
-        public MatchRunEngine.ITableDescriptor donor_table { get; set; }
 
         public string log_level = "0";
 
         public OutputType output_type = OutputType.standard;
-
-        public RadioButton cand_file_checker { get; set; }
-        public RadioButton don_file_checker { get; set; }
 
         public InputControl()
         {
@@ -85,13 +76,9 @@ namespace OASimGUI
                 reports = false;
                 validation = false;
             }
-            else if ((cand_file_checker.IsChecked == true) && (string.IsNullOrEmpty(candidate_file.value)))
+            else if (string.IsNullOrEmpty(candidate_folder.value))
                 reports = false;
-            else if ((cand_file_checker.IsChecked == false) && (string.IsNullOrEmpty((candidate_query.value)) || string.IsNullOrEmpty((candidate_dsn.value))))
-                reports = false;
-            else if ((don_file_checker.IsChecked == true) && (string.IsNullOrEmpty(donor_file.value)))
-                reports = false;
-            else if ((don_file_checker.IsChecked == false) && (string.IsNullOrEmpty((donor_query.value)) || string.IsNullOrEmpty((donor_dsn.value))))
+            else if (string.IsNullOrEmpty(donor_folder.value))
                 reports = false;
             else if (string.IsNullOrEmpty(output_file.value))
                 reports = false;
@@ -109,24 +96,9 @@ namespace OASimGUI
                 derived_file.textbox.Text = profile.derived;
                 screened_file.textbox.Text = profile.screened;
                 tables_file.textbox.Text = profile.tables;
-                candidate_file.textbox.Text = profile.candidate_file;
-                candidate_query.textbox.Text = profile.candidate_query;
-                candidate_dsn.textbox.Text = profile.candidate_dsn;
-                donor_file.textbox.Text = profile.donor_file;
-                donor_query.textbox.Text = profile.donor_query;
-                donor_dsn.textbox.Text = profile.donor_dsn;
+                candidate_folder.textbox.Text = profile.candidate_folder;
+                donor_folder.textbox.Text = profile.donor_folder;
                 output_file.textbox.Text = profile.output_file;
-
-                if (profile.candidate_type == datatype.dsn)
-                    cand_file_checker.IsChecked = false;
-                else
-                    cand_file_checker.IsChecked = true;
-                ShowCorrectSelector("candidate");
-                if (profile.donor_type == datatype.dsn)
-                    don_file_checker.IsChecked = false;
-                else
-                    don_file_checker.IsChecked = true;
-                ShowCorrectSelector("donor");
             }
             catch (Exception e)
             {
@@ -140,16 +112,9 @@ namespace OASimGUI
             derived_file = new InputFile(this.FindControl<TextBox>("derived_text"), "");
             screened_file = new InputFile(this.FindControl<TextBox>("screened_text"), "");
             tables_file = new InputFile(this.FindControl<TextBox>("tables_text"), "");
-            candidate_file = new InputFile(this.FindControl<TextBox>("candidate_text"), "");
-            candidate_query = new InputFile(this.FindControl<TextBox>("candidate_query_text"), "");
-            candidate_dsn = new InputFile(this.FindControl<TextBox>("candidate_dsn_text"), "");
-            donor_file = new InputFile(this.FindControl<TextBox>("donor_text"), "");
-            donor_query = new InputFile(this.FindControl<TextBox>("donor_query_text"), "");
-            donor_dsn = new InputFile(this.FindControl<TextBox>("donor_dsn_text"), "");
+            candidate_folder = new InputFile(this.FindControl<TextBox>("candidate_text"), "");
+            donor_folder = new InputFile(this.FindControl<TextBox>("donor_text"), "");
             output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
-
-            cand_file_checker = this.FindControl<RadioButton>("candidate" + "_file");
-            don_file_checker = this.FindControl<RadioButton>("donor" + "_file");
         }
 
         public void ClearForm()
@@ -158,23 +123,14 @@ namespace OASimGUI
             derived_file.textbox.Text = "";
             screened_file.textbox.Text = "";
             tables_file.textbox.Text = "";
-            candidate_file.textbox.Text = "";
-            candidate_query.textbox.Text = "";
-            candidate_dsn.textbox.Text = "";
-            donor_file.textbox.Text = "";
-            donor_query.textbox.Text = "";
-            donor_dsn.textbox.Text = "";
+            candidate_folder.textbox.Text = "";
+            donor_folder.textbox.Text = "";
             output_file.textbox.Text = "";
 
             this.FindControl<RadioButton>("0").IsChecked = true;
             SetLogInfo("log_info", "0");
 
             this.FindControl<RadioButton>("standard").IsChecked = true;
-
-            cand_file_checker.IsChecked = true;
-            don_file_checker.IsChecked = true;
-            ShowCorrectSelector("candidate");
-            ShowCorrectSelector("donor");
         }
 
         public async void OnButtonClick(object sender, RoutedEventArgs e)
@@ -241,64 +197,6 @@ namespace OASimGUI
             }
         }
 
-        private void ShowCandInput(object sender, RoutedEventArgs e)
-        {
-            ShowCorrectSelector("candidate");
-        }
-
-        private void ShowDonInput(object sender, RoutedEventArgs e)
-        {
-            ShowCorrectSelector("donor");
-        }
-
-        private void ShowCorrectSelector(string type)
-        {
-            var dsn_label = this.FindControl<TextBlock>(type + "_dsn_label");
-            var dsn_button = this.FindControl<Button>(type + "_dsn_button");
-            var dsn_text = this.FindControl<TextBox>(type + "_dsn_text");
-
-            var query_text = this.FindControl<TextBox>(type + "_query_text");
-            var query_button = this.FindControl<Button>(type + "_query_button");
-            var file_text = this.FindControl<TextBox>(type + "_text");
-            var file_button = this.FindControl<Button>(type + "_button");
-
-            var file_checked = this.FindControl<RadioButton>(type + "_file").IsChecked;
-            var db_checked = this.FindControl<RadioButton>(type + "_db");
-
-            if (file_checked == true)
-            {
-                dsn_label.IsVisible = false;
-                dsn_button.IsVisible = false;
-                dsn_text.IsVisible = false;
-
-                query_text.IsVisible = false;
-                query_button.IsVisible = false;
-                file_text.IsVisible = true;
-                file_button.IsVisible = true;
-            }
-            else
-            {
-                dsn_label.IsVisible = true;
-                dsn_button.IsVisible = true;
-                dsn_text.IsVisible = true;
-
-                query_text.IsVisible = true;
-                query_button.IsVisible = true;
-                file_text.IsVisible = false;
-                file_button.IsVisible = false;
-
-                db_checked.IsChecked = true;
-            }
-            CheckMRStatus(MainWindow.runmr_button, MainWindow.reqfields_option, MainWindow.validation_option);
-            Profiles.DisplayUnsavedChanges();
-        }
-
-        public void CreateTableDescriptors()
-        {
-            candidate_table = CreateTableDescriptor("candidate");
-            donor_table = CreateTableDescriptor("donor");
-        }
-
         private MatchRunEngine.ITableDescriptor CreateTableDescriptor(string type)
         {
             var file_checked = this.FindControl<RadioButton>(type + "_file").IsChecked;
@@ -332,27 +230,7 @@ namespace OASimGUI
         private FileDialogFilter ReturnDialogFilter(string textbox)
         {
             var filter = new FileDialogFilter();
-            if (textbox.Contains("dsn"))
-            {
-                filter.Name = "DSN File";
-                filter.Extensions.Add("dsn");
-            }
-            else if (textbox.Contains("query"))
-            {
-                filter.Name = "SQL Query";
-                filter.Extensions.Add("sql");
-            }
-            else if (new[] { "candidate", "donor" }.Contains(textbox))
-            {
-                filter.Name = "Input Data";
-                filter.Extensions.AddRange(new[] { "csv", "txt" });
-            }
-            else
-            {
-                filter.Name = "Policy Input";
-                filter.Extensions.Add("yml");
-            }
-
+            filter.Extensions.Add("yml");
             return filter;
         }
 
@@ -363,7 +241,14 @@ namespace OASimGUI
                 Title = "Select " + textbox.Name.Replace("_text", "")             
             };
             var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
-            textbox.Text = Path.Combine(folder_selected, "matchrun.csv");
+            if (textbox.Name.Contains("output"))
+            {
+                textbox.Text = Path.Combine(folder_selected, "matchrun.csv");
+            }
+            else
+            {
+                textbox.Text = folder_selected;
+            }
             return textbox.Text;
         }
     }

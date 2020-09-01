@@ -101,23 +101,9 @@ namespace OASimGUI
             profile.derived = inputpanel.derived_file.textbox.Text;
             profile.screened = inputpanel.screened_file.textbox.Text;
             profile.tables = inputpanel.tables_file.textbox.Text;
-            profile.candidate_file = inputpanel.candidate_file.textbox.Text;
-            profile.candidate_query = inputpanel.candidate_query.textbox.Text;
-            profile.candidate_dsn = inputpanel.candidate_dsn.textbox.Text;
-            profile.donor_file = inputpanel.donor_file.textbox.Text;
-            profile.donor_query = inputpanel.donor_query.textbox.Text;
-            profile.donor_dsn = inputpanel.donor_dsn.textbox.Text;
+            profile.candidate_folder = inputpanel.candidate_folder.textbox.Text;
+            profile.donor_folder = inputpanel.donor_folder.textbox.Text;
             profile.output_file = inputpanel.output_file.textbox.Text;
-
-            if (inputpanel.cand_file_checker.IsChecked == true)
-                profile.candidate_type = datatype.file;
-            else
-                profile.candidate_type = datatype.dsn;
-
-            if (inputpanel.don_file_checker.IsChecked == true)
-                profile.donor_type = datatype.file;
-            else
-                profile.donor_type = datatype.dsn;
         }
 
         private void ProfileChanged(object sender, SelectionChangedEventArgs e)
@@ -204,8 +190,8 @@ namespace OASimGUI
                 profile.derived = CreateCompletePath(path, profile.derived);
                 profile.screened = CreateCompletePath(path, profile.screened);
                 profile.tables = CreateCompletePath(path, profile.tables);
-                profile.candidate_file = CreateCompletePath(path, profile.candidate_file);
-                profile.donor_file = CreateCompletePath(path, profile.donor_file);
+                profile.candidate_folder = CreateCompletePath(path, profile.candidate_folder);
+                profile.donor_folder = CreateCompletePath(path, profile.donor_folder);
                 profile.output_file = CreateCompletePath(path, "output\\output.csv");
 
                 profiles.Add(profile);

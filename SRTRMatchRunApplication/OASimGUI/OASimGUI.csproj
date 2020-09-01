@@ -75,6 +75,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\MatchRunEngine\MatchRunEngine.csproj" />
+    <ProjectReference Include="..\SimulationEngine\SimulationEngine.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Update="Profiles.xaml.cs">

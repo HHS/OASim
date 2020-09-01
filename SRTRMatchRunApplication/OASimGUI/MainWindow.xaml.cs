@@ -12,6 +12,7 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using MatchRunEngine;
+using SimulationEngine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.PolicyClass;
@@ -19,6 +20,8 @@ using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.DataClasses;
+using static SimulationEngine.EventHelper;
+using static SimulationEngine.CandidateInfoHelper;
 using System.Threading;
 using System.Diagnostics;
 using Avalonia.VisualTree;
@@ -123,33 +126,33 @@ namespace OASimGUI
                 // create a new PolicySystem, validate it and get required fields
                 var PolicySystem = new PolicySystem(Policy, screenedfile_list);
                 await ValidatePolicyAsync(PolicySystem, true);
+                var allocationSystem = new AllocationSystem(PolicySystem, null);
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
                 await Task.Run(() => PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
-                CancelOrWriteNextStep("Creating candidate table...");
-                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, null, cancelToken.Token));
+                CancelOrWriteNextStep("Creating candidate tables...");
+                var cand_tables = await Task.Run(() => BuildTablesFromDirectory(inputpanel.candidate_folder.value));
                 CancelOrWriteTableInfo();
-                CancelOrWriteNextStep("Creating donor table...");
-                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, null, cancelToken.Token));
+                CancelOrWriteNextStep("Creating donor tables...");
+                var don_tables = await Task.Run(() => BuildTablesFromDirectory(inputpanel.donor_folder.value));
                 CancelOrWriteTableInfo();
-                var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
-                var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
+                var cand_headers = await Task.Run(() => ReturnTableColumns(cand_tables));
+                var don_headers = await Task.Run(() => ReturnTableColumns(don_tables));
                 WriteToInfoBox("Validating that all required fields are present in input data...");
                 await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
                 // Create candidate and donor lists
+                CancelOrWriteNextStep("Parsing events...");
+                var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), PolicySystem.requiredfields);
                 CancelOrWriteNextStep("Parsing candidate file...");
-                var candidates = await Task.Run(() => ParseCandidateTable(cand_table, PolicySystem.requiredfields, inputpanel.output_type == OutputType.allfields));
-                CancelOrWriteNextStep("Parsing donor file...");
-                var donors = await Task.Run(() => ParseDonorTable(don_table, PolicySystem.requiredfields, inputpanel.output_type == OutputType.allfields));
+                var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), PolicySystem.requiredfields);
                 // clear tables
-                cand_table.Clear();
-                don_table.Clear();
+                cand_tables.Clear();
+                don_tables.Clear();
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
                 var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                await RunMRFunctionAsync(PolicySystem, candidates, donors[0], Fields);
-
+                await RunMRFunctionAsync(all_events, allocationSystem, candinfo, Fields);
                 stopwatch.Stop();
 
                 WriteToInfoBox(string.Format("Matchrun completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
@@ -202,7 +205,6 @@ namespace OASimGUI
             stopmr_button.IsVisible = true;
             reqfields_option.Enabled = false;
             inputpanel.IsEnabled = false;
-            inputpanel.CreateTableDescriptors();
             WriteToInfoBox("Policy validation report started on " + DateTime.Now.ToString());
             WriteToInfoBox(linebreak);
 
@@ -283,10 +285,10 @@ namespace OASimGUI
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
-                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, null, cancelToken.Token));
+                var cand_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.candidate_folder.value));
                 CancelOrWriteTableInfo();
                 CancelOrWriteNextStep("Creating donor table...");
-                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, null, cancelToken.Token));
+                var don_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.donor_folder.value));
                 CancelOrWriteTableInfo();
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
@@ -421,21 +423,47 @@ namespace OASimGUI
         /// Runs the matchrun, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunMRFunctionAsync(PolicySystem policySystem, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields)
+        private async Task RunMRFunctionAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields)
         {
-            var (parsed_candidates, null_cand_ids) = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, Fields, cancelToken.Token));
-            cancelToken.Token.ThrowIfCancellationRequested();
-            // if any candidates couldn't be matched because of null values, output them to file
-            if (null_cand_ids.Count > 0)
+            var removed_cands = new List<Candidate>();
+            var allocation_results = new List<string>
+                {
+                    ("cand_id, don_id")
+                };
+            foreach (var update in all_events)
             {
-                var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
-                WriteToInfoBox("Candidates could not be matched due to null values");
-                await Task.Run(() => WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file));
-                WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
+                if (update is Don_Event)
+                {
+                    var donor = (update as Don_Event).GetDonor();
+                    Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
+                    var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields);
+                    // add to output
+                    allocation_results.Add(cand_id + "," + donor.id);
+                    // if any candidates couldn't be matched because of null values, output them to file
+                    if (null_cand_ids.Count > 0)
+                    {
+                        var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
+                        Console.WriteLine("Candidates could not be matched due to null values");
+                        WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                        Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
+                    }
+                    // if organ was placed, remove recipient from list
+                    if (cand_id != null)
+                    {
+                        var placed_cand = candinfo[cand_id];
+                        removed_cands.Add(placed_cand.Candidate);
+                        candinfo.Remove(cand_id);
+                    }
+                }
+                else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
+                {
+                    Console.WriteLine("Candidate event for id {0} at {1}", update.Id, update.Event_datetime);
+                    (update as Cand_Event).UpdateCand(candinfo[update.Id]);
+                }
             }
-            cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => policySystem.mrFunction.WriteCandidatesToFile(parsed_candidates, donor, Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
+            new FileInfo(inputpanel.output_file.value).Directory.Create();
+            File.WriteAllLines(inputpanel.output_file.value, allocation_results);
         }
 
         /// <summary>
@@ -482,7 +510,6 @@ namespace OASimGUI
             reqfields_option.Enabled = false;
             inputpanel.IsEnabled = false;
             SetUpLogger(loglevel);
-            inputpanel.CreateTableDescriptors();
             WriteToInfoBox(message);
             WriteToInfoBox(linebreak);
         }
