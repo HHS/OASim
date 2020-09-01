@@ -18,15 +18,17 @@ namespace SimulationEngine
         public string Id { get; set; }
         public DateTime Event_datetime { get; set; }
         public Dictionary<string, double?> NumericValues { get; set; }
+        public Dictionary<string, DateTime?> DatetimeValues { get; set; }
         public Dictionary<string, string> CategoricalValues { get; set; }
         public Dictionary<string, bool> BooleanValues { get; set; }
         public Dictionary<string, string> OriginalFields { get; set; }
 
-        public Cand_Event(string id, DateTime event_datetime, Dictionary<string, double?> numericvalues, Dictionary<string, string> categoricalvalues, Dictionary<string, bool> booleanvalues, Dictionary<string, string> originalfields)
+        public Cand_Event(string id, DateTime event_datetime, Dictionary<string, double?> numericvalues, Dictionary<string, DateTime?> datetimevalues, Dictionary<string, string> categoricalvalues, Dictionary<string, bool> booleanvalues, Dictionary<string, string> originalfields)
         {
             Id = id;
             Event_datetime = event_datetime;
             NumericValues = numericvalues;
+            DatetimeValues = datetimevalues;
             CategoricalValues = categoricalvalues;
             BooleanValues = booleanvalues;
             OriginalFields = originalfields;
@@ -35,7 +37,8 @@ namespace SimulationEngine
         public void UpdateCand(CandidateInfo cand)
         {
             cand.Candidate.BooleanValues = MergeDictionaries(cand.Candidate.BooleanValues, BooleanValues);
-            cand.Candidate.CategoricalValues = MergeDictionaries(cand.Candidate.CategoricalValues,CategoricalValues);
+            cand.Candidate.CategoricalValues = MergeDictionaries(cand.Candidate.CategoricalValues, CategoricalValues);
+            cand.Candidate.DatetimeValues = MergeDictionaries(cand.Candidate.DatetimeValues, DatetimeValues);
             cand.Candidate.NumericValues = MergeDictionaries(cand.Candidate.NumericValues, NumericValues);
             cand.Candidate.OriginalFields = MergeDictionaries(cand.Candidate.OriginalFields, OriginalFields);
         }
@@ -46,15 +49,17 @@ namespace SimulationEngine
         public string Id { get; set; }
         public DateTime Event_datetime { get; set; }
         public Dictionary<string, double?> NumericValues { get; set; }
+        public Dictionary<string, DateTime?> DatetimeValues { get; set; }
         public Dictionary<string, string> CategoricalValues { get; set; }
         public Dictionary<string, bool> BooleanValues { get; set; }
         public Dictionary<string, string> OriginalFields { get; set; }
 
-        public Don_Event(string id, DateTime event_datetime, Dictionary<string, double?> numericvalues, Dictionary<string, string> categoricalvalues, Dictionary<string, bool> booleanvalues, Dictionary<string, string> originalfields)
+        public Don_Event(string id, DateTime event_datetime, Dictionary<string, double?> numericvalues, Dictionary<string, DateTime?> datetimevalues, Dictionary<string, string> categoricalvalues, Dictionary<string, bool> booleanvalues, Dictionary<string, string> originalfields)
         {
             Id = id;
             Event_datetime = event_datetime;
             NumericValues = numericvalues;
+            DatetimeValues = datetimevalues;
             CategoricalValues = categoricalvalues;
             BooleanValues = booleanvalues;
             OriginalFields = originalfields;
@@ -62,7 +67,7 @@ namespace SimulationEngine
 
         public Donor GetDonor()
         {
-            return new Donor(Id, "", NumericValues, CategoricalValues, BooleanValues, OriginalFields);
+            return new Donor(Id, "", NumericValues, DatetimeValues, CategoricalValues, BooleanValues, OriginalFields);
         }
     }
 
@@ -101,11 +106,11 @@ namespace SimulationEngine
                     var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
                     if (idcol == candid)
                     {
-                        eventlist.Add(new Cand_Event(patid, event_datetime, dictionaries.NumericValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields));
+                        eventlist.Add(new Cand_Event(patid, event_datetime, dictionaries.NumericValues, dictionaries.DatetimeValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields));
                     }
                     else if (idcol == donid)
                     {
-                        eventlist.Add(new Don_Event(patid, event_datetime, dictionaries.NumericValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields));
+                        eventlist.Add(new Don_Event(patid, event_datetime, dictionaries.NumericValues, dictionaries.DatetimeValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields));
                     }
                 }
             }

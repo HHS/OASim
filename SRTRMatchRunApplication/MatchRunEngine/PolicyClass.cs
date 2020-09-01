@@ -120,13 +120,16 @@ namespace MatchRunEngine
 
     public class SortClass
     {
-        public MRNumericExpression SortNumber { get; set; }
+        public MRExpression SortNumber { get; set; }
         public string SortNumberText { get; set; }
 
+        // this constructor is only used for unit testing purposes
         public SortClass(string ExpressionString)
         {
             SortNumberText = ExpressionString;
-            SortNumber = new MRNumericExpression(ExpressionString);
+            if (MRExpression.ReturnType(ExpressionString) == DataType.datetime)
+                SortNumber = new MRDatetimeExpression(ExpressionString);
+            else SortNumber = new MRNumericExpression(ExpressionString);
         }
 
         public SortClass() { }

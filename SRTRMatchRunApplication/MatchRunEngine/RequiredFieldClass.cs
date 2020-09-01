@@ -112,9 +112,11 @@ namespace MatchRunEngine
                     foreach (var Sort in Tier.SortFields)
                     {
                         // parse the SortNumber numeric fields and add them to the required field list
-                        foreach (var numericfield in Sort.SortNumber.FieldRefs.Keys)
+                        foreach (var field in Sort.SortNumber.FieldRefs.Keys)
                         {
-                            AddRequiredFields(requiredfields, numericfield, DataType.numeric, (false, null));
+                            if (Sort.SortNumber.FieldRefs[field] == DataType.datetime)
+                                AddRequiredFields(requiredfields, field, DataType.datetime, (false, null));
+                            else AddRequiredFields(requiredfields, field, DataType.numeric, (false, null));
                         }
                     }
                 }
@@ -193,7 +195,9 @@ namespace MatchRunEngine
                 type = requiredfields[field.Name].Type;
             else
             {
-                type = MRExpression.ReturnType(expression);
+                if (MRExpression.ReturnType(expression) == null)
+                    throw new Exception("type could not be determined for expression: " + expression);
+                type = MRExpression.ReturnType(expression).GetValueOrDefault();
                 requiredfields.Add(field.Name, new RequiredField(field.Name, type, new HashSet<string>()));
             }
 
@@ -201,6 +205,8 @@ namespace MatchRunEngine
                 MRExpr = new MRNumericExpression(expression);
             else if (type is DataType.categorical)
                 MRExpr = new MRCategoricalExpression(expression);
+            else if (type is DataType.datetime)
+                MRExpr = new MRDatetimeExpression(expression);
             else
                 MRExpr = new MRBooleanExpression(expression);
 
@@ -273,6 +279,8 @@ namespace MatchRunEngine
                     AddRequiredFields(requiredfields, field.Key, DataType.numeric, (false, null));
                 else if (field.Value is DataType.categorical)
                     AddRequiredFields(requiredfields, field.Key, DataType.categorical, expression.CategoricalPairs[field.Key]);
+                else if (field.Value is DataType.datetime)
+                    AddRequiredFields(requiredfields, field.Key, DataType.datetime, (false, null));
                 else
                     AddRequiredFields(requiredfields, field.Key, DataType.boolean, (false, null));
 

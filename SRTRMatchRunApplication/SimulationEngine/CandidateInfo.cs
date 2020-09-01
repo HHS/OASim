@@ -34,6 +34,7 @@ namespace SimulationEngine
                 var candfields = new List<string>();
                 candfields.AddRange(cand.BooleanValues.Keys.ToList());
                 candfields.AddRange(cand.CategoricalValues.Keys.ToList());
+                candfields.AddRange(cand.DatetimeValues.Keys.ToList());
                 candfields.AddRange(cand.NumericValues.Keys.ToList());
                 if (candfields.Except(cand_req_fields).Any())
                 {
@@ -61,6 +62,7 @@ namespace SimulationEngine
                         {
                             fields.AddRange(candevent.BooleanValues.Keys.ToList());
                             fields.AddRange(candevent.CategoricalValues.Keys.ToList());
+                            fields.AddRange(candevent.DatetimeValues.Keys.ToList());
                             fields.AddRange(candevent.NumericValues.Keys.ToList());
                         }
                     }
@@ -72,7 +74,7 @@ namespace SimulationEngine
                 // add and/or check eligiblity
                 if (!candinfo_dict.ContainsKey(cand_event.First().Id))
                 {
-                    var cand = new Candidate(cand_event.First().Id, new[] { "", "" }, new Dictionary<string, double?>(), new Dictionary<string, string>(), new Dictionary<string, bool>(), new Dictionary<string, string>());
+                    var cand = new Candidate(cand_event.First().Id, new[] { "", "" }, new Dictionary<string, double?>(), new Dictionary<string, DateTime?>(), new Dictionary<string, string>(), new Dictionary<string, bool>(), new Dictionary<string, string>());
                     candinfo_dict.Add(cand.id, new CandidateInfo(cand));
                 }
                 var candidateInfo = candinfo_dict[cand_event.First().Id];
@@ -87,6 +89,10 @@ namespace SimulationEngine
                     else if (requiredfields[field].Type == DataType.categorical)
                     {
                         cand_field = cand_event.FirstOrDefault(x => x.CategoricalValues.ContainsKey(field));
+                    }
+                    else if (requiredfields[field].Type == DataType.datetime)
+                    {
+                        cand_field = cand_event.FirstOrDefault(x => x.DatetimeValues.ContainsKey(field));
                     }
                     else if (requiredfields[field].Type == DataType.numeric)
                     {

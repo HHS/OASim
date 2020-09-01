@@ -20,6 +20,66 @@ namespace MatchRunTests
         }
 
         [Fact]
+        public void NullDatetimeInputBoolExpTest()
+        {
+            Dictionary<string, IField> Fields = new Dictionary<string, IField>
+            {
+                { "input_date", new InputField("input_date", InputSource.candidate, DataType.datetime) }
+            };
+
+            Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "input_date", null } };
+            string[] organsNeeded = new[] { "organ1", "organ2" };
+            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, cand_dt_dictionary, null, null, null);
+
+            MRBooleanExpression expression = new MRBooleanExpression("datetime(2001, 1, 1) >= datetime(input_date)");
+
+            HashSet<string> cands_with_nulls = new HashSet<string>();
+            bool result = expression.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls);
+
+            Assert.False(result);
+        }
+
+        [Fact]
+        public void ReturnTypeTest()
+        {
+            string string1 = "a";
+            string string2 = "a < b";
+            string string3 = "a + b";
+            string string4 = "'a'";
+            string string5 = "datetime(a)";
+            string string6 = "if (a < b, datetime(c), datetime(d))";
+            string string7 = "if (a < b, c < d, e < f)";
+            string string8 = "if (a < b, c, d)";
+            string string9 = "if (a < b, c < d, e)";
+            string string10 = "Asin(a)";
+            string string11 = "if (a, if (b, c, d), e + f)";
+
+            DataType? type1 = ReturnType(string1);
+            DataType? type2 = ReturnType(string2);
+            DataType? type3 = ReturnType(string3);
+            DataType? type4 = ReturnType(string4);
+            DataType? type5 = ReturnType(string5);
+            DataType? type6 = ReturnType(string6);
+            DataType? type7 = ReturnType(string7);
+            DataType? type8 = ReturnType(string8);
+            DataType? type9 = ReturnType(string9);
+            DataType? type10 = ReturnType(string10);
+            DataType? type11 = ReturnType(string11);
+
+            Assert.True(type1 == null && 
+                type2 == DataType.boolean && 
+                type3 == DataType.numeric && 
+                type4 == DataType.categorical && 
+                type5 == DataType.datetime && 
+                type6 == DataType.datetime &&
+                type7 == DataType.boolean &&
+                type8 == null &&
+                type9 == DataType.boolean &&
+                type10 == DataType.numeric &&
+                type11 == DataType.numeric);
+        }
+
+        [Fact]
         public void EvaluateMethodBooleanTest()
         {
             MRFunction.CandDonValues.Clear();
@@ -32,12 +92,12 @@ namespace MatchRunTests
 
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string> { { "param1", "A" } };
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "param2", 10 } };
-            DataClasses.Donor Donor = new DataClasses.Donor("id", "organ", don_num_dictionary, don_cat_dictionary, null, null);
+            DataClasses.Donor Donor = new DataClasses.Donor("id", "organ", don_num_dictionary, null, don_cat_dictionary, null, null);
 
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "param3", "B" } };
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "param4", 4 } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, cand_cat_dictionary, null, null);
+            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, cand_cat_dictionary, null, null);
 
             MRBooleanExpression BoolExp = new MRBooleanExpression("param2 > 15 && param1 == 'A' && param4 < 100 && param3 == 'B'");
 
@@ -57,7 +117,7 @@ namespace MatchRunTests
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "age" , 1 } };
 
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null);
+            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null, null);
 
             MRCategoricalExpression exp = new MRCategoricalExpression("if (age < 10, 'P', 'A')");
 
@@ -83,7 +143,7 @@ namespace MatchRunTests
                 { "param1" , 10 }
                 , { "param2" , 20 }
             };
-            DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", don_num_dictionary, null, null, null);
+            DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", don_num_dictionary, null, null, null, null);
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?>
             {
@@ -91,7 +151,7 @@ namespace MatchRunTests
                 , { "param4" , 2 }
             };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null);
+            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null, null);
 
             MRNumericExpression NumExp = new MRNumericExpression("param1 + 15 - param2 * 1 + param3 / 1 - param4 + 1");
 
@@ -256,12 +316,12 @@ namespace MatchRunTests
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "age" , null } };
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string> { { "bloodtype", null } };
-            DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", don_num_dictionary, don_cat_dictionary, null, null);
+            DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", don_num_dictionary, null, don_cat_dictionary, null, null);
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "distance" , null } };
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "group", null }, { "abo_compat", "I" } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, cand_cat_dictionary, null, null);
+            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, cand_cat_dictionary, null, null);
 
             HashSet<string> null_cands = new HashSet<string>();
             bool result1 = Expression1.Evaluate(Donor, Candidate, Fields, null, ref null_cands);
@@ -292,7 +352,7 @@ namespace MatchRunTests
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "num", 11 } };
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "bloodtype", null }, { "a", "'ped'" }, { "b", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, cand_cat_dictionary, null, null);
+            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, cand_cat_dictionary, null, null);
 
             HashSet<string> null_cands = new HashSet<string>();
             string result1 = Expression1.Evaluate(null, Candidate, Fields, null, ref null_cands);
@@ -328,11 +388,11 @@ namespace MatchRunTests
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "age", null }, { "a", null }, { "b", 1 } };
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string> { { "cat", null } };
-            DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", don_num_dictionary, don_cat_dictionary, null, null);
+            DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", don_num_dictionary, null, don_cat_dictionary, null, null);
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "wait_time_seconds", null }, { "inactive_seconds", null }, { "length", 1 }, { "width", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null);
+            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null, null);
 
             HashSet<string> null_cands = new HashSet<string>();
             double result1 = Expression1.Evaluate(Donor, Candidate, Fields, null, ref null_cands);
@@ -358,10 +418,10 @@ namespace MatchRunTests
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "age", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null);
+            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null, null);
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "don_age", 2 } };
-            DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", don_num_dictionary, null, null, null);
+            DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", don_num_dictionary, null, null, null, null);
 
             HashSet<string> null_cands = new HashSet<string>();
             bool result = Expression.Evaluate(Donor, Candidate, Fields, null, ref null_cands);
@@ -403,9 +463,9 @@ namespace MatchRunTests
             MRBooleanExpression Expression3 = new MRBooleanExpression(ExpressionString3);
             MRBooleanExpression Expression4 = new MRBooleanExpression(ExpressionString4);
 
-            bool bool1 = Expression1.ValidationFlag == (false, MRExpression.ValidationError.complicated_numeric_comparison);
-            bool bool2 = Expression2.ValidationFlag == (false, MRExpression.ValidationError.complicated_numeric_comparison);
-            bool bool3 = Expression3.ValidationFlag == (false, MRExpression.ValidationError.complicated_numeric_comparison);
+            bool bool1 = Expression1.ValidationFlag == (false, ValidationError.complicated_numeric_comparison);
+            bool bool2 = Expression2.ValidationFlag == (false, ValidationError.complicated_numeric_comparison);
+            bool bool3 = Expression3.ValidationFlag == (false, ValidationError.complicated_numeric_comparison);
             bool bool4 = Expression4.ValidationFlag == (true, null);
 
             Assert.True(bool1 && bool2 && bool3 && bool4);
@@ -501,10 +561,10 @@ namespace MatchRunTests
 
             Dictionary<string, bool> cand_bool_dictionary = new Dictionary<string, bool> { { "bool1", false } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, null, cand_bool_dictionary, null);
+            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, null, null, cand_bool_dictionary, null);
 
             Dictionary<string, bool> don_bool_dictionary = new Dictionary<string, bool> { { "bool2", true } };
-            DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", null, null, don_bool_dictionary, null);
+            DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", null, null, null, don_bool_dictionary, null);
 
             HashSet<string> null_cands = new HashSet<string>();
             bool result = Expression.Evaluate(Donor, Candidate, Fields, null, ref null_cands);
@@ -540,26 +600,6 @@ namespace MatchRunTests
         {
             MRBooleanExpression e = new MRBooleanExpression(expstring);
             e.BooleanPairs.Should().BeEmpty();
-        }
-
-        [Fact]
-        public void ReturnTypeTest()
-        {
-            string ExpressionString1 = "if (param1, param2, param3)";
-            string ExpressionString2 = "param1 > param2";
-            string ExpressionString3 = "Asin(param)";
-            string ExpressionString4 = "param";
-            string ExpressionString5 = "param1 + param2";
-            string ExpressionString6 = "(param1 * param2/180)/2";
-            
-            DataType type1 = ReturnType(ExpressionString1);
-            DataType type2 = ReturnType(ExpressionString2);
-            DataType type3 = ReturnType(ExpressionString3);
-            DataType type4 = ReturnType(ExpressionString4);
-            DataType type5 = ReturnType(ExpressionString5);
-            DataType type6 = ReturnType(ExpressionString6);
-
-            Assert.True(type1 == DataType.boolean && type2 == DataType.boolean && type3 == DataType.numeric && type4 == DataType.boolean && type5 == DataType.numeric && type6 == DataType.numeric);
         }
     }
 }
