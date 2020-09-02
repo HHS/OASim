@@ -42,7 +42,7 @@
             <TextBox Name="model_text" Classes="input_text"/>
             <Button Classes="inputselect" Name="model_button" Click="OnButtonClick">SELECT</Button>
           </StackPanel>
-          <StackPanel Classes="inputline" Margin="5 -10 5 5">
+          <StackPanel Classes="inputline" Margin="5 -5 5 5">
             <TextBlock Name="modeltype_label"  Classes="input_label">Model Type: </TextBlock>
             <RadioButton GroupName="modeltype" Name="fixedoffer" IsChecked="True" Click="SelectModelType" >Fixed Offer</RadioButton>
             <RadioButton GroupName="modeltype" Name="poisson" IsChecked="False" Click="SelectModelType" >Poisson</RadioButton>

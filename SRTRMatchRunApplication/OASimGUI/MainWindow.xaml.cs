@@ -140,7 +140,7 @@ namespace OASimGUI
                 await ValidatePolicyAsync(PolicySystem, true);
                 var allocationSystem = new AllocationSystem(PolicySystem, placement_model);
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                await Task.Run(() => PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
+                await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate tables...");
@@ -448,7 +448,7 @@ namespace OASimGUI
                 {
                     var donor = (update as Don_Event).GetDonor();
                     CancelOrWriteNextStep(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
-                    var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields);
+                    var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields));
                     // add to output
                     allocation_results.Add(cand_id + "," + donor.id);
                     // if any candidates couldn't be matched because of null values, output them to file
@@ -470,7 +470,7 @@ namespace OASimGUI
                 else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
                 {
                     CancelOrWriteNextStep(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
-                    (update as Cand_Event).UpdateCand(candinfo[update.Id]);
+                    await Task.Run(() => (update as Cand_Event).UpdateCand(candinfo[update.Id]));
                 }
             }
             // output the sorted candidates to file

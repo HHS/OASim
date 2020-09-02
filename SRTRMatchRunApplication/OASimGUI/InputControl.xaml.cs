@@ -103,10 +103,10 @@ namespace OASimGUI
                 candidate_folder.textbox.Text = profile.candidate_folder;
                 donor_folder.textbox.Text = profile.donor_folder;
                 output_file.textbox.Text = profile.output_file;
-
-                if (profile.model_type == IPlacementModel.model_type.fixed_offer)
+                model_type = profile.model_type;
+                if (model_type == IPlacementModel.model_type.fixed_offer) 
                     this.FindControl<RadioButton>("fixedoffer").IsChecked = true;
-                else if (profile.model_type == IPlacementModel.model_type.poisson)
+                else if (model_type == IPlacementModel.model_type.poisson)
                     this.FindControl<RadioButton>("poisson").IsChecked = true;
                 else
                     this.FindControl<RadioButton>("offer_acceptance").IsChecked = true;
@@ -178,6 +178,10 @@ namespace OASimGUI
         {
             var selectedype = (sender as RadioButton).Name;
             Enum.TryParse(selectedype, out IPlacementModel.model_type result);
+            if (model_type != result)
+            {
+                Profiles.DisplayUnsavedChanges();
+            }
             model_type = result;
         }
 
