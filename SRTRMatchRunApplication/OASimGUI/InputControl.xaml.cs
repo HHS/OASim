@@ -103,6 +103,13 @@ namespace OASimGUI
                 candidate_folder.textbox.Text = profile.candidate_folder;
                 donor_folder.textbox.Text = profile.donor_folder;
                 output_file.textbox.Text = profile.output_file;
+
+                if (profile.model_type == IPlacementModel.model_type.fixed_offer)
+                    this.FindControl<RadioButton>("fixedoffer").IsChecked = true;
+                else if (profile.model_type == IPlacementModel.model_type.poisson)
+                    this.FindControl<RadioButton>("poisson").IsChecked = true;
+                else
+                    this.FindControl<RadioButton>("offer_acceptance").IsChecked = true;
             }
             catch (Exception e)
             {
@@ -137,6 +144,8 @@ namespace OASimGUI
             SetLogInfo("log_info", "0");
 
             this.FindControl<RadioButton>("standard").IsChecked = true;
+
+            this.FindControl<RadioButton>("fixedoffer").IsChecked = true;
         }
 
         public async void OnButtonClick(object sender, RoutedEventArgs e)
@@ -227,6 +236,7 @@ namespace OASimGUI
         private FileDialogFilter ReturnDialogFilter(string textbox)
         {
             var filter = new FileDialogFilter();
+            filter.Name = "Policy File";
             filter.Extensions.Add("yml");
             return filter;
         }

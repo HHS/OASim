@@ -101,6 +101,8 @@ namespace OASimGUI
             profile.derived = inputpanel.derived_file.textbox.Text;
             profile.screened = inputpanel.screened_file.textbox.Text;
             profile.tables = inputpanel.tables_file.textbox.Text;
+            profile.placementmodel = inputpanel.placement_file.textbox.Text;
+            profile.model_type = inputpanel.model_type;
             profile.candidate_folder = inputpanel.candidate_folder.textbox.Text;
             profile.donor_folder = inputpanel.donor_folder.textbox.Text;
             profile.output_file = inputpanel.output_file.textbox.Text;

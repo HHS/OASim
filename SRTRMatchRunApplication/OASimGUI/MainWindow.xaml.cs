@@ -447,7 +447,7 @@ namespace OASimGUI
                 if (update is Don_Event)
                 {
                     var donor = (update as Don_Event).GetDonor();
-                    Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
+                    CancelOrWriteNextStep(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
                     var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields);
                     // add to output
                     allocation_results.Add(cand_id + "," + donor.id);
@@ -455,9 +455,9 @@ namespace OASimGUI
                     if (null_cand_ids.Count > 0)
                     {
                         var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
-                        Console.WriteLine("Candidates could not be matched due to null values");
+                        CancelOrWriteNextStep("Candidates could not be matched due to null values");
                         WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
-                        Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
+                        CancelOrWriteNextStep("Null candidate ids written to " + null_cands_output_file);
                     }
                     // if organ was placed, remove recipient from list
                     if (cand_id != null)
@@ -469,7 +469,7 @@ namespace OASimGUI
                 }
                 else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
                 {
-                    Console.WriteLine("Candidate event for id {0} at {1}", update.Id, update.Event_datetime);
+                    CancelOrWriteNextStep(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
                     (update as Cand_Event).UpdateCand(candinfo[update.Id]);
                 }
             }
