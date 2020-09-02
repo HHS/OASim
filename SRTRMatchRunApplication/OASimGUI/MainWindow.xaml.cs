@@ -123,10 +123,22 @@ namespace OASimGUI
                     CancelOrWriteNextStep("Reading tables file...");
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
+                IPlacementModel placement_model;
+                switch (inputpanel.model_type)
+                {
+                    case IPlacementModel.model_type.fixed_offer:
+                        placement_model = new FixedOfferModel(inputpanel.placement_file.value);
+                        break;
+                    case IPlacementModel.model_type.offer_acceptance:
+                        placement_model = new OfferAcceptanceModel(inputpanel.placement_file.value);
+                        break;
+                    default:
+                        throw new NotImplementedException();
+                }
                 // create a new PolicySystem, validate it and get required fields
                 var PolicySystem = new PolicySystem(Policy, screenedfile_list);
                 await ValidatePolicyAsync(PolicySystem, true);
-                var allocationSystem = new AllocationSystem(PolicySystem, null);
+                var allocationSystem = new AllocationSystem(PolicySystem, placement_model);
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
                 await Task.Run(() => PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();

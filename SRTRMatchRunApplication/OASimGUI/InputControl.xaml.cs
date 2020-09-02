@@ -12,6 +12,7 @@ using static MatchRunEngine.DescriptorClass;
 using static OASimGUI.InputModel;
 using static MatchRunEngine.MRFunction;
 using System.Collections.Generic;
+using SimulationEngine;
 
 namespace OASimGUI
 {
@@ -52,6 +53,7 @@ namespace OASimGUI
         public InputFile derived_file { get; set; }
         public InputFile screened_file { get; set; }
         public InputFile tables_file { get; set; }
+        public InputFile placement_file { get; set; }
         public InputFile candidate_folder { get; set; }
         public InputFile donor_folder{ get; set; }
         public InputFile output_file { get; set; }
@@ -59,6 +61,7 @@ namespace OASimGUI
         public string log_level = "0";
 
         public OutputType output_type = OutputType.standard;
+        public IPlacementModel.model_type model_type = IPlacementModel.model_type.fixed_offer;
 
         public InputControl()
         {
@@ -96,6 +99,7 @@ namespace OASimGUI
                 derived_file.textbox.Text = profile.derived;
                 screened_file.textbox.Text = profile.screened;
                 tables_file.textbox.Text = profile.tables;
+                placement_file.textbox.Text = profile.placementmodel;
                 candidate_folder.textbox.Text = profile.candidate_folder;
                 donor_folder.textbox.Text = profile.donor_folder;
                 output_file.textbox.Text = profile.output_file;
@@ -112,6 +116,7 @@ namespace OASimGUI
             derived_file = new InputFile(this.FindControl<TextBox>("derived_text"), "");
             screened_file = new InputFile(this.FindControl<TextBox>("screened_text"), "");
             tables_file = new InputFile(this.FindControl<TextBox>("tables_text"), "");
+            placement_file = new InputFile(this.FindControl<TextBox>("model_text"), "");
             candidate_folder = new InputFile(this.FindControl<TextBox>("candidate_text"), "");
             donor_folder = new InputFile(this.FindControl<TextBox>("donor_text"), "");
             output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
@@ -123,6 +128,7 @@ namespace OASimGUI
             derived_file.textbox.Text = "";
             screened_file.textbox.Text = "";
             tables_file.textbox.Text = "";
+            placement_file.textbox.Text = "";
             candidate_folder.textbox.Text = "";
             donor_folder.textbox.Text = "";
             output_file.textbox.Text = "";
@@ -157,6 +163,13 @@ namespace OASimGUI
             Enum.TryParse(selectedoutput, out OutputType result);
             output_type = result;
             SetOutputInfo("output_info", output_type);
+        }
+
+        public void SelectModelType(object sender, RoutedEventArgs e)
+        {
+            var selectedype = (sender as RadioButton).Name;
+            Enum.TryParse(selectedype, out IPlacementModel.model_type result);
+            model_type = result;
         }
 
         private void SetOutputInfo(string outputinfo, OutputType type)
@@ -194,22 +207,6 @@ namespace OASimGUI
                 case "2":
                     loginfo.Text = "Debug: Information and evaluation results";
                     break;
-            }
-        }
-
-        private MatchRunEngine.ITableDescriptor CreateTableDescriptor(string type)
-        {
-            var file_checked = this.FindControl<RadioButton>(type + "_file").IsChecked;
-            if (file_checked == true)
-            {
-                var file_text = this.FindControl<TextBox>(type + "_text").Text;
-                return ReturnTableDescriptor(type, file_text);
-            }
-            else
-            {
-                var query_text = this.FindControl<TextBox>(type + "_query_text").Text;
-                var dsn_text = this.FindControl<TextBox>(type + "_dsn_text").Text;
-                return ReturnTableDescriptor("candidate", query_text, dsn_text);
             }
         }
 
