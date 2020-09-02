@@ -388,6 +388,8 @@ namespace MatchRunEngine
                             , candidate.id
                             , result.fieldname
                             , result.fieldexpression
+                            , ""
+                            , ""
                          );
                     if (values.Count > 0) cand_string = string.Join(delimiter, cand_string, string.Join(delimiter, values));
                 }
@@ -401,6 +403,10 @@ namespace MatchRunEngine
                             , cand_status
                             , ""
                             , candidate.id
+                            , ""
+                            , ""
+                            , ""
+                            , ""
                          );
                     if (values.Count > 0) cand_string = string.Join(delimiter, cand_string, string.Join(delimiter, values));
                 }
