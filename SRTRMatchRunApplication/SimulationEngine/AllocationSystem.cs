@@ -66,9 +66,9 @@ namespace SimulationEngine
             policySystem.mrFunction.CandDonValues.Clear();
             // run the match run
             var (parsed_candidates, null_cand_ids) = policySystem.RunMatchRun(candidates, donor, Fields, token);
-            // filter down to potential recipients (screened candidates have tier -2, null candidates have tier -3)
+            // filter down to potential recipients (offered result)
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
-            var potential_recipients = parsed_candidates.Where(c => c.MatchRunResult.tier >= 0).ToList();
+            var potential_recipients = parsed_candidates.Where(c => c.MatchRunResult is IMRResult.Offered).ToList();
             // place the organ
             var selected_cand = placementModel.PlaceOrgan(donor, potential_recipients, Fields);
             return ValueTuple.Create(selected_cand, null_cand_ids);

@@ -94,7 +94,7 @@ namespace MatchRunEngine
             public Dictionary<string, bool> BooleanValues { get; set; }
             public Dictionary<string, string> OriginalFields { get; set; }
 
-            public MRFunction.MRResult MatchRunResult { get; set; }
+            public MRFunction.IMRResult MatchRunResult { get; set; }
 
             public Candidate(string id
                                   , string[] organsNeeded
