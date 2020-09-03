@@ -137,9 +137,9 @@ namespace MatchRunEngine
                 IField current_field = Fields[param];
                 Type fieldtype = current_field.GetType();
 
-                if (_cache != null && _cache.TryGetValue(current_field, Candidate?.id, Donor?.id, out object result))
+                if (_cache != null && _cache.TryGetValue(current_field, Candidate?.id, Donor?.id, out object cache_result))
                 {
-                    ParserExpression.Parameters[param] = result;
+                    ParserExpression.Parameters[param] = cache_result;
                 }
                 else
                 {
@@ -229,24 +229,23 @@ namespace MatchRunEngine
                 }
             }
 
+            object result = ParserExpression.Evaluate();
+            ParserExpression = old_parser_expression;
+
             // this will catch type mismatches that shouldn't exist
             // i.e. an MRBooleanExpression trying to return a 1/0 instead of true/false
             // or an MRCategoricalExpression trying to return a char instead of a string
             // or an MRNumericExpression trying to return an int instead of a double
-            if (typeof(T) == typeof(bool) && !(ParserExpression.Evaluate() is bool))
-                return (T)(object)Convert.ToBoolean(ParserExpression.Evaluate());
-            if (typeof(T) == typeof(string) && !(ParserExpression.Evaluate() is string))
-                return (T)(object)Convert.ToString(ParserExpression.Evaluate());
-            if (typeof(T) == typeof(DateTime) && !(ParserExpression.Evaluate() is DateTime))
-                return (T)(object)Convert.ToDateTime(ParserExpression.Evaluate());
-            if (typeof(T) == typeof(double) && !(ParserExpression.Evaluate() is double))
-                return (T)(object)Convert.ToDouble(ParserExpression.Evaluate());
+            if (typeof(T) == typeof(bool) && !(result is bool))
+                return (T)(object)Convert.ToBoolean(result);
+            if (typeof(T) == typeof(string) && !(result is string))
+                return (T)(object)Convert.ToString(result);
+            if (typeof(T) == typeof(DateTime) && !(result is DateTime))
+                return (T)(object)Convert.ToDateTime(result);
+            if (typeof(T) == typeof(double) && !(result is double))
+                return (T)(object)Convert.ToDouble(result);
 
-            T end_result = (T)ParserExpression.Evaluate();
-
-            ParserExpression = old_parser_expression;
-
-            return end_result;
+            return (T)result;
 
             // evaluate a derived field
             void ExpressionFieldEval(string param, ExpressionField my_field, ref HashSet<string> cands_with_nulls)
