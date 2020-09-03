@@ -61,60 +61,91 @@ namespace MatchRunEngine
                 values[key] = value;
             }
         }
-        /// <summary>
-        /// Candidate matchrun info
-        /// </summary>
-        public class MRResult : IComparable<MRResult>
+
+        public interface IMRResult : IComparable<IMRResult>
         {
-            public int tier { get; set; }
-            public string cand_id { get; set; }
-            public string rulename { get; set; }
-            public string tiername { get; set; }
-            public List<(string name, object value)> sortfields { get; set; }
-
-            public MRResult(int tier
-                            ,string cand_id
-                            ,string rulename
-                            ,string tiername
-                            , List<(string, object)> sortfields)
+            public class Offered : IMRResult
             {
-                this.tier = tier;
-                this.cand_id = cand_id;
-                this.rulename = rulename;
-                this.tiername = tiername;
-                this.sortfields = sortfields;
-            }
+                public int offer_number { get; set; }
+                public int tier { get; set; }
+                public string rulename { get; set; }
+                public string tiername { get; set; }
+                public List<(string name, object value)> sortfields { get; set; }
 
-            /// <summary>
-            /// Compares candidates by tier and then their sort fields. Either candidate can be null
-            /// </summary>
-            public int CompareTo(MRResult other)
-            {
-                int ret;
-                if (other is null)
-                    ret = 1;
-                else if (this is null)
-                    ret = -1;
-                else
-                    ret = tier.CompareTo(other.tier);
-
-                if (ret == 0)
+                public Offered(int tier, string rulename, string tiername, List<(string name, object value)> sortfields)
                 {
-                    for (int i = 0; i < sortfields.Count; i++)
-                    {
-                        if (other.sortfields[i].value is DateTime && sortfields[i].value is DateTime)
-                            ret = (Convert.ToDateTime(other.sortfields[i].value)).CompareTo(Convert.ToDateTime(sortfields[i].value));
-                        else if (other.sortfields[i].value is double && sortfields[i].value is double)
-                            ret = (Convert.ToDouble(other.sortfields[i].value)).CompareTo(Convert.ToDouble(sortfields[i].value));
-                        else throw new Exception("candidates could not be compared: " + other.cand_id + ", " + cand_id);
+                    this.tier = tier;
+                    this.rulename = rulename;
+                    this.tiername = tiername;
+                    this.sortfields = sortfields;
+                }
 
-                        if (ret != 0)
+                public int CompareTo(IMRResult other)
+                {
+                    int ret;
+                    if (other is Screened || other is Null_Data)
+                        ret = 1;
+                    else
+                        ret = tier.CompareTo((other as Offered).tier);
+
+                    if (ret == 0)
+                    {
+                        var other_offer = other as Offered;
+                        for (int i = 0; i < sortfields.Count; i++)
                         {
-                            return ret;
+                            if (other_offer.sortfields[i].value is DateTime && sortfields[i].value is DateTime)
+                                ret = (Convert.ToDateTime(other_offer.sortfields[i].value)).CompareTo(Convert.ToDateTime(sortfields[i].value));
+                            else if (other_offer.sortfields[i].value is double && sortfields[i].value is double)
+                                ret = (Convert.ToDouble(other_offer.sortfields[i].value)).CompareTo(Convert.ToDouble(sortfields[i].value));
+                            else throw new Exception("candidates could not be compared with these values: " + other_offer.sortfields[i].value + ", " + sortfields[i].value);
+
+                            if (ret != 0)
+                            {
+                                return ret;
+                            }
                         }
                     }
+                    return ret;
                 }
-                return ret;
+            }
+
+            public class Screened : IMRResult
+            {
+                public string fieldname { get; set; }
+                public string fieldexpression { get; set; }
+
+                public Screened(string fieldname, string fieldexpression)
+                {
+                    this.fieldname = fieldname;
+                    this.fieldexpression = fieldexpression;
+                }
+
+                public int CompareTo(IMRResult other)
+                {
+                    int ret = 0;
+
+                    if (other is Offered)
+                        ret = -1;
+                    else if (other is Null_Data)
+                        ret = 1;
+
+                    return ret;
+                }
+            }
+
+            public class Null_Data : IMRResult
+            {
+                public Null_Data() { }
+
+                public int CompareTo(IMRResult other)
+                {
+                    int ret = 0;
+
+                    if (other is Screened || other is Offered)
+                        ret = -1;
+
+                    return ret;
+                }
             }
         }
 
@@ -156,9 +187,7 @@ namespace MatchRunEngine
                     {
                         //screening_counts[field.Key].Add(candidate.id);
                         screening_counts[field.Name] += 1;
-                        // TODO: need number for tier, is -1 right?
-                        var expression_string = field.ExpressionText;
-                        candidate.MatchRunResult = new MRResult(-2, candidate.id, field.Name, expression_string, new List<(string,object)>());
+                        candidate.MatchRunResult = new IMRResult.Screened(field.Name, field.ExpressionText);
                         removed_candidates.Add(candidate);
                         screen_passed = false;
                         Log.Information("Candidate screened out {@candinfo}", candinfo);
@@ -216,15 +245,25 @@ namespace MatchRunEngine
                                 else if (sortfield.SortNumber is MRNumericExpression)
                                     value = (sortfield.SortNumber as MRNumericExpression).Evaluate(donor, cand, FieldList, cands, ref null_cand_ids);
                                 else throw new ArgumentException("sort numbers can only be numbers or datetimes: " + sortfield.SortNumberText);
+
                                 sortresults.Add((sortfield.SortNumberText, value));
                             }
-                            cand.MatchRunResult = new MRResult(i, cand.id, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
+                            cand.MatchRunResult = new IMRResult.Offered(i + 1, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
                             parsed_candidates.Add(cand);
                         }
                     }
                     // sort the candidates by their tier and then their sort fields
                     var resultlist = parsed_candidates.Select(x => x.MatchRunResult).ToList();
                     resultlist.Sort();
+                    int offernum = 1;
+                    for (int i = 0; i < resultlist.Count(); i++)
+                    {
+                        if (resultlist[i] is IMRResult.Offered)
+                        {
+                            (resultlist[i] as IMRResult.Offered).offer_number = offernum;
+                            offernum++;
+                        }
+                    }
                     parsed_candidates = parsed_candidates.OrderBy(x => resultlist.IndexOf(x.MatchRunResult)).ToList();
                     break;
                 }
@@ -252,7 +291,7 @@ namespace MatchRunEngine
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var candidate_output = new List<string>();
-            string headers = "ranking,tier,cand_id,rulename,tiername,sortfields,sortvalues";
+            string headers = "ranking,status,tier,cand_id,rulename,tiername,sortfields,sortvalues";
 
             var FieldList = new Dictionary<string, IField>(Fields);
             FieldList.Remove(DataClasses.candid);
@@ -314,27 +353,69 @@ namespace MatchRunEngine
                     }
                 }
 
+                string cand_string = "";
+                string cand_status = "";
                 // set rank for candidates with a null result to -2 in the output file
                 if (candidate.MatchRunResult is null)
-                    candidate.MatchRunResult = new MRResult(-3, candidate.id, "", "", new List<(string, object)>());
+                    candidate.MatchRunResult = new IMRResult.Null_Data();
 
-                string cand_string = string.Join(
-                        delimiter
-                        ,position.ToString()
-                        ,(candidate.MatchRunResult.tier + 1).ToString()
-                        ,candidate.MatchRunResult.cand_id
-                        ,candidate.MatchRunResult.rulename
-                        ,candidate.MatchRunResult.tiername
-                        ,"\"" + string.Join(",", candidate.MatchRunResult.sortfields.Select(x => x.name)) + "\""
-                        ,"\"" + string.Join(",", candidate.MatchRunResult.sortfields.Select(x => x.value)) + "\""
-                        //,string.Join(',', values)
-                     );
-                if (values.Count > 0) cand_string = string.Join(delimiter, cand_string, string.Join(delimiter, values));
+                if (candidate.MatchRunResult is IMRResult.Offered)
+                {
+                    var result = candidate.MatchRunResult as IMRResult.Offered;
+                    cand_status = "offered";
+                    cand_string = string.Join(
+                            delimiter
+                            , position.ToString()
+                            , cand_status
+                            , result.tier.ToString()
+                            , candidate.id
+                            , result.rulename
+                            , result.tiername
+                            , "\"" + string.Join(",", result.sortfields.Select(x => x.name)) + "\""
+                            , "\"" + string.Join(",", result.sortfields.Select(x => x.value)) + "\""
+                         );
+                    if (values.Count > 0) cand_string = string.Join(delimiter, cand_string, string.Join(delimiter, values));
+                }
+                else if (candidate.MatchRunResult is IMRResult.Screened)
+                {
+                    var result = candidate.MatchRunResult as IMRResult.Screened;
+                    cand_status = "screened";
+                    cand_string = string.Join(
+                            delimiter
+                            , position.ToString()
+                            , cand_status
+                            , ""
+                            , candidate.id
+                            , result.fieldname
+                            , result.fieldexpression
+                            , ""
+                            , ""
+                         );
+                    if (values.Count > 0) cand_string = string.Join(delimiter, cand_string, string.Join(delimiter, values));
+                }
+                else if (candidate.MatchRunResult is IMRResult.Null_Data)
+                {
+                    var result = candidate.MatchRunResult as IMRResult.Null_Data;
+                    cand_status = "null_data";
+                    cand_string = string.Join(
+                            delimiter
+                            , position.ToString()
+                            , cand_status
+                            , ""
+                            , candidate.id
+                            , ""
+                            , ""
+                            , ""
+                            , ""
+                         );
+                    if (values.Count > 0) cand_string = string.Join(delimiter, cand_string, string.Join(delimiter, values));
+                }
 
                 candidate_output.Add(cand_string);
 
                 position++;
             }
+
             File.WriteAllLines(output, candidate_output);
         }
 
