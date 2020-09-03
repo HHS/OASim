@@ -8,7 +8,7 @@ using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 
-namespace OASimGUI
+namespace OASim
 {
     class MessageBox : Window
     {
@@ -117,7 +117,7 @@ namespace OASimGUI
 
             buttonpanel = msgbox.FindControl<StackPanel>("Buttons");
 
-            //var credits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "OASimGUI", "credits.html");
+            //var credits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "OASim", "credits.html");
             var credits = Path.Combine("Assets", "credits.html");
             if (!File.Exists(credits))
                 credits = "http://192.168.65.125/docs/develop/credits/";

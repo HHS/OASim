@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Logging.Serilog;
 
-namespace OASimGUI
+namespace OASim
 {
     class Program
     {

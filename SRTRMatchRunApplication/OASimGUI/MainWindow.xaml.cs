@@ -26,7 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Avalonia.VisualTree;
 
-namespace OASimGUI
+namespace OASim
 {
     public class MainWindow : Window
     {
@@ -66,7 +66,7 @@ namespace OASimGUI
 
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
-            WriteToInfoBox($"OASimGUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion}");
+            WriteToInfoBox($"OASim Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion}");
             WriteToInfoBox(linebreak);
 
             try
@@ -555,13 +555,13 @@ namespace OASimGUI
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
             var message =
-                $"OASimGUI Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} (Preview Release 1, 3/3/2020)." +
+                $"OASim Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} (Preview Release 1, 3/3/2020)." +
                 Environment.NewLine + Environment.NewLine + Environment.NewLine +
-                "OASimGUI is one of a family of tools for studying the organ allocation system. " +
+                "OASim is one of a family of tools for studying the organ allocation system. " +
                 "For more information, contact the Scientific Registry of Transplant Recipients at srtr@srtr.org." +
                 Environment.NewLine + Environment.NewLine + Environment.NewLine +
                 "Please do not distribute this preview release.";
-            await MessageBox.ShowAbout(this, message, "About OASimGUI",350, 400);
+            await MessageBox.ShowAbout(this, message, "About OASim",350, 400);
         }
 
 

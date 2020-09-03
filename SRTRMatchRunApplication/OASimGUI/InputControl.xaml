@@ -5,7 +5,7 @@
              mc:Ignorable="d" d:DesignWidth="780" d:DesignHeight="620"
              Width="780"
              Height="620"
-             x:Class="OASimGUI.InputControl"
+             x:Class="OASim.InputControl"
              FontFamily="Open Sans">
     <Border
         BorderBrush="{DynamicResource srtr_blue}"

@@ -9,12 +9,12 @@ using System.Threading.Tasks;
 using System.Reactive.Linq;
 using System.IO;
 using static MatchRunEngine.DescriptorClass;
-using static OASimGUI.InputModel;
+using static OASim.InputModel;
 using static MatchRunEngine.MRFunction;
 using System.Collections.Generic;
 using SimulationEngine;
 
-namespace OASimGUI
+namespace OASim
 {
 
     public class InputControl : UserControl

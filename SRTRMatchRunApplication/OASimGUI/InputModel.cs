@@ -1,6 +1,6 @@
 ﻿using SimulationEngine;
 
-namespace OASimGUI
+namespace OASim
 {
     public class InputModel
     {

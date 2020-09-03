@@ -5,7 +5,7 @@
              mc:Ignorable="d" d:DesignWidth="550" d:DesignHeight="50"
              Width="550"
              Height="50"
-             x:Class="OASimGUI.Profiles">
+             x:Class="OASim.Profiles">
   <StackPanel Orientation="Vertical" Margin="15">
     <Border
         BorderThickness="1"

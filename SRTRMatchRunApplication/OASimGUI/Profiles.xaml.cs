@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using static OASimGUI.MainWindow;
-using static OASimGUI.InputModel;
+using static OASim.MainWindow;
+using static OASim.InputModel;
 using static MatchRunEngine.DescriptorClass;
 using Avalonia.Interactivity;
 using Avalonia;
@@ -14,7 +14,7 @@ using System.Text.Json;
 using MatchRunEngine;
 using YamlDotNet.Serialization;
 
-namespace OASimGUI
+namespace OASim
 {
     public class Profiles: UserControl
     {
@@ -25,7 +25,7 @@ namespace OASimGUI
         public static TextBlock unsavedprofile;
 
         private static readonly FileInfo profileinfo = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "SRTR", "OASimGUI", "profiles.json"));
+        "SRTR", "OASim", "profiles.json"));
 
         public static string defaultprofile = " ";
 

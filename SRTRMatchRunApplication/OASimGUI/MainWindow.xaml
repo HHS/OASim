@@ -2,13 +2,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:views="clr-namespace:OASimGUI"
+        xmlns:views="clr-namespace:OASim"
         mc:Ignorable="d" d:DesignWidth="1340" d:DesignHeight="800"
-        x:Class="OASimGUI.MainWindow"
-        Title="OASimGUI"
+        x:Class="OASim.MainWindow"
+        Title="OASim"
         Width="1340"
         Height="800"
-        Icon="resm:OASimGUI.Assets.srtr.ico"
+        Icon="resm:OASim.Assets.srtr.ico"
         FontFamily="Open Sans"
         x:Name="MainWindow"
         DataContext="{Binding ElementName=MainWindow}">
@@ -58,7 +58,7 @@
           <TextBox Classes="infopanel" Name="infotext"></TextBox>
         </StackPanel>
         <DockPanel>
-          <Image Source="resm:OASimGUI.Assets.srtr_logo.png"  Height="60" HorizontalAlignment="Left" Margin="10"></Image>
+          <Image Source="resm:OASim.Assets.srtr_logo.png"  Height="60" HorizontalAlignment="Left" Margin="10"></Image>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
           <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" HorizontalAlignment="Right" Click="RunMatchRun">GO!</Button>
           <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" HorizontalAlignment="Right" Click="StopMatchRun">STOP</Button>
