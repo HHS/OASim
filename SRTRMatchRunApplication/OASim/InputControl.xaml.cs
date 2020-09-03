@@ -79,6 +79,10 @@ namespace OASim
                 reports = false;
                 validation = false;
             }
+            else if (placement_file.value == "")
+            {
+                reports = false;
+            }
             else if (string.IsNullOrEmpty(candidate_folder.value))
                 reports = false;
             else if (string.IsNullOrEmpty(donor_folder.value))
