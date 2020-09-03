@@ -87,16 +87,16 @@ namespace OASim
             profilespanel.UpdateProfiles(Profiles.defaultprofile);
         }
 
-        public void StopMatchRun(object sender, RoutedEventArgs e)
+        public void StopSimulation(object sender, RoutedEventArgs e)
         {
             cancelToken.Cancel();
             stopmr_button.IsEnabled = false;
             WriteToInfoBox("Cancelling run...");
         }
 
-        public async void RunMatchRun(object sender, RoutedEventArgs e)
+        public async void RunSimulation(object sender, RoutedEventArgs e)
         {
-            SetupRun(inputpanel.log_level, "Matchrun started on " + DateTime.Now.ToString());
+            SetupRun(inputpanel.log_level, "Simulation started on " + DateTime.Now.ToString());
             try
             {
                 var stopwatch = new Stopwatch();
@@ -161,18 +161,18 @@ namespace OASim
                 // clear tables
                 cand_tables.Clear();
                 don_tables.Clear();
-                // Run the matchrun
-                CancelOrWriteNextStep("Running matchrun function...");
+                // Run the simulation
+                CancelOrWriteNextStep("Running simulation...");
                 var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                await RunMRFunctionAsync(all_events, allocationSystem, candinfo, Fields);
+                await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields);
                 stopwatch.Stop();
 
-                WriteToInfoBox(string.Format("Matchrun completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
+                WriteToInfoBox(string.Format("Simulation completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
                 if (inputpanel.log_level != "0")
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
                 }
-                WriteToInfoBox("Matchrun file written to " + inputpanel.output_file.value);
+                WriteToInfoBox("Simulation result file written to " + inputpanel.output_file.value);
 
             }
             // yaml exceptions
@@ -204,8 +204,8 @@ namespace OASim
 
             FinishRun();
 
-            var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
-            await MessageBox.Show(this, message, "Matchrun Completed", MessageBox.MessageType.Result, 500, 350);
+            var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
+            await MessageBox.Show(this, message, "Simulation Completed", MessageBox.MessageType.Result, 500, 350);
             return;
         }
 
@@ -412,7 +412,7 @@ namespace OASim
 
         /// <summary>
         /// Checks that all required fields are present, 
-        /// if not writes the missing fields out and quits matchrun
+        /// if not writes the missing fields out and quits simulation
         /// </summary>
         private async Task ValidateReqFieldsAsync(List<string> cand_headers
                                           , List<string> don_headers
@@ -432,10 +432,10 @@ namespace OASim
         }
 
         /// <summary>
-        /// Runs the matchrun, writes out candidates that couldnt be matched (if any),
+        /// Runs the simulation, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunMRFunctionAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields)
+        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields)
         {
             var removed_cands = new List<Candidate>();
             var allocation_results = new List<string>
@@ -504,7 +504,7 @@ namespace OASim
                 if (matchrun)
                 {
                     var lastinfo = infobox.Text.Split(Environment.NewLine).SkipLast(1).TakeLast(1).First() + Environment.NewLine + Environment.NewLine;
-                    var answer = await MessageBox.Show(this, lastinfo + "Continue Matchrun?", "Error:", MessageBox.MessageType.ErrorContinue, 500, 350);
+                    var answer = await MessageBox.Show(this, lastinfo + "Continue Simulation?", "Error:", MessageBox.MessageType.ErrorContinue, 500, 350);
                     if (answer == MessageBox.MessageBoxResult.No)
                     {
                         cancelToken.Cancel();

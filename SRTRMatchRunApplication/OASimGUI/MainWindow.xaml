@@ -60,8 +60,8 @@
         <DockPanel>
           <Image Source="resm:OASim.Assets.srtr_logo.png"  Height="60" HorizontalAlignment="Left" Margin="10"></Image>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-          <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" HorizontalAlignment="Right" Click="RunMatchRun">GO!</Button>
-          <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" HorizontalAlignment="Right" Click="StopMatchRun">STOP</Button>
+          <Button Classes="gobutton" Name="runmr_button" IsEnabled="False" HorizontalAlignment="Right" Click="RunSimulation">GO!</Button>
+          <Button Classes="stopbutton" Name="stopmr_button" IsVisible="False" HorizontalAlignment="Right" Click="StopSimulation">STOP</Button>
         </StackPanel>
         </DockPanel>
       </StackPanel>

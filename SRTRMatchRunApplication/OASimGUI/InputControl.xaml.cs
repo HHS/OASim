@@ -254,7 +254,7 @@ namespace OASim
             var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
             if (textbox.Name.Contains("output"))
             {
-                textbox.Text = Path.Combine(folder_selected, "matchrun.csv");
+                textbox.Text = Path.Combine(folder_selected, "simulation.csv");
             }
             else
             {
