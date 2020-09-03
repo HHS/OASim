@@ -252,12 +252,12 @@ namespace MatchRunEngine
             void ExpressionFieldEval(string param, ExpressionField my_field, ref HashSet<string> cands_with_nulls)
             {
                 if (my_field.Expression is MRBooleanExpression)
-                    ParserExpression.Parameters[param] = (my_field.Expression as MRBooleanExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
+                    ParserExpression.Parameters[param] = (my_field.Expression as MRBooleanExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls, _cache);
                 else if (my_field.Expression is MRCategoricalExpression)
-                    ParserExpression.Parameters[param] = (my_field.Expression as MRCategoricalExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
+                    ParserExpression.Parameters[param] = (my_field.Expression as MRCategoricalExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls, _cache);
                 else if (my_field.Expression is MRDatetimeExpression)
-                    ParserExpression.Parameters[param] = (my_field.Expression as MRDatetimeExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
-                else ParserExpression.Parameters[param] = (my_field.Expression as MRNumericExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
+                    ParserExpression.Parameters[param] = (my_field.Expression as MRDatetimeExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls, _cache);
+                else ParserExpression.Parameters[param] = (my_field.Expression as MRNumericExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls, _cache);
             }
 
             // evaluate a field with a table lookup
@@ -276,7 +276,7 @@ namespace MatchRunEngine
                 foreach (string name in column_names)
                 {
                     NameExp = new MRCategoricalExpression(name);
-                    result = NameExp.Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls);
+                    result = NameExp.Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls, _cache);
                     if (result == null) throw new ArgumentException("could not evaluate column in table: " + name);
                     EvaluatedRow.Add(result.ToString().Trim(' ') as object);
                 }
@@ -381,7 +381,7 @@ namespace MatchRunEngine
                 List<double> results = new List<double>();
 
                 foreach (DataClasses.Candidate cand in GroupForSorting)
-                    results.Add(my_field.Expression.Evaluate(Donor, cand, Fields, GroupForSorting, ref cands_with_nulls));
+                    results.Add(my_field.Expression.Evaluate(Donor, cand, Fields, GroupForSorting, ref cands_with_nulls, _cache));
 
                 results.Sort();
 
@@ -1449,8 +1449,10 @@ namespace MatchRunEngine
                                , DataClasses.Candidate Candidate
                                , Dictionary<string, IField> Fields
                                , List<DataClasses.Candidate> GroupForSorting
-                               , ref HashSet<string> CandsWithNulls)
+                               , ref HashSet<string> CandsWithNulls
+                               , MRFunction.FieldCache cache = null)
         {
+            _cache = cache;
             var result = evaluate<DateTime>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
