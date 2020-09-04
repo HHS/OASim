@@ -169,7 +169,7 @@ namespace MatchRunEngine
                         AggrFieldEval(param, my_field, ref CandsWithNulls);
                     }
 
-                    if (_cache != null)
+                    if (_cache != null && !fieldtype.Equals(typeof(AggrField)))
                     {
                         _cache.Add(current_field, Candidate?.id, Donor?.id, ParserExpression.Parameters[param]);
                     }
