@@ -223,8 +223,8 @@ namespace MatchRunEngine
                 Dictionary<string, object> old_parameters = ParserExpression.Parameters;
 
                 ParserExpression = new Expression(expression_string) { Parameters = old_parameters };
-                parsed_string = ParserExpression?.ParsedExpression?.ToString();
-                if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan")))
+                
+                if (expression_string != null && (expression_string.Contains("datetime") || expression_string.Contains("TimeSpanDays") || expression_string.Contains("AddTimeSpan") || expression_string.Contains("SubtractTimeSpan")))
                     ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
 
                 foreach (KeyValuePair<string, object> entry in values_to_replace)
