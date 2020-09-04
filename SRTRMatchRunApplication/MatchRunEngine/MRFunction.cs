@@ -241,9 +241,9 @@ namespace MatchRunEngine
                             {
                                 object value;
                                 if (sortfield.SortNumber is MRDatetimeExpression)
-                                    value = (sortfield.SortNumber as MRDatetimeExpression).Evaluate(donor, cand, FieldList, cands, ref null_cand_ids);
+                                    value = (sortfield.SortNumber as MRDatetimeExpression).Evaluate(donor, cand, FieldList, cands, ref null_cand_ids, CandDonValues);
                                 else if (sortfield.SortNumber is MRNumericExpression)
-                                    value = (sortfield.SortNumber as MRNumericExpression).Evaluate(donor, cand, FieldList, cands, ref null_cand_ids);
+                                    value = (sortfield.SortNumber as MRNumericExpression).Evaluate(donor, cand, FieldList, cands, ref null_cand_ids, CandDonValues);
                                 else throw new ArgumentException("sort numbers can only be numbers or datetimes: " + sortfield.SortNumberText);
 
                                 sortresults.Add((sortfield.SortNumberText, value));
