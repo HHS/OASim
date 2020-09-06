@@ -61,6 +61,9 @@ namespace OASimCLI
             public enum ReportType { matchrun, reqfields, validation };
             [Option("reportType", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. Matchrun is the default")]
             public ReportType reqfieldreport { get; set; }
+
+            [Option("random_seed", Required = false, Default = (Int32) (-1), HelpText = "This is an optional seed for the random number generator.")]
+            public Int32 random_seed { get; set; }
         }
 
         static void Main(string[] args)
@@ -157,13 +160,15 @@ namespace OASimCLI
                 // run through events
                 Console.WriteLine("Running through the events...");
                 var removed_cands = new List<Candidate>();
+                // if random_seed was not set in options, then use a random one
+                Random random = (options.random_seed == -1) ? new Random() : new Random(options.random_seed);
                 foreach (var update in all_events)
                 {
                     if (update is Don_Event)
                     {
                         var donor = (update as Don_Event).GetDonor();
                         Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
-                        var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields);
+                        var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random);
                         // add to output
                         allocation_results.Add(cand_id + "," + donor.id);
                         // if any candidates couldn't be matched because of null values, output them to file

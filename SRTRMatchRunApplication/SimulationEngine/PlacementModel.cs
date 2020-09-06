@@ -26,7 +26,7 @@ namespace SimulationEngine
         /// <param name="donor"></param>
         /// <param name="candidates"></param>
         /// <returns></returns>
-        public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields);
+        public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random);
 
         /// <summary>
         /// Adds the fields required by this placement model to the given collection of required fields.
@@ -60,7 +60,7 @@ namespace SimulationEngine
             Index = model.Index;
         }
 
-        public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields)
+        public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
         {
             if (Index == null || Index >= candidates.Count) return null;
             return candidates[Index.GetValueOrDefault()].id;
@@ -126,11 +126,10 @@ namespace SimulationEngine
         /// <param name="candidates"></param>
         /// <param name="fields"></param>
         /// <returns></returns>
-        public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields)
+        public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
         {
             Log.Information("Placing donor {@donor} using model {@Name}",donor.id,Name);
             string selected_id = null;
-            var rand = new Random();
             for (int i = 0; i < candidates.Count; i++)
             {
                 if (i > Cutoff)
@@ -141,7 +140,7 @@ namespace SimulationEngine
                 HashSet<string> CandsWithNulls = new HashSet<string>();
                 var result = Terms.Evaluate(donor, candidates[i], fields, null, ref CandsWithNulls);
                 var acceptance_probability = Math.Exp(result) / (1 + Math.Exp(result));
-                var draw = rand.NextDouble();
+                var draw = random.NextDouble();
                 if (draw <= acceptance_probability)
                 {
                     Log.Information("Offer {@i} accepted by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].id,acceptance_probability,draw);
