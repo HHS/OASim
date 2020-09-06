@@ -61,6 +61,9 @@ namespace OASimCLI
             public enum ReportType { matchrun, reqfields, validation };
             [Option("reportType", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. Matchrun is the default")]
             public ReportType reqfieldreport { get; set; }
+
+            [Option("random_seed", Required = false, Default = (Int32) (-1), HelpText = "This is an optional seed for the random number generator.")]
+            public Int32 random_seed { get; set; }
         }
 
         static void Main(string[] args)
@@ -157,7 +160,8 @@ namespace OASimCLI
                 // run through events
                 Console.WriteLine("Running through the events...");
                 var removed_cands = new List<Candidate>();
-                var random = new Random();
+                // if random_seed was not set in options, then use a random one
+                Random random = (options.random_seed == -1) ? new Random() : new Random(options.random_seed);
                 foreach (var update in all_events)
                 {
                     if (update is Don_Event)
