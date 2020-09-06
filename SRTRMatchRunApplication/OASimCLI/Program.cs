@@ -115,6 +115,9 @@ namespace OASimCLI
                     case IPlacementModel.model_type.offer_acceptance:
                         placement_model = new OfferAcceptanceModel(options.model_file);
                         break;
+                    case IPlacementModel.model_type.offer_only:
+                        placement_model = new OfferOnlyModel(options.model_file);
+                        break;
                     default:
                         throw new NotImplementedException();
                 }
