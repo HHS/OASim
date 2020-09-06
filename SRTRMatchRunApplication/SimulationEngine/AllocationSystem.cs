@@ -60,7 +60,7 @@ namespace SimulationEngine
         /// <param name="Fields">The current candidate and donor field values.</param>
         /// <param name="token">A cancellation token from the calling environment.</param>
         /// <returns>The recipient's id (or null if the organ should be discarded) and a hash set of candidates with null values in critical fields.</returns>
-        public (string cand_id, HashSet<string> null_cand_ids) Allocate(List<DataClasses.Candidate> candidates, DataClasses.Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
+        public (string cand_id, HashSet<string> null_cand_ids) Allocate(List<DataClasses.Candidate> candidates, DataClasses.Donor donor, Dictionary<string, IField> Fields, Random random, CancellationToken token = default)
         {
             // clear the cache
             policySystem.mrFunction.CandDonValues.Clear();
@@ -70,7 +70,7 @@ namespace SimulationEngine
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
             var potential_recipients = parsed_candidates.Where(c => c.MatchRunResult is IMRResult.Offered).ToList();
             // place the organ
-            var selected_cand = placementModel.PlaceOrgan(donor, potential_recipients, Fields);
+            var selected_cand = placementModel.PlaceOrgan(donor, potential_recipients, Fields, random);
             return ValueTuple.Create(selected_cand, null_cand_ids);
         }
     }

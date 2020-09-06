@@ -164,7 +164,8 @@ namespace OASim
                 // Run the simulation
                 CancelOrWriteNextStep("Running simulation...");
                 var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields);
+                var random = new Random();
+                await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random);
                 stopwatch.Stop();
 
                 WriteToInfoBox(string.Format("Simulation completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
@@ -435,7 +436,7 @@ namespace OASim
         /// Runs the simulation, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields)
+        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random)
         {
             var removed_cands = new List<Candidate>();
             var allocation_results = new List<string>
@@ -448,7 +449,7 @@ namespace OASim
                 {
                     var donor = (update as Don_Event).GetDonor();
                     CancelOrWriteNextStep(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
-                    var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields), cancelToken.Token);
+                    var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random), cancelToken.Token);
                     // add to output
                     allocation_results.Add(cand_id + "," + donor.id);
                     // if any candidates couldn't be matched because of null values, output them to file

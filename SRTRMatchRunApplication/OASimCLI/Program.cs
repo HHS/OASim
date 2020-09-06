@@ -157,13 +157,14 @@ namespace OASimCLI
                 // run through events
                 Console.WriteLine("Running through the events...");
                 var removed_cands = new List<Candidate>();
+                var random = new Random();
                 foreach (var update in all_events)
                 {
                     if (update is Don_Event)
                     {
                         var donor = (update as Don_Event).GetDonor();
                         Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
-                        var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields);
+                        var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random);
                         // add to output
                         allocation_results.Add(cand_id + "," + donor.id);
                         // if any candidates couldn't be matched because of null values, output them to file
