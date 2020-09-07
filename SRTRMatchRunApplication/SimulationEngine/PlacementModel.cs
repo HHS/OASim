@@ -6,6 +6,7 @@ using MatchRunEngine;
 using System.Diagnostics.CodeAnalysis;
 using System;
 using Serilog;
+using System.Linq.Expressions;
 
 namespace SimulationEngine
 {
@@ -14,7 +15,7 @@ namespace SimulationEngine
     /// </summary>
     public interface IPlacementModel
     {
-        public enum model_type { fixed_offer, poisson, offer_acceptance }
+        public enum model_type { fixed_offer, offer_only, offer_acceptance }
         /// <summary>
         /// Name of the model, found in the yaml config file
         /// </summary>
@@ -175,6 +176,82 @@ namespace SimulationEngine
             var input = new StreamReader(file_path);
             var deserializer = new Deserializer();
             var model = deserializer.Deserialize<OfferAcceptanceModel>(input);
+            input.Close();
+
+            return model;
+        }
+    }
+    
+    /// <summary>
+    /// Uses a Poisson distribution to select recipient based on historical offer number at acceptance
+    /// </summary>
+    public class OfferOnlyModel : IPlacementModel
+    {
+        public string Name { get; set; }
+        public string OfferField { get; set; }
+
+        /// <summary>
+        /// parameterless constructor for yaml deserialization
+        /// </summary>
+        public OfferOnlyModel() { }
+
+        /// <summary>
+        /// deserializes the placement model config file and creates an offer acceptance model
+        /// </summary>
+        /// <param name="file_path"></param>
+        public OfferOnlyModel(string file_path)
+        {
+            OfferOnlyModel model = DeserializeFile(file_path);
+            Name = model.Name;
+            OfferField = model.OfferField;
+        }
+
+        /// <summary>
+        /// Place the given organ using this offer acceptance model.
+        /// </summary>
+        /// <param name="donor"></param>
+        /// <param name="candidates"></param>
+        /// <param name="fields"></param>
+        /// <returns></returns>
+        public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
+        {
+            Log.Information("Placing donor {@donor} using model {@Name}",donor.id,Name);
+            int historical_offer_number = (int)donor.NumericValues[OfferField];
+            // rpois(1,X-1) + 1 (where X is the historical offer number at acceptance)
+            // the Math.Net Poisson implementation requires lambda > 0
+            int new_offer_number = 
+                (historical_offer_number == 1) ?
+                1 :
+                MathNet.Numerics.Distributions.Poisson.Sample(random, historical_offer_number - 1) + 1;
+            Log.Debug("Selected offer number {@offer_number}", new_offer_number);
+            // if selected offer number is past the end of the current match run, discard the organ; otherwise, place it
+            string selected_id = (new_offer_number <= candidates.Count) ? candidates[new_offer_number-1].id : null;
+            if (selected_id is null)
+                Log.Debug("Discarding organ from {@donor}", donor.id);
+            else
+                Log.Debug("Allocating to candidate {@cand_id}",selected_id);
+            return selected_id;
+        }
+
+        /// <summary>
+        /// Adds the historical offer number field to the given set.
+        /// </summary>
+        /// <param name="required_fields"></param>
+        public void AddRequiredFields(Dictionary<string, RequiredField> required_fields)
+        {
+            RequiredField.AddRequiredFields(required_fields, OfferField, DataType.numeric, (false,null));
+        }
+
+        /// <summary>
+        /// deserializes yaml config file
+        /// </summary>
+        /// <param name="file_path"></param>
+        /// <returns></returns>
+        protected  OfferOnlyModel DeserializeFile(string file_path)
+        {
+            var input = new StreamReader(file_path);
+            var deserializer = new Deserializer();
+            var model = deserializer.Deserialize<OfferOnlyModel>(input);
             input.Close();
 
             return model;

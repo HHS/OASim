@@ -110,8 +110,8 @@ namespace OASim
                 model_type = profile.model_type;
                 if (model_type == IPlacementModel.model_type.fixed_offer) 
                     this.FindControl<RadioButton>("fixedoffer").IsChecked = true;
-                else if (model_type == IPlacementModel.model_type.poisson)
-                    this.FindControl<RadioButton>("poisson").IsChecked = true;
+                else if (model_type == IPlacementModel.model_type.offer_only)
+                    this.FindControl<RadioButton>("offer_only").IsChecked = true;
                 else
                     this.FindControl<RadioButton>("offer_acceptance").IsChecked = true;
             }

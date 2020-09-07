@@ -132,6 +132,9 @@ namespace OASim
                     case IPlacementModel.model_type.offer_acceptance:
                         placement_model = new OfferAcceptanceModel(inputpanel.placement_file.value);
                         break;
+                    case IPlacementModel.model_type.offer_only:
+                        placement_model = new OfferOnlyModel(inputpanel.placement_file.value);
+                        break;
                     default:
                         throw new NotImplementedException();
                 }
