@@ -79,7 +79,7 @@ namespace OASimCLI
                 {
                     ("iteration, don_id, cand_id")
                 };
-            Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
+            Console.WriteLine("Simulation started on " + DateTime.Now.ToString());
             try
             {
                 // Deserealize the inputs
@@ -218,7 +218,7 @@ namespace OASimCLI
             }
             new FileInfo(options.output_file).Directory.Create();
             File.WriteAllLines(options.output_file, allocation_results);
-            var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
+            var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
         }
 
@@ -237,7 +237,7 @@ namespace OASimCLI
                 if (matchrun)
                 {
                     bool waitforresponse = true;
-                    Console.WriteLine("Continue matchun? Y/N");
+                    Console.WriteLine("Continue simulation? Y/N");
                     while (waitforresponse)
                     {
                         var answer = Console.ReadLine().ToUpper();
