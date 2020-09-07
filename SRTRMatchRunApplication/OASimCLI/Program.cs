@@ -17,6 +17,7 @@ using MatchRunEngine;
 using System.IO;
 using System.Linq;
 using SimulationEngine;
+using ShellProgressBar;
 
 namespace OASimCLI
 {
@@ -134,75 +135,88 @@ namespace OASimCLI
                     throw new Exception("Candidate and donor folder lists must have the same length");
                 var n_iter = options.candidate_folders.Count();
                 // run the iterations
-                for (int i = 0; i < n_iter; i++)
+                using (var pbar = new ProgressBar(n_iter, $"Running simulation iteration 1/{n_iter}", ConsoleColor.White))
                 {
-                    // read the candidate and donor file headers to check if they have all the required fields
-                    Console.WriteLine("Creating candidate table...");
-                    var cand_tables = BuildTablesFromDirectory(options.candidate_folders.ElementAt(i));
-                    WriteTableCreateInfo();
-                    Console.WriteLine("Creating donor table...");
-                    var don_tables = BuildTablesFromDirectory(options.donor_folders.ElementAt(i));
-                    WriteTableCreateInfo();
-                    var cand_headers = ReturnTableColumns(cand_tables);
-                    var don_headers = ReturnTableColumns(don_tables);
-                    Console.WriteLine("Validating that all required fields are present in input data...");
-                    var validate_result = ValidateFields(cand_headers, don_headers,allocationSystem.requiredFields, derivedfile_list);
-                    if (!validate_result.valid)
+                    for (int i = 0; i < n_iter; i++)
                     {
-                        var missing_message = "Error: The following required fields are missing: ";
-                        foreach (var field in validate_result.missingfields)
+                        pbar.Message = $"Setting up simulation iteration {i+1}/{n_iter}";
+                        // read the candidate and donor file headers to check if they have all the required fields
+                        //Console.WriteLine("Creating candidate table...");
+                        var cand_tables = BuildTablesFromDirectory(options.candidate_folders.ElementAt(i));
+                        WriteTableCreateInfo();
+                        //Console.WriteLine("Creating donor table...");
+                        var don_tables = BuildTablesFromDirectory(options.donor_folders.ElementAt(i));
+                        WriteTableCreateInfo();
+                        var cand_headers = ReturnTableColumns(cand_tables);
+                        var don_headers = ReturnTableColumns(don_tables);
+                        //Console.WriteLine("Validating that all required fields are present in input data...");
+                        var validate_result = ValidateFields(cand_headers, don_headers, allocationSystem.requiredFields, derivedfile_list);
+                        if (!validate_result.valid)
                         {
-                            missing_message = missing_message + Environment.NewLine + field;
+                            var missing_message = "Error: The following required fields are missing: ";
+                            foreach (var field in validate_result.missingfields)
+                            {
+                                missing_message = missing_message + Environment.NewLine + field;
+                            }
+                            throw new Exception(missing_message);
                         }
-                        throw new Exception(missing_message);
-                    }
-                    // create the candidate and donor lists
-                    Console.WriteLine("Parsing candidate file...");
-                    var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
-                    var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), allocationSystem.requiredFields);
-                    Console.WriteLine("Parsing donor file...");
-                    //var donors = ParseDonorTables(don_tables,allocationSystem.requiredFields, options.output_type == OutputType.allfields);
-                    // clear tables
-                    cand_tables.Clear();
-                    don_tables.Clear();
+                        // create the candidate and donor lists
+                        //Console.WriteLine("Parsing candidate file...");
+                        var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
+                        var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), allocationSystem.requiredFields);
+                        //Console.WriteLine("Parsing donor file...");
+                        //var donors = ParseDonorTables(don_tables,allocationSystem.requiredFields, options.output_type == OutputType.allfields);
+                        // clear tables
+                        cand_tables.Clear();
+                        don_tables.Clear();
 
-                    var Fields = CreateFields(allocationSystem.policySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
-                    // run through events
-                    Console.WriteLine("Running through the events...");
-                    var removed_cands = new List<Candidate>();
-                    // if random_seed was not set in options, then use a random one
-                    Random random = (options.random_seed == -1) ? new Random() : new Random(options.random_seed);
-                    foreach (var update in all_events)
-                    {
-                        if (update is Don_Event)
+                        var Fields = CreateFields(allocationSystem.policySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+                        // run through events
+                        //Console.WriteLine("Running through the events...");
+                        var removed_cands = new List<Candidate>();
+                        // if random_seed was not set in options, then use a random one
+                        Random random = (options.random_seed == -1) ? new Random() : new Random(options.random_seed);
+                        pbar.Message = $"Running simulation iteration {i+1}/{n_iter}";
+                        using (var child = pbar.Spawn(all_events.Count, $"Iteration {i + 1}"))
                         {
-                            var donor = (update as Don_Event).GetDonor();
-                            Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
-                            var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random);
-                            // add to output
-                            allocation_results.Add(i + 1 + "," + donor.id + "," + cand_id);
-                            // if any candidates couldn't be matched because of null values, output them to file
-                            if (null_cand_ids.Count > 0)
+                            var n_events = all_events.Count;
+                            var cur_event = 1;
+                            foreach (var update in all_events)
                             {
-                                var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
-                                Console.WriteLine("Candidates could not be matched due to null values");
-                                WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
-                                Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
-                            }
-                            // if organ was placed, remove recipient from list
-                            if (cand_id != null)
-                            {
-                                var placed_cand = candinfo[cand_id];
-                                removed_cands.Add(placed_cand.Candidate);
-                                candinfo.Remove(cand_id);
+                                child.Message = $"Iteration {i + 1} (event {cur_event++}/{n_events})";
+                                if (update is Don_Event)
+                                {
+                                    var donor = (update as Don_Event).GetDonor();
+                                    //Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
+                                    var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random);
+                                    // add to output
+                                    allocation_results.Add(i + 1 + "," + donor.id + "," + cand_id);
+                                    // if any candidates couldn't be matched because of null values, output them to file
+                                    if (null_cand_ids.Count > 0)
+                                    {
+                                        var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
+                                        //Console.WriteLine("Candidates could not be matched due to null values");
+                                        WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                                        //Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
+                                    }
+                                    // if organ was placed, remove recipient from list
+                                    if (cand_id != null)
+                                    {
+                                        var placed_cand = candinfo[cand_id];
+                                        removed_cands.Add(placed_cand.Candidate);
+                                        candinfo.Remove(cand_id);
+                                    }
+                                }
+                                else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
+                                {
+                                    //Console.WriteLine("Candidate event for id {0} at {1}", update.Id, update.Event_datetime);
+                                    (update as Cand_Event).UpdateCand(candinfo[update.Id]);
+                                }
+                                child.Tick();
                             }
                         }
-                        else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
-                        {
-                            Console.WriteLine("Candidate event for id {0} at {1}", update.Id, update.Event_datetime);
-                            (update as Cand_Event).UpdateCand(candinfo[update.Id]);
-                        }
-                    }                
+                        pbar.Tick();
+                    }
                 }
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
