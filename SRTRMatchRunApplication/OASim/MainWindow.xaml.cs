@@ -167,7 +167,9 @@ namespace OASim
                 // Run the simulation
                 CancelOrWriteNextStep("Running simulation...");
                 var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                var random = new Random();
+                //var random = new Random();
+                var seed_selected = int.TryParse(inputpanel.random_seed.value, out int seed);
+                var random = seed_selected ? new Random(seed) : new Random();
                 await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random);
                 stopwatch.Stop();
 
