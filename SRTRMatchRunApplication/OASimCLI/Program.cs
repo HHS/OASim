@@ -174,13 +174,17 @@ namespace OASimCLI
                         // run through events
                         //Console.WriteLine("Running through the events...");
                         var removed_cands = new List<Candidate>();
+                        // starting random seed
                         // if random_seed was not set in options, then use a random one
-                        Random random = (options.random_seed is null) ? new Random() : new Random((int) options.random_seed);
+                        var random_seed = (options.random_seed is null) ? Environment.TickCount : (int) options.random_seed;
+                        Log.Information("Using random seed {@random_seed]", random_seed);
                         pbar.Message = $"Running simulation iteration {i+1}/{n_iter}";
                         using (var child = pbar.Spawn(all_events.Count, $"Iteration {i + 1}"))
                         {
                             var n_events = all_events.Count;
                             var cur_event = 1;
+                            // to get reproducibility with parallel execution, give each iteration its own Random instance
+                            Random random = new Random(random_seed + i * 100);
                             foreach (var update in all_events)
                             {
                                 child.Message = $"Iteration {i + 1} (event {cur_event++}/{n_events})";
