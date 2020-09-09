@@ -177,7 +177,7 @@ namespace OASimCLI
                         // starting random seed
                         // if random_seed was not set in options, then use a random one
                         var random_seed = (options.random_seed is null) ? Environment.TickCount : (int) options.random_seed;
-                        Log.Information("Using random seed {@random_seed]", random_seed);
+                        Log.Information("Using random seed {@random_seed}", random_seed);
                         pbar.Message = $"Running simulation iteration {i+1}/{n_iter}";
                         using (var child = pbar.Spawn(all_events.Count, $"Iteration {i + 1}"))
                         {
