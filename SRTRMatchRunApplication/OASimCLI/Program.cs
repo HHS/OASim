@@ -134,8 +134,17 @@ namespace OASimCLI
                 if (options.candidate_folders.Count() != options.donor_folders.Count())
                     throw new Exception("Candidate and donor folder lists must have the same length");
                 var n_iter = options.candidate_folders.Count();
+                // configure progress bar look and feel
+                var pboptions = new ProgressBarOptions
+                {
+                    ForegroundColor = ConsoleColor.Yellow,
+                    BackgroundColor = ConsoleColor.DarkYellow,
+                    ForegroundColorDone = ConsoleColor.DarkGreen,
+                    ProgressCharacter = '─',
+                    ProgressBarOnBottom = true
+                };
                 // run the iterations
-                using (var pbar = new ProgressBar(n_iter, $"Running simulation iteration 1/{n_iter}", ConsoleColor.White))
+                using (var pbar = new ProgressBar(n_iter, $"Running simulation iteration 1/{n_iter}", pboptions))
                 {
                     for (int i = 0; i < n_iter; i++)
                     {
