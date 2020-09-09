@@ -167,7 +167,11 @@ namespace OASim
                 // Run the simulation
                 CancelOrWriteNextStep("Running simulation...");
                 var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                var random = new Random();
+                //var random = new Random();
+                var seed_selected = int.TryParse(inputpanel.random_seed.value, out int parsed_seed);
+                var seed = seed_selected ? parsed_seed : Environment.TickCount;
+                Log.Information("Using random seed {@seed}", seed);
+                var random = new Random(seed);
                 await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random);
                 stopwatch.Stop();
 
@@ -452,7 +456,7 @@ namespace OASim
                 {
                     var donor = (update as Don_Event).GetDonor();
                     CancelOrWriteNextStep(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
-                    var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random), cancelToken.Token);
+                    var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random, cancelToken.Token));
                     // add to output
                     allocation_results.Add(cand_id + "," + donor.id);
                     // if any candidates couldn't be matched because of null values, output them to file

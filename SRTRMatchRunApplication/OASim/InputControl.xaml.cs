@@ -57,11 +57,14 @@ namespace OASim
         public InputFile candidate_folder { get; set; }
         public InputFile donor_folder{ get; set; }
         public InputFile output_file { get; set; }
+        public InputFile random_seed { get; set; }
 
         public string log_level = "0";
 
         public OutputType output_type = OutputType.standard;
         public IPlacementModel.model_type model_type = IPlacementModel.model_type.fixed_offer;
+
+
 
         public InputControl()
         {
@@ -114,6 +117,7 @@ namespace OASim
                     this.FindControl<RadioButton>("offer_only").IsChecked = true;
                 else
                     this.FindControl<RadioButton>("offer_acceptance").IsChecked = true;
+                random_seed.textbox.Text = profile.random_seed;
             }
             catch (Exception e)
             {
@@ -131,6 +135,7 @@ namespace OASim
             candidate_folder = new InputFile(this.FindControl<TextBox>("candidate_text"), "");
             donor_folder = new InputFile(this.FindControl<TextBox>("donor_text"), "");
             output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
+            random_seed = new InputFile(this.FindControl<TextBox>("seed_text"), "");
         }
 
         public void ClearForm()
@@ -143,6 +148,7 @@ namespace OASim
             candidate_folder.textbox.Text = "";
             donor_folder.textbox.Text = "";
             output_file.textbox.Text = "";
+            random_seed.textbox.Text = "";
 
             this.FindControl<RadioButton>("0").IsChecked = true;
             SetLogInfo("log_info", "0");
