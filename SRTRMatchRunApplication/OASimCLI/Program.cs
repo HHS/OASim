@@ -143,10 +143,10 @@ namespace OASimCLI
                         // read the candidate and donor file headers to check if they have all the required fields
                         //Console.WriteLine("Creating candidate table...");
                         var cand_tables = BuildTablesFromDirectory(options.candidate_folders.ElementAt(i));
-                        WriteTableCreateInfo();
+                        WriteTableCreateInfo(false);
                         //Console.WriteLine("Creating donor table...");
                         var don_tables = BuildTablesFromDirectory(options.donor_folders.ElementAt(i));
-                        WriteTableCreateInfo();
+                        WriteTableCreateInfo(false);
                         var cand_headers = ReturnTableColumns(cand_tables);
                         var don_headers = ReturnTableColumns(don_tables);
                         //Console.WriteLine("Validating that all required fields are present in input data...");
@@ -275,7 +275,7 @@ namespace OASimCLI
             return true;
         }
 
-        private static void WriteTableCreateInfo()
+        private static void WriteTableCreateInfo(bool toConsole = true)
         {
             foreach (var msg in query_info)
             {
@@ -285,7 +285,8 @@ namespace OASimCLI
                     tabletype = "File";
 
                 var message = string.Format("   {0} {1} executed in {2} seconds, {3} rows read in", tabletype, msg.name, runtime, msg.rowcount);
-                Console.WriteLine(message);
+                if (toConsole) Console.WriteLine(message);
+                Log.Information(message);
             }
             query_info.Clear();
         }
