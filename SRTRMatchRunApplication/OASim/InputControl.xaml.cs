@@ -268,7 +268,14 @@ namespace OASim
             }
             else
             {
-                textbox.Text = folder_selected;
+                if (string.IsNullOrWhiteSpace(textbox.Text))
+                {
+                    textbox.Text = folder_selected;
+                }
+                else
+                {
+                    textbox.Text = textbox.Text + "," + folder_selected;
+                }
             }
             return textbox.Text;
         }
