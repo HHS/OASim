@@ -151,10 +151,11 @@ namespace OASim
                 {
                     ("iteration,don_id,cand_id")
                 };
+                var seed_selected = int.TryParse(inputpanel.random_seed.value, out int parsed_seed);
+                var base_seed = seed_selected ? parsed_seed : Environment.TickCount;
                 var cand_iterations = inputpanel.candidate_folder.value.Split(",");
                 var don_iterations = inputpanel.donor_folder.value.Split(",");
                 var n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
-                var seed_selected = int.TryParse(inputpanel.random_seed.value, out int parsed_seed);
                 for (int i = 0; i < n_iter; i++)
                 {
                     CancelOrWriteNextStep(string.Format("Running iteration {0}...", i+1));
@@ -180,8 +181,9 @@ namespace OASim
                     // Run the simulation
                     CancelOrWriteNextStep("Running simulation...");
                     var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                    var seed = seed_selected ? parsed_seed + i * 100 : Environment.TickCount + i * 100;
+                    var seed = base_seed + i * 100;
                     Log.Information("Using random seed {@seed}", seed);
+                    CancelOrWriteNextStep(string.Format("Using random seed {0}...", seed));
                     var random = new Random(seed);
                     await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, i+1, allocation_results);
                 }
