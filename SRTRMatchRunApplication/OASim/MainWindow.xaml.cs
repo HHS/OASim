@@ -149,24 +149,20 @@ namespace OASim
                 CancelOrWriteNextStep("Setting up iterations...");
                 var allocation_results = new List<string>
                 {
-                    ("iteration, cand_id, don_id")
+                    ("iteration,don_id,cand_id")
                 };
                 var cand_iterations = inputpanel.candidate_folder.value.Split(",");
                 var don_iterations = inputpanel.donor_folder.value.Split(",");
-                if ((cand_iterations.Count() != don_iterations.Count()))
-                {
-                    throw new Exception("Candidate and donor folder lists must have the same length");
-                }
-                var n_iter = Math.Max(cand_iterations.Count(), don_iterations.Count());
+                var n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
                 for (int i = 0; i < n_iter; i++)
                 {
                     CancelOrWriteNextStep(string.Format("Running iteration {0}...", i+1));
                     // Create candidate and donor tables and validate that all the required fields are present
                     CancelOrWriteNextStep("Creating candidate tables...");
-                    var cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations[i]));
+                    var cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations.Length > 1? cand_iterations[i] : cand_iterations[0]));
                     CancelOrWriteTableInfo();
                     CancelOrWriteNextStep("Creating donor tables...");
-                    var don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations[i]));
+                    var don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations.Length > 1? don_iterations[i] : don_iterations[0]));
                     CancelOrWriteTableInfo();
                     var cand_headers = await Task.Run(() => ReturnTableColumns(cand_tables));
                     var don_headers = await Task.Run(() => ReturnTableColumns(don_tables));
@@ -470,17 +466,17 @@ namespace OASim
                 if (update is Don_Event)
                 {
                     var donor = (update as Don_Event).GetDonor();
-                    CancelOrWriteNextStep(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
+                    Log.Information(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
                     var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random, cancelToken.Token));
                     // add to output
-                    allocation_results.Add(iteration + "," + cand_id + "," + donor.id);
+                    allocation_results.Add(iteration + "," + donor.id + "," + cand_id);
                     // if any candidates couldn't be matched because of null values, output them to file
                     if (null_cand_ids.Count > 0)
                     {
                         var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
-                        CancelOrWriteNextStep("Candidates could not be matched due to null values");
+                        //CancelOrWriteNextStep("Candidates could not be matched due to null values");
                         WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
-                        CancelOrWriteNextStep("Null candidate ids written to " + null_cands_output_file);
+                        //CancelOrWriteNextStep("Null candidate ids written to " + null_cands_output_file);
                     }
                     // if organ was placed, remove recipient from list
                     if (cand_id != null)
@@ -492,9 +488,11 @@ namespace OASim
                 }
                 else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
                 {
-                    CancelOrWriteNextStep(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
+                    Log.Information(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
                     await Task.Run(() => (update as Cand_Event).UpdateCand(candinfo[update.Id]));
                 }
+
+                cancelToken.Token.ThrowIfCancellationRequested();
             }
         }
 

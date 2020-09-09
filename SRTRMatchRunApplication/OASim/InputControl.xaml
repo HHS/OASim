@@ -61,12 +61,12 @@
         Padding="1">
         <StackPanel>          
           <StackPanel Classes="inputline">
-            <TextBlock Name="candidate_label" Classes="input_label" FontWeight="Bold">Candidate Folder:</TextBlock>
+            <TextBlock Name="candidate_label" Classes="input_label" FontWeight="Bold">Candidate Folder(s):</TextBlock>
             <TextBox Name="candidate_text" Classes="input_text"/>
             <Button Classes="inputselect" Name="candidate_button" Click="OnDirectoryClick">ADD</Button>
         </StackPanel>
           <StackPanel Classes="inputline">
-            <TextBlock Name="donor_label" Classes="input_label" FontWeight="Bold">Donor Folder:</TextBlock>
+            <TextBlock Name="donor_label" Classes="input_label" FontWeight="Bold">Donor Folder(s):</TextBlock>
             <TextBox Name="donor_text" Classes="input_text"/>
             <Button Classes="inputselect" Name="donor_button" Click="OnDirectoryClick">ADD</Button>
           </StackPanel>
