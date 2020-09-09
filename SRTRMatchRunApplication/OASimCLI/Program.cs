@@ -43,10 +43,10 @@ namespace OASimCLI
             [Option("model", Required = true, HelpText = "This is the placement model file in yaml format.")]
             public string model_file { get; set; }
 
-            [Option("candidate_folders", Required = true, Separator = ':', HelpText = "This is the list of candidate folders separated by :. Each folder corresponds to a simulation iteration; all the files inside will be parsed to build data")]
+            [Option("candidate_folders", Required = true, Separator = ',', HelpText = "This is the list of candidate folders separated by :. Each folder corresponds to a simulation iteration; all the files inside will be parsed to build data")]
             public IEnumerable<string> candidate_folders { get; set; }
 
-            [Option("donor_folders", Required = true, Separator = ':', HelpText = "This is the list of donor folders separated by :. Each folder corresponds to a simulation iteration; all the files inside will be parsed to build data")]
+            [Option("donor_folders", Required = true, Separator = ',', HelpText = "This is the list of donor folders separated by :. Each folder corresponds to a simulation iteration; all the files inside will be parsed to build data")]
             public IEnumerable<string> donor_folders { get; set; }
 
             [Option("output", Required = true, HelpText = "This is the output file in a text format.")]
