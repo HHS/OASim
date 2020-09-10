@@ -154,7 +154,7 @@ namespace OASim
                 var cand_iterations = inputpanel.candidate_folder.value.Split(",");
                 var don_iterations = inputpanel.donor_folder.value.Split(",");
                 n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
-                progress.Maximum = n_iter - 1;
+                progress.Maximum = n_iter;
                 progress.Value = 0;
                 for (int i = 0; i < n_iter; i++)
                 {
@@ -186,7 +186,7 @@ namespace OASim
                     CancelOrWriteNextStep(string.Format("Using random seed {0}...", seed));
                     var random = new Random(seed);
                     await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, i+1, allocation_results);
-                    progress.Value = i;
+                    progress.Value = i+1;
                 }
                 stopwatch.Stop();
 
@@ -466,10 +466,12 @@ namespace OASim
             progress.IsVisible = true;
             progress_text.IsVisible = true;
             var total_events = all_events.Count();
+            var event_progress = (double) 1 / total_events;
             for (int i = 0; i < total_events; i++)
             {
                 var update = all_events[i];
                 progress_text.Text = string.Format("iteration {0}/{1}, event {2}/{3}", iteration, n_iter, i+1, total_events);
+                progress.Value = (iteration - 1) + ((i + 1) * event_progress);
                 if (update is Don_Event)
                 {
                     var donor = (update as Don_Event).GetDonor();
