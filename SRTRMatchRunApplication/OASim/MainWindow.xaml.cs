@@ -38,6 +38,7 @@ namespace OASim
         public static NativeMenuItem reqfields_option;
         public static NativeMenuItem validation_option;
         public static TextBox infobox;
+        public static ProgressBar progress;
 
         public CancellationTokenSource cancelToken;
 
@@ -59,6 +60,7 @@ namespace OASim
             infobox = this.FindControl<TextBox>("infotext");          
             inputpanel = this.FindControl<InputControl>("Inputs");
             profilespanel = this.FindControl<Profiles>("Profiles");
+            progress = this.FindControl<ProgressBar>("progress");
             reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
             validation_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
 
@@ -156,6 +158,8 @@ namespace OASim
                 var cand_iterations = inputpanel.candidate_folder.value.Split(",");
                 var don_iterations = inputpanel.donor_folder.value.Split(",");
                 var n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
+                progress.Maximum = n_iter - 1;
+                progress.Value = 0;
                 for (int i = 0; i < n_iter; i++)
                 {
                     CancelOrWriteNextStep(string.Format("Running iteration {0}...", i+1));
@@ -186,6 +190,7 @@ namespace OASim
                     CancelOrWriteNextStep(string.Format("Using random seed {0}...", seed));
                     var random = new Random(seed);
                     await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, i+1, allocation_results);
+                    progress.Value = i;
                 }
                 stopwatch.Stop();
 
@@ -540,6 +545,7 @@ namespace OASim
             stopmr_button.IsVisible = true;
             reqfields_option.Enabled = false;
             inputpanel.IsEnabled = false;
+            progress.IsVisible = true;
             SetUpLogger(loglevel);
             WriteToInfoBox(message);
             WriteToInfoBox(linebreak);
@@ -602,6 +608,7 @@ namespace OASim
         {
             inputpanel.ClearForm();
             Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
+            progress.IsVisible = false;
         }
 
         public async void ImportProfile()
