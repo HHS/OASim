@@ -323,10 +323,10 @@ namespace OASim
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
-                var cand_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.candidate_folder.value));
+                var cand_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.candidate_folder.value.Split(",").First()));
                 CancelOrWriteTableInfo();
                 CancelOrWriteNextStep("Creating donor table...");
-                var don_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.donor_folder.value));
+                var don_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.donor_folder.value.Split(",").First()));
                 CancelOrWriteTableInfo();
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));

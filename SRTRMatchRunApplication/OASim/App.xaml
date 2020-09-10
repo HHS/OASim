@@ -67,6 +67,10 @@
         <Setter Property="Width" Value="70"/>
         <Setter Property="Height" Value="30"/>
       </Style>
+      <Style Selector="Button.addorsubtract">
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+      </Style>
       <Style Selector="Button.msgbox_cont">
         <Setter Property="Width" Value="80"/>
         <Setter Property="Height" Value="40"/>

@@ -38,7 +38,7 @@ namespace OASim
                 if (value == "")
                     textbox.SetValue(ToolTip.TipProperty, null);
                 else
-                    textbox.SetValue(ToolTip.TipProperty, value);
+                    textbox.SetValue(ToolTip.TipProperty, value.Replace(",", Environment.NewLine));
             }
 
             private void UpdateValue(string input)
@@ -177,6 +177,13 @@ namespace OASim
             await GetDirectory(textbox);
         }
 
+        public void RemoveLast(object sender, RoutedEventArgs e)
+        {
+            var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("remove_button", "text"));
+            var newfolders = string.Join(",", textbox.Text.Split(",").SkipLast(1));
+            textbox.Text = newfolders;
+        }
+       
         public void ShowLogInfo(object sender, RoutedEventArgs e)
         {
             var selectedlevel = (sender as RadioButton).Name;
@@ -279,7 +286,7 @@ namespace OASim
                 {
                     textbox.Text = folder_selected;
                 }
-                else
+                else if (!string.IsNullOrWhiteSpace(folder_selected))
                 {
                     textbox.Text = textbox.Text + "," + folder_selected;
                 }
