@@ -45,6 +45,12 @@
         <Setter Property="Background" Value="#62bdd1"/>
         <Setter Property="Foreground" Value="{DynamicResource srtr_blue}"/>
       </Style>
+      <Style Selector="TextBlock.progress_text">
+        <Setter Property="IsVisible" Value="False"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0, 30, 0, 0"/>
+        <Setter Property="Foreground" Value="white"/>
+      </Style>
       <Style Selector="Button.reqfields">
         <Setter Property="Width" Value="150"/>
         <Setter Property="Height" Value="40"/>

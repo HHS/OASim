@@ -39,6 +39,8 @@ namespace OASim
         public static NativeMenuItem validation_option;
         public static TextBox infobox;
         public static ProgressBar progress;
+        public static TextBlock progress_text;
+        public int n_iter;
 
         public CancellationTokenSource cancelToken;
 
@@ -61,6 +63,7 @@ namespace OASim
             inputpanel = this.FindControl<InputControl>("Inputs");
             profilespanel = this.FindControl<Profiles>("Profiles");
             progress = this.FindControl<ProgressBar>("progress");
+            progress_text = this.FindControl<TextBlock>("progress_text");
             reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
             validation_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
 
@@ -125,21 +128,14 @@ namespace OASim
                     CancelOrWriteNextStep("Reading tables file...");
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
-                IPlacementModel placement_model;
-                switch (inputpanel.model_type)
+
+                IPlacementModel placement_model = inputpanel.model_type switch
                 {
-                    case IPlacementModel.model_type.fixed_offer:
-                        placement_model = new FixedOfferModel(inputpanel.placement_file.value);
-                        break;
-                    case IPlacementModel.model_type.offer_acceptance:
-                        placement_model = new OfferAcceptanceModel(inputpanel.placement_file.value);
-                        break;
-                    case IPlacementModel.model_type.offer_only:
-                        placement_model = new OfferOnlyModel(inputpanel.placement_file.value);
-                        break;
-                    default:
-                        throw new NotImplementedException();
-                }
+                    IPlacementModel.model_type.fixed_offer => new FixedOfferModel(inputpanel.placement_file.value),
+                    IPlacementModel.model_type.offer_acceptance => new OfferAcceptanceModel(inputpanel.placement_file.value),
+                    IPlacementModel.model_type.offer_only => new OfferOnlyModel(inputpanel.placement_file.value),
+                    _ => throw new NotImplementedException(),
+                };
                 // create a new PolicySystem, validate it and get required fields
                 var PolicySystem = new PolicySystem(Policy, screenedfile_list);
                 await ValidatePolicyAsync(PolicySystem, true);
@@ -157,7 +153,7 @@ namespace OASim
                 var base_seed = seed_selected ? parsed_seed : Environment.TickCount;
                 var cand_iterations = inputpanel.candidate_folder.value.Split(",");
                 var don_iterations = inputpanel.donor_folder.value.Split(",");
-                var n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
+                n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
                 progress.Maximum = n_iter - 1;
                 progress.Value = 0;
                 for (int i = 0; i < n_iter; i++)
@@ -467,8 +463,13 @@ namespace OASim
         private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random, int iteration, List<string> allocation_results)
         {
             var removed_cands = new List<Candidate>();
-            foreach (var update in all_events)
+            progress.IsVisible = true;
+            progress_text.IsVisible = true;
+            var total_events = all_events.Count();
+            for (int i = 0; i < total_events; i++)
             {
+                var update = all_events[i];
+                progress_text.Text = string.Format("iteration {0}/{1}, event {2}/{3}", iteration, n_iter, i+1, total_events);
                 if (update is Don_Event)
                 {
                     var donor = (update as Don_Event).GetDonor();
@@ -545,7 +546,6 @@ namespace OASim
             stopmr_button.IsVisible = true;
             reqfields_option.Enabled = false;
             inputpanel.IsEnabled = false;
-            progress.IsVisible = true;
             SetUpLogger(loglevel);
             WriteToInfoBox(message);
             WriteToInfoBox(linebreak);
@@ -609,6 +609,8 @@ namespace OASim
             inputpanel.ClearForm();
             Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
             progress.IsVisible = false;
+            progress_text.Text = "";
+            progress_text.IsVisible = false;
         }
 
         public async void ImportProfile()
