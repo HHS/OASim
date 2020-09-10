@@ -102,6 +102,8 @@ namespace OASim
         public async void RunSimulation(object sender, RoutedEventArgs e)
         {
             SetupRun(inputpanel.log_level, "Simulation started on " + DateTime.Now.ToString());
+            progress.Value = 0;
+            progress_text.Text = "";
             try
             {
                 var stopwatch = new Stopwatch();
@@ -155,7 +157,6 @@ namespace OASim
                 var don_iterations = inputpanel.donor_folder.value.Split(",");
                 n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
                 progress.Maximum = n_iter;
-                progress.Value = 0;
                 for (int i = 0; i < n_iter; i++)
                 {
                     CancelOrWriteNextStep(string.Format("Running iteration {0}...", i+1));
