@@ -35,6 +35,22 @@
         <Setter Property="Margin" Value="0 10 15 0"/>
         <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
       </Style>
+      <Style Selector="ProgressBar.progress">
+        <Setter Property="IsVisible" Value="False"/>
+        <Setter Property="Minimum" Value="0"/>
+        <Setter Property="Maximum" Value="100"/>
+        <Setter Property="Width" Value="900"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Margin" Value="0 5 0 0"/>
+        <Setter Property="Background" Value="#62bdd1"/>
+        <Setter Property="Foreground" Value="{DynamicResource srtr_blue}"/>
+      </Style>
+      <Style Selector="TextBlock.progress_text">
+        <Setter Property="IsVisible" Value="False"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="white"/>
+      </Style>
       <Style Selector="Button.reqfields">
         <Setter Property="Width" Value="150"/>
         <Setter Property="Height" Value="40"/>
@@ -49,6 +65,10 @@
       </Style>
       <Style Selector="Button.inputselect">
         <Setter Property="Width" Value="70"/>
+        <Setter Property="Height" Value="30"/>
+      </Style>
+      <Style Selector="Button.addorsubtract">
+        <Setter Property="Width" Value="30"/>
         <Setter Property="Height" Value="30"/>
       </Style>
       <Style Selector="Button.msgbox_cont">
@@ -67,7 +87,7 @@
         <Setter Property="Background" Value="{DynamicResource srtr_red_hover}"/>
       </Style>
       <Style Selector="TextBlock.input_label">
-        <Setter Property="Width" Value="110"/>
+        <Setter Property="Width" Value="115"/>
         <Setter Property="Height" Value="30"/>
         <Setter Property="Margin" Value="0, 10, 0, 0"/>
       </Style>
@@ -102,7 +122,7 @@
       </Style>
       <Style Selector="TextBox.infopanel">
         <Setter Property="Width" Value="500"/>
-        <Setter Property="Height" Value="650"/>
+        <Setter Property="Height" Value="670"/>
         <Setter Property="AcceptsReturn" Value="True"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="IsReadOnly" Value="True"/>

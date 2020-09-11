@@ -38,7 +38,7 @@ namespace OASim
                 if (value == "")
                     textbox.SetValue(ToolTip.TipProperty, null);
                 else
-                    textbox.SetValue(ToolTip.TipProperty, value);
+                    textbox.SetValue(ToolTip.TipProperty, value.Replace(",", Environment.NewLine));
             }
 
             private void UpdateValue(string input)
@@ -92,6 +92,13 @@ namespace OASim
                 reports = false;
             else if (string.IsNullOrEmpty(output_file.value))
                 reports = false;
+
+            var cand_iterations = candidate_folder.value.Split(",");
+            var don_iterations = donor_folder.value.Split(",");
+            if ((cand_iterations.Length != don_iterations.Length) && (cand_iterations.Length != 1) && (don_iterations.Length != 1))
+            {
+                reports = false;
+            }
 
             run_button.IsEnabled = reports;
             req_option.Enabled = reports;
@@ -170,6 +177,13 @@ namespace OASim
             await GetDirectory(textbox);
         }
 
+        public void RemoveLast(object sender, RoutedEventArgs e)
+        {
+            var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("remove_button", "text"));
+            var newfolders = string.Join(",", textbox.Text.Split(",").SkipLast(1));
+            textbox.Text = newfolders;
+        }
+       
         public void ShowLogInfo(object sender, RoutedEventArgs e)
         {
             var selectedlevel = (sender as RadioButton).Name;
@@ -268,7 +282,14 @@ namespace OASim
             }
             else
             {
-                textbox.Text = folder_selected;
+                if (string.IsNullOrWhiteSpace(textbox.Text))
+                {
+                    textbox.Text = folder_selected;
+                }
+                else if (!string.IsNullOrWhiteSpace(folder_selected))
+                {
+                    textbox.Text = textbox.Text + "," + folder_selected;
+                }
             }
             return textbox.Text;
         }

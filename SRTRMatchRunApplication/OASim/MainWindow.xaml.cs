@@ -38,6 +38,9 @@ namespace OASim
         public static NativeMenuItem reqfields_option;
         public static NativeMenuItem validation_option;
         public static TextBox infobox;
+        public static ProgressBar progress;
+        public static TextBlock progress_text;
+        public int n_iter;
 
         public CancellationTokenSource cancelToken;
 
@@ -59,6 +62,8 @@ namespace OASim
             infobox = this.FindControl<TextBox>("infotext");          
             inputpanel = this.FindControl<InputControl>("Inputs");
             profilespanel = this.FindControl<Profiles>("Profiles");
+            progress = this.FindControl<ProgressBar>("progress");
+            progress_text = this.FindControl<TextBlock>("progress_text");
             reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
             validation_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
 
@@ -97,6 +102,8 @@ namespace OASim
         public async void RunSimulation(object sender, RoutedEventArgs e)
         {
             SetupRun(inputpanel.log_level, "Simulation started on " + DateTime.Now.ToString());
+            progress.Value = 0;
+            progress_text.Text = "";
             try
             {
                 var stopwatch = new Stopwatch();
@@ -123,21 +130,14 @@ namespace OASim
                     CancelOrWriteNextStep("Reading tables file...");
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
-                IPlacementModel placement_model;
-                switch (inputpanel.model_type)
+
+                IPlacementModel placement_model = inputpanel.model_type switch
                 {
-                    case IPlacementModel.model_type.fixed_offer:
-                        placement_model = new FixedOfferModel(inputpanel.placement_file.value);
-                        break;
-                    case IPlacementModel.model_type.offer_acceptance:
-                        placement_model = new OfferAcceptanceModel(inputpanel.placement_file.value);
-                        break;
-                    case IPlacementModel.model_type.offer_only:
-                        placement_model = new OfferOnlyModel(inputpanel.placement_file.value);
-                        break;
-                    default:
-                        throw new NotImplementedException();
-                }
+                    IPlacementModel.model_type.fixed_offer => new FixedOfferModel(inputpanel.placement_file.value),
+                    IPlacementModel.model_type.offer_acceptance => new OfferAcceptanceModel(inputpanel.placement_file.value),
+                    IPlacementModel.model_type.offer_only => new OfferOnlyModel(inputpanel.placement_file.value),
+                    _ => throw new NotImplementedException(),
+                };
                 // create a new PolicySystem, validate it and get required fields
                 var PolicySystem = new PolicySystem(Policy, screenedfile_list);
                 await ValidatePolicyAsync(PolicySystem, true);
@@ -145,34 +145,50 @@ namespace OASim
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
                 await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
-                // Create candidate and donor tables and validate that all the required fields are present
-                CancelOrWriteNextStep("Creating candidate tables...");
-                var cand_tables = await Task.Run(() => BuildTablesFromDirectory(inputpanel.candidate_folder.value));
-                CancelOrWriteTableInfo();
-                CancelOrWriteNextStep("Creating donor tables...");
-                var don_tables = await Task.Run(() => BuildTablesFromDirectory(inputpanel.donor_folder.value));
-                CancelOrWriteTableInfo();
-                var cand_headers = await Task.Run(() => ReturnTableColumns(cand_tables));
-                var don_headers = await Task.Run(() => ReturnTableColumns(don_tables));
-                WriteToInfoBox("Validating that all required fields are present in input data...");
-                await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
-                // Create candidate and donor lists
-                CancelOrWriteNextStep("Parsing events...");
-                var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), PolicySystem.requiredfields);
-                CancelOrWriteNextStep("Parsing candidate file...");
-                var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), PolicySystem.requiredfields);
-                // clear tables
-                cand_tables.Clear();
-                don_tables.Clear();
-                // Run the simulation
-                CancelOrWriteNextStep("Running simulation...");
-                var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                //var random = new Random();
+                // set up iterations
+                CancelOrWriteNextStep("Setting up iterations...");
+                var allocation_results = new List<string>
+                {
+                    ("iteration,don_id,cand_id")
+                };
                 var seed_selected = int.TryParse(inputpanel.random_seed.value, out int parsed_seed);
-                var seed = seed_selected ? parsed_seed : Environment.TickCount;
-                Log.Information("Using random seed {@seed}", seed);
-                var random = new Random(seed);
-                await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random);
+                var base_seed = seed_selected ? parsed_seed : Environment.TickCount;
+                var cand_iterations = inputpanel.candidate_folder.value.Split(",");
+                var don_iterations = inputpanel.donor_folder.value.Split(",");
+                n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
+                progress.Maximum = n_iter;
+                for (int i = 0; i < n_iter; i++)
+                {
+                    CancelOrWriteNextStep(string.Format("Running iteration {0}...", i+1));
+                    // Create candidate and donor tables and validate that all the required fields are present
+                    CancelOrWriteNextStep("Creating candidate tables...");
+                    var cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations.Length > 1? cand_iterations[i] : cand_iterations[0]));
+                    CancelOrWriteTableInfo();
+                    CancelOrWriteNextStep("Creating donor tables...");
+                    var don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations.Length > 1? don_iterations[i] : don_iterations[0]));
+                    CancelOrWriteTableInfo();
+                    var cand_headers = await Task.Run(() => ReturnTableColumns(cand_tables));
+                    var don_headers = await Task.Run(() => ReturnTableColumns(don_tables));
+                    WriteToInfoBox("Validating that all required fields are present in input data...");
+                    await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
+                    // Create candidate and donor lists
+                    CancelOrWriteNextStep("Parsing events...");
+                    var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), PolicySystem.requiredfields);
+                    CancelOrWriteNextStep("Parsing candidate file...");
+                    var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), PolicySystem.requiredfields);
+                    // clear tables
+                    cand_tables.Clear();
+                    don_tables.Clear();
+                    // Run the simulation
+                    CancelOrWriteNextStep("Running simulation...");
+                    var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
+                    var seed = base_seed + i * 100;
+                    Log.Information("Using random seed {@seed}", seed);
+                    CancelOrWriteNextStep(string.Format("Using random seed {0}...", seed));
+                    var random = new Random(seed);
+                    await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, i+1, allocation_results);
+                    progress.Value = i+1;
+                }
                 stopwatch.Stop();
 
                 WriteToInfoBox(string.Format("Simulation completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
@@ -180,8 +196,10 @@ namespace OASim
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
                 }
+                // output the sorted candidates to file
+                new FileInfo(inputpanel.output_file.value).Directory.Create();
+                File.WriteAllLines(inputpanel.output_file.value, allocation_results);
                 WriteToInfoBox("Simulation result file written to " + inputpanel.output_file.value);
-
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -305,10 +323,10 @@ namespace OASim
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
-                var cand_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.candidate_folder.value));
+                var cand_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.candidate_folder.value.Split(",").First()));
                 CancelOrWriteTableInfo();
                 CancelOrWriteNextStep("Creating donor table...");
-                var don_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.donor_folder.value));
+                var don_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.donor_folder.value.Split(",").First()));
                 CancelOrWriteTableInfo();
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
@@ -443,29 +461,32 @@ namespace OASim
         /// Runs the simulation, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random)
+        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random, int iteration, List<string> allocation_results)
         {
             var removed_cands = new List<Candidate>();
-            var allocation_results = new List<string>
-                {
-                    ("cand_id, don_id")
-                };
-            foreach (var update in all_events)
+            progress.IsVisible = true;
+            progress_text.IsVisible = true;
+            var total_events = all_events.Count();
+            var event_progress = (double) 1 / total_events;
+            for (int i = 0; i < total_events; i++)
             {
+                var update = all_events[i];
+                progress_text.Text = string.Format("iteration {0}/{1}, event {2}/{3}", iteration, n_iter, i+1, total_events);
+                progress.Value = (iteration - 1) + ((i + 1) * event_progress);
                 if (update is Don_Event)
                 {
                     var donor = (update as Don_Event).GetDonor();
-                    CancelOrWriteNextStep(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
+                    Log.Information(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
                     var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random, cancelToken.Token));
                     // add to output
-                    allocation_results.Add(cand_id + "," + donor.id);
+                    allocation_results.Add(iteration + "," + donor.id + "," + cand_id);
                     // if any candidates couldn't be matched because of null values, output them to file
                     if (null_cand_ids.Count > 0)
                     {
                         var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
-                        CancelOrWriteNextStep("Candidates could not be matched due to null values");
+                        //CancelOrWriteNextStep("Candidates could not be matched due to null values");
                         WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
-                        CancelOrWriteNextStep("Null candidate ids written to " + null_cands_output_file);
+                        //CancelOrWriteNextStep("Null candidate ids written to " + null_cands_output_file);
                     }
                     // if organ was placed, remove recipient from list
                     if (cand_id != null)
@@ -477,13 +498,12 @@ namespace OASim
                 }
                 else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
                 {
-                    CancelOrWriteNextStep(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
+                    Log.Information(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
                     await Task.Run(() => (update as Cand_Event).UpdateCand(candinfo[update.Id]));
                 }
+
+                cancelToken.Token.ThrowIfCancellationRequested();
             }
-            // output the sorted candidates to file
-            new FileInfo(inputpanel.output_file.value).Directory.Create();
-            File.WriteAllLines(inputpanel.output_file.value, allocation_results);
         }
 
         /// <summary>
@@ -591,6 +611,9 @@ namespace OASim
         {
             inputpanel.ClearForm();
             Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
+            progress.IsVisible = false;
+            progress_text.Text = "";
+            progress_text.IsVisible = false;
         }
 
         public async void ImportProfile()
