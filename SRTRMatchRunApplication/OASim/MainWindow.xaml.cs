@@ -157,38 +157,45 @@ namespace OASim
                 var don_iterations = inputpanel.donor_folder.value.Split(",");
                 n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
                 progress.Maximum = n_iter;
+                var tasks = new List<Task>();
                 for (int i = 0; i < n_iter; i++)
                 {
-                    CancelOrWriteNextStep(string.Format("Running iteration {0}...", i+1));
-                    // Create candidate and donor tables and validate that all the required fields are present
-                    CancelOrWriteNextStep("Creating candidate tables...");
-                    var cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations.Length > 1? cand_iterations[i] : cand_iterations[0]));
-                    CancelOrWriteTableInfo();
-                    CancelOrWriteNextStep("Creating donor tables...");
-                    var don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations.Length > 1? don_iterations[i] : don_iterations[0]));
-                    CancelOrWriteTableInfo();
-                    var cand_headers = await Task.Run(() => ReturnTableColumns(cand_tables));
-                    var don_headers = await Task.Run(() => ReturnTableColumns(don_tables));
-                    WriteToInfoBox("Validating that all required fields are present in input data...");
-                    await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
-                    // Create candidate and donor lists
-                    CancelOrWriteNextStep("Parsing events...");
-                    var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), PolicySystem.requiredfields);
-                    CancelOrWriteNextStep("Parsing candidate file...");
-                    var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), PolicySystem.requiredfields);
-                    // clear tables
-                    cand_tables.Clear();
-                    don_tables.Clear();
-                    // Run the simulation
-                    CancelOrWriteNextStep("Running simulation...");
-                    var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                    var seed = base_seed + i * 100;
-                    Log.Information("Using random seed {@seed}", seed);
-                    CancelOrWriteNextStep(string.Format("Using random seed {0}...", seed));
-                    var random = new Random(seed);
-                    await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, i+1, allocation_results);
-                    progress.Value = i+1;
+                    var index = i;
+                    tasks.Add(Task.Run(async () =>
+                    {
+                        //CancelOrWriteNextStep(string.Format("Running iteration {0}...", i + 1));
+                        // Create candidate and donor tables and validate that all the required fields are present
+                        //CancelOrWriteNextStep("Creating candidate tables...");
+                        var cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations.Length > 1 ? cand_iterations[index] : cand_iterations[0]));
+                        //CancelOrWriteTableInfo();
+                        //CancelOrWriteNextStep("Creating donor tables...");
+                        var don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations.Length > 1 ? don_iterations[index] : don_iterations[0]));
+                        //CancelOrWriteTableInfo();
+                        var cand_headers = await Task.Run(() => ReturnTableColumns(cand_tables));
+                        var don_headers = await Task.Run(() => ReturnTableColumns(don_tables));
+                        //WriteToInfoBox("Validating that all required fields are present in input data...");
+                        await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
+                        // Create candidate and donor lists
+                        //CancelOrWriteNextStep("Parsing events...");
+                        var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), PolicySystem.requiredfields);
+                        //CancelOrWriteNextStep("Parsing candidate file...");
+                        var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), PolicySystem.requiredfields);
+                        // clear tables
+                        cand_tables.Clear();
+                        don_tables.Clear();
+                        // Run the simulation
+                        //CancelOrWriteNextStep("Running simulation...");
+                        var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
+                        var seed = base_seed + index * 100;
+                        Log.Information("Using random seed {@seed}", seed);
+                        //CancelOrWriteNextStep(string.Format("Using random seed {0}...", seed));
+                        var random = new Random(seed);
+                        await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, index + 1, allocation_results);
+                        //progress.Value = index + 1;
+                    }));
                 }
+                Task t = Task.WhenAll(tasks.ToArray());
+                await t;
                 stopwatch.Stop();
 
                 WriteToInfoBox(string.Format("Simulation completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
@@ -464,15 +471,15 @@ namespace OASim
         private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random, int iteration, List<string> allocation_results)
         {
             var removed_cands = new List<Candidate>();
-            progress.IsVisible = true;
-            progress_text.IsVisible = true;
+            //progress.IsVisible = true;
+            //progress_text.IsVisible = true;
             var total_events = all_events.Count();
             var event_progress = (double) 1 / total_events;
             for (int i = 0; i < total_events; i++)
             {
                 var update = all_events[i];
-                progress_text.Text = string.Format("iteration {0}/{1}, event {2}/{3}", iteration, n_iter, i+1, total_events);
-                progress.Value = (iteration - 1) + ((i + 1) * event_progress);
+                //progress_text.Text = string.Format("iteration {0}/{1}, event {2}/{3}", iteration, n_iter, i+1, total_events);
+                //progress.Value = (iteration - 1) + ((i + 1) * event_progress);
                 if (update is Don_Event)
                 {
                     var donor = (update as Don_Event).GetDonor();
