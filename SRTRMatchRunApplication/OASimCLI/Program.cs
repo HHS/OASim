@@ -132,8 +132,10 @@ namespace OASimCLI
                 allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
                 WriteTableCreateInfo();
                 // check that candidate and donor folder lists have the same length
-                if (options.candidate_folders.Count() != options.donor_folders.Count())
-                    throw new Exception("Candidate and donor folder lists must have the same length");
+                if ((options.candidate_folders.Count() != options.donor_folders.Count()) &&
+                    (options.candidate_folders.Count() != 1) &&
+                    (options.donor_folders.Count() != 1))
+                    throw new Exception("Candidate and donor folder lists must have the same length, or one must be length 1");
                 var n_iter = options.candidate_folders.Count();
                 // configure progress bar look and feel
                 var pboptions = new ProgressBarOptions
@@ -152,10 +154,12 @@ namespace OASimCLI
                         pbar.Message = $"Setting up simulation iteration {i+1}/{n_iter}";
                         // read the candidate and donor file headers to check if they have all the required fields
                         //Console.WriteLine("Creating candidate table...");
-                        var cand_tables = BuildTablesFromDirectory(options.candidate_folders.ElementAt(i));
+                        var cand_ind = options.candidate_folders.Count() > 1 ? i : 0;
+                        var cand_tables = BuildTablesFromDirectory(options.candidate_folders.ElementAt(cand_ind));
                         WriteTableCreateInfo(false);
                         //Console.WriteLine("Creating donor table...");
-                        var don_tables = BuildTablesFromDirectory(options.donor_folders.ElementAt(i));
+                        var don_ind = options.donor_folders.Count() > 1 ? i : 0;
+                        var don_tables = BuildTablesFromDirectory(options.donor_folders.ElementAt(don_ind));
                         WriteTableCreateInfo(false);
                         var cand_headers = ReturnTableColumns(cand_tables);
                         var don_headers = ReturnTableColumns(don_tables);
