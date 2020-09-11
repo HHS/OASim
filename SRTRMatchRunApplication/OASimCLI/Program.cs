@@ -18,6 +18,7 @@ using System.IO;
 using System.Linq;
 using SimulationEngine;
 using ShellProgressBar;
+using System.Threading;
 
 namespace OASimCLI
 {
@@ -185,15 +186,17 @@ namespace OASimCLI
                         var removed_cands = new List<Candidate>();
                         // starting random seed
                         // if random_seed was not set in options, then use a random one
-                        var random_seed = (options.random_seed is null) ? Environment.TickCount : (int) options.random_seed;
-                        Log.Information("Using random seed {@random_seed}", random_seed);
+                        var starting_seed = (options.random_seed is null) ? Environment.TickCount : (int) options.random_seed;
                         pbar.Message = $"Running simulation iteration {i+1}/{n_iter}";
                         using (var child = pbar.Spawn(all_events.Count, $"Iteration {i + 1}"))
                         {
                             var n_events = all_events.Count;
                             var cur_event = 1;
                             // to get reproducibility with parallel execution, give each iteration its own Random instance
-                            Random random = new Random(random_seed + i * 100);
+                            var random_seed = starting_seed + i * 100;
+                            Log.Information("Iteration {@iteration} using random seed {@random_seed}", i+1, random_seed);
+                            pbar.WriteLine($"Iteration {i + 1} using random seed {random_seed}");
+                            Random random = new Random(random_seed);
                             foreach (var update in all_events)
                             {
                                 child.Message = $"Iteration {i + 1} (event {cur_event++}/{n_events})";
