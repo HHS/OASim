@@ -4,14 +4,16 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>netcoreapp3.1</TargetFramework>
     <StartupObject>MatchRunBenchmarks.Program</StartupObject>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.12.1" />
+    <PackageReference Include="BenchmarkDotNet.Diagnostics.Windows" Version="0.12.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\MatchRunEngine\MatchRunEngine.csproj" />
+    <ProjectReference Include="..\SimulationEngine\SimulationEngine.csproj" />
   </ItemGroup>
-
 </Project>
