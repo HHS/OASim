@@ -231,6 +231,8 @@ namespace MatchRunEngine
                 {
                     ParserExpression.Parameters[entry.Key] = values_to_replace[entry.Key];
                 }
+
+                CandsWithNulls.Add(Candidate.id);
             }
 
             object result = ParserExpression.Evaluate();
