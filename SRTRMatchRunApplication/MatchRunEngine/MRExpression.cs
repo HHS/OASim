@@ -208,6 +208,8 @@ namespace MatchRunEngine
                                     else expression_string = expression_string.Replace(subexp_trimmed, "0");
                                 }
                             }
+
+                            CandsWithNulls.Add(Candidate?.id);
                         }
 
                         else
@@ -231,8 +233,6 @@ namespace MatchRunEngine
                 {
                     ParserExpression.Parameters[entry.Key] = values_to_replace[entry.Key];
                 }
-
-                CandsWithNulls.Add(Candidate.id);
             }
 
             object result = ParserExpression.Evaluate();
