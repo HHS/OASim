@@ -3,11 +3,11 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="clr-namespace:OASim"
-        mc:Ignorable="d" d:DesignWidth="1340" d:DesignHeight="800"
+        mc:Ignorable="d" d:DesignWidth="1340" d:DesignHeight="840"
         x:Class="OASim.MainWindow"
         Title="OASim"
         Width="1340"
-        Height="800"
+        Height="840"
         Icon="resm:OASim.Assets.srtr.ico"
         FontFamily="Open Sans"
         x:Name="MainWindow"
@@ -49,7 +49,7 @@
     <Viewbox>
       <DockPanel>
       <NativeMenuBar DockPanel.Dock="Top"/>
-      <StackPanel Orientation="Vertical" Margin="0 -15 15 15">
+      <StackPanel Orientation="Vertical" Margin="15 -15 15 15">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
         <views:Profiles Name="Profiles"/>
         </StackPanel>
