@@ -274,11 +274,16 @@ namespace MatchRunEngine
             // verify that all candidates have been assigned (also means donor has been assigned)
             if (parsed_candidates.Count != candidates.Count)
             {
-                string exception_message = "Error: sorted candidates count doesnt match input candidates count. " + null_cand_ids.Count.ToString() + " candidate(s) could not be sorted, with id(s) ";
-                foreach (string id in null_cand_ids)
-                    exception_message += id + ", ";
-                exception_message = exception_message.Remove(exception_message.Length - 2);
-                exception_message += ".";
+                string exception_message = "Error: sorted candidates count doesnt match input candidates count. ";
+                if (null_cand_ids.Count > 0)
+                {
+                    exception_message += null_cand_ids.Count.ToString() + " candidate(s) could not be sorted due to their null data value(s), with id(s) ";
+                    foreach (string id in null_cand_ids)
+                        exception_message += id + ", ";
+                    exception_message = exception_message.Remove(exception_message.Length - 2);
+                    exception_message += ".";
+                }
+                else exception_message += "Your policy file is incomplete.";
                 throw new ArgumentException(exception_message);
             }
             return ValueTuple.Create(parsed_candidates, null_cand_ids);
