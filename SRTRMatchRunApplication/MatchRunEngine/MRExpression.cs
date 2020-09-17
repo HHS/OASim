@@ -208,6 +208,8 @@ namespace MatchRunEngine
                                     else expression_string = expression_string.Replace(subexp_trimmed, "0");
                                 }
                             }
+
+                            CandsWithNulls.Add(Candidate?.id);
                         }
 
                         else
