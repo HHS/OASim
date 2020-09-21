@@ -139,18 +139,15 @@ namespace OASim
                     _ => throw new NotImplementedException(),
                 };
                 // create a new PolicySystem, validate it and get required fields
-                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
-                await ValidatePolicyAsync(PolicySystem, true);
-                var allocationSystem = new AllocationSystem(PolicySystem, placement_model);
+                var mainPolicySystem = new PolicySystem(Policy, screenedfile_list);
+                await ValidatePolicyAsync(mainPolicySystem, true);
+                var mainallocationSystem = new AllocationSystem(mainPolicySystem, placement_model);
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
+                await Task.Run(() => mainallocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // set up iterations
                 CancelOrWriteNextStep("Setting up iterations...");
-                var allocation_results = new List<string>
-                {
-                    ("iteration,don_id,cand_id")
-                };
+                var allocation_results = new List<(string, string, string)>();
                 var seed_selected = int.TryParse(inputpanel.random_seed.value, out int parsed_seed);
                 var base_seed = seed_selected ? parsed_seed : Environment.TickCount;
                 var cand_iterations = inputpanel.candidate_folder.value.Split(",");
@@ -163,6 +160,10 @@ namespace OASim
                     var index = i;
                     tasks.Add(Task.Run(async () =>
                     {
+                        var iterPolicy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
+                        var PolicySystem = new PolicySystem(iterPolicy, screenedfile_list);
+                        var allocationSystem = new AllocationSystem(PolicySystem, placement_model);
+                        await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                         //CancelOrWriteNextStep(string.Format("Running iteration {0}...", i + 1));
                         // Create candidate and donor tables and validate that all the required fields are present
                         //CancelOrWriteNextStep("Creating candidate tables...");
@@ -179,7 +180,7 @@ namespace OASim
                         //CancelOrWriteNextStep("Parsing events...");
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), PolicySystem.requiredfields);
                         //CancelOrWriteNextStep("Parsing candidate file...");
-                        var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), PolicySystem.requiredfields);
+                        var candinfo = CreateCandidateInfo(cand_tables, all_events, PolicySystem.requiredfields);
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
@@ -203,9 +204,12 @@ namespace OASim
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
                 }
-                // output the sorted candidates to file
+                // output the sorted candidates to file     
                 new FileInfo(inputpanel.output_file.value).Directory.Create();
-                File.WriteAllLines(inputpanel.output_file.value, allocation_results);
+                allocation_results = allocation_results.OrderBy(x => int.Parse(x.Item1)).ToList();
+                allocation_results.Prepend(("iteration", "don_id", "cand_id"));
+                var alloc_strings = allocation_results.Select(y => string.Join(",", y.Item1, y.Item2, y.Item3));
+                File.WriteAllLines(inputpanel.output_file.value, alloc_strings);
                 WriteToInfoBox("Simulation result file written to " + inputpanel.output_file.value);
             }
             // yaml exceptions
@@ -468,7 +472,7 @@ namespace OASim
         /// Runs the simulation, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random, int iteration, List<string> allocation_results)
+        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random, int iteration, List<(string, string, string)> allocation_results)
         {
             var removed_cands = new List<Candidate>();
             //progress.IsVisible = true;
@@ -486,7 +490,7 @@ namespace OASim
                     Log.Information(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
                     var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random, cancelToken.Token));
                     // add to output
-                    allocation_results.Add(iteration + "," + donor.id + "," + cand_id);
+                    allocation_results.Add((iteration.ToString(), donor.id, cand_id));
                     // if any candidates couldn't be matched because of null values, output them to file
                     if (null_cand_ids.Count > 0)
                     {

@@ -177,7 +177,7 @@ namespace OASimCLI
                         // create the candidate and donor lists
                         //Console.WriteLine("Parsing candidate file...");
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
-                        var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), allocationSystem.requiredFields);
+                        var candinfo = CreateCandidateInfo(cand_tables, all_events, allocationSystem.requiredFields);
                         //Console.WriteLine("Parsing donor file...");
                         //var donors = ParseDonorTables(don_tables,allocationSystem.requiredFields, options.output_type == OutputType.allfields);
                         // clear tables
