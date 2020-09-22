@@ -27,8 +27,6 @@ namespace MatchRunEngine
         {
             private readonly Dictionary<string, object> values;
 
-            private static object cache_lock = new object();
-
             public FieldCache()
             {
                 values = new Dictionary<string, object>();
@@ -51,22 +49,16 @@ namespace MatchRunEngine
 
             public bool TryGetValue(IField field, string cand_id, string don_id, out object result)
             {
-                lock (cache_lock)
-                {
-                    var key = CreateKey(field, cand_id, don_id);
-                    bool value_found = values.TryGetValue(key, out object value);
-                    result = value;
-                    return value_found;
-                }
+                var key = CreateKey(field, cand_id, don_id);
+                bool value_found = values.TryGetValue(key, out object value);
+                result = value;
+                return value_found;
             }
 
             public void Add(IField field, string cand_id, string don_id, object value)
             {
-                lock (cache_lock)
-                {
-                    var key = CreateKey(field, cand_id, don_id);
-                    values[key] = value;
-                }
+                var key = CreateKey(field, cand_id, don_id);
+                values[key] = value;
             }
         }
 
