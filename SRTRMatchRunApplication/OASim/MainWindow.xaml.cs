@@ -25,6 +25,7 @@ using static SimulationEngine.CandidateInfoHelper;
 using System.Threading;
 using System.Diagnostics;
 using Avalonia.VisualTree;
+using System.Collections.Concurrent;
 
 namespace OASim
 {
@@ -147,7 +148,7 @@ namespace OASim
                 CancelOrWriteTableInfo();
                 // set up iterations
                 CancelOrWriteNextStep("Setting up iterations...");
-                var allocation_results = new List<(string, string, string)>();
+                var allocation_results = new ConcurrentBag<(DateTime, string, string, string)>();
                 var seed_selected = int.TryParse(inputpanel.random_seed.value, out int parsed_seed);
                 var base_seed = seed_selected ? parsed_seed : Environment.TickCount;
                 var cand_iterations = inputpanel.candidate_folder.value.Split(",");
@@ -206,8 +207,9 @@ namespace OASim
                 }
                 // output the sorted candidates to file     
                 new FileInfo(inputpanel.output_file.value).Directory.Create();
-                allocation_results = allocation_results.OrderBy(x => int.Parse(x.Item1)).Prepend(("iteration", "don_id", "cand_id")).ToList();
-                var alloc_strings = allocation_results.Select(y => string.Join(",", y.Item1, y.Item2, y.Item3));
+                var sorted_results = allocation_results.OrderBy(x => int.Parse(x.Item2)).ThenBy(x => x.Item1);
+                var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4));
+                alloc_strings = alloc_strings.Prepend("iteration,don_id,cand_id").ToList();
                 File.WriteAllLines(inputpanel.output_file.value, alloc_strings);
                 WriteToInfoBox("Simulation result file written to " + inputpanel.output_file.value);
             }
@@ -471,7 +473,7 @@ namespace OASim
         /// Runs the simulation, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random, int iteration, List<(string, string, string)> allocation_results)
+        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random, int iteration, ConcurrentBag<(DateTime, string, string, string)> allocation_results)
         {
             var removed_cands = new List<Candidate>();
             //progress.IsVisible = true;
@@ -489,7 +491,7 @@ namespace OASim
                     Log.Information(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
                     var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random, cancelToken.Token));
                     // add to output
-                    allocation_results.Add((iteration.ToString(), donor.id, cand_id));
+                    allocation_results.Add((update.Event_datetime, iteration.ToString(), donor.id, cand_id));
                     // if any candidates couldn't be matched because of null values, output them to file
                     if (null_cand_ids.Count > 0)
                     {
