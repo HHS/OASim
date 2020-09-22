@@ -208,8 +208,7 @@ namespace OASim
                 // output the sorted candidates to file     
                 new FileInfo(inputpanel.output_file.value).Directory.Create();
                 var sorted_results = allocation_results.OrderBy(x => int.Parse(x.Item2)).ThenBy(x => x.Item1);
-                var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4));
-                alloc_strings = alloc_strings.Prepend("iteration,don_id,cand_id").ToList();
+                var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4)).Prepend("iteration,don_id,cand_id");
                 File.WriteAllLines(inputpanel.output_file.value, alloc_strings);
                 WriteToInfoBox("Simulation result file written to " + inputpanel.output_file.value);
             }
