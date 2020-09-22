@@ -79,7 +79,7 @@ namespace MatchRunCLI
             {
                 // Deserealize the inputs
                 Console.WriteLine("Reading allocation file...");
-                var Policy = DeseralizePolicy(options.policy_file);
+                //var Policy = DeseralizePolicy(options.policy_file);
                 var screenedfile_list = new List<ExpressionFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.screened_file))
                 {
@@ -99,8 +99,8 @@ namespace MatchRunCLI
                     Console.WriteLine("Reading tables file...");
                     tablesfile_list = DeseralizeTableInput(options.tables_file);
                 }
-                // Create the policy system and validate it
-                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
+                // validate policysystem
+                var PolicySystem = new PolicySystem(options.policy_file, screenedfile_list);
                 if (!ValidatePolicy(PolicySystem, options.policy_file, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
@@ -268,8 +268,8 @@ namespace MatchRunCLI
                 }
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
-                var Policy = DeseralizePolicy(options.policy_file);
-                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
+                //var Policy = DeseralizePolicy(options.policy_file);
+                var PolicySystem = new PolicySystem(options.policy_file, screenedfile_list);
                 ValidatePolicy(PolicySystem, options.policy_file, false);
             }
             catch (Exception ex)

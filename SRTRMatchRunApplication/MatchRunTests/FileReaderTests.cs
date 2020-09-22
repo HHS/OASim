@@ -55,9 +55,8 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
-                var PolicySystem = new PolicySystem(Policy, screened_list);
+                var PolicySystem = new PolicySystem(policy_file, screened_list);
                 PolicySystem.Policy.RuleList.Count.Should().Be(2);
                 PolicySystem.Screens.Count.Should().Be(4);
             }
@@ -69,11 +68,10 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
                 var screened_list = DeseralizeScreenedInput(screened_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var PolicySystem = new PolicySystem(Policy, screened_list);
+                var PolicySystem = new PolicySystem(policy_file, screened_list);
                 PolicySystem.SetRequiredFields(derived_list, tables_list, MRFunction.OutputType.reqfields);
                 PolicySystem.Policy.RuleList.Count.Should().Be(2);
                 PolicySystem.Screens.Count.Should().Be(4);

@@ -112,7 +112,7 @@ namespace OASim
 
                 // Deserialize the inputs
                 WriteToInfoBox("Reading allocation file...");
-                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
+                //var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
                 var screenedfile_list = new List<ExpressionFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
                 {
@@ -140,7 +140,7 @@ namespace OASim
                     _ => throw new NotImplementedException(),
                 };
                 // create a new PolicySystem, validate it and get required fields
-                var mainPolicySystem = new PolicySystem(Policy, screenedfile_list);
+                var mainPolicySystem = new PolicySystem(inputpanel.policy_file.value, screenedfile_list);
                 await ValidatePolicyAsync(mainPolicySystem, true);
                 var mainallocationSystem = new AllocationSystem(mainPolicySystem, placement_model);
                 await CancelOrWriteNextStepAsync("Creating list of required fields and levels...");
@@ -161,8 +161,7 @@ namespace OASim
                     var index = i;
                     tasks.Add(Task.Run(async () =>
                     {
-                        var iterPolicy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                        var PolicySystem = new PolicySystem(iterPolicy, screenedfile_list);
+                        var PolicySystem = new PolicySystem(inputpanel.policy_file.value, screenedfile_list);
                         var allocationSystem = new AllocationSystem(PolicySystem, placement_model);
                         await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                         await CancelOrWriteNextStepAsync(string.Format("Running iteration {0}...", index + 1));                      
@@ -267,9 +266,9 @@ namespace OASim
                 }
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading allocation file...");
-                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
+                //var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
                 // Validate the Policy
-                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
+                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, screenedfile_list);
                 await ValidatePolicyAsync(PolicySystem, false);
             }
             // yaml exceptions

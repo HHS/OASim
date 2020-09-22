@@ -112,9 +112,8 @@ namespace MatchRunTests
 
             List<DataClasses.Candidate> SortedCands;
 
-            var Policy = PolicyClass.DeseralizePolicy(policy_file);
             var ScreenedFields = DescriptorClass.DeseralizeScreenedInput(screened_file);
-            var PolicySystem = new PolicySystem(Policy, ScreenedFields);
+            var PolicySystem = new PolicySystem(policy_file, ScreenedFields);
 
             var DerivedFields = DescriptorClass.DeseralizeDerivedInput(derived_file);
             var Tables = DescriptorClass.DeseralizeTableInput(tables_file);

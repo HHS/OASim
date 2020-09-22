@@ -3,6 +3,7 @@ using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.MRFunction;
+using static MatchRunEngine.PolicyClass;
 using System.Threading;
 
 namespace MatchRunEngine
@@ -19,11 +20,11 @@ namespace MatchRunEngine
 
         public MRFunction mrFunction { get; set; }
 
-        public PolicySystem(PolicyClass policy, List<ExpressionFieldDescriptor> screens)
+        public PolicySystem(string policyfile, List<ExpressionFieldDescriptor> screens)
         {
-            Policy = policy;
+            Policy = DeseralizePolicy(policyfile);
             Screens = CreateScreenedFields(screens);
-            validation_results = Validate_Policy_File(policy, GetValidationFields(policy, screens), screens);
+            validation_results = Validate_Policy_File(Policy, GetValidationFields(Policy, screens), screens);
             mrFunction = new MRFunction();
         }
 
