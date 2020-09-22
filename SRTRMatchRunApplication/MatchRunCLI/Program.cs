@@ -80,12 +80,12 @@ namespace MatchRunCLI
                 // Deserealize the inputs
                 Console.WriteLine("Reading allocation file...");
                 //var Policy = DeseralizePolicy(options.policy_file);
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.screened_file))
-                {
-                    Console.WriteLine("Reading screened fields file...");
-                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
-                }
+                //var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                //if (!string.IsNullOrWhiteSpace(options.screened_file))
+                //{
+                //    Console.WriteLine("Reading screened fields file...");
+                //    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
+                //}
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.derived_file))
                 {
@@ -100,7 +100,7 @@ namespace MatchRunCLI
                     tablesfile_list = DeseralizeTableInput(options.tables_file);
                 }
                 // validate policysystem
-                var PolicySystem = new PolicySystem(options.policy_file, screenedfile_list);
+                var PolicySystem = new PolicySystem(options.policy_file, options.screened_file);
                 if (!ValidatePolicy(PolicySystem, options.policy_file, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
@@ -260,16 +260,16 @@ namespace MatchRunCLI
             Console.WriteLine("Policy validation started on " + DateTime.Now.ToString());
             try
             {
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.screened_file))
-                {
-                    Console.WriteLine("Reading screened fields file...");
-                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
-                }
+                //var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                //if (!string.IsNullOrWhiteSpace(options.screened_file))
+                //{
+                //    Console.WriteLine("Reading screened fields file...");
+                //    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
+                //}
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
                 //var Policy = DeseralizePolicy(options.policy_file);
-                var PolicySystem = new PolicySystem(options.policy_file, screenedfile_list);
+                var PolicySystem = new PolicySystem(options.policy_file, options.screened_file);
                 ValidatePolicy(PolicySystem, options.policy_file, false);
             }
             catch (Exception ex)

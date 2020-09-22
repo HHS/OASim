@@ -113,12 +113,12 @@ namespace OASim
                 // Deserialize the inputs
                 WriteToInfoBox("Reading allocation file...");
                 //var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
-                {
-                    await CancelOrWriteNextStepAsync("Reading screened fields file...");
-                    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                }
+                ///var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                //if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
+                //{
+                //    await CancelOrWriteNextStepAsync("Reading screened fields file...");
+                //    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
+                //}
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
@@ -140,7 +140,7 @@ namespace OASim
                     _ => throw new NotImplementedException(),
                 };
                 // create a new PolicySystem, validate it and get required fields
-                var mainPolicySystem = new PolicySystem(inputpanel.policy_file.value, screenedfile_list);
+                var mainPolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
                 await ValidatePolicyAsync(mainPolicySystem, true);
                 var mainallocationSystem = new AllocationSystem(mainPolicySystem, placement_model);
                 await CancelOrWriteNextStepAsync("Creating list of required fields and levels...");
@@ -161,8 +161,15 @@ namespace OASim
                     var index = i;
                     tasks.Add(Task.Run(async () =>
                     {
-                        var PolicySystem = new PolicySystem(inputpanel.policy_file.value, screenedfile_list);
-                        var allocationSystem = new AllocationSystem(PolicySystem, placement_model);
+                        var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
+                        IPlacementModel iter_placement_model = inputpanel.model_type switch
+                        {
+                            IPlacementModel.model_type.fixed_offer => new FixedOfferModel(inputpanel.placement_file.value),
+                            IPlacementModel.model_type.offer_acceptance => new OfferAcceptanceModel(inputpanel.placement_file.value),
+                            IPlacementModel.model_type.offer_only => new OfferOnlyModel(inputpanel.placement_file.value),
+                            _ => throw new NotImplementedException(),
+                        };
+                        var allocationSystem = new AllocationSystem(PolicySystem, iter_placement_model);
                         await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                         await CancelOrWriteNextStepAsync(string.Format("Running iteration {0}...", index + 1));                      
                         // Create candidate and donor tables and validate that all the required fields are present
@@ -268,7 +275,7 @@ namespace OASim
                 WriteToInfoBox("Reading allocation file...");
                 //var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
                 // Validate the Policy
-                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, screenedfile_list);
+                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
                 await ValidatePolicyAsync(PolicySystem, false);
             }
             // yaml exceptions

@@ -102,12 +102,12 @@ namespace MRCalc
                 // Deserialize the inputs
                 WriteToInfoBox("Reading allocation file...");
                 //var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
-                {
-                    CancelOrWriteNextStep("Reading screened fields file...");
-                    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                }
+                //var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                //if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
+                //{
+                //    CancelOrWriteNextStep("Reading screened fields file...");
+                //    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
+                //}
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
@@ -121,7 +121,7 @@ namespace MRCalc
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
                 // create a new PolicySystem, validate it and get required fields
-                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, screenedfile_list);
+                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
                 await ValidatePolicyAsync(PolicySystem, true);
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
                 await Task.Run(() => PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
@@ -208,16 +208,16 @@ namespace MRCalc
 
             try
             {
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
-                {
-                    CancelOrWriteNextStep("Reading screened fields file...");
-                    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                }
+                //var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                //if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
+                //{
+                //    CancelOrWriteNextStep("Reading screened fields file...");
+                //    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
+                //}
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading allocation file...");
                 // Validate the Policy
-                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, screenedfile_list);
+                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
                 await ValidatePolicyAsync(PolicySystem, false);
             }
             // yaml exceptions

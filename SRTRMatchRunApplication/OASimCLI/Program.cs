@@ -87,12 +87,12 @@ namespace OASimCLI
                 // Deserealize the inputs
                 Console.WriteLine("Reading allocation file...");
                 //var Policy = DeseralizePolicy(options.policy_file);
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.screened_file))
-                {
-                    Console.WriteLine("Reading screened fields file...");
-                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
-                }
+                //var screenedfile_list = new List<ExpressionFieldDescriptor>();
+                //if (!string.IsNullOrWhiteSpace(options.screened_file))
+                //{
+                //    Console.WriteLine("Reading screened fields file...");
+                //    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
+                //}
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.derived_file))
                 {
@@ -125,7 +125,7 @@ namespace OASimCLI
                 }
 
                 // Create the allocation system and validate it
-                var allocationSystem = new AllocationSystem(new PolicySystem(options.policy_file, screenedfile_list), placement_model);
+                var allocationSystem = new AllocationSystem(new PolicySystem(options.policy_file, options.screened_file), placement_model);
                 if (!ValidatePolicy(allocationSystem.policySystem, options.policy_file, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
