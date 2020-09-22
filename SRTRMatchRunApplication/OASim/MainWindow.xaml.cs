@@ -116,19 +116,19 @@ namespace OASim
                 var screenedfile_list = new List<ExpressionFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
                 {
-                    CancelOrWriteNextStep("Reading screened fields file...");
+                    await CancelOrWriteNextStepAsync("Reading screened fields file...");
                     screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
                 }
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
-                    CancelOrWriteNextStep("Reading derived fields file...");
+                    await CancelOrWriteNextStepAsync("Reading derived fields file...");
                     derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
                 }
                 var tablesfile_list = new List<ITableDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
                 {
-                    CancelOrWriteNextStep("Reading tables file...");
+                    await CancelOrWriteNextStepAsync("Reading tables file...");
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
 
@@ -143,11 +143,11 @@ namespace OASim
                 var mainPolicySystem = new PolicySystem(Policy, screenedfile_list);
                 await ValidatePolicyAsync(mainPolicySystem, true);
                 var mainallocationSystem = new AllocationSystem(mainPolicySystem, placement_model);
-                CancelOrWriteNextStep("Creating list of required fields and levels...");
+                await CancelOrWriteNextStepAsync("Creating list of required fields and levels...");
                 await Task.Run(() => mainallocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // set up iterations
-                CancelOrWriteNextStep("Setting up iterations...");
+                await CancelOrWriteNextStepAsync("Setting up iterations...");
                 var allocation_results = new ConcurrentBag<(DateTime, string, string, string)>();
                 var seed_selected = int.TryParse(inputpanel.random_seed.value, out int parsed_seed);
                 var base_seed = seed_selected ? parsed_seed : Environment.TickCount;
@@ -165,7 +165,7 @@ namespace OASim
                         var PolicySystem = new PolicySystem(iterPolicy, screenedfile_list);
                         var allocationSystem = new AllocationSystem(PolicySystem, placement_model);
                         await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
-                        //CancelOrWriteNextStep(string.Format("Running iteration {0}...", i + 1));
+                        await CancelOrWriteNextStepAsync(string.Format("Running iteration {0}...", index + 1));                      
                         // Create candidate and donor tables and validate that all the required fields are present
                         //CancelOrWriteNextStep("Creating candidate tables...");
                         var cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations.Length > 1 ? cand_iterations[index] : cand_iterations[0]));
@@ -262,7 +262,7 @@ namespace OASim
                 var screenedfile_list = new List<ExpressionFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
                 {
-                    CancelOrWriteNextStep("Reading screened fields file...");
+                    await CancelOrWriteNextStepAsync("Reading screened fields file...");
                     screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
                 }
                 // Read in policy and field information and create a list of Required Fields and levels
@@ -314,29 +314,29 @@ namespace OASim
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
-                    CancelOrWriteNextStep("Reading derived fields file...");
+                    await CancelOrWriteNextStepAsync("Reading derived fields file...");
                     derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
                 }
                 var screenedfile_list = new List<ExpressionFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
                 {
-                    CancelOrWriteNextStep("Reading screened fields file...");
+                    await CancelOrWriteNextStepAsync("Reading screened fields file...");
                     screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
                 }
                 var tablesfile_list = new List<ITableDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
                 {
-                    CancelOrWriteNextStep("Reading tables file...");
+                    await CancelOrWriteNextStepAsync("Reading tables file...");
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
-                CancelOrWriteNextStep("Creating list of required fields and levels...");
+                await CancelOrWriteNextStepAsync("Creating list of required fields and levels...");
                 var RequiredFields = await Task.Run(() => GetRequiredFields(Policy, derivedfile_list, CreateScreenedFields(screenedfile_list), tablesfile_list, OutputType.reqfields, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
-                CancelOrWriteNextStep("Creating candidate table...");
+                await CancelOrWriteNextStepAsync("Creating candidate table...");
                 var cand_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.candidate_folder.value.Split(",").First()));
                 CancelOrWriteTableInfo();
-                CancelOrWriteNextStep("Creating donor table...");
+                await CancelOrWriteNextStepAsync("Creating donor table...");
                 var don_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.donor_folder.value.Split(",").First()));
                 CancelOrWriteTableInfo();
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
@@ -391,10 +391,10 @@ namespace OASim
             await MessageBox.Show(this, lastinfo + message, "Error:", MessageBox.MessageType.Error, 500, 350);
         }
 
-        private void CancelOrWriteNextStep(string message)
+        private async Task CancelOrWriteNextStepAsync(string message)
         {
             cancelToken.Token.ThrowIfCancellationRequested();
-            WriteToInfoBox(message);
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => WriteToInfoBox(message));
         }
 
         private void CancelOrWriteTableInfo()
