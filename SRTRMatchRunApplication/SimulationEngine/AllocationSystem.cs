@@ -26,10 +26,18 @@ namespace SimulationEngine
         /// </summary>
         public Dictionary<string, RequiredField> requiredFields { get; set; }
 
-        public AllocationSystem(PolicySystem policysystem, IPlacementModel placementmodel)
+        public AllocationSystem(PolicySystem policysystem, string placement_file, IPlacementModel.model_type placement_type)
         {
             policySystem = policysystem;
-            placementModel = placementmodel;
+
+            IPlacementModel placement_model = placement_type switch
+            {
+                IPlacementModel.model_type.fixed_offer => new FixedOfferModel(placement_file),
+                IPlacementModel.model_type.offer_acceptance => new OfferAcceptanceModel(placement_file),
+                IPlacementModel.model_type.offer_only => new OfferOnlyModel(placement_file),
+                _ => throw new NotImplementedException(),
+            };
+            placementModel = placement_model;
         }
 
         /// <summary>
