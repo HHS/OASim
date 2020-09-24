@@ -109,27 +109,26 @@ namespace OASim
             {
                 var stopwatch = new Stopwatch();
                 stopwatch.Start();
-
-                // create a new PolicySystem and validate it
-                if (!string.IsNullOrEmpty(inputpanel.screened_file.value))
-                    await CancelOrWriteNextStepAsync("Creating policy system from policy file and screened fields file...");
-                else
-                    await CancelOrWriteNextStepAsync("Creating policy system from policy file...");
-                var mainPolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
-                await ValidatePolicyAsync(mainPolicySystem, true);
                 // deserialize derived fields and tables
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
-                    await CancelOrWriteNextStepAsync("Reading derived fields file...");
+                    WriteToInfoBox("Reading derived fields file...");
                     derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
                 }
                 var tablesfile_list = new List<ITableDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
                 {
-                    await CancelOrWriteNextStepAsync("Reading tables file...");
+                    WriteToInfoBox("Reading tables file...");
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
+                // create a new PolicySystem and validate it
+                if (!string.IsNullOrEmpty(inputpanel.screened_file.value))
+                    WriteToInfoBox("Creating policy system from policy file and screened fields file...");
+                else
+                    WriteToInfoBox("Creating policy system from policy file...");
+                var mainPolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
+                await ValidatePolicyAsync(mainPolicySystem, true);
                 // create allocation system
                 await CancelOrWriteNextStepAsync("Creating allocation system...");
                 var mainallocationSystem = new AllocationSystem(mainPolicySystem, inputpanel.placement_file.value, inputpanel.model_type);
