@@ -127,11 +127,11 @@ namespace OASim
                     WriteToInfoBox("Creating policy system from policy file and screened fields file...");
                 else
                     WriteToInfoBox("Creating policy system from policy file...");
-                var mainPolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
+                var mainPolicySystem = await Task.Run(() => new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value));
                 await ValidatePolicyAsync(mainPolicySystem, true);
                 // create allocation system
                 await CancelOrWriteNextStepAsync("Creating allocation system...");
-                var mainallocationSystem = new AllocationSystem(mainPolicySystem, inputpanel.placement_file.value, inputpanel.model_type);
+                var mainallocationSystem = await Task.Run(() => new AllocationSystem(mainPolicySystem, inputpanel.placement_file.value, inputpanel.model_type));
                 await CancelOrWriteNextStepAsync("Creating list of required fields and levels...");
                 await Task.Run(() => mainallocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
