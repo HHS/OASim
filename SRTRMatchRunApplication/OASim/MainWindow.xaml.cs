@@ -150,10 +150,15 @@ namespace OASim
                     var index = i;
                     tasks.Add(Task.Run(async () =>
                     {
+                        // set up random seed
+                        var seed = base_seed + index * 100;
+                        Log.Information("Using random seed {@seed}", seed);
+                        var random = new Random(seed);
+                        await CancelOrWriteNextStepAsync(string.Format("Running iteration {0} with random seed {1}...", index + 1, seed));
+                        // create policy and allocation systems for each iteration
                         var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
                         var allocationSystem = new AllocationSystem(PolicySystem, inputpanel.placement_file.value, inputpanel.model_type);
-                        await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
-                        await CancelOrWriteNextStepAsync(string.Format("Running iteration {0}...", index + 1));                      
+                        await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));                   
                         // Create candidate and donor tables and validate that all the required fields are present
                         var cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations.Length > 1 ? cand_iterations[index] : cand_iterations[0]));
                         var don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations.Length > 1 ? don_iterations[index] : don_iterations[0]));
@@ -166,11 +171,8 @@ namespace OASim
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
-                        // create fields and set up random seed
+                        // create fields
                         var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                        var seed = base_seed + index * 100;
-                        Log.Information("Using random seed {@seed}", seed);
-                        var random = new Random(seed);
                         // run the simulation
                         await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, index + 1, allocation_results);
                         //progress.Value = index + 1;
