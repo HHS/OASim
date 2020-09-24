@@ -35,7 +35,7 @@ namespace OASim
 
             private void SetTooltip(object sender, RoutedEventArgs e)
             {
-                if (value == "")
+                if (string.IsNullOrEmpty(value))
                     textbox.SetValue(ToolTip.TipProperty, null);
                 else
                     textbox.SetValue(ToolTip.TipProperty, value.Replace(",", Environment.NewLine));

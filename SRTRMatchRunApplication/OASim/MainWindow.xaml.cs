@@ -110,15 +110,14 @@ namespace OASim
                 var stopwatch = new Stopwatch();
                 stopwatch.Start();
 
-                // Deserialize the inputs
-                WriteToInfoBox("Reading allocation file...");
-                //var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                ///var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                //if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
-                //{
-                //    await CancelOrWriteNextStepAsync("Reading screened fields file...");
-                //    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                //}
+                // create a new PolicySystem and validate it
+                if (!string.IsNullOrEmpty(inputpanel.screened_file.value))
+                    await CancelOrWriteNextStepAsync("Creating policy system from policy file and screened fields file...");
+                else
+                    await CancelOrWriteNextStepAsync("Creating policy system from policy file...");
+                var mainPolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
+                await ValidatePolicyAsync(mainPolicySystem, true);
+                // deserialize derived fields and tables
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
@@ -131,9 +130,8 @@ namespace OASim
                     await CancelOrWriteNextStepAsync("Reading tables file...");
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
-                // create a new PolicySystem, validate it and get required fields
-                var mainPolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
-                await ValidatePolicyAsync(mainPolicySystem, true);
+                // create allocation system
+                await CancelOrWriteNextStepAsync("Creating allocation system...");
                 var mainallocationSystem = new AllocationSystem(mainPolicySystem, inputpanel.placement_file.value, inputpanel.model_type);
                 await CancelOrWriteNextStepAsync("Creating list of required fields and levels...");
                 await Task.Run(() => mainallocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
@@ -158,31 +156,23 @@ namespace OASim
                         await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                         await CancelOrWriteNextStepAsync(string.Format("Running iteration {0}...", index + 1));                      
                         // Create candidate and donor tables and validate that all the required fields are present
-                        //CancelOrWriteNextStep("Creating candidate tables...");
                         var cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations.Length > 1 ? cand_iterations[index] : cand_iterations[0]));
-                        //CancelOrWriteTableInfo();
-                        //CancelOrWriteNextStep("Creating donor tables...");
                         var don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations.Length > 1 ? don_iterations[index] : don_iterations[0]));
-                        //CancelOrWriteTableInfo();
                         var cand_headers = await Task.Run(() => ReturnTableColumns(cand_tables));
                         var don_headers = await Task.Run(() => ReturnTableColumns(don_tables));
-                        //WriteToInfoBox("Validating that all required fields are present in input data...");
                         await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
-                        // Create candidate and donor lists
-                        //CancelOrWriteNextStep("Parsing events...");
+                        // Create list of events and candidate info
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), PolicySystem.requiredfields);
-                        //CancelOrWriteNextStep("Parsing candidate file...");
                         var candinfo = CreateCandidateInfo(cand_tables, all_events, PolicySystem.requiredfields);
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
-                        // Run the simulation
-                        //CancelOrWriteNextStep("Running simulation...");
+                        // create fields and set up random seed
                         var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
                         var seed = base_seed + index * 100;
                         Log.Information("Using random seed {@seed}", seed);
-                        //CancelOrWriteNextStep(string.Format("Using random seed {0}...", seed));
                         var random = new Random(seed);
+                        // run the simulation
                         await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, index + 1, allocation_results);
                         //progress.Value = index + 1;
                     }));
