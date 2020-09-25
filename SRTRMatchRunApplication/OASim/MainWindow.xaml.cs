@@ -26,6 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Avalonia.VisualTree;
 using System.Collections.Concurrent;
+using Avalonia.Threading;
 
 namespace OASim
 {
@@ -39,8 +40,10 @@ namespace OASim
         public static NativeMenuItem reqfields_option;
         public static NativeMenuItem validation_option;
         public static TextBox infobox;
-        public static ProgressBar progress;
-        public static TextBlock progress_text;
+        public static ProgressBar main_progress;
+        public static StackPanel progresspanel;
+        public static TextBlock main_progress_text;
+        public static List<Grid> iter_progress;
         public int n_iter;
 
         public CancellationTokenSource cancelToken;
@@ -63,8 +66,9 @@ namespace OASim
             infobox = this.FindControl<TextBox>("infotext");          
             inputpanel = this.FindControl<InputControl>("Inputs");
             profilespanel = this.FindControl<Profiles>("Profiles");
-            progress = this.FindControl<ProgressBar>("progress");
-            progress_text = this.FindControl<TextBlock>("progress_text");
+            main_progress = this.FindControl<ProgressBar>("main_progress");
+            main_progress_text = this.FindControl<TextBlock>("main_progress_text");
+            progresspanel = this.FindControl<StackPanel>("progressbars");
             reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
             validation_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
 
@@ -103,8 +107,6 @@ namespace OASim
         public async void RunSimulation(object sender, RoutedEventArgs e)
         {
             SetupRun(inputpanel.log_level, "Simulation started on " + DateTime.Now.ToString());
-            progress.Value = 0;
-            progress_text.Text = "";
             try
             {
                 var stopwatch = new Stopwatch();
@@ -143,7 +145,20 @@ namespace OASim
                 var cand_iterations = inputpanel.candidate_folder.value.Split(",");
                 var don_iterations = inputpanel.donor_folder.value.Split(",");
                 n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
-                progress.Maximum = n_iter;
+                iter_progress = new List<Grid>();
+                for (int i = 0; i < n_iter; i++)
+                {
+                    var iter_grid = new Grid();
+                    var bar = new ProgressBar();
+                    bar.Classes.Add("iterprogress");
+                    var text = new TextBlock();
+                    text.Classes.Add("progress_text");
+                    iter_grid.Children.Add(bar);
+                    iter_grid.Children.Add(text);
+                    iter_grid.IsVisible = false;
+                    iter_progress.Add(iter_grid);
+                }
+                progresspanel.Children.AddRange(iter_progress);
                 var tasks = new List<Task>();
                 for (int i = 0; i < n_iter; i++)
                 {
@@ -155,6 +170,10 @@ namespace OASim
                         Log.Information("Using random seed {@seed}", seed);
                         var random = new Random(seed);
                         await CancelOrWriteNextStepAsync(string.Format("Running iteration {0} with random seed {1}...", index + 1, seed));
+                        var progressgrid = progresspanel.Children[index+1] as Grid;
+                        var progresstext = progressgrid.Children[1] as TextBlock;
+                        await Dispatcher.UIThread.InvokeAsync(() => progressgrid.IsVisible = true);
+                        await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = "Setting up iteration " + (index + 1));
                         // create policy and allocation systems for each iteration
                         var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
                         var allocationSystem = new AllocationSystem(PolicySystem, inputpanel.placement_file.value, inputpanel.model_type);
@@ -174,10 +193,16 @@ namespace OASim
                         // create fields
                         var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
                         // run the simulation
+                        await Dispatcher.UIThread.InvokeAsync(() => main_progress_text.Text = string.Format("Running {0} iterations", n_iter));
                         await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, index + 1, allocation_results);
-                        //progress.Value = index + 1;
+                        await Dispatcher.UIThread.InvokeAsync(() => main_progress.Value++);
                     }));
                 }
+                inputpanel.IsVisible = false;
+                progresspanel.IsVisible = true;
+                main_progress.Value = 0;
+                main_progress.Maximum = n_iter;
+                main_progress_text.Text = "Setting up iterations";
                 Task t = Task.WhenAll(tasks.ToArray());
                 await t;
                 stopwatch.Stop();
@@ -225,7 +250,60 @@ namespace OASim
 
             var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
             await MessageBox.Show(this, message, "Simulation Completed", MessageBox.MessageType.Result, 500, 350);
+
             return;
+        }
+
+        /// <summary>
+        /// Runs the simulation, writes out candidates that couldnt be matched (if any),
+        /// and writes the candidates to file
+        /// </summary>
+        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random, int iteration, ConcurrentBag<(DateTime, string, string, string)> allocation_results)
+        {
+            var removed_cands = new List<Candidate>();
+            var iter_total_events = all_events.Count();
+            var event_progress = (double)1 / iter_total_events;
+            var progressgrid = progresspanel.Children[iteration] as Grid;
+            var progressbar = progressgrid.Children[0] as ProgressBar;
+            var progresstext = progressgrid.Children[1] as TextBlock;
+            await Dispatcher.UIThread.InvokeAsync(() => progressbar.Maximum = 1);
+            for (int i = 0; i < iter_total_events; i++)
+            {
+                await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0}, event {1}/{2}", iteration, i + 1, iter_total_events));
+                await Dispatcher.UIThread.InvokeAsync(() => progressbar.Value = (i + 1) * event_progress);
+
+                var update = all_events[i];
+                if (update is Don_Event)
+                {
+                    var donor = (update as Don_Event).GetDonor();
+                    Log.Information(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
+                    var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random, cancelToken.Token));
+                    // add to output
+                    allocation_results.Add((update.Event_datetime, iteration.ToString(), donor.id, cand_id));
+                    // if any candidates couldn't be matched because of null values, output them to file
+                    if (null_cand_ids.Count > 0)
+                    {
+                        var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
+                        //CancelOrWriteNextStep("Candidates could not be matched due to null values");
+                        WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                        //CancelOrWriteNextStep("Null candidate ids written to " + null_cands_output_file);
+                    }
+                    // if organ was placed, remove recipient from list
+                    if (cand_id != null)
+                    {
+                        var placed_cand = candinfo[cand_id];
+                        removed_cands.Add(placed_cand.Candidate);
+                        candinfo.Remove(cand_id);
+                    }
+                }
+                else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
+                {
+                    Log.Information(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
+                    await Task.Run(() => (update as Cand_Event).UpdateCand(candinfo[update.Id]));
+                }
+
+                cancelToken.Token.ThrowIfCancellationRequested();
+            }
         }
 
         public async void ValidatePolicyReport()
@@ -361,6 +439,7 @@ namespace OASim
 
             var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
             await MessageBox.Show(this, message, "Required Field Report Completed", MessageBox.MessageType.Result, 500, 350);
+
             return;
         }
 
@@ -376,7 +455,7 @@ namespace OASim
         private async Task CancelOrWriteNextStepAsync(string message)
         {
             cancelToken.Token.ThrowIfCancellationRequested();
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => WriteToInfoBox(message));
+            await Dispatcher.UIThread.InvokeAsync(() => WriteToInfoBox(message));
         }
 
         private void CancelOrWriteTableInfo()
@@ -449,56 +528,7 @@ namespace OASim
                 throw new Exception(missing_message);
             }
         }
-
-        /// <summary>
-        /// Runs the simulation, writes out candidates that couldnt be matched (if any),
-        /// and writes the candidates to file
-        /// </summary>
-        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random, int iteration, ConcurrentBag<(DateTime, string, string, string)> allocation_results)
-        {
-            var removed_cands = new List<Candidate>();
-            //progress.IsVisible = true;
-            //progress_text.IsVisible = true;
-            var total_events = all_events.Count();
-            var event_progress = (double) 1 / total_events;
-            for (int i = 0; i < total_events; i++)
-            {
-                var update = all_events[i];
-                //progress_text.Text = string.Format("iteration {0}/{1}, event {2}/{3}", iteration, n_iter, i+1, total_events);
-                //progress.Value = (iteration - 1) + ((i + 1) * event_progress);
-                if (update is Don_Event)
-                {
-                    var donor = (update as Don_Event).GetDonor();
-                    Log.Information(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
-                    var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random, cancelToken.Token));
-                    // add to output
-                    allocation_results.Add((update.Event_datetime, iteration.ToString(), donor.id, cand_id));
-                    // if any candidates couldn't be matched because of null values, output them to file
-                    if (null_cand_ids.Count > 0)
-                    {
-                        var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
-                        //CancelOrWriteNextStep("Candidates could not be matched due to null values");
-                        WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
-                        //CancelOrWriteNextStep("Null candidate ids written to " + null_cands_output_file);
-                    }
-                    // if organ was placed, remove recipient from list
-                    if (cand_id != null)
-                    {
-                        var placed_cand = candinfo[cand_id];
-                        removed_cands.Add(placed_cand.Candidate);
-                        candinfo.Remove(cand_id);
-                    }
-                }
-                else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
-                {
-                    Log.Information(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
-                    await Task.Run(() => (update as Cand_Event).UpdateCand(candinfo[update.Id]));
-                }
-
-                cancelToken.Token.ThrowIfCancellationRequested();
-            }
-        }
-
+      
         /// <summary>
         /// Runs validation on policy, prints out any errors found and asks if the user wants to continue
         /// </summary>
@@ -554,6 +584,9 @@ namespace OASim
             stopmr_button.IsVisible = false;
             reqfields_option.Enabled = true;
             inputpanel.IsEnabled = true;
+            inputpanel.IsVisible = true;
+            progresspanel.IsVisible = false;
+            progresspanel.Children.RemoveRange(1, progresspanel.Children.Count - 1);
             query_info.Clear();
             loaded_tables.Clear();
             WriteToInfoBox(linebreak);
@@ -604,9 +637,9 @@ namespace OASim
         {
             inputpanel.ClearForm();
             Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
-            progress.IsVisible = false;
-            progress_text.Text = "";
-            progress_text.IsVisible = false;
+            main_progress.IsVisible = false;
+            main_progress_text.Text = "";
+            main_progress_text.IsVisible = false;
         }
 
         public async void ImportProfile()

@@ -36,17 +36,26 @@
         <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
       </Style>
       <Style Selector="ProgressBar.progress">
-        <Setter Property="IsVisible" Value="False"/>
         <Setter Property="Minimum" Value="0"/>
         <Setter Property="Maximum" Value="100"/>
-        <Setter Property="Width" Value="900"/>
+        <Setter Property="Width" Value="755"/>
         <Setter Property="Height" Value="40"/>
         <Setter Property="Margin" Value="0 5 0 0"/>
+        <Setter Property="Background" Value="#46aace"/>
+        <Setter Property="Foreground" Value="{DynamicResource srtr_blue}"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+      </Style>
+      <Style Selector="ProgressBar.iterprogress">
+        <Setter Property="Minimum" Value="0"/>
+        <Setter Property="Maximum" Value="100"/>
+        <Setter Property="Width" Value="730"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="Margin" Value="0 10 0 10"/>
         <Setter Property="Background" Value="#62bdd1"/>
         <Setter Property="Foreground" Value="{DynamicResource srtr_blue}"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
       </Style>
       <Style Selector="TextBlock.progress_text">
-        <Setter Property="IsVisible" Value="False"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="white"/>

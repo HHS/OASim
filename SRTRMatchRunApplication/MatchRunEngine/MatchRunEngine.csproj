@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CoreCLR-NCalc" Version="2.2.70" />
+    <PackageReference Include="CoreCLR-NCalc" Version="2.2.88" />
     <PackageReference Include="GenericParsing" Version="1.2.1" />
     <PackageReference Include="Serilog" Version="2.9.0" />
     <PackageReference Include="System.Data.Odbc" Version="4.7.0" />
