@@ -38,9 +38,9 @@
       <Style Selector="ProgressBar.progress">
         <Setter Property="Minimum" Value="0"/>
         <Setter Property="Maximum" Value="100"/>
-        <Setter Property="Width" Value="755"/>
+        <Setter Property="Width" Value="760"/>
         <Setter Property="Height" Value="40"/>
-        <Setter Property="Margin" Value="0 5 0 0"/>
+        <Setter Property="Margin" Value="0 5 0 10"/>
         <Setter Property="Background" Value="#46aace"/>
         <Setter Property="Foreground" Value="{DynamicResource srtr_blue}"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -48,7 +48,7 @@
       <Style Selector="ProgressBar.iterprogress">
         <Setter Property="Minimum" Value="0"/>
         <Setter Property="Maximum" Value="100"/>
-        <Setter Property="Width" Value="730"/>
+        <Setter Property="Width" Value="760"/>
         <Setter Property="Height" Value="30"/>
         <Setter Property="Margin" Value="0 10 0 10"/>
         <Setter Property="Background" Value="#62bdd1"/>

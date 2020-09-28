@@ -269,8 +269,12 @@ namespace OASim
             await Dispatcher.UIThread.InvokeAsync(() => progressbar.Maximum = 1);
             for (int i = 0; i < iter_total_events; i++)
             {
-                await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0}, event {1}/{2}", iteration, i + 1, iter_total_events));
-                await Dispatcher.UIThread.InvokeAsync(() => progressbar.Value = (i + 1) * event_progress);
+                if (i % 10 == 0)
+                {
+                    await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0}, event {1}/{2}", iteration, i + 1, iter_total_events));
+                    await Dispatcher.UIThread.InvokeAsync(() => progressbar.Value = (i + 1) * event_progress);
+                    await Dispatcher.UIThread.InvokeAsync(() => main_progress.Value += event_progress * 10);
+                }
 
                 var update = all_events[i];
                 if (update is Don_Event)
