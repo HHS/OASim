@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.12.1" />
-    <PackageReference Include="CoreCLR-NCalc" Version="2.2.88" />
   </ItemGroup>
 
   <ItemGroup>

@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CoreCLR-NCalc" Version="2.2.88" />
     <PackageReference Include="FluentAssertions" Version="5.10.2" />
     <PackageReference Include="JunitXml.TestLogger" Version="2.1.32" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.5.0" />
