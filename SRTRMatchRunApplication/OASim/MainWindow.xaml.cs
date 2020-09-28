@@ -200,6 +200,7 @@ namespace OASim
                 }
                 inputpanel.IsVisible = false;
                 progresspanel.IsVisible = true;
+                main_progress.IsVisible = true;
                 main_progress.Value = 0;
                 main_progress.Maximum = n_iter;
                 main_progress_text.Text = "Setting up iterations";
