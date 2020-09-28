@@ -122,7 +122,7 @@ namespace MRCalc
                 }
                 // create a new PolicySystem, validate it and get required fields
                 var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
-                await ValidatePolicyAsync(PolicySystem, true);
+                await ValidatePolicyAsync(PolicySystem, inputpanel.screened_file.value, true);
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
                 await Task.Run(() => PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
                 CancelOrWriteTableInfo();
@@ -218,7 +218,7 @@ namespace MRCalc
                 WriteToInfoBox("Reading allocation file...");
                 // Validate the Policy
                 var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
-                await ValidatePolicyAsync(PolicySystem, false);
+                await ValidatePolicyAsync(PolicySystem, inputpanel.screened_file.value, false);
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -440,10 +440,11 @@ namespace MRCalc
         /// <summary>
         /// Runs validation on policy, prints out any errors found and asks if the user wants to continue
         /// </summary>
-        private async Task ValidatePolicyAsync(PolicySystem policySystem, bool matchrun)
+        private async Task ValidatePolicyAsync(PolicySystem policySystem, string screenfile, bool matchrun)
         {
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
+            policySystem.ValidatePolicy(screenfile);
             if (!policySystem.validation_results.All_Rules_Valid)
             {
                 var directory = Path.Combine(new FileInfo(inputpanel.policy_file.value).Directory.ToString(), "policy_validation");

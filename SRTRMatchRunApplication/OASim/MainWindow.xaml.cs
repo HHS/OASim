@@ -130,7 +130,7 @@ namespace OASim
                 else
                     WriteToInfoBox("Creating policy system from policy file...");
                 var mainPolicySystem = await Task.Run(() => new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value));
-                await ValidatePolicyAsync(mainPolicySystem, true);
+                await ValidatePolicyAsync(mainPolicySystem, inputpanel.screened_file.value, true);
                 // create allocation system
                 await CancelOrWriteNextStepAsync("Creating allocation system...");
                 var mainallocationSystem = await Task.Run(() => new AllocationSystem(mainPolicySystem, inputpanel.placement_file.value, inputpanel.model_type));
@@ -183,15 +183,15 @@ namespace OASim
                         var don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations.Length > 1 ? don_iterations[index] : don_iterations[0]));
                         var cand_headers = await Task.Run(() => ReturnTableColumns(cand_tables));
                         var don_headers = await Task.Run(() => ReturnTableColumns(don_tables));
-                        await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
+                        await ValidateReqFieldsAsync(cand_headers, don_headers, allocationSystem.requiredFields, derivedfile_list);
                         // Create list of events and candidate info
-                        var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), PolicySystem.requiredfields);
-                        var candinfo = CreateCandidateInfo(cand_tables, all_events, PolicySystem.requiredfields);
+                        var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
+                        var candinfo = CreateCandidateInfo(cand_tables, all_events, allocationSystem.requiredFields);
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
                         // create fields
-                        var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
+                        var Fields = await Task.Run(() => CreateFields(allocationSystem.requiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
                         // run the simulation
                         await Dispatcher.UIThread.InvokeAsync(() => main_progress_text.Text = string.Format("Running {0} iterations", n_iter));
                         await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, index + 1, allocation_results);
@@ -335,7 +335,7 @@ namespace OASim
                 //var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
                 // Validate the Policy
                 var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
-                await ValidatePolicyAsync(PolicySystem, false);
+                await ValidatePolicyAsync(PolicySystem, inputpanel.screened_file.value, false);
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -537,10 +537,11 @@ namespace OASim
         /// <summary>
         /// Runs validation on policy, prints out any errors found and asks if the user wants to continue
         /// </summary>
-        private async Task ValidatePolicyAsync(PolicySystem policySystem, bool matchrun)
+        private async Task ValidatePolicyAsync(PolicySystem policySystem, string screenfile, bool matchrun)
         {
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
+            policySystem.ValidatePolicy(screenfile);
             if (!policySystem.validation_results.All_Rules_Valid)
             {
                 var directory = Path.Combine(new FileInfo(inputpanel.policy_file.value).Directory.ToString(), "policy_validation");

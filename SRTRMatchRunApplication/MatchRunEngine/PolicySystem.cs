@@ -30,8 +30,18 @@ namespace MatchRunEngine
                 screenlist = DeseralizeScreenedInput(screenfile);
             }
             Screens = CreateScreenedFields(screenlist);
-            validation_results = Validate_Policy_File(Policy, GetValidationFields(Policy, screenlist), screenlist);
             mrFunction = new MRFunction();
+        }
+
+        // need screenfile since validation needs the descriptors, not fields. maybe change later?
+        public void ValidatePolicy(string screenfile)
+        {
+            var screenlist = new List<ExpressionFieldDescriptor>();
+            if (!string.IsNullOrWhiteSpace(screenfile))
+            {
+                screenlist = DeseralizeScreenedInput(screenfile);
+            }
+            validation_results = Validate_Policy_File(Policy, GetValidationFields(Policy, screenlist), screenlist);
         }
 
         public void SetRequiredFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, OutputType outputType, CancellationToken token = default)
