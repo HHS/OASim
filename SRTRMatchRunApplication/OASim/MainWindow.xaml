@@ -56,12 +56,7 @@
         <StackPanel Orientation="Horizontal" Spacing="15" Margin="10">
           <StackPanel>
             <views:InputControl Name="Inputs"/>
-            <StackPanel Name="progressbars" IsVisible="False" Width="800" Height="670">
-              <Grid Name="mainbar">
-                <ProgressBar Classes="progress" Name="main_progress"/>
-                <TextBlock Classes="progress_text" Name="main_progress_text"></TextBlock>
-              </Grid>
-            </StackPanel>
+            <StackPanel Name="progressbars" IsVisible="False" Width="800" Height="670" />
           </StackPanel>
           <TextBox Classes="infopanel" Name="infotext"></TextBox>
         </StackPanel>

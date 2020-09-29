@@ -40,10 +40,7 @@ namespace OASim
         public static NativeMenuItem reqfields_option;
         public static NativeMenuItem validation_option;
         public static TextBox infobox;
-        public static ProgressBar main_progress;
         public static StackPanel progresspanel;
-        public static TextBlock main_progress_text;
-        public static List<Grid> iter_progress;
         public int n_iter;
 
         public CancellationTokenSource cancelToken;
@@ -66,8 +63,6 @@ namespace OASim
             infobox = this.FindControl<TextBox>("infotext");          
             inputpanel = this.FindControl<InputControl>("Inputs");
             profilespanel = this.FindControl<Profiles>("Profiles");
-            main_progress = this.FindControl<ProgressBar>("main_progress");
-            main_progress_text = this.FindControl<TextBlock>("main_progress_text");
             progresspanel = this.FindControl<StackPanel>("progressbars");
             reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
             validation_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
@@ -146,33 +141,15 @@ namespace OASim
                 var don_iterations = inputpanel.donor_folder.value.Split(",");
                 n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
                 var iter_complete = 0;
-                iter_progress = new List<Grid>();
-                for (int i = 0; i < n_iter; i++)
-                {
-                    var iter_grid = new Grid();
-                    var bar = new ProgressBar();
-                    bar.Classes.Add("iterprogress");
-                    var text = new TextBlock();
-                    text.Classes.Add("progress_text");
-                    iter_grid.Children.Add(bar);
-                    iter_grid.Children.Add(text);
-                    iter_grid.IsVisible = false;
-                    iter_progress.Add(iter_grid);
-                }
-                progresspanel.Children.AddRange(iter_progress);
-                var main_cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations[0]));
-                var main_don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations[0]));
-                var main_cand_headers = await Task.Run(() => ReturnTableColumns(main_cand_tables));
-                var main_don_headers = await Task.Run(() => ReturnTableColumns(main_don_tables));
-                var mainFields = await Task.Run(() => CreateFields(mainallocationSystem.requiredFields, main_cand_headers, main_don_headers, derivedfile_list, tablesfile_list));
+                SetupProgressBars();
+                var maingrid = progresspanel.Children[0] as Grid;
+                var mainprogressbar = maingrid.Children[0] as ProgressBar;
+                mainprogressbar.Maximum = n_iter;
+                var mainprogresstext = maingrid.Children[1] as TextBlock;
                 var tasks = new List<Task>();
                 for (int i = 0; i < n_iter; i++)
                 {
                     var index = i;
-                    var progressgrid = progresspanel.Children[index + 1] as Grid;
-                    var progresstext = progressgrid.Children[1] as TextBlock;
-                    await Dispatcher.UIThread.InvokeAsync(() => progressgrid.IsVisible = true);
-                    await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = "setting up iteration " + (index + 1));
                     tasks.Add(Task.Run(async () =>
                     {
                         // set up random seed
@@ -201,17 +178,10 @@ namespace OASim
                         // run the simulation
                         await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, index + 1, allocation_results);
                         await Dispatcher.UIThread.InvokeAsync(() => iter_complete++);
-                        await Dispatcher.UIThread.InvokeAsync(() => main_progress_text.Text == string.Format("iterations: {0}/{1}", iter_complete, n_iter));
-                        await Dispatcher.UIThread.InvokeAsync(() => main_progress.Value = iter_complete);
+                        await Dispatcher.UIThread.InvokeAsync(() => mainprogresstext.Text == string.Format("iterations: {0}/{1}", iter_complete, n_iter));
+                        await Dispatcher.UIThread.InvokeAsync(() => mainprogressbar.Value = iter_complete);
                     }));
                 }
-                inputpanel.IsVisible = false;
-                progresspanel.IsVisible = true;
-                main_progress.IsVisible = true;
-                main_progress.Value = 0;
-                main_progress.Maximum = n_iter;
-                //main_progress_text.Text = string.Format("iterations: {0}/{1}", iter_complete, n_iter);
-                main_progress_text.Text = "testing";
                 Task t = Task.WhenAll(tasks.ToArray());
                 await t;
                 stopwatch.Stop();
@@ -313,9 +283,9 @@ namespace OASim
                     Log.Information(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
                     await Task.Run(() => (update as Cand_Event).UpdateCand(candinfo[update.Id]));
                 }
-
                 cancelToken.Token.ThrowIfCancellationRequested();
             }
+            await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0} completed", iteration));
         }
 
         public async void ValidatePolicyReport()
@@ -589,6 +559,41 @@ namespace OASim
             WriteToInfoBox(message);
             WriteToInfoBox(linebreak);
         }
+
+        private void SetupProgressBars()
+        {
+            var iter_progress = new List<Grid>();
+            // add main progress bar
+            var main_grid = new Grid();
+            var mainbar = new ProgressBar();
+            mainbar.Classes.Add("progress");
+            var maintext = new TextBlock();
+            maintext.Text = string.Format("iterations: {0}/{1}", 0, n_iter);
+            maintext.Classes.Add("progress_text");
+            main_grid.Children.Add(mainbar);
+            main_grid.Children.Add(maintext);
+            main_grid.IsVisible = true;
+            iter_progress.Add(main_grid);
+            // create progress bars for iterations
+            for (int i = 0; i < n_iter; i++)
+            {
+                var iter_grid = new Grid();
+                var bar = new ProgressBar();
+                bar.Classes.Add("iterprogress");
+                var text = new TextBlock();
+                text.Classes.Add("progress_text");
+                text.Text = "setting up iteration " + (i + 1);
+                iter_grid.Children.Add(bar);
+                iter_grid.Children.Add(text);
+                iter_grid.IsVisible = true;
+                iter_progress.Add(iter_grid);
+            }
+            progresspanel.Children.Clear();
+            progresspanel.Children.AddRange(iter_progress);
+            // display progress bars
+            inputpanel.IsVisible = false;
+            progresspanel.IsVisible = true;
+        }
         
         private void FinishRun()
         {
@@ -599,7 +604,6 @@ namespace OASim
             inputpanel.IsEnabled = true;
             inputpanel.IsVisible = true;
             progresspanel.IsVisible = false;
-            progresspanel.Children.RemoveRange(1, progresspanel.Children.Count - 1);
             query_info.Clear();
             loaded_tables.Clear();
             WriteToInfoBox(linebreak);
@@ -650,9 +654,6 @@ namespace OASim
         {
             inputpanel.ClearForm();
             Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
-            main_progress.IsVisible = false;
-            main_progress_text.Text = "";
-            main_progress_text.IsVisible = false;
         }
 
         public async void ImportProfile()
