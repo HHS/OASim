@@ -177,8 +177,8 @@ namespace OASim
                         var Fields = CreateFields(allocationSystem.requiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
                         // run the simulation
                         await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, index + 1, allocation_results);
-                        await Dispatcher.UIThread.InvokeAsync(() => iter_complete++);
-                        await Dispatcher.UIThread.InvokeAsync(() => mainprogresstext.Text == string.Format("iterations: {0}/{1}", iter_complete, n_iter));
+                        await Task.Run(() => iter_complete++);
+                        await Dispatcher.UIThread.InvokeAsync(() => mainprogresstext.Text = string.Format("iterations: {0}/{1}", iter_complete, n_iter));
                         await Dispatcher.UIThread.InvokeAsync(() => mainprogressbar.Value = iter_complete);
                     }));
                 }
