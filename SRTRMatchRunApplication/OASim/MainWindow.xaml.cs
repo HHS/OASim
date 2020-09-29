@@ -145,6 +145,7 @@ namespace OASim
                 var cand_iterations = inputpanel.candidate_folder.value.Split(",");
                 var don_iterations = inputpanel.donor_folder.value.Split(",");
                 n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
+                var iter_complete = 0;
                 iter_progress = new List<Grid>();
                 for (int i = 0; i < n_iter; i++)
                 {
@@ -159,10 +160,19 @@ namespace OASim
                     iter_progress.Add(iter_grid);
                 }
                 progresspanel.Children.AddRange(iter_progress);
+                var main_cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations[0]));
+                var main_don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations[0]));
+                var main_cand_headers = await Task.Run(() => ReturnTableColumns(main_cand_tables));
+                var main_don_headers = await Task.Run(() => ReturnTableColumns(main_don_tables));
+                var mainFields = await Task.Run(() => CreateFields(mainallocationSystem.requiredFields, main_cand_headers, main_don_headers, derivedfile_list, tablesfile_list));
                 var tasks = new List<Task>();
                 for (int i = 0; i < n_iter; i++)
                 {
                     var index = i;
+                    var progressgrid = progresspanel.Children[index + 1] as Grid;
+                    var progresstext = progressgrid.Children[1] as TextBlock;
+                    await Dispatcher.UIThread.InvokeAsync(() => progressgrid.IsVisible = true);
+                    await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = "setting up iteration " + (index + 1));
                     tasks.Add(Task.Run(async () =>
                     {
                         // set up random seed
@@ -170,19 +180,15 @@ namespace OASim
                         Log.Information("Using random seed {@seed}", seed);
                         var random = new Random(seed);
                         await CancelOrWriteNextStepAsync(string.Format("Running iteration {0} with random seed {1}...", index + 1, seed));
-                        var progressgrid = progresspanel.Children[index+1] as Grid;
-                        var progresstext = progressgrid.Children[1] as TextBlock;
-                        await Dispatcher.UIThread.InvokeAsync(() => progressgrid.IsVisible = true);
-                        await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = "Setting up iteration " + (index + 1));
                         // create policy and allocation systems for each iteration
                         var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
                         var allocationSystem = new AllocationSystem(PolicySystem, inputpanel.placement_file.value, inputpanel.model_type);
-                        await Task.Run(() => allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));                   
+                        allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token);                   
                         // Create candidate and donor tables and validate that all the required fields are present
-                        var cand_tables = await Task.Run(() => BuildTablesFromDirectory(cand_iterations.Length > 1 ? cand_iterations[index] : cand_iterations[0]));
-                        var don_tables = await Task.Run(() => BuildTablesFromDirectory(don_iterations.Length > 1 ? don_iterations[index] : don_iterations[0]));
-                        var cand_headers = await Task.Run(() => ReturnTableColumns(cand_tables));
-                        var don_headers = await Task.Run(() => ReturnTableColumns(don_tables));
+                        var cand_tables = BuildTablesFromDirectory(cand_iterations.Length > 1 ? cand_iterations[index] : cand_iterations[0]);
+                        var don_tables = BuildTablesFromDirectory(don_iterations.Length > 1 ? don_iterations[index] : don_iterations[0]);
+                        var cand_headers = ReturnTableColumns(cand_tables);
+                        var don_headers = ReturnTableColumns(don_tables);
                         await ValidateReqFieldsAsync(cand_headers, don_headers, allocationSystem.requiredFields, derivedfile_list);
                         // Create list of events and candidate info
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
@@ -191,11 +197,12 @@ namespace OASim
                         cand_tables.Clear();
                         don_tables.Clear();
                         // create fields
-                        var Fields = await Task.Run(() => CreateFields(allocationSystem.requiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
+                        var Fields = CreateFields(allocationSystem.requiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
                         // run the simulation
-                        await Dispatcher.UIThread.InvokeAsync(() => main_progress_text.Text = string.Format("Running {0} iterations", n_iter));
                         await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, index + 1, allocation_results);
-                        await Dispatcher.UIThread.InvokeAsync(() => main_progress.Value++);
+                        await Dispatcher.UIThread.InvokeAsync(() => iter_complete++);
+                        await Dispatcher.UIThread.InvokeAsync(() => main_progress_text.Text == string.Format("iterations: {0}/{1}", iter_complete, n_iter));
+                        await Dispatcher.UIThread.InvokeAsync(() => main_progress.Value = iter_complete);
                     }));
                 }
                 inputpanel.IsVisible = false;
@@ -203,7 +210,8 @@ namespace OASim
                 main_progress.IsVisible = true;
                 main_progress.Value = 0;
                 main_progress.Maximum = n_iter;
-                main_progress_text.Text = "Setting up iterations";
+                //main_progress_text.Text = string.Format("iterations: {0}/{1}", iter_complete, n_iter);
+                main_progress_text.Text = "testing";
                 Task t = Task.WhenAll(tasks.ToArray());
                 await t;
                 stopwatch.Stop();
@@ -270,11 +278,10 @@ namespace OASim
             await Dispatcher.UIThread.InvokeAsync(() => progressbar.Maximum = 1);
             for (int i = 0; i < iter_total_events; i++)
             {
-                if (i % 10 == 0)
+                if (i % 15 == 0)
                 {
                     await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0}, event {1}/{2}", iteration, i + 1, iter_total_events));
                     await Dispatcher.UIThread.InvokeAsync(() => progressbar.Value = (i + 1) * event_progress);
-                    await Dispatcher.UIThread.InvokeAsync(() => main_progress.Value += event_progress * 10);
                 }
 
                 var update = all_events[i];
