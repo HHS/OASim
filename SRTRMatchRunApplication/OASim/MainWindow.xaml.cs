@@ -242,13 +242,14 @@ namespace OASim
             var removed_cands = new List<Candidate>();
             var iter_total_events = all_events.Count();
             var event_progress = (double)1 / iter_total_events;
+            var update_progress = Math.Ceiling((double)iter_total_events / 100);
             var progressgrid = progresspanel.Children[iteration] as Grid;
             var progressbar = progressgrid.Children[0] as ProgressBar;
             var progresstext = progressgrid.Children[1] as TextBlock;
             await Dispatcher.UIThread.InvokeAsync(() => progressbar.Maximum = 1);
             for (int i = 0; i < iter_total_events; i++)
             {
-                if (i % 15 == 0)
+                if (i % update_progress == 0)
                 {
                     await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0}, event {1}/{2}", iteration, i + 1, iter_total_events));
                     await Dispatcher.UIThread.InvokeAsync(() => progressbar.Value = (i + 1) * event_progress);
