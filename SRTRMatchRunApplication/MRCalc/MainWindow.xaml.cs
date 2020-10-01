@@ -101,13 +101,6 @@ namespace MRCalc
 
                 // Deserialize the inputs
                 WriteToInfoBox("Reading allocation file...");
-                //var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                //var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                //if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
-                //{
-                //    CancelOrWriteNextStep("Reading screened fields file...");
-                //    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                //}
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
