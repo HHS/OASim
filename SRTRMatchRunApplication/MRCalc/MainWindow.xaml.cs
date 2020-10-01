@@ -201,12 +201,6 @@ namespace MRCalc
 
             try
             {
-                //var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                //if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
-                //{
-                //    CancelOrWriteNextStep("Reading screened fields file...");
-                //    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                //}
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading allocation file...");
                 // Validate the Policy
