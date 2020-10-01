@@ -254,15 +254,9 @@ namespace MatchRunCLI
             Console.WriteLine("Policy validation started on " + DateTime.Now.ToString());
             try
             {
-                //var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                //if (!string.IsNullOrWhiteSpace(options.screened_file))
-                //{
-                //    Console.WriteLine("Reading screened fields file...");
-                //    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
-                //}
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
-                //var Policy = DeseralizePolicy(options.policy_file);
+
                 var PolicySystem = new PolicySystem(options.policy_file, options.screened_file);
                 ValidatePolicy(PolicySystem, options.screened_file, false);
             }
