@@ -34,6 +34,8 @@ namespace MRCalc
         public static Button stopmr_button;
         public static NativeMenuItem reqfields_option;
         public static NativeMenuItem validation_option;
+        public static NativeMenuItem clearform_option;
+        public static NativeMenuItem import_option;
         public static TextBox infobox;
 
         public CancellationTokenSource cancelToken;
@@ -58,6 +60,8 @@ namespace MRCalc
             profilespanel = this.FindControl<Profiles>("Profiles");
             reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
             validation_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
+            clearform_option = (NativeMenu.GetMenu(this).Items[0] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
+            import_option = (NativeMenu.GetMenu(this).Items[0] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
 
             Closing += SaveInput;
 
@@ -467,6 +471,9 @@ namespace MRCalc
             runmr_button.IsVisible = false;
             stopmr_button.IsVisible = true;
             reqfields_option.Enabled = false;
+            validation_option.Enabled = false;
+            clearform_option.Enabled = false;
+            import_option.Enabled = false;
             inputpanel.IsEnabled = false;
             SetUpLogger(loglevel);
             inputpanel.CreateTableDescriptors();
@@ -480,6 +487,9 @@ namespace MRCalc
             runmr_button.IsVisible = true;
             stopmr_button.IsVisible = false;
             reqfields_option.Enabled = true;
+            validation_option.Enabled = true;
+            clearform_option.Enabled = true;
+            import_option.Enabled = true;
             inputpanel.IsEnabled = true;
             query_info.Clear();
             loaded_tables.Clear();
