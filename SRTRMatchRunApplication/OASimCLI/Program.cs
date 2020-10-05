@@ -86,13 +86,6 @@ namespace OASimCLI
             {
                 // Deserealize the inputs
                 Console.WriteLine("Reading allocation file...");
-                var Policy = DeseralizePolicy(options.policy_file);
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.screened_file))
-                {
-                    Console.WriteLine("Reading screened fields file...");
-                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
-                }
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.derived_file))
                 {
@@ -108,25 +101,9 @@ namespace OASimCLI
                 }
                 // TODO make the default case more informative to the user
                 // Load the placement model
-                IPlacementModel placement_model;
-                switch (options.model_type)
-                {
-                    case IPlacementModel.model_type.fixed_offer:
-                        placement_model = new FixedOfferModel(options.model_file);
-                        break;
-                    case IPlacementModel.model_type.offer_acceptance:
-                        placement_model = new OfferAcceptanceModel(options.model_file);
-                        break;
-                    case IPlacementModel.model_type.offer_only:
-                        placement_model = new OfferOnlyModel(options.model_file);
-                        break;
-                    default:
-                        throw new NotImplementedException();
-                }
-
                 // Create the allocation system and validate it
-                var allocationSystem = new AllocationSystem(new PolicySystem(Policy, screenedfile_list), placement_model);
-                if (!ValidatePolicy(allocationSystem.policySystem, options.policy_file, true))
+                var allocationSystem = new AllocationSystem(new PolicySystem(options.policy_file, options.screened_file), options.model_file, options.model_type);
+                if (!ValidatePolicy(allocationSystem.policySystem, options.screened_file, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
                 allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
@@ -177,7 +154,7 @@ namespace OASimCLI
                         // create the candidate and donor lists
                         //Console.WriteLine("Parsing candidate file...");
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
-                        var candinfo = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), allocationSystem.requiredFields);
+                        var candinfo = CreateCandidateInfo(cand_tables, all_events, allocationSystem.requiredFields);
                         //Console.WriteLine("Parsing donor file...");
                         //var donors = ParseDonorTables(don_tables,allocationSystem.requiredFields, options.output_type == OutputType.allfields);
                         // clear tables
@@ -256,12 +233,13 @@ namespace OASimCLI
             Console.WriteLine(message);
         }
 
-        public static bool ValidatePolicy(PolicySystem policySystem, string policyfile, bool matchrun)
+        public static bool ValidatePolicy(PolicySystem policySystem, string screenfile, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
+            policySystem.ValidatePolicy(screenfile);
             if (!policySystem.validation_results.All_Rules_Valid)
             {
-                var directory = Path.Combine(new FileInfo(policyfile).Directory.ToString(), "policy_validation");
+                var directory = Path.Combine(new FileInfo(screenfile).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
                 File.WriteAllLines(policydoc, policySystem.validation_results.Messages);

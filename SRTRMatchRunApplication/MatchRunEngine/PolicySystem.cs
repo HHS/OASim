@@ -3,6 +3,8 @@ using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.MRFunction;
+using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.DescriptorClass;
 using System.Threading;
 
 namespace MatchRunEngine
@@ -19,12 +21,27 @@ namespace MatchRunEngine
 
         public MRFunction mrFunction { get; set; }
 
-        public PolicySystem(PolicyClass policy, List<ExpressionFieldDescriptor> screens)
+        public PolicySystem(string policyfile, string screenfile = null)
         {
-            Policy = policy;
-            Screens = CreateScreenedFields(screens);
-            validation_results = Validate_Policy_File(policy, GetValidationFields(policy, screens), screens);
+            Policy = DeseralizePolicy(policyfile);
+            var screenlist = new List<ExpressionFieldDescriptor>();
+            if (!string.IsNullOrWhiteSpace(screenfile))
+            {
+                screenlist = DeseralizeScreenedInput(screenfile);
+            }
+            Screens = CreateScreenedFields(screenlist);
             mrFunction = new MRFunction();
+        }
+
+        // need screenfile since validation needs the descriptors, not fields. maybe change later?
+        public void ValidatePolicy(string screenfile)
+        {
+            var screenlist = new List<ExpressionFieldDescriptor>();
+            if (!string.IsNullOrWhiteSpace(screenfile))
+            {
+                screenlist = DeseralizeScreenedInput(screenfile);
+            }
+            validation_results = Validate_Policy_File(Policy, GetValidationFields(Policy, screenlist), screenlist);
         }
 
         public void SetRequiredFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, OutputType outputType, CancellationToken token = default)

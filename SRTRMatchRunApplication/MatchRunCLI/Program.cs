@@ -79,13 +79,6 @@ namespace MatchRunCLI
             {
                 // Deserealize the inputs
                 Console.WriteLine("Reading allocation file...");
-                var Policy = DeseralizePolicy(options.policy_file);
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.screened_file))
-                {
-                    Console.WriteLine("Reading screened fields file...");
-                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
-                }
                 var derivedfile_list = new List<IDerivedFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.derived_file))
                 {
@@ -99,9 +92,9 @@ namespace MatchRunCLI
                     Console.WriteLine("Reading tables file...");
                     tablesfile_list = DeseralizeTableInput(options.tables_file);
                 }
-                // Create the policy system and validate it
-                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
-                if (!ValidatePolicy(PolicySystem, options.policy_file, true))
+                // validate policysystem
+                var PolicySystem = new PolicySystem(options.policy_file, options.screened_file);
+                if (!ValidatePolicy(PolicySystem, options.screened_file, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
                 PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
@@ -165,12 +158,13 @@ namespace MatchRunCLI
         }
 
 
-        public static bool ValidatePolicy(PolicySystem policySystem, string policyfile, bool matchrun)
+        public static bool ValidatePolicy(PolicySystem policySystem, string screenfile, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
+            policySystem.ValidatePolicy(screenfile);
             if (!policySystem.validation_results.All_Rules_Valid)
             {
-                var directory = Path.Combine(new FileInfo(policyfile).Directory.ToString(), "policy_validation");
+                var directory = Path.Combine(new FileInfo(screenfile).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
                 File.WriteAllLines(policydoc, policySystem.validation_results.Messages);
@@ -260,17 +254,11 @@ namespace MatchRunCLI
             Console.WriteLine("Policy validation started on " + DateTime.Now.ToString());
             try
             {
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.screened_file))
-                {
-                    Console.WriteLine("Reading screened fields file...");
-                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
-                }
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
-                var Policy = DeseralizePolicy(options.policy_file);
-                var PolicySystem = new PolicySystem(Policy, screenedfile_list);
-                ValidatePolicy(PolicySystem, options.policy_file, false);
+
+                var PolicySystem = new PolicySystem(options.policy_file, options.screened_file);
+                ValidatePolicy(PolicySystem, options.screened_file, false);
             }
             catch (Exception ex)
             {

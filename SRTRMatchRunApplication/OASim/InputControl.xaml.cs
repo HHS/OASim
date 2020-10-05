@@ -35,10 +35,18 @@ namespace OASim
 
             private void SetTooltip(object sender, RoutedEventArgs e)
             {
-                if (value == "")
+                if (string.IsNullOrEmpty(value))
                     textbox.SetValue(ToolTip.TipProperty, null);
                 else
-                    textbox.SetValue(ToolTip.TipProperty, value.Replace(",", Environment.NewLine));
+                {
+                    var text = value.Replace(",", Environment.NewLine);
+                    var numofiterations = value.Split(",").Length;
+                    if (numofiterations > 1)
+                    {
+                        text = string.Format("iterations: {0}" + Environment.NewLine, numofiterations) + text;
+                    }
+                    textbox.SetValue(ToolTip.TipProperty, text);
+                }
             }
 
             private void UpdateValue(string input)

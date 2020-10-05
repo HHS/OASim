@@ -23,10 +23,11 @@ namespace SimulationEngine
 
     public class CandidateInfoHelper
     {
-        public static Dictionary<string, CandidateInfo> CreateCandidateInfo(List<Table> cand_tables, List<Cand_Event> cand_events, Dictionary<string, RequiredField> requiredfields)
+        public static Dictionary<string, CandidateInfo> CreateCandidateInfo(List<Table> cand_tables, List<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
         {
+            var first_event = all_events.First().Event_datetime;
+            var cand_events = all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
             var candinfo_dict = new Dictionary<string, CandidateInfo>();
-            var first_event = cand_events.First().Event_datetime;
             var cand_req_fields = ReturnTableColumns(cand_tables).Intersect(requiredfields.Select(x => x.Key)).ToList();
             var candidates = ParseCandidateTables(cand_tables, requiredfields, false);
             foreach (var cand in candidates)
