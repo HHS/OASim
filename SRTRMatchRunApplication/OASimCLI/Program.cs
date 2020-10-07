@@ -78,6 +78,23 @@ namespace OASimCLI
         {
             if (options.loglevel != null) SetUpLogger(options.loglevel);
             var allocation_results = new ConcurrentBag<(DateTime, string, string, string)>();
+            // configure progress bar look and feel
+            var pboptions = new ProgressBarOptions
+            {
+                ForegroundColor = ConsoleColor.Yellow,
+                BackgroundColor = ConsoleColor.DarkYellow,
+                ForegroundColorDone = ConsoleColor.DarkGreen,
+                ProgressCharacter = '─',
+                ProgressBarOnBottom = true
+            };
+            var childOptions = new ProgressBarOptions
+            {
+                ForegroundColor = ConsoleColor.Cyan,
+                BackgroundColor = ConsoleColor.DarkGray,
+                ForegroundColorDone = ConsoleColor.DarkGreen,
+                ProgressCharacter = '─',
+                ProgressBarOnBottom = true
+            };
             Console.WriteLine("Simulation started on " + DateTime.Now.ToString());
             try
             {
@@ -116,13 +133,16 @@ namespace OASimCLI
                 // if random_seed was not set in options, then use a random one
                 var starting_seed = (options.random_seed is null) ? Environment.TickCount : (int)options.random_seed;
                 // set up the iterations
+                Console.WriteLine();
+                Console.WriteLine();
                 var tasks = new List<Task>();
+                using var pbar = new ProgressBar(n_iter, $"Running simulation iteration 1/{n_iter}", pboptions);
                 for (int i = 0; i < n_iter; i++)
                 {
                     var index = i;
+                    pbar.Message = $"Running {n_iter} simulation iterations";
                     tasks.Add(Task.Run(() =>
                     {
-                        Console.WriteLine("Setting up iteration {0}", index + 1);
                         // set up alloc system for each iteration
                         var allocationSystem = new AllocationSystem(new PolicySystem(options.policy_file, options.screened_file), options.model_file, options.model_type);
                         allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
@@ -154,11 +174,14 @@ namespace OASimCLI
                         // to get reproducibility with parallel execution, give each iteration its own Random instance
                         var random_seed = starting_seed + index * 100;
                         Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, random_seed);
-                        Console.WriteLine("Running iteration {0} with random seed {1}", index + 1, random_seed);
                         Random random = new Random(random_seed);
                         // run through events
+                        var n_events = all_events.Count;
+                        var cur_event = 1;
+                        using var child = pbar.Spawn(n_events, $"Iteration {index + 1}", childOptions);
                         foreach (var update in all_events)
                         {
+                            child.Message = $"Iteration {index + 1}, seed {random_seed} (event {cur_event++}/{n_events})";
                             if (update is Don_Event)
                             {
                                 var donor = (update as Don_Event).GetDonor();
@@ -183,7 +206,9 @@ namespace OASimCLI
                             {
                                 (update as Cand_Event).UpdateCand(candinfo[update.Id]);
                             }
+                            child.Tick();
                         }
+                        pbar.Tick();
                     }));
                 }
                 // run the iterations
