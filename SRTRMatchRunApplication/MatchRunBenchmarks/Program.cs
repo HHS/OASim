@@ -146,7 +146,10 @@ namespace MatchRunBenchmarks
 
 
             // set up allocation system
-            allocation_system = new AllocationSystem(new PolicySystem(Policy, screenedfile_list), placement_model);
+            allocation_system = new AllocationSystem(new PolicySystem(Path.Combine(liver_path,"LiverAllocationPolicy_Reduced.yml"),
+                                                                      Path.Combine(liver_path, "LiverScreenedFields.yml")),
+                                                     Path.Combine(mvp_path, "OfferOnlyPlacementModel.yml"),
+                                                     IPlacementModel.model_type.offer_only);
             allocation_system.SetRequiredFields(derivedfile_list, tablesfile_list, OutputType.standard);
 
             // read input data
@@ -164,7 +167,7 @@ namespace MatchRunBenchmarks
         public void IterationSetup()
         {
             var cand_tables = BuildTablesFromDirectory(Path.Combine(liver_path, "candidate_data_time_var_and_static"));
-            cand_info = CreateCandidateInfo(cand_tables, all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event).ToList(), allocation_system.requiredFields);
+            cand_info = CreateCandidateInfo(cand_tables, all_events, allocation_system.requiredFields);
             cand_tables.Clear();
             random = new Random(9389029);
         }
