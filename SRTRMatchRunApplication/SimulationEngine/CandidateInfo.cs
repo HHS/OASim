@@ -112,7 +112,7 @@ namespace SimulationEngine
 
         public static List<Candidate> ReturnEligibleCandidates(Dictionary<string, CandidateInfo> candinfo, DateTime update)
         {
-            return candinfo.Where(x => x.Value.Eligibility_date < update).Select(y => y.Value.Candidate).ToList();
+            return candinfo.Where(x => x.Value.Eligibility_date <= update).Select(y => y.Value.Candidate).ToList();
         }
     }
 }
