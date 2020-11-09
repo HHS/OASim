@@ -111,6 +111,11 @@
         <Setter Property="Height" Value="30"/>
         <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
       </Style>
+      <Style Selector="ComboBox.model_select">
+        <Setter Property="Width" Value="200"/>
+        <Setter Property="Height" Value="25"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
+      </Style>
       <Style Selector="TextBox.seed_text">
         <Setter Property="Width" Value="100"/>
         <Setter Property="Height" Value="30"/>

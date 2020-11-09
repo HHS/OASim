@@ -8,10 +8,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Reactive.Linq;
 using System.IO;
-using static MatchRunEngine.DescriptorClass;
 using static OASim.InputModel;
 using static MatchRunEngine.MRFunction;
-using System.Collections.Generic;
 using SimulationEngine;
 
 namespace OASim
@@ -66,11 +64,12 @@ namespace OASim
         public InputFile donor_folder{ get; set; }
         public InputFile output_file { get; set; }
         public InputFile random_seed { get; set; }
+        public ComboBox model_select { get; set; }
 
         public string log_level = "0";
 
         public OutputType output_type = OutputType.standard;
-        public IPlacementModel.model_type model_type = IPlacementModel.model_type.fixed_offer;
+        public IPlacementModel.model_type model_type = 0;
 
 
 
@@ -126,12 +125,7 @@ namespace OASim
                 donor_folder.textbox.Text = profile.donor_folder;
                 output_file.textbox.Text = profile.output_file;
                 model_type = profile.model_type;
-                if (model_type == IPlacementModel.model_type.fixed_offer) 
-                    this.FindControl<RadioButton>("fixedoffer").IsChecked = true;
-                else if (model_type == IPlacementModel.model_type.offer_only)
-                    this.FindControl<RadioButton>("offer_only").IsChecked = true;
-                else
-                    this.FindControl<RadioButton>("offer_acceptance").IsChecked = true;
+                model_select.SelectedItem = model_type.ToString();
                 random_seed.textbox.Text = profile.random_seed;
             }
             catch (Exception e)
@@ -151,6 +145,10 @@ namespace OASim
             donor_folder = new InputFile(this.FindControl<TextBox>("donor_text"), "");
             output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
             random_seed = new InputFile(this.FindControl<TextBox>("seed_text"), "");
+            model_select = this.FindControl<ComboBox>("model_select");
+            model_select.Items = Enum.GetNames(typeof(IPlacementModel.model_type));
+            model_select.SelectedIndex = 0;
+            model_select.SelectionChanged += SetModelSelect;
         }
 
         public void ClearForm()
@@ -165,12 +163,12 @@ namespace OASim
             output_file.textbox.Text = "";
             random_seed.textbox.Text = "";
 
+            model_select.SelectedIndex = 0;
+
             this.FindControl<RadioButton>("0").IsChecked = true;
             SetLogInfo("log_info", "0");
 
             this.FindControl<RadioButton>("standard").IsChecked = true;
-
-            this.FindControl<RadioButton>("fixedoffer").IsChecked = true;
         }
 
         public async void OnButtonClick(object sender, RoutedEventArgs e)
@@ -206,15 +204,19 @@ namespace OASim
             SetOutputInfo("output_info", output_type);
         }
 
-        public void SelectModelType(object sender, RoutedEventArgs e)
+        private void SetModelSelect(object sender, SelectionChangedEventArgs e)
         {
-            var selectedype = (sender as RadioButton).Name;
-            Enum.TryParse(selectedype, out IPlacementModel.model_type result);
-            if (model_type != result)
+            IPlacementModel.model_type type;
+            if (model_select.SelectedIndex != -1)
+                type = (IPlacementModel.model_type)model_select.SelectedIndex;
+            else
+                type = 0;
+
+            if (model_type != type)
             {
                 Profiles.DisplayUnsavedChanges();
             }
-            model_type = result;
+            model_type = type;
         }
 
         private void SetOutputInfo(string outputinfo, OutputType type)
