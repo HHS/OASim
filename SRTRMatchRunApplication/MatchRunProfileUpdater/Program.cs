@@ -76,8 +76,6 @@ namespace MatchRunProfileUpdater
             profile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SRTR", "OASim", "profiles.json"));
             if (profile.Exists && Directory.Exists(docpath))
             {
-                // add extra backslashes to make path json parsable
-                docpath = docpath.Replace(@"\", @"\\");
                 var profiletext = File.ReadAllText(profile.FullName);
                 var newprofile = profiletext.Replace(args[0], docpath);
                 File.WriteAllText(profile.FullName, newprofile);
