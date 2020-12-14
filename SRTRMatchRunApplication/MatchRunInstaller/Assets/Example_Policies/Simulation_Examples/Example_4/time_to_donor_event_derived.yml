@@ -1,0 +1,6 @@
+- !expr
+  Name: height_ratio
+  Expression: candidate_height / donor_height
+- !expr
+  Name: Waiting_Time_To_Donor_Event
+  Expression: Waiting_Time + TimeSpanDays(datetime(don_event_datetime), datetime(cand_event_datetime))
