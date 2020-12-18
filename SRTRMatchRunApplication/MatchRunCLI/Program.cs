@@ -94,7 +94,7 @@ namespace MatchRunCLI
                 }
                 // validate policysystem
                 var PolicySystem = new PolicySystem(options.policy_file, options.screened_file);
-                if (!ValidatePolicy(PolicySystem, options.screened_file, true))
+                if (!ValidatePolicy(PolicySystem, options, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
                 PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
@@ -158,13 +158,13 @@ namespace MatchRunCLI
         }
 
 
-        public static bool ValidatePolicy(PolicySystem policySystem, string screenfile, bool matchrun)
+        public static bool ValidatePolicy(PolicySystem policySystem, Options options, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
-            policySystem.ValidatePolicy(screenfile);
+            policySystem.ValidatePolicy(options.screened_file);
             if (!policySystem.validation_results.All_Rules_Valid)
-            {
-                var directory = Path.Combine(new FileInfo(screenfile).Directory.ToString(), "policy_validation");
+            { 
+                var directory = Path.Combine(new FileInfo(options.policy_file).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
                 File.WriteAllLines(policydoc, policySystem.validation_results.Messages);
@@ -258,7 +258,7 @@ namespace MatchRunCLI
                 Console.WriteLine("Reading allocation file...");
 
                 var PolicySystem = new PolicySystem(options.policy_file, options.screened_file);
-                ValidatePolicy(PolicySystem, options.screened_file, false);
+                ValidatePolicy(PolicySystem, options, false);
             }
             catch (Exception ex)
             {
