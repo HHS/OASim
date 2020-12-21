@@ -73,7 +73,11 @@ namespace MatchRunCLI
 
         public static void RunMatchRun(Options options)
         {
-            if (options.loglevel != null) SetUpLogger(options.loglevel);
+            if (options.loglevel != null)
+            {
+                if (!SetUpLogger(options.loglevel))
+                    return;
+            }
             Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
             try
             {
@@ -304,28 +308,54 @@ namespace MatchRunCLI
         /// Turns on and sets up the logger (Serilog)
         /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
         /// </summary>
-        private static void SetUpLogger(string level)
+        private static bool SetUpLogger(string level)
         {
             if (level == "0")
             {
                 Log.Logger = new LoggerConfiguration().CreateLogger();
-                return;
+                return true;
             }
 
-            var config = new ConfigurationBuilder()
-                            .AddJsonFile("appsettings.json")
-                            .Build();
+            try
+            {
+                var config = new ConfigurationBuilder()
+                                .AddJsonFile("appsettings.json")
+                                .Build();
 
-            var levelSwitch = new LoggingLevelSwitch(LogEventLevel.Information);
+                var levelSwitch = new LoggingLevelSwitch(LogEventLevel.Information);
 
-            Log.Logger = new LoggerConfiguration()
-            .ReadFrom.Configuration(config)
-            .MinimumLevel.ControlledBy(levelSwitch)
-            .CreateLogger();
+                Log.Logger = new LoggerConfiguration()
+                .ReadFrom.Configuration(config)
+                .MinimumLevel.ControlledBy(levelSwitch)
+                .CreateLogger();
 
-            if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
+                if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
 
-            Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
+                Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error reading log settings file" + Environment.NewLine + e.Message);
+                bool waitforresponse = true;
+                Console.WriteLine("Continue? Y/N");
+                while (waitforresponse)
+                {
+                    var answer = Console.ReadLine().ToUpper();
+                    if (answer == "N")
+                        return false;
+                    else if (answer == "Y")
+                    {
+                        waitforresponse = false;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Continue? Y/N");
+                    }
+                }
+                return true;
+            }
         }
     }
 }
