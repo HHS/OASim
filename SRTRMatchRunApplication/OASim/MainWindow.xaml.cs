@@ -105,9 +105,11 @@ namespace OASim
 
         public async void RunSimulation(object sender, RoutedEventArgs e)
         {
-            SetupRun(inputpanel.log_level, "Simulation started on " + DateTime.Now.ToString());
             try
             {
+                await SetupRunAsync(inputpanel.log_level, "Simulation started on " + DateTime.Now.ToString());
+                cancelToken.Token.ThrowIfCancellationRequested();
+
                 var stopwatch = new Stopwatch();
                 stopwatch.Start();
                 // deserialize derived fields and tables
@@ -351,7 +353,7 @@ namespace OASim
 
         public async void GenerateRequiredFields()
         {
-            SetupRun("0", "Required fields report started on " + DateTime.Now.ToString());
+            await SetupRunAsync("0", "Required fields report started on " + DateTime.Now.ToString());
             var filepath = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "requiredfields.csv");
             try
             {
@@ -455,7 +457,7 @@ namespace OASim
         /// Turns on and sets up the logger (Serilog)
         /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
         /// </summary>
-        private static void SetUpLogger(string level)
+        private async Task SetUpLogger(string level)
         {
             if (level == "0")
             {
@@ -463,20 +465,34 @@ namespace OASim
                 return;
             }
 
-            var config = new ConfigurationBuilder()
-                            .AddJsonFile("appsettings.json")
-                            .Build();
+            try
+            {
+                var config = new ConfigurationBuilder()
+                                .AddJsonFile("appsettings.json")
+                                .Build();
 
-            var levelSwitch = new LoggingLevelSwitch(LogEventLevel.Information);
+                var levelSwitch = new LoggingLevelSwitch(LogEventLevel.Information);
 
-            Log.Logger = new LoggerConfiguration()
-            .ReadFrom.Configuration(config)
-            .MinimumLevel.ControlledBy(levelSwitch)
-            .CreateLogger();
+                Log.Logger = new LoggerConfiguration()
+                .ReadFrom.Configuration(config)
+                .MinimumLevel.ControlledBy(levelSwitch)
+                .CreateLogger();
 
-            if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
+                if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
 
-            Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
+                Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
+            }
+            catch (Exception e)
+            {
+                inputpanel.log_level = "0";
+                Log.Logger = new LoggerConfiguration().CreateLogger();
+                WriteToInfoBox(e.Message);
+                var answer = await MessageBox.Show(this, e.Message + Environment.NewLine + "Continue?", "Logging Error", MessageBox.MessageType.ErrorContinue, 500, 350);
+                if (answer == MessageBox.MessageBoxResult.No)
+                {
+                    cancelToken.Cancel();
+                }
+            }
         }
 
         private void WriteTableCreateInfo()
@@ -552,7 +568,7 @@ namespace OASim
             }
         }
 
-        private void SetupRun(string loglevel, string message)
+        private async Task SetupRunAsync(string loglevel, string message)
         {
             cancelToken = new CancellationTokenSource();
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
@@ -563,7 +579,7 @@ namespace OASim
             clearform_option.Enabled = false;
             import_option.Enabled = false;
             inputpanel.IsEnabled = false;
-            SetUpLogger(loglevel);
+            await SetUpLogger(loglevel);
             WriteToInfoBox(message);
             WriteToInfoBox(linebreak);
         }
