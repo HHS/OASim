@@ -4,9 +4,9 @@
     <TargetFrameworks>netcoreapp3.1</TargetFrameworks>
     <ApplicationIcon>Assets\srtr.ico</ApplicationIcon>
     <StartupObject>OASim.Program</StartupObject>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>3.0.0.0</FileVersion>
-    <Version>3.0.0</Version>
+    <AssemblyVersion>3.0.1.0</AssemblyVersion>
+    <FileVersion>3.0.1.0</FileVersion>
+    <Version>3.0.1</Version>
     <PackageId>OASim</PackageId>
     <Authors>SRTR</Authors>
     <Company>SRTR</Company>
@@ -34,6 +34,17 @@
   </ItemGroup>
   <ItemGroup>
     <None Remove="Assets\credits.html" />
+    <None Remove="Assets\Fonts\opensans.ttf" />
+    <None Remove="Assets\Fonts\Open_Sans\OpenSans-Bold.ttf" />
+    <None Remove="Assets\Fonts\Open_Sans\OpenSans-BoldItalic.ttf" />
+    <None Remove="Assets\Fonts\Open_Sans\OpenSans-ExtraBold.ttf" />
+    <None Remove="Assets\Fonts\Open_Sans\OpenSans-ExtraBoldItalic.ttf" />
+    <None Remove="Assets\Fonts\Open_Sans\OpenSans-Italic.ttf" />
+    <None Remove="Assets\Fonts\Open_Sans\OpenSans-Light.ttf" />
+    <None Remove="Assets\Fonts\Open_Sans\OpenSans-LightItalic.ttf" />
+    <None Remove="Assets\Fonts\Open_Sans\OpenSans-Regular.ttf" />
+    <None Remove="Assets\Fonts\Open_Sans\OpenSans-SemiBold.ttf" />
+    <None Remove="Assets\Fonts\Open_Sans\OpenSans-SemiBoldItalic.ttf" />
     <None Remove="Assets\srtr_logo.png" />
     <None Remove="InputControl.xaml" />
     <None Remove="MessageBox.xaml" />
@@ -57,6 +68,16 @@
     <PackageReference Include="Serilog.Sinks.File" Version="4.1.0" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Assets\Fonts\Open_Sans\OpenSans-Bold.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Open_Sans\OpenSans-BoldItalic.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Open_Sans\OpenSans-ExtraBold.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Open_Sans\OpenSans-ExtraBoldItalic.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Open_Sans\OpenSans-Italic.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Open_Sans\OpenSans-Light.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Open_Sans\OpenSans-LightItalic.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Open_Sans\OpenSans-Regular.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Open_Sans\OpenSans-SemiBold.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Open_Sans\OpenSans-SemiBoldItalic.ttf" />
     <EmbeddedResource Include="Profiles.xaml">
       <Generator>MSBuild:Compile</Generator>
     </EmbeddedResource>

@@ -5,8 +5,7 @@
              mc:Ignorable="d" d:DesignWidth="750" d:DesignHeight="620"
              Width="760"
              Height="620"
-             x:Class="MRCalc.InputControl"
-             FontFamily="Open Sans">
+             x:Class="MRCalc.InputControl">
     <Border
         BorderBrush="{DynamicResource srtr_blue}"
         BorderThickness="1"
