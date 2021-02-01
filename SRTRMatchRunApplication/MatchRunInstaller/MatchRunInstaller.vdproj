@@ -1206,7 +1206,7 @@
         "RemovePreviousVersions" = "11:TRUE"
         "DetectNewerInstalledVersion" = "11:TRUE"
         "InstallAllUsers" = "11:FALSE"
-        "ProductVersion" = "8:20.12.13"
+        "ProductVersion" = "8:21.02.01"
         "Manufacturer" = "8:SRTR"
         "ARPHELPTELEPHONE" = "8:"
         "ARPHELPLINK" = "8:"
