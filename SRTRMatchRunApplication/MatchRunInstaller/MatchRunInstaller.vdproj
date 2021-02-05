@@ -1198,7 +1198,7 @@
         {
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:OASim"
-        "ProductCode" = "8:{789D05FD-2379-419B-8943-9F18411DF817}"
+        "ProductCode" = "8:{662C00F6-F376-4712-B641-B4DE378AD809}"
         "PackageCode" = "8:{5A03469D-987D-4B2A-9ED8-7C0EC220BF4B}"
         "UpgradeCode" = "8:{F3110B6D-7127-4AB6-AB11-30A9F0D81FE7}"
         "AspNetVersion" = "8:4.0.30319.0"
@@ -1206,7 +1206,7 @@
         "RemovePreviousVersions" = "11:TRUE"
         "DetectNewerInstalledVersion" = "11:TRUE"
         "InstallAllUsers" = "11:FALSE"
-        "ProductVersion" = "8:20.12.13"
+        "ProductVersion" = "8:21.02.01"
         "Manufacturer" = "8:SRTR"
         "ARPHELPTELEPHONE" = "8:"
         "ARPHELPLINK" = "8:"
@@ -1729,7 +1729,7 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_90C2F8CB73764F9EBA76B30CE9A07CF5"
             {
-            "SourcePath" = "8:H:\\repositories\\SAMs\\Gamgee\\builds\\win\\cli\\MatchRunCLI.exe"
+            "SourcePath" = "8:..\\..\\..\\builds\\win\\cli\\MatchRunCLI.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1787,7 +1787,7 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_E4565DD759F14F578F529C9E26E9F336"
             {
-            "SourcePath" = "8:H:\\repositories\\SAMs\\Gamgee\\builds\\win\\cli\\OASimCLI.exe"
+            "SourcePath" = "8:..\\..\\..\\builds\\win\\cli\\OASimCLI.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
