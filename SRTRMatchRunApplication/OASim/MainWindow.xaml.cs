@@ -20,8 +20,7 @@ using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.DataClasses;
-using static SimulationEngine.EventHelper;
-using static SimulationEngine.CandidateInfoHelper;
+using static MatchRunEngine.EventHelper;
 using System.Threading;
 using System.Diagnostics;
 using Avalonia.VisualTree;
@@ -175,7 +174,7 @@ namespace OASim
                         await ValidateReqFieldsAsync(cand_headers, don_headers, allocationSystem.requiredFields, derivedfile_list);
                         // Create list of events and candidate info
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
-                        var candinfo = CreateCandidateInfo(cand_tables, all_events, allocationSystem.requiredFields);
+                        var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.requiredFields);
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
@@ -243,7 +242,7 @@ namespace OASim
         /// Runs the simulation, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, CandidateInfo> candinfo, Dictionary<string, IField> Fields, Random random, int iteration, ConcurrentBag<(DateTime, string, string, string)> allocation_results)
+        private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, Candidate> candidates, Dictionary<string, IField> Fields, Random random, int iteration, ConcurrentBag<(DateTime, string, string, string)> allocation_results)
         {
             var removed_cands = new List<Candidate>();
             var iter_total_events = all_events.Count();
@@ -266,7 +265,7 @@ namespace OASim
                 {
                     var donor = (update as Don_Event).GetDonor();
                     Log.Information(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
-                    var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random, cancelToken.Token));
+                    var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candidates, update.Event_datetime), donor, Fields, random, cancelToken.Token));
                     // add to output
                     allocation_results.Add((update.Event_datetime, iteration.ToString(), donor.id, cand_id));
                     // if any candidates couldn't be matched because of null values, output them to file
@@ -280,15 +279,15 @@ namespace OASim
                     // if organ was placed, remove recipient from list
                     if (cand_id != null)
                     {
-                        var placed_cand = candinfo[cand_id];
-                        removed_cands.Add(placed_cand.Candidate);
-                        candinfo.Remove(cand_id);
+                        var placed_cand = candidates[cand_id];
+                        removed_cands.Add(placed_cand);
+                        candidates.Remove(cand_id);
                     }
                 }
                 else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
                 {
                     Log.Information(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
-                    await Task.Run(() => (update as Cand_Event).UpdateCand(candinfo[update.Id]));
+                    await Task.Run(() => (update as Cand_Event).UpdateCand(candidates[update.Id]));
                 }
                 cancelToken.Token.ThrowIfCancellationRequested();
             }

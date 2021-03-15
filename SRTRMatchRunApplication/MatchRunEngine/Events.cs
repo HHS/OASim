@@ -1,11 +1,10 @@
-﻿using MatchRunEngine;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using static MatchRunEngine.DataClasses;
 using System.Data;
 
-namespace SimulationEngine
+namespace MatchRunEngine
 {
     public interface IEvent
     {
@@ -34,13 +33,13 @@ namespace SimulationEngine
             OriginalFields = originalfields;
         }
 
-        public void UpdateCand(CandidateInfo cand)
+        public void UpdateCand(Candidate cand)
         {
-            cand.Candidate.BooleanValues = MergeDictionaries(cand.Candidate.BooleanValues, BooleanValues);
-            cand.Candidate.CategoricalValues = MergeDictionaries(cand.Candidate.CategoricalValues, CategoricalValues);
-            cand.Candidate.DatetimeValues = MergeDictionaries(cand.Candidate.DatetimeValues, DatetimeValues);
-            cand.Candidate.NumericValues = MergeDictionaries(cand.Candidate.NumericValues, NumericValues);
-            cand.Candidate.OriginalFields = MergeDictionaries(cand.Candidate.OriginalFields, OriginalFields);
+            cand.BooleanValues = MergeDictionaries(cand.BooleanValues, BooleanValues);
+            cand.CategoricalValues = MergeDictionaries(cand.CategoricalValues, CategoricalValues);
+            cand.DatetimeValues = MergeDictionaries(cand.DatetimeValues, DatetimeValues);
+            cand.NumericValues = MergeDictionaries(cand.NumericValues, NumericValues);
+            cand.OriginalFields = MergeDictionaries(cand.OriginalFields, OriginalFields);
         }
     }
 

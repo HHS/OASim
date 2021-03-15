@@ -10,8 +10,7 @@ using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.DataClasses;
-using static SimulationEngine.EventHelper;
-using static SimulationEngine.CandidateInfoHelper;
+using static MatchRunEngine.EventHelper;
 using MatchRunEngine;
 using System.IO;
 using System.Linq;
@@ -168,7 +167,7 @@ namespace OASimCLI
                             throw new Exception(missing_message);
                         }
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
-                        var candinfo = CreateCandidateInfo(cand_tables, all_events, allocationSystem.requiredFields);
+                        var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.requiredFields);
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
@@ -202,7 +201,7 @@ namespace OASimCLI
                                 if (cand_id != null)
                                 {
                                     var placed_cand = candinfo[cand_id];
-                                    removed_cands.Add(placed_cand.Candidate);
+                                    removed_cands.Add(placed_cand);
                                     candinfo.Remove(cand_id);
                                 }
                             }
