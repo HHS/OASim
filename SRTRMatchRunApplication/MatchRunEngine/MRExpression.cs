@@ -79,8 +79,7 @@ namespace MatchRunEngine
                                 , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
-            HashSet<string> CandsWithNulls = new HashSet<string>();
-            return evaluate<object>(Donor, Candidate, Fields, null, ref CandsWithNulls, CheckForCorrectType);
+            return evaluate<object>(Donor, Candidate, Fields, null, CheckForCorrectType);
         }
 
         // allows for conversion between strings and MRExpressions for yaml deserialization
@@ -102,7 +101,6 @@ namespace MatchRunEngine
         /// <param name="Candidate"></param>
         /// <param name="Fields"></param>
         /// <param name="GroupForSorting"></param>
-        /// <param name="CandsWithNulls"></param>
         /// <param name="CheckForCorrectType"></param>
         /// <returns> Returns a boolean when called by an MRBooleanExpression object, 
         /// returns a string when called by an MRCategoricalExpression object, 
@@ -112,7 +110,6 @@ namespace MatchRunEngine
                                 , DataClasses.Candidate Candidate
                                 , Dictionary<string, IField> Fields
                                 , List<DataClasses.Candidate> GroupForSorting
-                                , ref HashSet<string> CandsWithNulls
                                 , bool CheckForCorrectType = false)
         {
             List<string> column_names = new List<string>();
@@ -153,12 +150,12 @@ namespace MatchRunEngine
                     else if (fieldtype.Equals(typeof(ExpressionField)))
                     {
                         ExpressionField my_field = current_field as ExpressionField;
-                        ExpressionFieldEval(param, my_field, ref CandsWithNulls);
+                        ExpressionFieldEval(param, my_field);
                     }
                     else if (fieldtype.Equals(typeof(LookupField)))
                     {
                         LookupField my_field = current_field as LookupField;
-                        LookupFieldEval(param, my_field, ref CandsWithNulls);
+                        LookupFieldEval(param, my_field);
                     }
                     else if (fieldtype.Equals(typeof(HLACheckField)))
                     {
@@ -168,7 +165,7 @@ namespace MatchRunEngine
                     else
                     {
                         AggrField my_field = current_field as AggrField;
-                        AggrFieldEval(param, my_field, ref CandsWithNulls);
+                        AggrFieldEval(param, my_field);
                     }
 
                     if (_cache != null && !fieldtype.Equals(typeof(AggrField)))
@@ -208,8 +205,10 @@ namespace MatchRunEngine
                                     else expression_string = expression_string.Replace(subexp_trimmed, "0");
                                 }
                             }
-
-                            CandsWithNulls.Add(Candidate?.id);
+                            if (Candidate != null)
+                            {
+                                Candidate.MatchRunResult = new MRFunction.IMRResult.Null_Data();
+                            }
                         }
 
                         else
@@ -254,19 +253,19 @@ namespace MatchRunEngine
             return (T)result;
 
             // evaluate a derived field
-            void ExpressionFieldEval(string param, ExpressionField my_field, ref HashSet<string> cands_with_nulls)
+            void ExpressionFieldEval(string param, ExpressionField my_field)
             {
                 if (my_field.Expression is MRBooleanExpression)
-                    ParserExpression.Parameters[param] = (my_field.Expression as MRBooleanExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls, _cache);
+                    ParserExpression.Parameters[param] = (my_field.Expression as MRBooleanExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, _cache);
                 else if (my_field.Expression is MRCategoricalExpression)
-                    ParserExpression.Parameters[param] = (my_field.Expression as MRCategoricalExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls, _cache);
+                    ParserExpression.Parameters[param] = (my_field.Expression as MRCategoricalExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting,  _cache);
                 else if (my_field.Expression is MRDatetimeExpression)
-                    ParserExpression.Parameters[param] = (my_field.Expression as MRDatetimeExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls, _cache);
-                else ParserExpression.Parameters[param] = (my_field.Expression as MRNumericExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls, _cache);
+                    ParserExpression.Parameters[param] = (my_field.Expression as MRDatetimeExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting, _cache);
+                else ParserExpression.Parameters[param] = (my_field.Expression as MRNumericExpression).Evaluate(Donor, Candidate, Fields, GroupForSorting,  _cache);
             }
 
             // evaluate a field with a table lookup
-            void LookupFieldEval(string param, LookupField my_field, ref HashSet<string> cands_with_nulls)
+            void LookupFieldEval(string param, LookupField my_field)
             {
                 MRCategoricalExpression NameExp;
                 object result;
@@ -281,7 +280,7 @@ namespace MatchRunEngine
                 foreach (string name in column_names)
                 {
                     NameExp = new MRCategoricalExpression(name);
-                    result = NameExp.Evaluate(Donor, Candidate, Fields, GroupForSorting, ref cands_with_nulls, _cache);
+                    result = NameExp.Evaluate(Donor, Candidate, Fields, GroupForSorting, _cache);
                     if (result == null) throw new ArgumentException("could not evaluate column in table: " + name);
                     EvaluatedRow.Add(result.ToString().Trim(' ') as object);
                 }
@@ -381,12 +380,12 @@ namespace MatchRunEngine
             }
 
             // evaluate a field that requires aggregation for calculation
-            void AggrFieldEval(string param, AggrField my_field, ref HashSet<string> cands_with_nulls)
+            void AggrFieldEval(string param, AggrField my_field)
             {
                 List<double> results = new List<double>();
 
                 foreach (DataClasses.Candidate cand in GroupForSorting)
-                    results.Add(my_field.Expression.Evaluate(Donor, cand, Fields, GroupForSorting, ref cands_with_nulls, _cache));
+                    results.Add(my_field.Expression.Evaluate(Donor, cand, Fields, GroupForSorting, _cache));
 
                 results.Sort();
 
@@ -1056,11 +1055,10 @@ namespace MatchRunEngine
                              , DataClasses.Candidate Candidate
                              , Dictionary<string, IField> Fields
                              , List<DataClasses.Candidate> GroupForSorting
-                             , ref HashSet<string> CandsWithNulls
                               , MRFunction.FieldCache cache = null)
         {
             _cache = cache;
-            var result = evaluate<bool>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
+            var result = evaluate<bool>(Donor, Candidate, Fields, GroupForSorting);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
                 var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
@@ -1383,11 +1381,10 @@ namespace MatchRunEngine
                                , DataClasses.Candidate Candidate
                                , Dictionary<string, IField> Fields
                                , List<DataClasses.Candidate> GroupForSorting
-                               , ref HashSet<string> CandsWithNulls
                                , MRFunction.FieldCache cache = null)
         {
             _cache = cache;
-            var result = evaluate<string>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
+            var result = evaluate<string>(Donor, Candidate, Fields, GroupForSorting);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
                 var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
@@ -1418,11 +1415,10 @@ namespace MatchRunEngine
                                , DataClasses.Candidate Candidate
                                , Dictionary<string, IField> Fields
                                , List<DataClasses.Candidate> GroupForSorting
-                               , ref HashSet<string> CandsWithNulls
                                , MRFunction.FieldCache cache = null)
         {
             _cache = cache;
-            var result = evaluate<double>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
+            var result = evaluate<double>(Donor, Candidate, Fields, GroupForSorting);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
                 var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
@@ -1454,11 +1450,10 @@ namespace MatchRunEngine
                                , DataClasses.Candidate Candidate
                                , Dictionary<string, IField> Fields
                                , List<DataClasses.Candidate> GroupForSorting
-                               , ref HashSet<string> CandsWithNulls
                                , MRFunction.FieldCache cache = null)
         {
             _cache = cache;
-            var result = evaluate<DateTime>(Donor, Candidate, Fields, GroupForSorting, ref CandsWithNulls);
+            var result = evaluate<DateTime>(Donor, Candidate, Fields, GroupForSorting);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
                 var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };

@@ -138,8 +138,7 @@ namespace SimulationEngine
                     Log.Information("Reached offer cutoff of {@Cutoff}",Cutoff);
                     break;
                 }
-                HashSet<string> CandsWithNulls = new HashSet<string>();
-                var result = Terms.Evaluate(donor, candidates[i], fields, null, ref CandsWithNulls);
+                var result = Terms.Evaluate(donor, candidates[i], fields, null);
                 var acceptance_probability = Math.Exp(result) / (1 + Math.Exp(result));
                 var draw = random.NextDouble();
                 if (draw <= acceptance_probability)

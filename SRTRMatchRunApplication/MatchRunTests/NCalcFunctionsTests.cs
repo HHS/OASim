@@ -35,9 +35,9 @@ namespace MatchRunTests
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
-            bool bool1 = exp1.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls) == new DateTime(2000, 12, 12);
-            bool bool2 = exp2.Evaluate(null, null, null, null, ref cands_with_nulls) == new DateTime(2001, 1, 1);
-            bool bool3 = exp3.Evaluate(null, null, null, null, ref cands_with_nulls) == new DateTime(2002, 2, 2, 2, 2, 2);
+            bool bool1 = exp1.Evaluate(null, Candidate, Fields, null) == new DateTime(2000, 12, 12);
+            bool bool2 = exp2.Evaluate(null, null, null, null) == new DateTime(2001, 1, 1);
+            bool bool3 = exp3.Evaluate(null, null, null, null) == new DateTime(2002, 2, 2, 2, 2, 2);
 
             Assert.True(bool1 && bool2 && bool3);
         }
@@ -59,7 +59,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            Action evaluating = () => expression.Evaluate(null, null, null, null, ref hashset);
+            Action evaluating = () => expression.Evaluate(null, null, null, null);
             Exception ex = Record.Exception(evaluating);
 
             Assert.NotNull(ex);
@@ -81,7 +81,7 @@ namespace MatchRunTests
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
-            bool bool1 = exp1.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls) == new DateTime();
+            bool bool1 = exp1.Evaluate(null, Candidate, Fields, null) == new DateTime();
 
             Assert.True(bool1);
         }
@@ -106,10 +106,10 @@ namespace MatchRunTests
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
-            double double1 = exp1.Evaluate(null, null, null, null, ref cands_with_nulls);
-            double double2 = exp2.Evaluate(null, null, null, null, ref cands_with_nulls);
-            double double3 = exp3.Evaluate(null, null, null, null, ref cands_with_nulls);
-            double double4 = exp4.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls);
+            double double1 = exp1.Evaluate(null, null, null, null);
+            double double2 = exp2.Evaluate(null, null, null, null);
+            double double3 = exp3.Evaluate(null, null, null, null);
+            double double4 = exp4.Evaluate(null, Candidate, Fields, null);
 
             Assert.True(double1 == 11.5 && double2 == 365.25 && double2 == double3 && double3 == double4);
         }
@@ -131,7 +131,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            Action evaluating = () => expression.Evaluate(null, null, null, null, ref hashset);
+            Action evaluating = () => expression.Evaluate(null, null, null, null);
             Exception ex = Record.Exception(evaluating);
 
             Assert.NotNull(ex);
@@ -153,7 +153,7 @@ namespace MatchRunTests
             string[] organsNeeded = new[] { "organ1", "organ2" };
             DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null, null);
 
-            double result = expression.Evaluate(null, Candidate, Fields, null, ref hashset);
+            double result = expression.Evaluate(null, Candidate, Fields, null);
 
             Assert.True(double.IsNaN(result));
         }
@@ -165,7 +165,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            DateTime result = expression.Evaluate(null, null, null, null, ref hashset);
+            DateTime result = expression.Evaluate(null, null, null, null);
 
             Assert.True(result == new DateTime(2001, 1, 2, 12, 0, 0));
         }
@@ -187,7 +187,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            Action evaluating = () => expression.Evaluate(null, null, null, null, ref hashset);
+            Action evaluating = () => expression.Evaluate(null, null, null, null);
             Exception ex = Record.Exception(evaluating);
 
             Assert.NotNull(ex);
@@ -200,7 +200,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            DateTime result = expression.Evaluate(null, null, null, null, ref hashset);
+            DateTime result = expression.Evaluate(null, null, null, null);
 
             Assert.True(result == new DateTime(1996, 11, 4, 18, 0, 0));
         }
@@ -222,7 +222,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            Action evaluating = () => expression.Evaluate(null, null, null, null, ref hashset);
+            Action evaluating = () => expression.Evaluate(null, null, null, null);
             Exception ex = Record.Exception(evaluating);
 
             Assert.NotNull(ex);

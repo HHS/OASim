@@ -56,7 +56,7 @@ namespace MatchRunBenchmarks
             var ScreenList = CreateScreenedFields(ScreenedFields);
             var Cands = ParseCandidateTable(CandData, RequiredFields);
             var Dons = ParseDonorTable(DonData, RequiredFields);
-            (SortedCands, _) = new MRFunction().RunMRFunction(Policy, Cands, Dons[0], FieldList, ScreenList);
+            SortedCands = new MRFunction().RunMRFunction(Policy, Cands, Dons[0], FieldList, ScreenList);
             RequiredFields.Clear();
 
             return SortedCands;
@@ -111,7 +111,7 @@ namespace MatchRunBenchmarks
         {
             List<DataClasses.Candidate> SortedCands;
 
-            (SortedCands, _) = new MRFunction().RunMRFunction(Policy, Cands, Dons[0], FieldList, ScreenList);
+            SortedCands = new MRFunction().RunMRFunction(Policy, Cands, Dons[0], FieldList, ScreenList);
 
             return SortedCands;
         }

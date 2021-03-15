@@ -429,14 +429,15 @@ namespace MRCalc
         /// </summary>
         private async Task RunMRFunctionAsync(PolicySystem policySystem, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields)
         {
-            var (parsed_candidates, null_cand_ids) = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, Fields, cancelToken.Token));
+            var parsed_candidates = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, Fields, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
             // if any candidates couldn't be matched because of null values, output them to file
-            if (null_cand_ids.Count > 0)
+            var null_cands = parsed_candidates.Where(x => x.MatchRunResult is IMRResult.Null_Data).Select(x => x.id).ToList();
+            if (null_cands.Count > 0)
             {
                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
                 WriteToInfoBox("Candidates could not be matched due to null values");
-                await Task.Run(() => WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file));
+                await Task.Run(() => WriteNullCandidateIDsToFile(null_cands, null_cands_output_file));
                 WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
             }
             cancelToken.Token.ThrowIfCancellationRequested();

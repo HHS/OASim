@@ -16,7 +16,6 @@ namespace MatchRunTests
             this.output = output;
         }
 
-        static HashSet<string> null_cand_ids = new HashSet<string>();
         static DataClasses.Donor donor = new DataClasses.Donor("don1", "organ", null, null, null, null, null);
         static DataClasses.Candidate cand1 = new DataClasses.Candidate("cand1", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null, null, null);
         static DataClasses.Candidate cand2 = new DataClasses.Candidate("cand2", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", -10 } }, null, null, null, null);
@@ -38,7 +37,7 @@ namespace MatchRunTests
             Fields.Add("sum_field", sum_aggr);
             Fields.Add("test_sum_field", sum_derived_field);
 
-            var result = (sum_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist, ref null_cand_ids);
+            var result = (sum_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist);
             var rounded_result = Math.Round((double)result, 5);
             rounded_result.Should().Be(80.12345);
 
@@ -52,7 +51,7 @@ namespace MatchRunTests
             Fields.Add("max_field", max_aggr);
             Fields.Add("test_max_field", max_derived_field);
 
-            var result = (max_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist, ref null_cand_ids);
+            var result = (max_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist);
             result.Should().Be(50);
         }
 
@@ -64,7 +63,7 @@ namespace MatchRunTests
             Fields.Add("min_field", min_aggr);
             Fields.Add("test_min_field", min_derived_field);
 
-            var result = (min_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist, ref null_cand_ids);
+            var result = (min_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist);
             result.Should().Be(-10);
         }
 
@@ -76,7 +75,7 @@ namespace MatchRunTests
             Fields.Add("mean_field", mean_aggr);
             Fields.Add("test_mean_field", mean_derived_field);
 
-            var result = (mean_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist, ref null_cand_ids);
+            var result = (mean_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist);
             result.Should().Be(16.02469);
         }
 
@@ -88,7 +87,7 @@ namespace MatchRunTests
             Fields.Add("median_field", median_aggr);
             Fields.Add("test_median_field", median_derived_field);
 
-            var result = (median_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist, ref null_cand_ids);
+            var result = (median_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist);
             result.Should().Be(17.5);
         }
     }
