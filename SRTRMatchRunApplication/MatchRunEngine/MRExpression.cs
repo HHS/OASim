@@ -205,9 +205,9 @@ namespace MatchRunEngine
                                     else expression_string = expression_string.Replace(subexp_trimmed, "0");
                                 }
                             }
-                            if (Candidate != null)
+                            if ((Candidate != null) && (Donor != null))
                             {
-                                Candidate.MatchRunResult = new MRFunction.IMRResult.Null_Data();
+                                Candidate.MatchRunResults[Donor.id] = new MRFunction.IMRResult.Null_Data();
                             }
                         }
 

@@ -136,7 +136,7 @@ namespace MatchRunCLI
                 var Fields = CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
                 var parsed_candidates = PolicySystem.RunMatchRun(candidates, donors[0], Fields);
                 // if any candidates couldn't be matched because of null values, output them to file
-                var null_cands = parsed_candidates.Where(x => x.MatchRunResult is IMRResult.Null_Data).Select(x => x.id).ToList();
+                var null_cands = parsed_candidates.Where(x => x.MatchRunResults[donors[0].id] is IMRResult.Null_Data).Select(x => x.id).ToList();
                 if (null_cands.Count > 0)
                 {
                     var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");

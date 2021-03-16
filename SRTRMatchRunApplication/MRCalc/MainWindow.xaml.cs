@@ -432,7 +432,7 @@ namespace MRCalc
             var parsed_candidates = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, Fields, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
             // if any candidates couldn't be matched because of null values, output them to file
-            var null_cands = parsed_candidates.Where(x => x.MatchRunResult is IMRResult.Null_Data).Select(x => x.id).ToList();
+            var null_cands = parsed_candidates.Where(x => x.MatchRunResults[donor.id] is IMRResult.Null_Data).Select(x => x.id).ToList();
             if (null_cands.Count > 0)
             {
                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");

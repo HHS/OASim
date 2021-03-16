@@ -95,8 +95,7 @@ namespace MatchRunEngine
             public Dictionary<string, string> CategoricalValues { get; set; }
             public Dictionary<string, bool> BooleanValues { get; set; }
             public Dictionary<string, string> OriginalFields { get; set; }
-
-            public MRFunction.IMRResult MatchRunResult { get; set; }
+            public Dictionary<string, MRFunction.IMRResult> MatchRunResults { get; set; }
 
             public Candidate(string id
                                   , string[] organsNeeded
@@ -118,6 +117,8 @@ namespace MatchRunEngine
                 this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
                 this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
                 this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
+
+                MatchRunResults = new Dictionary<string, MRFunction.IMRResult>();
             }
         }
 
@@ -184,6 +185,9 @@ namespace MatchRunEngine
             return candidatelist;
         }
 
+        /// <summary>
+        /// Creates a dictionary of candidates with their events checked for duplicates and eligibilty dates set based on the required fields
+        /// </summary>
         public static Dictionary<string, Candidate> CreateCandidatesForSimulation(List<Table> cand_tables, List<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
         {
             var first_event = all_events.First().Event_datetime;

@@ -76,8 +76,8 @@ namespace SimulationEngine
             var parsed_candidates = policySystem.RunMatchRun(candidates, donor, Fields, token);
             // filter down to potential recipients (offered result)
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
-            var potential_recipients = parsed_candidates.Where(c => c.MatchRunResult is IMRResult.Offered).ToList();
-            var null_cand_ids = parsed_candidates.Where(x => x.MatchRunResult is IMRResult.Null_Data).Select(x => x.id).ToHashSet();
+            var potential_recipients = parsed_candidates.Where(c => c.MatchRunResults[donor.id] is IMRResult.Offered).ToList();
+            var null_cand_ids = parsed_candidates.Where(x => x.MatchRunResults[donor.id] is IMRResult.Null_Data).Select(x => x.id).ToHashSet();
             // place the organ
             var selected_cand = placementModel.PlaceOrgan(donor, potential_recipients, Fields, random);
             return ValueTuple.Create(selected_cand, null_cand_ids);
