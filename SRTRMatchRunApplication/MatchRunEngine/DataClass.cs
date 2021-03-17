@@ -88,13 +88,15 @@ namespace MatchRunEngine
         {
             public string id { get; set; }
             public List<string> organsNeeded { get; set; } = new List<string>();
-
             public DateTime? Eligibility_date { get; set; }
+            public bool transplated { get; set; }
+
             public Dictionary<string, double?> NumericValues { get; set; }
             public Dictionary<string, DateTime?> DatetimeValues { get; set; }
             public Dictionary<string, string> CategoricalValues { get; set; }
             public Dictionary<string, bool> BooleanValues { get; set; }
             public Dictionary<string, string> OriginalFields { get; set; }
+
             public Dictionary<string, MRFunction.IMRResult> MatchRunResults { get; set; }
 
             public Candidate(string id

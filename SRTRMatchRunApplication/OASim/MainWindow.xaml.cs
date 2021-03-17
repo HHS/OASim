@@ -244,7 +244,6 @@ namespace OASim
         /// </summary>
         private async Task RunSimulationAsync(List<IEvent> all_events, AllocationSystem allocationSystem, Dictionary<string, Candidate> candidates, Dictionary<string, IField> Fields, Random random, int iteration, ConcurrentBag<(DateTime, string, string, string)> allocation_results)
         {
-            var removed_cands = new List<Candidate>();
             var iter_total_events = all_events.Count();
             var event_progress = (double)1 / iter_total_events;
             var update_progress = Math.Ceiling((double)iter_total_events / 100);
@@ -276,15 +275,13 @@ namespace OASim
                         WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
                         //CancelOrWriteNextStep("Null candidate ids written to " + null_cands_output_file);
                     }
-                    // if organ was placed, remove recipient from list
+                    // if organ was placed, set the candidate as transplanted
                     if (cand_id != null)
                     {
-                        var placed_cand = candidates[cand_id];
-                        removed_cands.Add(placed_cand);
-                        candidates.Remove(cand_id);
+                        candidates[cand_id].transplated = true;
                     }
                 }
-                else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
+                else if (update is Cand_Event && !(candidates[update.Id].transplated))
                 {
                     Log.Information(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
                     await Task.Run(() => (update as Cand_Event).UpdateCand(candidates[update.Id]));
