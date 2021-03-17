@@ -238,7 +238,7 @@ namespace MatchRunEngine
                     // sort the candidates by their tier and then their sort fields
                     var offered_cands = candidates.Where(x => x.MatchRunResults[donor.id] is IMRResult.Offered).Select(x => x.MatchRunResults[donor.id]).ToList();
                     offered_cands.Sort();
-
+                    // set offer numbers and correct tiers so they start at 1 and not 0
                     int offernum = 1;
                     for (int i = 0; i < offered_cands.Count(); i++)
                     {
@@ -249,6 +249,7 @@ namespace MatchRunEngine
                     // add screened and null cands to the sorted list
                     offered_cands.AddRange(candidates.Where(x => x.MatchRunResults[donor.id] is IMRResult.Screened).Select(x => x.MatchRunResults[donor.id]));
                     offered_cands.AddRange(candidates.Where(x => x.MatchRunResults[donor.id] is IMRResult.Null_Data).Select(x => x.MatchRunResults[donor.id]));
+                    // order candidates by the sorted list
                     candidates = candidates.OrderBy(x => offered_cands.IndexOf(x.MatchRunResults[donor.id])).ToList();
                     break;
                 }
