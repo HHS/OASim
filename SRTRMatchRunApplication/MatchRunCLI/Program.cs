@@ -134,9 +134,9 @@ namespace MatchRunCLI
                 // run the matchrun to get the sorted list of candidates
                 Console.WriteLine("Running matchrun function...");
                 var Fields = CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
-                var parsed_candidates = PolicySystem.RunMatchRun(candidates, donors[0], Fields);
+                candidates = PolicySystem.RunMatchRun(candidates, donors[0], Fields);
                 // if any candidates couldn't be matched because of null values, output them to file
-                var null_cands = parsed_candidates.Where(x => x.MatchRunResults[donors[0].id] is IMRResult.Null_Data).Select(x => x.id).ToList();
+                var null_cands = candidates.Where(x => x.MatchRunResults[donors[0].id] is IMRResult.Null_Data).Select(x => x.id).ToList();
                 if (null_cands.Count > 0)
                 {
                     var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
@@ -145,7 +145,7 @@ namespace MatchRunCLI
                     Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                PolicySystem.mrFunction.WriteCandidatesToFile(parsed_candidates, donors[0], Fields, options.output_type, options.output_file);
+                PolicySystem.mrFunction.WriteCandidatesToFile(candidates, donors[0], Fields, options.output_type, options.output_file);
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {

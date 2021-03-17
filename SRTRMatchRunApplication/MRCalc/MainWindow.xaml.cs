@@ -429,10 +429,10 @@ namespace MRCalc
         /// </summary>
         private async Task RunMRFunctionAsync(PolicySystem policySystem, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields)
         {
-            var parsed_candidates = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, Fields, cancelToken.Token));
+            candidates = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, Fields, cancelToken.Token));
             cancelToken.Token.ThrowIfCancellationRequested();
             // if any candidates couldn't be matched because of null values, output them to file
-            var null_cands = parsed_candidates.Where(x => x.MatchRunResults[donor.id] is IMRResult.Null_Data).Select(x => x.id).ToList();
+            var null_cands = candidates.Where(x => x.MatchRunResults[donor.id] is IMRResult.Null_Data).Select(x => x.id).ToList();
             if (null_cands.Count > 0)
             {
                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
@@ -442,7 +442,7 @@ namespace MRCalc
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => policySystem.mrFunction.WriteCandidatesToFile(parsed_candidates, donor, Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
+            await Task.Run(() => policySystem.mrFunction.WriteCandidatesToFile(candidates, donor, Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
         }
 
         /// <summary>
