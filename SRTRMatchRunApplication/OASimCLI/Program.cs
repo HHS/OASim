@@ -10,8 +10,7 @@ using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.DataClasses;
-using static SimulationEngine.EventHelper;
-using static SimulationEngine.CandidateInfoHelper;
+using static MatchRunEngine.EventHelper;
 using MatchRunEngine;
 using System.IO;
 using System.Linq;
@@ -168,13 +167,12 @@ namespace OASimCLI
                             throw new Exception(missing_message);
                         }
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
-                        var candinfo = CreateCandidateInfo(cand_tables, all_events, allocationSystem.requiredFields);
+                        var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.requiredFields);
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
                         // create fields
                         var Fields = CreateFields(allocationSystem.requiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
-                        var removed_cands = new List<Candidate>();
                         // to get reproducibility with parallel execution, give each iteration its own Random instance
                         var random_seed = starting_seed + index * 100;
                         Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, random_seed);
@@ -198,15 +196,13 @@ namespace OASimCLI
                                     var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
                                     WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
                                 }
-                                // if organ was placed, remove recipient from list
+                                // if organ was placed, set the candidate as transplanted
                                 if (cand_id != null)
                                 {
-                                    var placed_cand = candinfo[cand_id];
-                                    removed_cands.Add(placed_cand.Candidate);
-                                    candinfo.Remove(cand_id);
+                                    candinfo[cand_id].transplated = true;
                                 }
                             }
-                            else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
+                            else if (update is Cand_Event && !(candinfo[update.Id].transplated))
                             {
                                 (update as Cand_Event).UpdateCand(candinfo[update.Id]);
                             }

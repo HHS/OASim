@@ -14,8 +14,7 @@ using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using SimulationEngine;
-using static SimulationEngine.EventHelper;
-using static SimulationEngine.CandidateInfoHelper;
+using static MatchRunEngine.EventHelper;
 using BenchmarkDotNet.Configs;
 
 namespace MatchRunBenchmarks
@@ -57,7 +56,7 @@ namespace MatchRunBenchmarks
             var ScreenList = CreateScreenedFields(ScreenedFields);
             var Cands = ParseCandidateTable(CandData, RequiredFields);
             var Dons = ParseDonorTable(DonData, RequiredFields);
-            (SortedCands, _) = new MRFunction().RunMRFunction(Policy, Cands, Dons[0], FieldList, ScreenList);
+            SortedCands = new MRFunction().RunMRFunction(Policy, Cands, Dons[0], FieldList, ScreenList);
             RequiredFields.Clear();
 
             return SortedCands;
@@ -112,7 +111,7 @@ namespace MatchRunBenchmarks
         {
             List<DataClasses.Candidate> SortedCands;
 
-            (SortedCands, _) = new MRFunction().RunMRFunction(Policy, Cands, Dons[0], FieldList, ScreenList);
+            SortedCands = new MRFunction().RunMRFunction(Policy, Cands, Dons[0], FieldList, ScreenList);
 
             return SortedCands;
         }
@@ -122,7 +121,7 @@ namespace MatchRunBenchmarks
     public class SimulationBenchmarks {
         AllocationSystem allocation_system;
         List<IEvent> all_events;
-        Dictionary<string, CandidateInfo> cand_info;
+        Dictionary<string, Candidate> cand_info;
         Dictionary<string, IField> fields;
         Random random;
 
@@ -167,7 +166,7 @@ namespace MatchRunBenchmarks
         public void IterationSetup()
         {
             var cand_tables = BuildTablesFromDirectory(Path.Combine(liver_path, "candidate_data_time_var_and_static"));
-            cand_info = CreateCandidateInfo(cand_tables, all_events, allocation_system.requiredFields);
+            cand_info = CreateCandidatesForSimulation(cand_tables, all_events, allocation_system.requiredFields);
             cand_tables.Clear();
             random = new Random(9389029);
         }
@@ -190,7 +189,7 @@ namespace MatchRunBenchmarks
                     if (cand_id != null)
                     {
                         var placed_cand = cand_info[cand_id];
-                        removed_cands.Add(placed_cand.Candidate);
+                        removed_cands.Add(placed_cand);
                         cand_info.Remove(cand_id);
                     }
                 }
