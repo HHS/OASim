@@ -171,7 +171,7 @@ namespace MatchRunEngine
                 foreach (var field in screened_list)
                 {
                     var candinfo = new { candidate.id, field.Name };
-                    if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, FieldList, null, CandDonValues))
+                    if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, FieldList, CandDonValues))
                     {
                         candidate.MatchRunResults[donor.id] = new IMRResult.Screened(field.Name, field.ExpressionText);
                         Log.Information("Candidate screened out {@candinfo}", candinfo);
@@ -184,7 +184,7 @@ namespace MatchRunEngine
             foreach (var Rule in policy.RuleList)
             {
                 var doninfo = new { donid = donor.id, filter = Rule.DonorFilterText };
-                if (Rule.DonorFilter.Evaluate(donor, null, FieldList, null, CandDonValues))
+                if (Rule.DonorFilter.Evaluate(donor, null, null, FieldList, CandDonValues))
                 {
                     Log.Information("Donor matches filter {@doninfo}", doninfo);
                     // go through the candidates and assign them to tiers
@@ -195,7 +195,7 @@ namespace MatchRunEngine
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             var candinfo = new { candid = candidate.id, rulename = Rule.Name, rulenum = i };
-                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, FieldList, cands_passed_screen))
+                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, FieldList))
                             {
                                 Log.Information("Candidate matches filter {@candinfo}", candinfo);
                                 candidate.MatchRunResults[donor.id] = new IMRResult.Offered(i, Rule.Name, Rule.TierList[i].CandidateFilterText);
@@ -217,9 +217,9 @@ namespace MatchRunEngine
                             {
                                 object value;
                                 if (sortfield.SortNumber is MRDatetimeExpression)
-                                    value = (sortfield.SortNumber as MRDatetimeExpression).Evaluate(donor, cand, FieldList, cands, CandDonValues);
+                                    value = (sortfield.SortNumber as MRDatetimeExpression).Evaluate(donor, cand, candidates, FieldList, CandDonValues);
                                 else if (sortfield.SortNumber is MRNumericExpression)
-                                    value = (sortfield.SortNumber as MRNumericExpression).Evaluate(donor, cand, FieldList, cands, CandDonValues);
+                                    value = (sortfield.SortNumber as MRNumericExpression).Evaluate(donor, cand, candidates, FieldList, CandDonValues);
                                 else throw new ArgumentException("sort numbers can only be numbers or datetimes: " + sortfield.SortNumberText);
 
                                 sortresults.Add((sortfield.SortNumberText, value));
@@ -399,22 +399,22 @@ namespace MatchRunEngine
                     var calcfield = field as ExpressionField;
                     if (calcfield.Expression is MRBooleanExpression)
                     {
-                        value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidate, FieldList, candidates, CandDonValues);
+                        value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
                     }
                     else if (calcfield.Expression is MRCategoricalExpression)
                     {
-                        value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, FieldList, candidates, CandDonValues);
+                        value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
                     }
                     else if (calcfield.Expression is MRDatetimeExpression)
                     {
-                        value = (calcfield.Expression as MRDatetimeExpression).Evaluate(donor, candidate, FieldList, candidates, CandDonValues);
+                        value = (calcfield.Expression as MRDatetimeExpression).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
                     }
                     else
-                        value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, FieldList, candidates,  CandDonValues);
+                        value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, candidates, FieldList,  CandDonValues);
                 }
                 else if (field is LookupField)
                 {
-                    value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, CandDonValues);
+                    value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
                 }
                 else if (field is AggrField)
                 {
@@ -422,24 +422,24 @@ namespace MatchRunEngine
                 }
                 else if (field is HLACheckField)
                 {
-                    value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, CandDonValues);
+                    value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
                 }
                 else if (field is InputField)
                 {
                     if ((field as InputField).Type is DataType.boolean)
                     {
-                        value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, CandDonValues);
+                        value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
                     }
                     else if ((field as InputField).Type is DataType.categorical)
                     {
-                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, CandDonValues);
+                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
                     }
                     else if ((field as InputField).Type is DataType.datetime)
                     {
-                        value = new MRDatetimeExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, CandDonValues);
+                        value = new MRDatetimeExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
                     }
                     else
-                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, FieldList, candidates, CandDonValues);
+                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
                 }
 
                 CandDonValues.Add(field, candidate.id, donor.id, value);

@@ -35,7 +35,7 @@ namespace MatchRunTests
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
-            bool bool1 = exp1.Evaluate(null, Candidate, Fields, null) == new DateTime(2000, 12, 12);
+            bool bool1 = exp1.Evaluate(null, Candidate, null, Fields) == new DateTime(2000, 12, 12);
             bool bool2 = exp2.Evaluate(null, null, null, null) == new DateTime(2001, 1, 1);
             bool bool3 = exp3.Evaluate(null, null, null, null) == new DateTime(2002, 2, 2, 2, 2, 2);
 
@@ -81,7 +81,7 @@ namespace MatchRunTests
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
-            bool bool1 = exp1.Evaluate(null, Candidate, Fields, null) == new DateTime();
+            bool bool1 = exp1.Evaluate(null, Candidate, null, Fields) == new DateTime();
 
             Assert.True(bool1);
         }
@@ -109,7 +109,7 @@ namespace MatchRunTests
             double double1 = exp1.Evaluate(null, null, null, null);
             double double2 = exp2.Evaluate(null, null, null, null);
             double double3 = exp3.Evaluate(null, null, null, null);
-            double double4 = exp4.Evaluate(null, Candidate, Fields, null);
+            double double4 = exp4.Evaluate(null, Candidate, null, Fields);
 
             Assert.True(double1 == 11.5 && double2 == 365.25 && double2 == double3 && double3 == double4);
         }
@@ -153,7 +153,7 @@ namespace MatchRunTests
             string[] organsNeeded = new[] { "organ1", "organ2" };
             DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null, null);
 
-            double result = expression.Evaluate(null, Candidate, Fields, null);
+            double result = expression.Evaluate(null, Candidate, null, Fields);
 
             Assert.True(double.IsNaN(result));
         }

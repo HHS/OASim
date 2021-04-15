@@ -199,10 +199,10 @@ namespace OASimCLI
                                 // if organ was placed, set the candidate as transplanted
                                 if (cand_id != null)
                                 {
-                                    candinfo[cand_id].transplated = true;
+                                    candinfo[cand_id].transplanted = true;
                                 }
                             }
-                            else if (update is Cand_Event && !(candinfo[update.Id].transplated))
+                            else if (update is Cand_Event && !(candinfo[update.Id].transplanted))
                             {
                                 (update as Cand_Event).UpdateCand(candinfo[update.Id]);
                             }

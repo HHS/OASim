@@ -124,7 +124,7 @@ namespace MRCalc
         {
             UpdateProfiles(defaultprofile);
             var name = profileSelector.SelectedItem.ToString();
-            var profile = profiles.Single(x => x.name == name);
+            var profile = profiles.Where(x => x.name == name).First();
             inputpanel.SetUpInput(profile);
 
             if (profile.name == defaultprofile)

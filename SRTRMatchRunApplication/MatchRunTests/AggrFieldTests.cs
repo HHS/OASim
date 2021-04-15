@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using Xunit;
 using Xunit.Abstractions;
+using static MatchRunEngine.MRFunction;
 
 namespace MatchRunTests
 {
@@ -17,78 +18,128 @@ namespace MatchRunTests
         }
 
         static DataClasses.Donor donor = new DataClasses.Donor("don1", "organ", null, null, null, null, null);
-        static DataClasses.Candidate cand1 = new DataClasses.Candidate("cand1", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null, null, null);
-        static DataClasses.Candidate cand2 = new DataClasses.Candidate("cand2", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", -10 } }, null, null, null, null);
-        static DataClasses.Candidate cand3 = new DataClasses.Candidate("cand3", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 50 } }, null, null, null, null);
-        static DataClasses.Candidate cand4 = new DataClasses.Candidate("cand4", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null, null);
-        static DataClasses.Candidate cand5 = new DataClasses.Candidate("cand5", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null, null);
-        List<DataClasses.Candidate> candlist = new List<DataClasses.Candidate> { cand1, cand2, cand3, cand4, cand5 };
+        static IMRResult.Offered mrresult = new IMRResult.Offered(1, "rulename1", "tiername1");
+        static IMRResult.Screened screened = new IMRResult.Screened("fieldname", "expression");
+        static DataClasses.Candidate cand1 = new DataClasses.Candidate("cand1", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null, null, null) { MatchRunResults = { { donor.id, null } } };
+        static DataClasses.Candidate cand2 = new DataClasses.Candidate("cand2", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", -10 } }, null, null, null, null) { MatchRunResults = { { donor.id, mrresult } } };
+        static DataClasses.Candidate cand3 = new DataClasses.Candidate("cand3", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 50 } }, null, null, null, null) { MatchRunResults = { { donor.id, mrresult } } };
+        static DataClasses.Candidate cand4 = new DataClasses.Candidate("cand4", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null, null) { MatchRunResults = { { donor.id, mrresult } } };
+        static DataClasses.Candidate cand5 = new DataClasses.Candidate("cand5", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null, null) { MatchRunResults = { { donor.id, mrresult } } };
+        static DataClasses.Candidate cand6 = new DataClasses.Candidate("cand6", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 28 } }, null, null, null, null) { MatchRunResults = { { donor.id, screened } } };
+        static DataClasses.Candidate cand7 = new DataClasses.Candidate("cand7", new[] { "organ" }, new Dictionary<string, double?>() { { "test_input", 2 } }, null, null, null, null) { MatchRunResults = { { donor.id, null } }, transplanted = true };
+        List<DataClasses.Candidate> candlist = new List<DataClasses.Candidate> { cand1, cand2, cand3, cand4, cand5, cand6, cand7 };
+
+        
 
         static Dictionary<string, IField> Fields = new Dictionary<string, IField>
-            {
-                { "test_input", new InputField("test_input", InputSource.candidate, DataType.numeric) }
-            };
+        {
+            { "test_input", new InputField("test_input", InputSource.candidate, DataType.numeric) }
+        };
 
+        // tests general sum functionality using match candidates
         [Fact]
         public void AggrSumTest()
         {
-            var sum_aggr = new AggrField("sum", AggrFieldDescriptor.AggrType.sum, "test_input");
+            var sum_aggr = new AggrField("sum", AggrFieldDescriptor.AggrType.sum, AggrFieldDescriptor.FromType.match_candidates, "true", "from_dataset(test_input)");
             var sum_derived_field = new ExpressionField("test_sum_field", "sum_field",DataType.numeric);
             Fields.Add("sum_field", sum_aggr);
             Fields.Add("test_sum_field", sum_derived_field);
 
-            var result = (sum_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist);
+            var result = (sum_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, candlist, Fields);
             var rounded_result = Math.Round((double)result, 5);
             rounded_result.Should().Be(80.12345);
 
         }
 
+        // tests general max functionality using match candidates
         [Fact]
         public void AggrMaxTest()
         {
-            var max_aggr = new AggrField("max", AggrFieldDescriptor.AggrType.max, "test_input");
+            var max_aggr = new AggrField("max", AggrFieldDescriptor.AggrType.max, AggrFieldDescriptor.FromType.match_candidates, "true", "from_dataset(test_input)");
             var max_derived_field = new ExpressionField("test_max_field", "max_field",DataType.numeric);
             Fields.Add("max_field", max_aggr);
             Fields.Add("test_max_field", max_derived_field);
 
-            var result = (max_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist);
+            var result = (max_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, candlist, Fields);
             result.Should().Be(50);
         }
 
+        // tests general min functionality using match candidates
         [Fact]
         public void AggrMinTest()
         {
-            var min_aggr = new AggrField("min", AggrFieldDescriptor.AggrType.min, "test_input");
+            var min_aggr = new AggrField("min", AggrFieldDescriptor.AggrType.min, AggrFieldDescriptor.FromType.match_candidates, "true", "from_dataset(test_input)");
             var min_derived_field = new ExpressionField("test_min_field", "min_field",DataType.numeric);
             Fields.Add("min_field", min_aggr);
             Fields.Add("test_min_field", min_derived_field);
 
-            var result = (min_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist);
+            var result = (min_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, candlist, Fields);
             result.Should().Be(-10);
         }
 
+        // tests general mean functionality using match candidates
         [Fact]
         public void AggrMeanTest()
         {
-            var mean_aggr = new AggrField("mean", AggrFieldDescriptor.AggrType.mean, "test_input");
+            var mean_aggr = new AggrField("mean", AggrFieldDescriptor.AggrType.mean, AggrFieldDescriptor.FromType.match_candidates, "true", "from_dataset(test_input)");
             var mean_derived_field = new ExpressionField("test_mean_field", "mean_field",DataType.numeric);
             Fields.Add("mean_field", mean_aggr);
             Fields.Add("test_mean_field", mean_derived_field);
 
-            var result = (mean_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist);
+            var result = (mean_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, candlist, Fields);
             result.Should().Be(16.02469);
         }
 
+        // tests general median functionality using match candidates
         [Fact]
         public void AggrMedianTest()
         {
-            var median_aggr = new AggrField("median", AggrFieldDescriptor.AggrType.median, "test_input");
+            var median_aggr = new AggrField("median", AggrFieldDescriptor.AggrType.median, AggrFieldDescriptor.FromType.match_candidates, "true", "from_dataset(test_input)");
             var median_derived_field = new ExpressionField("test_median_field", "median_field",DataType.numeric);
             Fields.Add("median_field", median_aggr);
             Fields.Add("test_median_field", median_derived_field);
 
-            var result = (median_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, Fields, candlist);
+            var result = (median_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, candlist, Fields);
             result.Should().Be(17.5);
+        }
+
+        // tests that MRExpression correctly selects tier cands using sum calculation
+        [Fact]
+        public void TierCandsSumTest()
+        {
+            var sum_aggr = new AggrField("sum", AggrFieldDescriptor.AggrType.sum, AggrFieldDescriptor.FromType.tier_candidates, "true", "from_dataset(test_input)");
+            var sum_derived_field = new ExpressionField("test_sum_field_tier", "sum_field_tier", DataType.numeric);
+            Fields.Add("sum_field_tier", sum_aggr);
+            Fields.Add("test_sum_field_tier", sum_derived_field);
+
+            var result = (sum_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, candlist, Fields);
+            result.Should().Be(75);
+        }
+
+        // tests that MRExpression correctly selects transplanted cands using sum calculation
+        [Fact]
+        public void TransplantedCandsSumTest()
+        {
+            var sum_aggr = new AggrField("sum", AggrFieldDescriptor.AggrType.sum, AggrFieldDescriptor.FromType.transplanted_candidates, "true", "from_dataset(test_input)");
+            var sum_derived_field = new ExpressionField("test_sum_field_transplanted", "sum_field_transplanted", DataType.numeric);
+            Fields.Add("sum_field_transplanted", sum_aggr);
+            Fields.Add("test_sum_field_transplanted", sum_derived_field);
+
+            var result = (sum_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, candlist, Fields);
+            result.Should().Be(2);
+        }
+
+        // tests that MRExpression evaluates the expression correctly when referening both internal and external candidates using match candidates
+        [Fact]
+        public void ExternalCandSumTest()
+        {
+            var sum_aggr = new AggrField("sum", AggrFieldDescriptor.AggrType.sum, AggrFieldDescriptor.FromType.match_candidates, "from_dataset(test_input) <= test_input", "from_dataset(test_input)");
+            var sum_derived_field = new ExpressionField("test_sum_field_external", "sum_field_external", DataType.numeric);
+            Fields.Add("sum_field_external", sum_aggr);
+            Fields.Add("test_sum_field_external", sum_derived_field);
+
+            var result = (sum_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand4, candlist, Fields);
+            result.Should().Be(30.12345);
         }
     }
 }
