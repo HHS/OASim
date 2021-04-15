@@ -153,10 +153,15 @@ namespace MatchRunEngine
                 foreach (string fieldname in remainder)
                 {
                     var field = derived_list.Find(x => x.Name == fieldname);
-                    // Expression and aggregation fields
-                    if (field is ExpressionFieldDescriptor || field is AggrFieldDescriptor)
+                    // Expression field
+                    if (field is ExpressionFieldDescriptor)
                     {
                         FieldNames = FieldNames.Concat(ParseExpressionField(field, requiredfields)).ToHashSet();                        
+                    }
+                    // Aggregate field
+                    else if (field is AggrFieldDescriptor)
+                    {
+                        FieldNames = FieldNames.Concat(ParseAggregateField(field, requiredfields)).ToHashSet();
                     }
                     // Column field
                     else if (field is LookupFieldDescriptor)
@@ -178,18 +183,10 @@ namespace MatchRunEngine
 
         private static List<string> ParseExpressionField(IDerivedFieldDescriptor field, Dictionary<string, RequiredField> requiredfields)
         {
-            string expression = null;
             MRExpression MRExpr;
             DataType type;
 
-            if (field is ExpressionFieldDescriptor)
-            {
-                expression = (field as ExpressionFieldDescriptor).Expression;
-            }
-            else if (field is AggrFieldDescriptor)
-            {
-                expression = (field as AggrFieldDescriptor).Expression;
-            }
+            var expression = (field as ExpressionFieldDescriptor).Expression;
 
             if (requiredfields.ContainsKey(field.Name))
                 type = requiredfields[field.Name].Type;
@@ -216,6 +213,28 @@ namespace MatchRunEngine
             AddExpressionFields(MRExpr, requiredfields);
 
             return MRExpr.FieldRefs.Keys.ToList();
+        }
+
+        private static List<string> ParseAggregateField(IDerivedFieldDescriptor field, Dictionary<string, RequiredField> requiredfields)
+        {
+            var expression = (field as AggrFieldDescriptor).Expression;
+            var where = (field as AggrFieldDescriptor).Where;
+
+            var MRExpr = new MRNumericExpression(expression);
+            var WhereExpr = new MRBooleanExpression(where);
+
+            if (!requiredfields.ContainsKey(field.Name))
+                requiredfields.Add(field.Name, new RequiredField(field.Name, DataType.numeric, new HashSet<string>()));
+
+            if (MRExpr.FieldRefs.Keys.Contains(field.Name))
+                throw new Exception(string.Format("Expression error: Field '{0}' cannot reference itself in '{1}'", field.Name, expression));
+            if (WhereExpr.FieldRefs.Keys.Contains(field.Name))
+                throw new Exception(string.Format("Expression error: Field '{0}' cannot reference itself in '{1}'", field.Name, where));
+
+            AddExpressionFields(MRExpr, requiredfields);
+            AddExpressionFields(WhereExpr, requiredfields);
+
+            return MRExpr.FieldRefs.Keys.Concat(WhereExpr.FieldRefs.Keys).ToList();
         }
 
         private static List<string> AddHLATables(HLACheckFieldDescriptor hlafield

@@ -34,7 +34,7 @@ namespace MatchRunTests
             MRBooleanExpression expression = new MRBooleanExpression("datetime(2001, 1, 1) >= datetime(input_date)");
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
-            bool result = expression.Evaluate(null, Candidate, Fields, null);
+            bool result = expression.Evaluate(null, Candidate, null, Fields);
 
             Assert.False(result);
         }
@@ -102,7 +102,7 @@ namespace MatchRunTests
             MRBooleanExpression BoolExp = new MRBooleanExpression("param2 > 15 && param1 == 'A' && param4 < 100 && param3 == 'B'");
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
-            bool result = BoolExp.Evaluate(Donor, Candidate, Fields, null);
+            bool result = BoolExp.Evaluate(Donor, Candidate, null, Fields);
 
             Assert.False(result);
         }
@@ -122,7 +122,7 @@ namespace MatchRunTests
             MRCategoricalExpression exp = new MRCategoricalExpression("if (age < 10, 'P', 'A')");
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
-            string result = exp.Evaluate(null, Candidate, Fields, null);
+            string result = exp.Evaluate(null, Candidate, null, Fields);
 
             Assert.Equal("P", result);
         }
@@ -156,7 +156,7 @@ namespace MatchRunTests
             MRNumericExpression NumExp = new MRNumericExpression("param1 + 15 - param2 * 1 + param3 / 1 - param4 + 1");
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
-            double result = NumExp.Evaluate(Donor, Candidate, Fields, null);
+            double result = NumExp.Evaluate(Donor, Candidate, null, Fields);
 
             Assert.Equal(5,result);
         }
@@ -324,10 +324,10 @@ namespace MatchRunTests
             DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, cand_cat_dictionary, null, null);
 
             HashSet<string> null_cands = new HashSet<string>();
-            bool result1 = Expression1.Evaluate(Donor, Candidate, Fields, null);
-            bool result2 = Expression2.Evaluate(Donor, Candidate, Fields, null);
-            bool result3 = Expression3.Evaluate(Donor, Candidate, Fields, null);
-            bool result4 = Expression4.Evaluate(Donor, Candidate, Fields, null);
+            bool result1 = Expression1.Evaluate(Donor, Candidate, null, Fields);
+            bool result2 = Expression2.Evaluate(Donor, Candidate, null, Fields);
+            bool result3 = Expression3.Evaluate(Donor, Candidate, null, Fields);
+            bool result4 = Expression4.Evaluate(Donor, Candidate, null, Fields);
 
             Assert.True(result1 == false && result2 == true && result3 == false && result4 == true);
         }
@@ -355,8 +355,8 @@ namespace MatchRunTests
             DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, cand_cat_dictionary, null, null);
 
             HashSet<string> null_cands = new HashSet<string>();
-            string result1 = Expression1.Evaluate(null, Candidate, Fields, null);
-            string result2 = Expression2.Evaluate(null, Candidate, Fields, null);
+            string result1 = Expression1.Evaluate(null, Candidate, null, Fields);
+            string result2 = Expression2.Evaluate(null, Candidate, null, Fields);
 
             Assert.True(result1 == "" && result2 == "");
         }
@@ -395,10 +395,10 @@ namespace MatchRunTests
             DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null, null);
 
             HashSet<string> null_cands = new HashSet<string>();
-            double result1 = Expression1.Evaluate(Donor, Candidate, Fields, null);
-            double result2 = Expression2.Evaluate(Donor, Candidate, Fields, null);
-            double result3 = Expression3.Evaluate(Donor, Candidate, Fields, null);
-            double result4 = Expression4.Evaluate(Donor, Candidate, Fields, null);
+            double result1 = Expression1.Evaluate(Donor, Candidate, null, Fields);
+            double result2 = Expression2.Evaluate(Donor, Candidate, null, Fields);
+            double result3 = Expression3.Evaluate(Donor, Candidate, null, Fields);
+            double result4 = Expression4.Evaluate(Donor, Candidate, null, Fields);
 
             Assert.True(result1.Equals(double.NaN) && result2.Equals(double.NaN) && result3.Equals(double.NaN) && result4 == 1);
         }
@@ -424,7 +424,7 @@ namespace MatchRunTests
             DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", don_num_dictionary, null, null, null, null);
 
             HashSet<string> null_cands = new HashSet<string>();
-            bool result = Expression.Evaluate(Donor, Candidate, Fields, null);
+            bool result = Expression.Evaluate(Donor, Candidate, null, Fields);
 
             Assert.True(result == true);
         }
@@ -567,7 +567,7 @@ namespace MatchRunTests
             DataClasses.Donor Donor = new DataClasses.Donor("id", "organType", null, null, null, don_bool_dictionary, null);
 
             HashSet<string> null_cands = new HashSet<string>();
-            bool result = Expression.Evaluate(Donor, Candidate, Fields, null);
+            bool result = Expression.Evaluate(Donor, Candidate, null, Fields);
 
             Assert.True(result == false);
         }

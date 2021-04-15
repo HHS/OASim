@@ -89,7 +89,7 @@ namespace MatchRunEngine
             public string id { get; set; }
             public List<string> organsNeeded { get; set; } = new List<string>();
             public DateTime? Eligibility_date { get; set; }
-            public bool transplated { get; set; }
+            public bool transplanted { get; set; }
 
             public Dictionary<string, double?> NumericValues { get; set; }
             public Dictionary<string, DateTime?> DatetimeValues { get; set; }

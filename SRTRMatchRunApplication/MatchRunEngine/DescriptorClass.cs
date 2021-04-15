@@ -32,8 +32,11 @@ namespace MatchRunEngine
         public string Name { get; set; }
         public enum AggrType { sum, max, min, mean, median };
         public AggrType? Type { get; set; }
+        public enum FromType { transplanted_candidates, match_candidates, tier_candidates }
+        public FromType? From { get; set; }
+        public string Where { get; set; }
         public string Expression { get; set; }
-        public override string ToString() => $"name={Name}, type={Type}, expression={Expression}";
+        public override string ToString() => $"name={Name}, type={Type}, from={From}, where={Where}, expression={Expression}";
     }
 
     public class HLACheckFieldDescriptor : IDerivedFieldDescriptor

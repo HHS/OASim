@@ -88,31 +88,31 @@ namespace MatchRunEngine
                     else if (field is LookupFieldDescriptor)
                     {
                         var fieldoftype = (field as LookupFieldDescriptor);
-                        var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table) as ITableDescriptor;
+                        var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table);
                         loaded_tables.TryGetValue(tabledesc.Name, out Table saved_table);
                         Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, saved_table));
                     }
                     else if (field is AggrFieldDescriptor)
                     {
                         var fieldoftype = (field as AggrFieldDescriptor);
-                        Fields.Add(field.Name, new AggrField(fieldoftype.Name, fieldoftype.Type, fieldoftype.Expression));
+                        Fields.Add(field.Name, new AggrField(fieldoftype.Name, fieldoftype.Type, fieldoftype.From, fieldoftype.Where, fieldoftype.Expression));
                     }
                     else if (field is HLACheckFieldDescriptor)
                     {
                         var fieldoftype = field as HLACheckFieldDescriptor;
-                        var tabledesc1 = table_list.Find(x => x.Name == fieldoftype.Table1) as ITableDescriptor;
+                        var tabledesc1 = table_list.Find(x => x.Name == fieldoftype.Table1);
                         if (tabledesc1 == null)
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table1);
                         }
                         loaded_tables.TryGetValue(tabledesc1.Name, out Table table1);
-                        var tabledesc2 = table_list.Find(x => x.Name == fieldoftype.Table2) as ITableDescriptor;
+                        var tabledesc2 = table_list.Find(x => x.Name == fieldoftype.Table2);
                         if (tabledesc2 == null)
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table2);
                         }
                         loaded_tables.TryGetValue(tabledesc2.Name, out Table table2);
-                        var tabledesc3 = table_list.Find(x => x.Name == fieldoftype.Table3) as ITableDescriptor;
+                        var tabledesc3 = table_list.Find(x => x.Name == fieldoftype.Table3);
                         if (tabledesc3 == null)
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table3);
