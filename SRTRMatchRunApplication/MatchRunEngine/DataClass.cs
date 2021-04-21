@@ -195,29 +195,32 @@ namespace MatchRunEngine
             var first_event = all_events.First().Event_datetime;
             var cand_events = all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
             var cand_dict = new Dictionary<string, Candidate>();
-            var cand_req_fields = ReturnTableColumns(cand_tables).Intersect(requiredfields.Select(x => x.Key)).ToList();
+            var cand_req_fields = ReturnTableColumns(cand_tables).Intersect(requiredfields.Select(x => x.Key));
+            // create candidates from static tables
             var candidates = ParseCandidateTables(cand_tables, requiredfields, false);
+            // add candidates only found in timevarying tables
+            var newcands = cand_events.Select(x => x.Id).Distinct().Except(candidates.Select(y => y.id));
+            foreach (var cand_id in newcands)
+            {
+                var cand = new Candidate(cand_id, new[] { "", "" }, new Dictionary<string, double?>(), new Dictionary<string, DateTime?>(), new Dictionary<string, string>(), new Dictionary<string, bool>(), new Dictionary<string, string>());
+                candidates.Add(cand);
+            }
+            // determine each candidates eligiblity and add to dictionary
             foreach (var cand in candidates)
             {
+                // set initial eligiblity to first event for everyone
+                cand.Eligibility_date = first_event;
+                // get required fields not found in static data
                 var candfields = new List<string>();
                 candfields.AddRange(cand.BooleanValues.Keys.ToList());
                 candfields.AddRange(cand.CategoricalValues.Keys.ToList());
                 candfields.AddRange(cand.DatetimeValues.Keys.ToList());
                 candfields.AddRange(cand.NumericValues.Keys.ToList());
-                if (candfields.Except(cand_req_fields).Any())
-                {
-                    cand_dict.Add(cand.id, cand);
-                }
-                else
-                {
-                    cand.Eligibility_date = first_event;
-                    cand_dict.Add(cand.id, cand);
-                }
-            }
-            foreach (var cand_event in cand_events.GroupBy(x => x.Id))
-            {
-                // check for event duplicates
-                var same_eventtime = cand_event.GroupBy(x => x.Event_datetime).Where(y => y.Count() > 1);
+                var missing_req_fields = cand_req_fields.Except(candfields);
+                // parse candidate events
+                var selected_events = cand_events.Where(x => x.Id == cand.id);
+                // check for duplicates
+                var same_eventtime = selected_events.GroupBy(x => x.Event_datetime).Where(y => y.Count() > 1);
                 if (same_eventtime.Any())
                 {
                     var fields = new List<string>();
@@ -233,42 +236,42 @@ namespace MatchRunEngine
                     }
                     if (fields.Count != fields.Distinct().Count())
                     {
-                        throw new Exception("duplicate field values with the same event_datetime");
+                        throw new Exception("duplicate field values with the same event_datetime " + same_eventtime.First().Key);
                     }
                 }
-                // add and/or check eligiblity
-                if (!cand_dict.ContainsKey(cand_event.First().Id))
-                {
-                    var cand = new Candidate(cand_event.First().Id, new[] { "", "" }, new Dictionary<string, double?>(), new Dictionary<string, DateTime?>(), new Dictionary<string, string>(), new Dictionary<string, bool>(), new Dictionary<string, string>());
-                    cand_dict.Add(cand.id, cand);
-                }
-                var candidate = cand_dict[cand_event.First().Id];
+                // find first event for each missing required field
                 var first_events = new List<DateTime>();
-                foreach (var field in cand_req_fields)
+                foreach (var field in missing_req_fields)
                 {
                     Cand_Event cand_field = null;
                     if (requiredfields[field].Type == DataType.boolean)
                     {
-                        cand_field = cand_event.FirstOrDefault(x => x.BooleanValues.ContainsKey(field));
+                        cand_field = selected_events.FirstOrDefault(x => x.BooleanValues.ContainsKey(field));
                     }
                     else if (requiredfields[field].Type == DataType.categorical)
                     {
-                        cand_field = cand_event.FirstOrDefault(x => x.CategoricalValues.ContainsKey(field));
+                        cand_field = selected_events.FirstOrDefault(x => x.CategoricalValues.ContainsKey(field));
                     }
                     else if (requiredfields[field].Type == DataType.datetime)
                     {
-                        cand_field = cand_event.FirstOrDefault(x => x.DatetimeValues.ContainsKey(field));
+                        cand_field = selected_events.FirstOrDefault(x => x.DatetimeValues.ContainsKey(field));
                     }
                     else if (requiredfields[field].Type == DataType.numeric)
                     {
-                        cand_field = cand_event.FirstOrDefault(x => x.NumericValues.ContainsKey(field));
+                        cand_field = selected_events.FirstOrDefault(x => x.NumericValues.ContainsKey(field));
                     }
                     if (cand_field != null)
                     {
                         first_events.Add(cand_field.Event_datetime);
                     }
                 }
-                candidate.Eligibility_date = first_events.OrderByDescending(x => x).First();
+                // if found, set eligiblity to be latest one
+                if (first_events.Any())
+                {
+                    cand.Eligibility_date = first_events.OrderByDescending(x => x).First();
+                }
+                // add candidate to dictionary
+                cand_dict.Add(cand.id, cand);
             }
             return cand_dict;
         }
