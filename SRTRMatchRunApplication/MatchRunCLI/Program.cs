@@ -75,7 +75,7 @@ namespace MatchRunCLI
         {
             if (options.loglevel != null)
             {
-                if (!SetUpLogger(options.loglevel))
+                if (!SetUpLogger(options))
                     return;
             }
             Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
@@ -308,9 +308,9 @@ namespace MatchRunCLI
         /// Turns on and sets up the logger (Serilog)
         /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
         /// </summary>
-        private static bool SetUpLogger(string level)
+        private static bool SetUpLogger(Options options)
         {
-            if (level == "0")
+            if (options.loglevel == "0")
             {
                 Log.Logger = new LoggerConfiguration().CreateLogger();
                 return true;
@@ -322,16 +322,23 @@ namespace MatchRunCLI
                                 .AddJsonFile("appsettings.json")
                                 .Build();
 
-                var levelSwitch = new LoggingLevelSwitch(LogEventLevel.Information);
+                var infologpath = Path.Combine(Path.GetDirectoryName(options.output_file), "log", "infolog.txt");
+                var fulllogpath = Path.Combine(Path.GetDirectoryName(options.output_file), "log", "fulllog.txt");
 
-                Log.Logger = new LoggerConfiguration()
+                var loggerconfig = new LoggerConfiguration()
                 .ReadFrom.Configuration(config)
-                .MinimumLevel.ControlledBy(levelSwitch)
-                .CreateLogger();
+                .MinimumLevel.Information()
+                .WriteTo.File(infologpath, restrictedToMinimumLevel: LogEventLevel.Information, rollingInterval: RollingInterval.Minute);
 
-                if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
+                if (options.loglevel == "2")
+                {
+                    loggerconfig = loggerconfig.MinimumLevel.Debug();
+                    loggerconfig = loggerconfig.WriteTo.File(fulllogpath, restrictedToMinimumLevel: LogEventLevel.Debug, rollingInterval: RollingInterval.Minute);
+                }
 
-                Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
+                Log.Logger = loggerconfig.CreateLogger();
+
+                Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), options.loglevel);
 
                 return true;
             }
