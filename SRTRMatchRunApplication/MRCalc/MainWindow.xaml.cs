@@ -362,14 +362,21 @@ namespace MRCalc
                                 .AddJsonFile("appsettings.json")
                                 .Build();
 
-                var levelSwitch = new LoggingLevelSwitch(LogEventLevel.Information);
+                var infologpath = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "log", "infolog.txt");
+                var fulllogpath = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "log", "fulllog.txt");
 
-                Log.Logger = new LoggerConfiguration()
+                var loggerconfig = new LoggerConfiguration()
                 .ReadFrom.Configuration(config)
-                .MinimumLevel.ControlledBy(levelSwitch)
-                .CreateLogger();
+                .MinimumLevel.Information()
+                .WriteTo.File(infologpath, restrictedToMinimumLevel: LogEventLevel.Information, rollingInterval: RollingInterval.Minute);
 
-                if (level == "2") levelSwitch.MinimumLevel = LogEventLevel.Debug;
+                if (level == "2")
+                {
+                    loggerconfig = loggerconfig.MinimumLevel.Debug();
+                    loggerconfig = loggerconfig.WriteTo.File(fulllogpath, restrictedToMinimumLevel: LogEventLevel.Debug, rollingInterval: RollingInterval.Minute);
+                }
+
+                Log.Logger = loggerconfig.CreateLogger();
 
                 Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), level);
             }
