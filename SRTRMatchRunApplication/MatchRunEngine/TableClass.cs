@@ -22,20 +22,26 @@ namespace MatchRunEngine
         public static List<(string name, double time, int rowcount)> query_info = new List<(string, double, int)>();
         private static CancellationToken cancelToken;
 
-        public Table(string name, string path, string column = null)
+        public Table(string name, DataTable table)
         {
             Name = name;
-            Values = CreateTable(path, column);
+            Values = table;
+        }
+
+        public Table(string name, string path, bool is_multiple_lookup, string column = null)
+        {
+            Name = name;
+            Values = CreateTable(path, column, is_multiple_lookup);
 
             if (Values.Columns.Contains(DataClasses.cand_event_datetime) || Values.Columns.Contains(DataClasses.don_event_datetime))
                 Type = tabletype.timevarying;
                 
         }
 
-        public Table(string name, string dsn_path, string query_path, string column = null)
+        public Table(string name, string dsn_path, string query_path, bool is_multiple_lookup, string column = null)
         {
             Name = name;
-            Values = CreateTableAsync(dsn_path, query_path, column).Result;
+            Values = CreateTableAsync(dsn_path, query_path, column, is_multiple_lookup).Result;
 
             if (Values.Columns.Contains(DataClasses.cand_event_datetime) || Values.Columns.Contains(DataClasses.don_event_datetime))
                 Type = tabletype.timevarying;
@@ -48,19 +54,19 @@ namespace MatchRunEngine
         }
 
         // creates table from its descriptor (file and database), supports cancellationtokens
-        public static Table BuildTableFromDescriptor(ITableDescriptor tabledesc, string column = null, CancellationToken token = default)
+        public static Table BuildTableFromDescriptor(ITableDescriptor tabledesc, bool is_multiple_lookup = false, string column = null, CancellationToken token = default)
         {
             Table table = null;
             cancelToken = token;
             if (tabledesc is FileTableDescriptor)
             {
                 var filetable = tabledesc as FileTableDescriptor;
-                table = new Table(filetable.Name, filetable.Path, column);
+                table = new Table(filetable.Name, filetable.Path, is_multiple_lookup, column);
             }
             else if (tabledesc is DbTableDescriptor)
             {
                 var dbtable = tabledesc as DbTableDescriptor;
-                table = new Table(dbtable.Name, dbtable.DsnPath, dbtable.QueryPath, column);
+                table = new Table(dbtable.Name, dbtable.DsnPath, dbtable.QueryPath, is_multiple_lookup, column);
             }
             return table;
         }
@@ -76,13 +82,13 @@ namespace MatchRunEngine
             var tables = new List<Table>();
             foreach (var table in Directory.EnumerateFiles(directory))
             {
-                tables.Add(new Table(Path.GetFileNameWithoutExtension(table), table));
+                tables.Add(new Table(Path.GetFileNameWithoutExtension(table), table, false));
             }
             foreach (var folder in Directory.EnumerateDirectories(directory))
             {
                 foreach (var table in Directory.EnumerateFiles(folder))
                 {
-                    tables.Add(new Table(Path.GetFileNameWithoutExtension(table), table));
+                    tables.Add(new Table(Path.GetFileNameWithoutExtension(table), table, false));
                 }
             }
             return tables;
@@ -105,7 +111,7 @@ namespace MatchRunEngine
         }
 
         // create a table from a flat file
-        public static DataTable CreateTable(string table_location, string lookup)
+        public static DataTable CreateTable(string table_location, string lookup, bool is_multiple_lookup)
         {
             var stopwatch = new Stopwatch();
             stopwatch.Start();
@@ -157,7 +163,7 @@ namespace MatchRunEngine
             stopwatch.Stop();
 
             // use primary keys to find the data in the table later if lookup is given
-            if (lookup != null)
+            if (lookup != null && !is_multiple_lookup)
             {
                 var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray();
                 table.PrimaryKey = keys;
@@ -169,7 +175,7 @@ namespace MatchRunEngine
         }
 
         // create a table from a query and dsn connection
-        public static async Task<DataTable> CreateTableAsync(string dsn_location, string query_path, string lookup)
+        public static async Task<DataTable> CreateTableAsync(string dsn_location, string query_path, string lookup, bool is_multiple_lookup)
         {
             var stopwatch = new Stopwatch();
             stopwatch.Start();
@@ -182,7 +188,7 @@ namespace MatchRunEngine
             query_conn.Close();
             query_result.Close();
             // use primary keys to find the data in the table later if lookup is given
-            if (lookup != null)
+            if (lookup != null && !is_multiple_lookup)
             {
                 var keys = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != lookup).ToArray();
                 table.PrimaryKey = keys;

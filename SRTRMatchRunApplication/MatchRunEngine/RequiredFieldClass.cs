@@ -168,7 +168,14 @@ namespace MatchRunEngine
                     {
                         var tabledesc = tables_list.Find(x => x.Name == (field as LookupFieldDescriptor).Table);
                         var columnname = (field as LookupFieldDescriptor).Column;
-                        FieldNames = FieldNames.Concat(AddTableFields(tabledesc, requiredfields, columnname)).ToHashSet();
+                        FieldNames = FieldNames.Concat(AddTableFields(tabledesc, requiredfields, false, columnname)).ToHashSet();
+                    }
+                    // List field
+                    else if (field is LookupMultipleFieldDescriptor)
+                    {
+                        var tabledesc = tables_list.Find(x => x.Name == (field as LookupMultipleFieldDescriptor).Table);
+                        var columnname = (field as LookupMultipleFieldDescriptor).Column;
+                        FieldNames = FieldNames.Concat(AddTableFields(tabledesc, requiredfields, true, columnname)).ToHashSet();
                     }
                     // HLA field
                     else if (field is HLACheckFieldDescriptor)
@@ -202,6 +209,8 @@ namespace MatchRunEngine
                 MRExpr = new MRNumericExpression(expression);
             else if (type is DataType.categorical)
                 MRExpr = new MRCategoricalExpression(expression);
+            else if (type is DataType.collection)
+                MRExpr = new MRCollectionExpression(expression);
             else if (type is DataType.datetime)
                 MRExpr = new MRDatetimeExpression(expression);
             else
@@ -244,13 +253,13 @@ namespace MatchRunEngine
             List<string> FieldNames = null;
 
             var tabledesc = tables_list.Find(x => x.Name == hlafield.Table1);
-            FieldNames = AddTableFields(tabledesc, requiredfields);
+            FieldNames = AddTableFields(tabledesc, requiredfields, false);
 
             tabledesc = tables_list.Find(x => x.Name == hlafield.Table2);
-            FieldNames.AddRange(AddTableFields(tabledesc, requiredfields));
+            FieldNames.AddRange(AddTableFields(tabledesc, requiredfields, false));
 
             tabledesc = tables_list.Find(x => x.Name == hlafield.Table3);
-            FieldNames.AddRange(AddTableFields(tabledesc, requiredfields));
+            FieldNames.AddRange(AddTableFields(tabledesc, requiredfields, false));
 
             var uniquefields = FieldNames.GroupBy(x => x).Where(x => x.Count() == 1).Select(x => x.First()).ToList();
             FieldNames = FieldNames.Except(uniquefields).ToList();
@@ -264,6 +273,7 @@ namespace MatchRunEngine
 
         private static List<string> AddTableFields(ITableDescriptor tabledesc
                                           , Dictionary<string, RequiredField> requiredfields
+                                          , bool is_multiple_lookup
                                           , string column = null)
         {
             var FieldNames = new List<string>();
@@ -271,7 +281,7 @@ namespace MatchRunEngine
             IEnumerable<string> distinctrow = null;
             if (!loaded_tables.TryGetValue(tabledesc.Name, out Table table))
             {
-                table = Table.BuildTableFromDescriptor(tabledesc, column, cancelToken);
+                table = Table.BuildTableFromDescriptor(tabledesc, is_multiple_lookup, column, cancelToken);
                 loaded_tables.Add(table.Name, table);
             }
             FieldNames = table.Values.Columns.Cast<DataColumn>().Where(x => x.ColumnName != column).Select(y => y.ColumnName).ToList();
@@ -298,6 +308,8 @@ namespace MatchRunEngine
                     AddRequiredFields(requiredfields, field.Key, DataType.numeric, (false, null));
                 else if (field.Value is DataType.categorical)
                     AddRequiredFields(requiredfields, field.Key, DataType.categorical, expression.CategoricalPairs[field.Key]);
+                else if (field.Value is DataType.collection)
+                    AddRequiredFields(requiredfields, field.Key, DataType.collection, (false, null));
                 else if (field.Value is DataType.datetime)
                     AddRequiredFields(requiredfields, field.Key, DataType.datetime, (false, null));
                 else

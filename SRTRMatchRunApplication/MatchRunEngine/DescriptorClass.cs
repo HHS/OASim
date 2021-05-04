@@ -27,6 +27,15 @@ namespace MatchRunEngine
         public override string ToString() => $"name={Name}, table={Table}, column={Column}";
     }
 
+    public class LookupMultipleFieldDescriptor : IDerivedFieldDescriptor
+    {
+        public string Name { get; set; }
+        public string Table { get; set; }
+        public string Column { get; set; }
+        public string Where { get; set; }
+        public override string ToString() => $"name={Name}, table={Table}, column={Column}, condition={Where}";
+    }
+
     public class AggrFieldDescriptor: IDerivedFieldDescriptor
     {
         public string Name { get; set; }
@@ -93,6 +102,7 @@ namespace MatchRunEngine
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
                 .WithTagMapping("!lookup", typeof(LookupFieldDescriptor))
+                .WithTagMapping("!lookup_multiple", typeof(LookupMultipleFieldDescriptor))
                 .WithTagMapping("!aggr", typeof(AggrFieldDescriptor))
                 .WithTagMapping("!hlacheck", typeof(HLACheckFieldDescriptor))
                 .Build();

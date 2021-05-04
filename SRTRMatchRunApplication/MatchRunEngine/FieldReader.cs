@@ -92,6 +92,13 @@ namespace MatchRunEngine
                         loaded_tables.TryGetValue(tabledesc.Name, out Table saved_table);
                         Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, saved_table));
                     }
+                    else if (field is LookupMultipleFieldDescriptor)
+                    {
+                        var fieldoftype = (field as LookupMultipleFieldDescriptor);
+                        var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table) as ITableDescriptor;
+                        loaded_tables.TryGetValue(tabledesc.Name, out Table saved_table);
+                        Fields.Add(field.Name, new LookupMultipleField(fieldoftype.Name, fieldoftype.Column, saved_table, fieldoftype.Where));
+                    }
                     else if (field is AggrFieldDescriptor)
                     {
                         var fieldoftype = (field as AggrFieldDescriptor);
