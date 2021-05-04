@@ -127,10 +127,10 @@ namespace MRCalc
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
-                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, null, cancelToken.Token));
+                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, false, null, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 CancelOrWriteNextStep("Creating donor table...");
-                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, null, cancelToken.Token));
+                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, false, null, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
@@ -275,10 +275,10 @@ namespace MRCalc
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Creating candidate table...");
-                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, null, cancelToken.Token));
+                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, false, null, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 CancelOrWriteNextStep("Creating donor table...");
-                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, null, cancelToken.Token));
+                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, false, null, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));

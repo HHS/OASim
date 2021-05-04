@@ -116,7 +116,7 @@ namespace MatchRunEngine
             List<string> column_names = new List<string>();
 
             string parsed_string = ParserExpression?.ParsedExpression?.ToString();
-            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("from_dataset")))
+            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("inlist") || parsed_string.Contains("from_dataset")))
                 ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
 
             // define all the parameters in the expression
@@ -157,6 +157,11 @@ namespace MatchRunEngine
                     {
                         LookupField my_field = current_field as LookupField;
                         LookupFieldEval(param, my_field);
+                    }
+                    else if (fieldtype.Equals(typeof(LookupMultipleField)))
+                    {
+                        LookupMultipleField my_field = current_field as LookupMultipleField;
+                        LookupMultipleFieldEval(param, my_field);
                     }
                     else if (fieldtype.Equals(typeof(HLACheckField)))
                     {
@@ -216,6 +221,7 @@ namespace MatchRunEngine
                         {
                             if (FieldRefs[entry.Key] == DataType.boolean) values_to_replace.Add(entry.Key, false);
                             else if (FieldRefs[entry.Key] == DataType.categorical) values_to_replace.Add(entry.Key, "");
+                            else if (FieldRefs[entry.Key] == DataType.collection) values_to_replace.Add(entry.Key, new List<string>());
                             else if (FieldRefs[entry.Key] == DataType.datetime) values_to_replace.Add(entry.Key, null);
                             else values_to_replace.Add(entry.Key, double.NaN);
                         }
@@ -225,8 +231,8 @@ namespace MatchRunEngine
                 Dictionary<string, object> old_parameters = ParserExpression.Parameters;
 
                 ParserExpression = new Expression(expression_string) { Parameters = old_parameters };
-
-                if (expression_string != null && (expression_string.Contains("datetime") || expression_string.Contains("TimeSpanDays") || expression_string.Contains("AddTimeSpan") || expression_string.Contains("SubtractTimeSpan") || expression_string.Contains("from_dataset")))
+                
+                if (expression_string != null && (expression_string.Contains("datetime") || expression_string.Contains("TimeSpanDays") || expression_string.Contains("AddTimeSpan") || expression_string.Contains("SubtractTimeSpan") || expression_string.Contains("inlist") || expression_string.Contains("from_dataset")))
                     ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
 
                 foreach (KeyValuePair<string, object> entry in values_to_replace)
@@ -253,7 +259,8 @@ namespace MatchRunEngine
 
             return (T)result;
 
-            // evaluate a derived field
+            // evaluate a derived field 
+            // don't need to include collections in here because an ExpressionField will never be collection type - only LookupMultipleFields will return a collection type
             void ExpressionFieldEval(string param, ExpressionField my_field)
             {
                 if (my_field.Expression is MRBooleanExpression)
@@ -299,6 +306,60 @@ namespace MatchRunEngine
                 else throw new ArgumentException("No row in table associated with given data");
 
                 ParserExpression.Parameters[param] = TableResult;
+            }
+
+            void LookupMultipleFieldEval(string param, LookupMultipleField my_field)
+            {
+                DataTable my_table = my_field.Table.Values;
+
+                column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+                column_names.Remove(my_field.Column);
+                foreach (string field_name in my_field.Condition.CategoricalPairs.Keys)
+                    column_names.Remove(field_name);
+
+                List<string> column_correct_results = new List<string>();
+
+                foreach (string name in column_names)
+                {
+                    MRCategoricalExpression NameExp = new MRCategoricalExpression(name);
+                    column_correct_results.Add(NameExp.Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache));
+                }
+
+                List<DataRow> rows = new List<DataRow>();
+                foreach (DataRow row in my_table.Rows)
+                {
+                    bool row_match = true;
+                    for (int i = 0; i < column_names.Count; i++)
+                    {
+                        string name = column_names[i];
+                        string result = column_correct_results[i];
+                        if (row[name].ToString() != result)
+                        {
+                            row_match = false;
+                            break;
+                        }
+                    }
+                    if (row_match) rows.Add(row);
+                }
+
+                List<DataRow> final_rows = new List<DataRow>();
+                foreach (DataRow row in rows)
+                {                    
+                    Expression expression = new Expression(my_field.Condition.ParserExpression.ParsedExpression.ToString());
+
+                    foreach (string name in my_field.Condition.FieldRefs.Keys)
+                    {
+                        expression.Parameters[name] = row[name];
+                    }
+
+                    bool passes_condition = Convert.ToBoolean(expression.Evaluate());
+
+                    if (passes_condition) final_rows.Add(row);
+                }
+
+                List<string> results = final_rows.AsEnumerable().Select(x => x[my_field.Column].ToString()).ToList();
+
+                ParserExpression.Parameters[param] = results;
             }
 
             // evaluate a field that exists in one of the donor/candidate numeric/categorical dictionaries
@@ -442,6 +503,41 @@ namespace MatchRunEngine
                     }
                 }
 
+                if (name == "inlist")
+                {
+                    if (args.Parameters.Length != 2)
+                        throw new ArgumentException("inlist() function requires exactly 2 arguments (inlist(value, list)): " + ParserExpression.ParsedExpression.ToString());
+
+                    if (CheckForCorrectType) args.Result = true;
+
+                    else
+                    {
+                        string first_arg = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
+                        string first_value = string.Empty;
+                        if (FieldRefs.ContainsKey(first_arg)) // first argument is a field name
+                        {
+                            if (ParserExpression.Parameters.ContainsKey(first_arg) && ParserExpression.Parameters[first_arg] != null)
+                            {
+                                first_value = ParserExpression.Parameters[first_arg].ToString();
+                            }
+                        }
+                        else first_value = first_arg; // first argument is literal
+
+                        string second_arg = args.Parameters[1].ParsedExpression.ToString().Trim('[', ']');
+                        List<string> second_value = new List<string>();
+                        if (FieldRefs.ContainsKey(second_arg))
+                        {
+                            if (ParserExpression.Parameters.ContainsKey(second_arg) && ParserExpression.Parameters[second_arg] != null)
+                            {
+                                second_value = ParserExpression.Parameters[second_arg] as List<string>;
+                            }
+                        }
+                        else throw new ArgumentException("the second argument for inlist() must be a field name: " + ParserExpression.ParsedExpression.ToString());
+
+                        args.Result = second_value.Contains(first_value);
+                    }
+                }
+
                 if (name == "datetime")
                 {
                     if (args.Parameters.Length != 1 && args.Parameters.Length != 3 && args.Parameters.Length != 6)
@@ -451,7 +547,7 @@ namespace MatchRunEngine
 
                     else if (args.Parameters.Length == 1) // datetime(field_name) format
                     {
-                        string field_name = args.Parameters[0].ParsedExpression.ToString().Trim('[',']');
+                        string field_name = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
                         if (FieldRefs.ContainsKey(field_name))
                         {
                             if (!ParserExpression.Parameters.ContainsKey(field_name) || ParserExpression.Parameters[field_name] == null)
@@ -603,6 +699,7 @@ namespace MatchRunEngine
 
             if (result is bool) return DataType.boolean;
             else if (result is string) return DataType.categorical;
+            else if (result is List<string>) return DataType.collection;
             else if (result is DateTime) return DataType.datetime;
             else if (double.TryParse(Convert.ToString(result), out double _)) return DataType.numeric;
             else return null;
@@ -692,7 +789,7 @@ namespace MatchRunEngine
                 FieldRefs.Add(param, null);
             }
 
-            if (this is MRBooleanExpression || this is MRCategoricalExpression || this is MRDatetimeExpression || this is MRNumericExpression) //!(this is MRObjectExpression))
+            if (this is MRBooleanExpression || this is MRCategoricalExpression || this is MRCollectionExpression || this is MRDatetimeExpression || this is MRNumericExpression) //!(this is MRObjectExpression))
             {
                 // make sure the expression has the correct type
                 DataType? inferred_type = ReturnType(ExpressionString);
@@ -702,6 +799,8 @@ namespace MatchRunEngine
                         throw new ArgumentException("Expected a logical expression and didn't get it: " + ExpressionString);
                     else if (this is MRCategoricalExpression && inferred_type != DataType.categorical)
                         throw new ArgumentException("Expected a categorical expression and didn't get it: " + ExpressionString);
+                    else if (this is MRCollectionExpression && inferred_type != DataType.collection)
+                        throw new ArgumentException("Expected a collection expression and didn't get it: " + ExpressionString);
                     else if (this is MRDatetimeExpression && inferred_type != DataType.datetime)
                         throw new ArgumentException("Expected a datetime expression and didn't get it: " + ExpressionString);
                     else if (this is MRNumericExpression && inferred_type != DataType.numeric)
@@ -760,6 +859,7 @@ namespace MatchRunEngine
                 }
                 else if (this is MRNumericExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.numeric);
                 else if (this is MRDatetimeExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.datetime);
+                else if (this is MRCollectionExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.collection);
                 else AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.categorical);
             }
 
@@ -786,11 +886,13 @@ namespace MatchRunEngine
 
                 List<LogicalExpression> parameters = (expression as Function).Expressions.ToList();
 
-                if ((expression as Function).Identifier.ToString().Trim('[', ']') == "datetime")
+                string function_identifier = (expression as Function).Identifier.ToString().Trim('[', ']');
+
+                if (function_identifier == "datetime")
                     if (parameters.Count == 1)
                         AddToFieldRefs(parameters[0].ToString().Trim('[',']'), DataType.datetime);
 
-                if ((expression as Function).Identifier.ToString().Trim('[', ']') == "if")
+                if (function_identifier == "if")
                 {
                     MRBooleanExpression temp_exp = new MRBooleanExpression(parameters[0].ToString());
                     foreach (KeyValuePair<string, DataType?> entry in temp_exp.FieldRefs)
@@ -803,9 +905,62 @@ namespace MatchRunEngine
                         CombineNumericEntries(entry.Key, entry.Value);
 
                     parameters.Remove(parameters[0]);
-                }                
+                }  
+                
+                if (function_identifier == "in")
+                {
+                    foreach (LogicalExpression param in parameters)
+                    {
+                        MRCategoricalExpression temp_exp = new MRCategoricalExpression(param.ToString());
+                        foreach (KeyValuePair<string, DataType?> entry in temp_exp.FieldRefs)
+                            FieldRefs[entry.Key] = entry.Value;
+                        foreach (KeyValuePair<string, NegationEnum> entry in temp_exp.BooleanPairs)
+                            AddBooleanToDictionary(entry.Key, entry.Value);
+                        foreach (KeyValuePair<string, (bool, HashSet<string>)> entry in temp_exp.CategoricalPairs)
+                            CombineCategoricalEntries(entry.Key, entry.Value);
+                        foreach (KeyValuePair<string, Interval> entry in temp_exp.NumericPairs)
+                            CombineNumericEntries(entry.Key, entry.Value);
+                    }
 
-                if ((expression as Function).Identifier.ToString().Trim('[', ']') != "datetime")
+                    if (FieldRefs.ContainsKey(parameters[0].ToString().Trim('[',']')))
+                    {
+                        string key = parameters[0].ToString().Trim('[', ']');
+                        parameters.Remove(parameters[0]);
+
+                        foreach (LogicalExpression param in parameters)
+                            AddCategoricalToDictionary(key, true, (true, param.ToString().Trim('[', ']')));
+                    }
+                }
+
+                if (function_identifier == "inlist")
+                {
+                    MRExpression temp_exp = new MRCategoricalExpression(parameters[0].ToString());
+                    foreach (KeyValuePair<string, DataType?> entry in temp_exp.FieldRefs)
+                        FieldRefs[entry.Key] = entry.Value;
+                    foreach (KeyValuePair<string, NegationEnum> entry in temp_exp.BooleanPairs)
+                        AddBooleanToDictionary(entry.Key, entry.Value);
+                    foreach (KeyValuePair<string, (bool, HashSet<string>)> entry in temp_exp.CategoricalPairs)
+                        CombineCategoricalEntries(entry.Key, entry.Value);
+                    foreach (KeyValuePair<string, Interval> entry in temp_exp.NumericPairs)
+                        CombineNumericEntries(entry.Key, entry.Value);
+
+                    temp_exp = new MRCollectionExpression(parameters[1].ToString());
+                    foreach (KeyValuePair<string, DataType?> entry in temp_exp.FieldRefs)
+                        FieldRefs[entry.Key] = entry.Value;
+                    foreach (KeyValuePair<string, NegationEnum> entry in temp_exp.BooleanPairs)
+                        AddBooleanToDictionary(entry.Key, entry.Value);
+                    foreach (KeyValuePair<string, (bool, HashSet<string>)> entry in temp_exp.CategoricalPairs)
+                        CombineCategoricalEntries(entry.Key, entry.Value);
+                    foreach (KeyValuePair<string, Interval> entry in temp_exp.NumericPairs)
+                        CombineNumericEntries(entry.Key, entry.Value);
+
+                    if (FieldRefs.ContainsKey(parameters[0].ToString().Trim('[', ']')))
+                    {
+                        AddCategoricalToDictionary(parameters[0].ToString().Trim('[', ']'), true, (true, parameters[1].ToString().Trim('[', ']')));
+                    }
+                }
+
+                if (function_identifier != "datetime" && function_identifier != "in" && function_identifier != "inlist")
                     foreach (LogicalExpression param in parameters)
                         FindFieldTypesAndLevels(param.ToString());
             }
@@ -1495,6 +1650,42 @@ namespace MatchRunEngine
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
                 var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                Log.Debug("Evaluate expression results {@debugresults}", debugresults);
+            }
+            return result;
+        }
+    }
+
+
+    /// <summary>
+    /// stores an expression that will return a list (i.e. pulling a list of results that meet certain conditions from a table)
+    /// </summary>
+    public class MRCollectionExpression : MRExpression
+    {
+        public MRCollectionExpression(string ExpressionString)
+        {
+            DeclareProperties(ExpressionString);
+            CheckFieldTypes();
+        }
+
+        // allows for conversion between strings and MRExpressions for yaml deserialization
+        // documented in https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/implicit
+        public static implicit operator MRCollectionExpression(string ExpressionString)
+        {
+            return new MRCollectionExpression(ExpressionString);
+        }
+
+        public List<string> Evaluate(DataClasses.Donor Donor
+                               , DataClasses.Candidate Candidate
+                               , Dictionary<string, IField> Fields
+                               , List<DataClasses.Candidate> GroupForSorting
+                               , MRFunction.FieldCache cache = null)
+        {
+            _cache = cache;
+            var result = evaluate<List<string>>(Donor, Candidate, GroupForSorting, Fields);
+            if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
+            {
+                var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;

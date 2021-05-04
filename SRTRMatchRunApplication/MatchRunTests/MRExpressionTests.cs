@@ -5,6 +5,7 @@ using Xunit.Abstractions;
 using MatchRunEngine;
 using FluentAssertions;
 using static MatchRunEngine.MRExpression;
+using System.Data;
 
 namespace MatchRunTests
 {
@@ -159,6 +160,22 @@ namespace MatchRunTests
             double result = NumExp.Evaluate(Donor, Candidate, null, Fields);
 
             Assert.Equal(5,result);
+        }
+
+        [Fact]
+        public void inlistFieldRefsTest()
+        {
+            MRFunction.CandDonValues.Clear();
+
+            MRBooleanExpression expression = new MRBooleanExpression("inlist(a, b)");
+
+            Dictionary<string, DataType> Parameters = new Dictionary<string, DataType>
+            {
+                { "a", DataType.categorical }
+                , { "b", DataType.collection }
+            };
+
+            Parameters.Should().BeEquivalentTo(expression.FieldRefs);
         }
 
         [Fact]

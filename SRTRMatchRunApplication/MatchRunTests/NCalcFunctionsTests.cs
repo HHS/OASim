@@ -5,6 +5,7 @@ using Xunit.Abstractions;
 using MatchRunEngine;
 using FluentAssertions;
 using static MatchRunEngine.MRExpression;
+using System.Data;
 
 namespace MatchRunTests
 {
@@ -15,6 +16,105 @@ namespace MatchRunTests
         public NCalcFunctionsTests(ITestOutputHelper output)
         {
             this.output = output;
+        }
+
+        [Fact]
+        public void inlistBasicTest()
+        {
+            MRBooleanExpression exp1 = new MRBooleanExpression("inlist(center, center_codes)");
+            MRBooleanExpression exp2 = new MRBooleanExpression("inlist(center, center_codes)");
+            MRBooleanExpression exp3 = new MRBooleanExpression("inlist('1122', center_codes)");
+
+            DataTable datatable = new DataTable();
+            datatable.Columns.Add("code");
+            datatable.Columns.Add("region");
+            DataRow row = datatable.NewRow();
+            row["code"] = "1122";
+            row["region"] = "A";
+            datatable.Rows.Add(row);
+            row = datatable.NewRow();
+            row["code"] = "2233";
+            row["region"] = "B";
+            datatable.Rows.Add(row);
+
+            Table table = new Table("table", datatable);
+
+            Dictionary<string, IField> Fields = new Dictionary<string, IField>
+            {
+                { "center", new InputField("center", InputSource.candidate, DataType.categorical) }
+                , { "center_codes", new LookupMultipleField("center_codes", "code", table, "region == 'A'") }
+            };
+
+            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "center", "1122" } };
+            string[] organsNeeded = new[] { "organ1", "organ2" };
+            DataClasses.Candidate Candidate1 = new DataClasses.Candidate("id1", organsNeeded, null, null, cand_cat_dictionary, null, null);
+
+            cand_cat_dictionary = new Dictionary<string, string> { { "center", "2233" } };
+            DataClasses.Candidate Candidate2 = new DataClasses.Candidate("id2", organsNeeded, null, null, cand_cat_dictionary, null, null);
+
+            HashSet<string> cands_with_nulls = new HashSet<string>();
+
+            bool bool1 = exp1.Evaluate(null, Candidate1, null, Fields, null);
+            bool bool2 = exp2.Evaluate(null, Candidate2, null, Fields, null);
+            bool bool3 = exp3.Evaluate(null, null, null, Fields, null);
+
+            Assert.True(bool1 && !bool2);
+        }
+
+        [Fact]
+        public void inlistIncorrectArgumentNumberTest()
+        {
+            Action initializing = () => new MRBooleanExpression("inlist(center, center_codes, center_locations)");
+
+            Exception ex = Record.Exception(initializing);
+
+            Assert.NotNull(ex);
+        }
+
+        [Fact]
+        public void inlistIncorrectArgumentTypeTest()
+        {
+            Action initializing = () => new MRBooleanExpression("inlist(field1, 'a')");
+
+            Exception ex = Record.Exception(initializing);
+
+            Assert.NotNull(ex);
+        }
+
+        [Fact]
+        public void inlistNullTest()
+        {
+            MRBooleanExpression expression = new MRBooleanExpression("inlist(center, center_codes)");
+
+            DataTable datatable = new DataTable();
+            datatable.Columns.Add("code");
+            datatable.Columns.Add("region");
+            DataRow row = datatable.NewRow();
+            row["code"] = "1122";
+            row["region"] = "A";
+            datatable.Rows.Add(row);
+            row = datatable.NewRow();
+            row["code"] = "2233";
+            row["region"] = "B";
+            datatable.Rows.Add(row);
+
+            Table table = new Table("table", datatable);
+
+            Dictionary<string, IField> Fields = new Dictionary<string, IField>
+            {
+                { "center", new InputField("center", InputSource.candidate, DataType.categorical) }
+                , { "center_codes", new LookupMultipleField("center_codes", "code", table, "region == 'A'") }
+            };
+
+            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "center", null } };
+            string[] organsNeeded = new[] { "organ1", "organ2" };
+            DataClasses.Candidate Candidate1 = new DataClasses.Candidate("id1", organsNeeded, null, null, cand_cat_dictionary, null, null);
+
+            HashSet<string> cands_with_nulls = new HashSet<string>();
+
+            bool bool1 = expression.Evaluate(null, Candidate1, null, Fields, null);
+
+            Assert.True(!bool1);
         }
 
         [Fact]

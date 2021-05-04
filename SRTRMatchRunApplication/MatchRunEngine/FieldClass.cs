@@ -8,7 +8,7 @@ using static MatchRunEngine.HLACheckFieldDescriptor;
 namespace MatchRunEngine
 {
     public enum InputSource { candidate, donor };
-    public enum DataType { categorical, numeric, boolean, datetime};
+    public enum DataType { categorical, numeric, boolean, datetime, collection};
     
     public interface IField
     {
@@ -54,6 +54,21 @@ namespace MatchRunEngine
             Name = name;
             Column = column;
             Table = table;
+        }
+    }
+
+    public class LookupMultipleField : IField
+    {
+        public string Name { get; set; }
+        public string Column { get; set; }
+        public Table Table { get; set; }
+        public MRBooleanExpression Condition { get; set; }
+        public LookupMultipleField(string name, string column, Table table, string condition)
+        {
+            Name = name;
+            Column = column;
+            Table = table;
+            Condition = new MRBooleanExpression(condition);
         }
     }
 

@@ -336,6 +336,15 @@ namespace MatchRunTests
             Expression e = new Expression("if(true,'value is true','value is false')");
             e.Evaluate().Should().Be("value is true");
         }
+
+        [Fact]
+        public void InTest()
+        {
+            Expression e1 = new Expression("in('a', 'a', 'b', 'c')");
+            Expression e2 = new Expression("in('a', 'b', 'c', 'd')");
+
+            Assert.True(Convert.ToBoolean(e1.Evaluate()) && !Convert.ToBoolean(e2.Evaluate()));
+        }
         #endregion
 
         #region Test general functionality of NCalc math operators
