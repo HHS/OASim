@@ -123,7 +123,7 @@ namespace MRCalc
         private void ProfileChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateProfiles(defaultprofile);
-            var name = profileSelector.SelectedItem.ToString();
+            var name = profileSelector.SelectedItem == null? defaultprofile : profileSelector.SelectedItem.ToString();
             var profile = profiles.Where(x => x.name == name).First();
             inputpanel.SetUpInput(profile);
 

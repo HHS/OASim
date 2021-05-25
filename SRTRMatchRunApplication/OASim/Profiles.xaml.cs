@@ -109,7 +109,7 @@ namespace OASim
         private void ProfileChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateProfiles(defaultprofile);
-            var name = profileSelector.SelectedItem.ToString();
+            var name = profileSelector.SelectedItem == null ? defaultprofile : profileSelector.SelectedItem.ToString();
             var profile = profiles.Single(x => x.name == name);
             inputpanel.SetUpInput(profile);
 
