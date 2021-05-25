@@ -97,8 +97,8 @@ namespace MRCalc
                 reports = false;
 
             run_button.IsEnabled = reports;
-            req_option.IsEnabled = reports;
-            validation_option.IsEnabled = validation;
+            req_option.Enabled = reports;
+            validation_option.Enabled = validation;
         }
 
         public void SetUpInput(Input profile)

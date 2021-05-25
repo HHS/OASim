@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using Avalonia.Logging.Serilog;
 
 namespace MRCalc
 {
@@ -14,6 +15,6 @@ namespace MRCalc
 
         // This method is needed for IDE previewer infrastructure
         public static AppBuilder BuildAvaloniaApp()
-          => AppBuilder.Configure<App>().LogToTrace().UsePlatformDetect();
+          => AppBuilder.Configure<App>().LogToDebug().UsePlatformDetect();
     }
 }
