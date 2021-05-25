@@ -199,7 +199,7 @@ namespace MRCalc
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
             runmr_button.IsVisible = false;
             stopmr_button.IsVisible = true;
-            reqfields_option.Enabled = false;
+            reqfields_option.IsEnabled = false;
             inputpanel.IsEnabled = false;
             inputpanel.CreateTableDescriptors();
             WriteToInfoBox("Policy validation report started on " + DateTime.Now.ToString());
@@ -494,10 +494,10 @@ namespace MRCalc
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Wait);
             runmr_button.IsVisible = false;
             stopmr_button.IsVisible = true;
-            reqfields_option.Enabled = false;
-            validation_option.Enabled = false;
-            clearform_option.Enabled = false;
-            import_option.Enabled = false;
+            reqfields_option.IsEnabled = false;
+            validation_option.IsEnabled = false;
+            clearform_option.IsEnabled = false;
+            import_option.IsEnabled = false;
             inputpanel.IsEnabled = false;
             await SetUpLogger(loglevel);
             inputpanel.CreateTableDescriptors();
@@ -510,10 +510,10 @@ namespace MRCalc
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Arrow);
             runmr_button.IsVisible = true;
             stopmr_button.IsVisible = false;
-            reqfields_option.Enabled = true;
-            validation_option.Enabled = true;
-            clearform_option.Enabled = true;
-            import_option.Enabled = true;
+            reqfields_option.IsEnabled = true;
+            validation_option.IsEnabled = true;
+            clearform_option.IsEnabled = true;
+            import_option.IsEnabled = true;
             inputpanel.IsEnabled = true;
             query_info.Clear();
             loaded_tables.Clear();
