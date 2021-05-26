@@ -129,11 +129,8 @@ namespace OASim
 
             unsavedprofile.IsVisible = false;
 
-            // SelectionChanged fires twice so avoid writing message twice
             var message = string.Format("Profile {0} selected", name);
-            var lastupdate = infobox.Text.Split(Environment.NewLine).SkipLast(1).LastOrDefault();
-            if (message != lastupdate)
-                WriteToInfoBox(message);
+            WriteToInfoBox(message);
         }
 
         public static void DisplayUnsavedChanges()
