@@ -175,6 +175,16 @@ namespace OASim
                         // Create list of events and candidate info
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
                         var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.requiredFields);
+                        // check that there are donor events
+                        if (!all_events.Any(x => x is Don_Event))
+                        {
+                            var message = "No donor events found" + Environment.NewLine + Environment.NewLine;
+                            var answer = await Dispatcher.UIThread.InvokeAsync(() => MessageBox.Show(this, message + "Continue Simulation?", "Warning:", MessageBox.MessageType.ErrorContinue, 500, 350));
+                            if (answer == MessageBox.MessageBoxResult.No)
+                            {
+                                cancelToken.Cancel();
+                            }
+                        }
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
