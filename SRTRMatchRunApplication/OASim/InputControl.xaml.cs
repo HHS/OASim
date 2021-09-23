@@ -64,6 +64,7 @@ namespace OASim
         public InputFile donor_folder{ get; set; }
         public InputFile output_file { get; set; }
         public InputFile random_seed { get; set; }
+        public InputFile cutoff_date { get; set; }
         public ComboBox model_select { get; set; }
 
         public string log_level = "0";
@@ -127,6 +128,7 @@ namespace OASim
                 model_type = profile.model_type;
                 model_select.SelectedItem = model_type.ToString();
                 random_seed.textbox.Text = profile.random_seed;
+                cutoff_date.textbox.Text = profile.cutoff_date;
             }
             catch (Exception e)
             {
@@ -145,6 +147,7 @@ namespace OASim
             donor_folder = new InputFile(this.FindControl<TextBox>("donor_text"), "");
             output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
             random_seed = new InputFile(this.FindControl<TextBox>("seed_text"), "");
+            cutoff_date = new InputFile(this.FindControl<TextBox>("cutoff_text"), "");
             model_select = this.FindControl<ComboBox>("model_select");
             model_select.Items = Enum.GetNames(typeof(IPlacementModel.model_type));
             model_select.SelectedIndex = 0;
@@ -162,6 +165,7 @@ namespace OASim
             donor_folder.textbox.Text = "";
             output_file.textbox.Text = "";
             random_seed.textbox.Text = "";
+            cutoff_date.textbox.Text = "";
 
             model_select.SelectedIndex = 0;
 
