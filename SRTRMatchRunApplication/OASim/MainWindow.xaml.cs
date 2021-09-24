@@ -158,7 +158,12 @@ namespace OASim
                 {
                     if (!DateTime.TryParse(inputpanel.cutoff_date.value, out var checkdate))
                     {
-                        await WriteAndShowErrorMessageAsync($"Cutoff of {inputpanel.cutoff_date.value} is an invalid DateTime");
+                        var error_message = $"Cutoff of {inputpanel.cutoff_date.value} is an invalid DateTime";
+                        var answer = await MessageBox.Show(this, error_message + Environment.NewLine + "Continue?", "Cutoff Error", MessageBox.MessageType.ErrorContinue, 500, 350);
+                        if (answer == MessageBox.MessageBoxResult.No)
+                        {
+                            cancelToken.Cancel();
+                        }
                     }
                     else
                     {
