@@ -152,6 +152,20 @@ namespace OASim
                 mainprogressbar.Maximum = n_iter;
                 var mainprogresstext = maingrid.Children[1] as TextBlock;
                 var tasks = new List<Task>();
+                // if cutoff date is used, check if its valid and then set it
+                DateTime? cutoff_date = null;
+                if (!string.IsNullOrEmpty(inputpanel.cutoff_date.value))
+                {
+                    if (!DateTime.TryParse(inputpanel.cutoff_date.value, out var checkdate))
+                    {
+                        await WriteAndShowErrorMessageAsync($"Cutoff of {inputpanel.cutoff_date.value} is an invalid DateTime");
+                    }
+                    else
+                    {
+                        cutoff_date = checkdate;
+                        WriteToInfoBox($"Using cutoff date of {cutoff_date}");
+                    }
+                }
                 for (int i = 0; i < n_iter; i++)
                 {
                     var index = i;
@@ -175,6 +189,11 @@ namespace OASim
                         // Create list of events and candidate info
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
                         var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.requiredFields);
+                        // select events before cutoff if one is used
+                        if (cutoff_date != null)
+                        {
+                            all_events = all_events.Where(x => x.Event_datetime < cutoff_date).ToList();
+                        }
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
