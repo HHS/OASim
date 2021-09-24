@@ -6,17 +6,17 @@
              Width="550"
              Height="50"
              x:Class="OASim.Profiles">
-  <StackPanel Orientation="Vertical" Margin="15">
-    <Border
+    <StackPanel Orientation="Vertical" Margin="15">
+        <Border
         BorderThickness="1"
         Padding="1">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="5">
-        <TextBlock Name="unsavedProfile" Foreground="Red" VerticalAlignment="Center" Margin="0 0 15 0"></TextBlock>
-        <ComboBox Name="profileSelector" Width="200" Items="{Binding}"></ComboBox>
-        <Button Name="create" Click="CreateProfile">add profile</Button>
-        <Button Name="save" Click="SaveProfile" IsVisible="False">save</Button>
-        <Button Name="delete" Click="DeleteProfile" IsVisible="False">delete</Button>
-      </StackPanel>
-    </Border>
-  </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="5">
+                <TextBlock Name="unsavedProfile" Foreground="Red" VerticalAlignment="Center" Margin="0 0 15 0"></TextBlock>
+                <ComboBox Name="profileSelector" Width="200" Items="{Binding}"></ComboBox>
+                <Button Name="create" Click="CreateProfile">add profile</Button>
+                <Button Name="save" Click="SaveProfile" IsVisible="False">save</Button>
+                <Button Name="delete" Click="DeleteProfile" IsVisible="False">delete</Button>
+            </StackPanel>
+        </Border>
+    </StackPanel>
 </UserControl>

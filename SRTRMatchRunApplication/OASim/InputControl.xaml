@@ -10,94 +10,100 @@
         BorderBrush="{DynamicResource srtr_blue}"
         BorderThickness="1"
         Padding="1">
-    <StackPanel Orientation="Vertical" Margin="10" Spacing="30">
-      <Border
+        <StackPanel Orientation="Vertical" Margin="10" Spacing="30">
+            <Border
           BorderBrush="{DynamicResource srtr_blue}"
           BorderThickness="1"
           Padding="1">
-        <StackPanel>
-          <StackPanel Classes="inputline">
-            <TextBlock Name="policy_label" Classes="input_label" FontWeight="Bold">Allocation File: </TextBlock>
-            <TextBox Name="policy_text" Classes="input_text"/>
-            <Button Classes="inputselect" Name="policy_button" Click="OnButtonClick">SELECT</Button>
-          </StackPanel>
-          <StackPanel Classes="inputline">
-            <TextBlock Name="derived_label" Classes="input_label">Derived File: </TextBlock>
-            <TextBox Name="derived_text" Classes="input_text"/>
-            <Button Classes="inputselect" Name="derived_button" Click="OnButtonClick">SELECT</Button>
-          </StackPanel>
-          <StackPanel Classes="inputline">
-            <TextBlock Name="screened_label" Classes="input_label">Screened File: </TextBlock>
-            <TextBox Name="screened_text" Classes="input_text"/>
-            <Button Classes="inputselect" Name="screened_button" Click="OnButtonClick">SELECT</Button>
-          </StackPanel>
-          <StackPanel Classes="inputline">
-            <TextBlock Name="tables_label" Classes="input_label">Tables File: </TextBlock>
-            <TextBox Name="tables_text" Classes="input_text"/>
-            <Button Classes="inputselect" Name="tables_button" Click="OnButtonClick">SELECT</Button>
-          </StackPanel>
-          <StackPanel Classes="inputline">
-            <TextBlock Name="model_label" Classes="input_label" FontWeight="Bold">Placement Model: </TextBlock>
-            <TextBox Name="model_text" Classes="input_text"/>
-            <Button Classes="inputselect" Name="model_button" Click="OnButtonClick">SELECT</Button>
-          </StackPanel>
-          <StackPanel Classes="inputline" Margin="5 -5 5 5">
-            <TextBlock Name="modeltype_label"  Classes="input_label" FontWeight="Bold">Model Type: </TextBlock>
-            <ComboBox Name="model_select" Classes="model_select"/>           
-          </StackPanel>
-          <StackPanel Classes="inputline" Margin="5 -5 5 5">
-            <TextBlock Name="seed_label"  Classes="input_label">Random Seed: </TextBlock>
-            <TextBox Name="seed_text" Classes="seed_text"/>
-            <TextBlock Name="no_seed_selected" Margin="0 10 0 0">(leave blank to use a new auto-generated seed)</TextBlock>
-          </StackPanel>
-          <StackPanel Classes="inputline" Margin="5 -5 5 5">
-            <TextBlock Name="cutoff_label"  Classes="input_label">Cutoff Date:</TextBlock>
-            <TextBox Name="cutoff_text" Classes="seed_text"/>
-            <TextBlock Name="no_cutoff_selected" Margin="0 10 0 0">(leave blank to run all events)</TextBlock>
-          </StackPanel>
-        </StackPanel>
-      </Border>
-      <Border
+                <StackPanel>
+                    <StackPanel Classes="inputline">
+                        <TextBlock Name="policy_label" Classes="input_label" FontWeight="Bold">Allocation File:</TextBlock>
+                        <TextBox Name="policy_text" Classes="input_text"/>
+                        <Button Classes="inputselect" Name="policy_button" Click="OnButtonClick">SELECT</Button>
+                    </StackPanel>
+                    <StackPanel Classes="inputline">
+                        <TextBlock Name="derived_label" Classes="input_label">Derived File:</TextBlock>
+                        <TextBox Name="derived_text" Classes="input_text"/>
+                        <Button Classes="inputselect" Name="derived_button" Click="OnButtonClick">SELECT</Button>
+                    </StackPanel>
+                    <StackPanel Classes="inputline">
+                        <TextBlock Name="screened_label" Classes="input_label">Screened File:</TextBlock>
+                        <TextBox Name="screened_text" Classes="input_text"/>
+                        <Button Classes="inputselect" Name="screened_button" Click="OnButtonClick">SELECT</Button>
+                    </StackPanel>
+                    <StackPanel Classes="inputline">
+                        <TextBlock Name="tables_label" Classes="input_label">Tables File:</TextBlock>
+                        <TextBox Name="tables_text" Classes="input_text"/>
+                        <Button Classes="inputselect" Name="tables_button" Click="OnButtonClick">SELECT</Button>
+                    </StackPanel>
+                    <StackPanel Classes="inputline">
+                        <TextBlock Name="model_label" Classes="input_label" FontWeight="Bold">Placement Model:</TextBlock>
+                        <TextBox Name="model_text" Classes="input_text"/>
+                        <Button Classes="inputselect" Name="model_button" Click="OnButtonClick">SELECT</Button>
+                    </StackPanel>
+                    <StackPanel Classes="inputline" Margin="5 -5 5 5">
+                        <TextBlock Name="modeltype_label"  Classes="input_label" FontWeight="Bold">Model Type:</TextBlock>
+                        <ComboBox Name="model_select" Classes="model_select"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel Classes="inputline" Margin="5 -5 5 5" Orientation="Vertical">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Name="seed_label"  Classes="input_label">Random Seed:</TextBlock>
+                                <TextBox Name="seed_text" Classes="seed_text"/>
+                            </StackPanel>
+                            <TextBlock Name="no_seed_selected" Margin="0 2 5 0">(leave blank to use a new auto-generated seed)</TextBlock>
+                        </StackPanel>
+                        <StackPanel Classes="inputline" Margin="75 -5 5 5" Orientation="Vertical">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Name="cutoff_label"  Classes="input_label">Cutoff Date:</TextBlock>
+                                <TextBox Name="cutoff_text" Classes="seed_text"/>
+                            </StackPanel>
+                            <TextBlock Name="no_cutoff_selected" Margin="0 2 5 0">(leave blank to run all events)</TextBlock>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border
         BorderBrush="{DynamicResource srtr_blue}"
         BorderThickness="1"
         Padding="1">
-        <StackPanel>          
-          <StackPanel Classes="inputline">
-            <TextBlock Name="candidate_label" Classes="input_label" FontWeight="Bold">Candidate Folder(s):</TextBlock>
-            <TextBox Name="candidate_text" Classes="input_text"/>
-            <Button Classes="addorsubtract" Name="candidate_button" Click="OnDirectoryClick">+</Button>
-            <Button Classes="addorsubtract" Name="candidate_remove_button" Click="RemoveLast">-</Button>
+                <StackPanel>
+                    <StackPanel Classes="inputline">
+                        <TextBlock Name="candidate_label" Classes="input_label" FontWeight="Bold">Candidate Folder(s):</TextBlock>
+                        <TextBox Name="candidate_text" Classes="input_text"/>
+                        <Button Classes="addorsubtract" Name="candidate_button" Click="OnDirectoryClick">+</Button>
+                        <Button Classes="addorsubtract" Name="candidate_remove_button" Click="RemoveLast">-</Button>
+                    </StackPanel>
+                    <StackPanel Classes="inputline">
+                        <TextBlock Name="donor_label" Classes="input_label" FontWeight="Bold">Donor Folder(s):</TextBlock>
+                        <TextBox Name="donor_text" Classes="input_text"/>
+                        <Button Classes="addorsubtract" Name="donor_button" Click="OnDirectoryClick">+</Button>
+                        <Button Classes="addorsubtract" Name="donor_remove_button" Click="RemoveLast">-</Button>
+                    </StackPanel>
+                    <StackPanel Classes="inputline">
+                        <TextBlock Name="output_label" Classes="input_label" FontWeight="Bold">Output:</TextBlock>
+                        <TextBox Name="output_text" Classes="input_text" />
+                        <Button Classes="inputselect" Name="output_button" Click="OnDirectoryClick">SELECT</Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <StackPanel Spacing="10">
+                <StackPanel Classes="inputline" Margin="5 -10 5 5">
+                    <TextBlock Name="output_type_label"  Classes="input_label">Output Type:</TextBlock>
+                    <RadioButton GroupName="output_level" Name="standard" IsChecked="True" Click="SelectOutputType" >Standard</RadioButton>
+                    <RadioButton GroupName="output_level" Name="reqfields" IsChecked="False" Click="SelectOutputType" >Required Fields</RadioButton>
+                    <RadioButton GroupName="output_level" Name="derivedfields" IsChecked="False" Click="SelectOutputType" >Derived Fields</RadioButton>
+                    <RadioButton GroupName="output_level" Name="allfields" IsChecked="False" Click="SelectOutputType" >All Fields</RadioButton>
+                </StackPanel>
+                <TextBlock Name="output_info" Classes="log_info"></TextBlock>
+                <StackPanel Classes="inputline" Margin="5 -10 5 5">
+                    <TextBlock Name="log_label"  Classes="input_label">Log Level:</TextBlock>
+                    <RadioButton GroupName="log_level" Name="0" IsChecked="True" Click="ShowLogInfo" >Off</RadioButton>
+                    <RadioButton GroupName="log_level" Name="1" IsChecked="False" Click="ShowLogInfo" >Info</RadioButton>
+                    <RadioButton GroupName="log_level" Name="2" IsChecked="False" Click="ShowLogInfo" >Debug</RadioButton>
+                </StackPanel>
+                <TextBlock Name="log_info" Classes="log_info"></TextBlock>
+            </StackPanel>
         </StackPanel>
-          <StackPanel Classes="inputline">
-            <TextBlock Name="donor_label" Classes="input_label" FontWeight="Bold">Donor Folder(s):</TextBlock>
-            <TextBox Name="donor_text" Classes="input_text"/>
-            <Button Classes="addorsubtract" Name="donor_button" Click="OnDirectoryClick">+</Button>
-            <Button Classes="addorsubtract" Name="donor_remove_button" Click="RemoveLast">-</Button>
-          </StackPanel>
-      <StackPanel Classes="inputline">
-        <TextBlock Name="output_label" Classes="input_label" FontWeight="Bold">Output: </TextBlock>
-        <TextBox Name="output_text" Classes="input_text" />
-        <Button Classes="inputselect" Name="output_button" Click="OnDirectoryClick">SELECT</Button>
-      </StackPanel>
-        </StackPanel>
-      </Border>
-      <StackPanel Spacing="10">
-        <StackPanel Classes="inputline" Margin="5 -10 5 5">
-          <TextBlock Name="output_type_label"  Classes="input_label">Output Type: </TextBlock>
-          <RadioButton GroupName="output_level" Name="standard" IsChecked="True" Click="SelectOutputType" >Standard</RadioButton>
-          <RadioButton GroupName="output_level" Name="reqfields" IsChecked="False" Click="SelectOutputType" >Required Fields</RadioButton>
-          <RadioButton GroupName="output_level" Name="derivedfields" IsChecked="False" Click="SelectOutputType" >Derived Fields</RadioButton>
-          <RadioButton GroupName="output_level" Name="allfields" IsChecked="False" Click="SelectOutputType" >All Fields</RadioButton>
-        </StackPanel>
-        <TextBlock Name="output_info" Classes="log_info"></TextBlock>
-        <StackPanel Classes="inputline" Margin="5 -10 5 5">
-          <TextBlock Name="log_label"  Classes="input_label">Log Level: </TextBlock>
-          <RadioButton GroupName="log_level" Name="0" IsChecked="True" Click="ShowLogInfo" >Off</RadioButton>
-          <RadioButton GroupName="log_level" Name="1" IsChecked="False" Click="ShowLogInfo" >Info</RadioButton>
-          <RadioButton GroupName="log_level" Name="2" IsChecked="False" Click="ShowLogInfo" >Debug</RadioButton>
-        </StackPanel>
-        <TextBlock Name="log_info" Classes="log_info"></TextBlock>
-      </StackPanel>
-      </StackPanel>
-  </Border>
+    </Border>
 </UserControl>
