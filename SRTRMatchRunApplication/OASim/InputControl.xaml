@@ -51,14 +51,14 @@
                                 <TextBlock Name="seed_label"  Classes="input_label">Random Seed:</TextBlock>
                                 <TextBox Name="seed_text" Classes="seed_text"/>
                             </StackPanel>
-                            <TextBlock Name="no_seed_selected" Margin="0 2 5 0">(leave blank to use a new auto-generated seed)</TextBlock>
+                            <TextBlock Name="no_seed_selected" Margin="0 -10 0 0">(leave blank to use a new auto-generated seed)</TextBlock>
                         </StackPanel>
                         <StackPanel Classes="inputline" Margin="75 -5 5 5" Orientation="Vertical">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Name="cutoff_label"  Classes="input_label">Cutoff Date:</TextBlock>
                                 <TextBox Name="cutoff_text" Classes="seed_text"/>
                             </StackPanel>
-                            <TextBlock Name="no_cutoff_selected" Margin="0 2 5 0">(leave blank to run all events)</TextBlock>
+                            <TextBlock Name="no_cutoff_selected" Margin="0 -10 0 0">(leave blank to run all events)</TextBlock>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
