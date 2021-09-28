@@ -101,6 +101,7 @@ namespace OASim
             profile.placementmodel = inputpanel.placement_file.textbox.Text;
             profile.model_type = inputpanel.model_type;
             profile.random_seed = inputpanel.random_seed.textbox.Text;
+            profile.cutoff_date = inputpanel.cutoff_date.textbox.Text;
             profile.candidate_folder = inputpanel.candidate_folder.textbox.Text;
             profile.donor_folder = inputpanel.donor_folder.textbox.Text;
             profile.output_file = inputpanel.output_file.textbox.Text;

@@ -65,6 +65,9 @@ namespace OASimCLI
 
             [Option("random_seed", Required = false, HelpText = "This is an optional seed for the random number generator.")]
             public int? random_seed { get; set; }
+
+            [Option("cutoff", Required = false, HelpText = "This is an optional datetime to stop the simulation early.")]
+            public string cutoff { get; set; }
         }
 
         static void Main(string[] args)
@@ -135,6 +138,20 @@ namespace OASimCLI
                 var n_iter = Math.Max(options.candidate_folders.Count(), options.donor_folders.Count());
                 // if random_seed was not set in options, then use a random one
                 var starting_seed = (options.random_seed is null) ? Environment.TickCount : (int)options.random_seed;
+                // if cutoff date is used, check if its valid and then set it
+                DateTime? cutoff_date = null;
+                if (options.cutoff != null)
+                {
+                    if (!DateTime.TryParse(options.cutoff, out var checkdate))
+                    {
+                        throw new Exception($"Cutoff of {options.cutoff} is an invalid DateTime");
+                    }
+                    else
+                    {
+                        cutoff_date = checkdate;
+                        Console.WriteLine($"Using cutoff date of {cutoff_date}");
+                    }
+                }
                 // set up the iterations
                 Console.WriteLine();
                 Console.WriteLine();
@@ -167,6 +184,11 @@ namespace OASimCLI
                             throw new Exception(missing_message);
                         }
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
+                        // select events before cutoff if one is used
+                        if (cutoff_date != null)
+                        {
+                            all_events = all_events.Where(x => x.Event_datetime < cutoff_date).ToList();
+                        }
                         var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.requiredFields);
                         // check if there are donor events
                         if (!all_events.Any(x => x is Don_Event))

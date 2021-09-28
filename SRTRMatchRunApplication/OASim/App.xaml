@@ -5,190 +5,194 @@
         <StyleInclude Source="avares://Avalonia.Themes.Default/DefaultTheme.xaml"/>
         <StyleInclude Source="avares://Avalonia.Themes.Default/Accents/BaseLight.xaml"/>
         <Style Selector="Button">
-          <Setter Property="FontWeight" Value="Bold"/>
-          <Setter Property="Background" Value="{DynamicResource srtr_blue}"/>
-          <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Background" Value="{DynamicResource srtr_blue}"/>
+            <Setter Property="Foreground" Value="White"/>
         </Style>
         <Style Selector="Button:pressed /template/ ContentPresenter">
-          <Setter Property="Background" Value="{DynamicResource srtr_blue}"/>
+            <Setter Property="Background" Value="{DynamicResource srtr_blue}"/>
         </Style>
         <Style Selector="Button:pointerover /template/ ContentPresenter">
-          <Setter Property="Background" Value="{DynamicResource srtr_blue_hover}"/>
-          <Setter Property="Cursor" Value="Arrow"/>
+            <Setter Property="Background" Value="{DynamicResource srtr_blue_hover}"/>
+            <Setter Property="Cursor" Value="Arrow"/>
         </Style>
-      <Style Selector="Menu:pointerover">
-        <Setter Property="Cursor" Value="Arrow"/>  
-      </Style>
-      <Style Selector="MenuItem:pointerover">
-        <Setter Property="Cursor" Value="Arrow"/>
-      </Style>
-      <Style Selector="Button.gobutton">
-        <Setter Property="Width" Value="100"/>
-        <Setter Property="Height" Value="50"/>
-        <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="Margin" Value="0 10 15 0"/>
-      </Style>
-      <Style Selector="Button.stopbutton">
-        <Setter Property="Width" Value="100"/>
-        <Setter Property="Height" Value="50"/>
-        <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="Margin" Value="0 10 15 0"/>
-        <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
-      </Style>
-      <Style Selector="ProgressBar.progress">
-        <Setter Property="Minimum" Value="0"/>
-        <Setter Property="Maximum" Value="100"/>
-        <Setter Property="Width" Value="760"/>
-        <Setter Property="Height" Value="40"/>
-        <Setter Property="Margin" Value="0 5 0 10"/>
-        <Setter Property="Background" Value="#46aace"/>
-        <Setter Property="Foreground" Value="{DynamicResource srtr_blue}"/>
-        <Setter Property="HorizontalAlignment" Value="Left"/>
-      </Style>
-      <Style Selector="ProgressBar.iterprogress">
-        <Setter Property="Minimum" Value="0"/>
-        <Setter Property="Maximum" Value="100"/>
-        <Setter Property="Width" Value="760"/>
-        <Setter Property="Height" Value="30"/>
-        <Setter Property="Margin" Value="0 10 0 10"/>
-        <Setter Property="Background" Value="#62bdd1"/>
-        <Setter Property="Foreground" Value="{DynamicResource srtr_blue}"/>
-        <Setter Property="HorizontalAlignment" Value="Left"/>
-      </Style>
-      <Style Selector="TextBlock.progress_text">
-        <Setter Property="HorizontalAlignment" Value="Center"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Foreground" Value="white"/>
-      </Style>
-      <Style Selector="Button.reqfields">
-        <Setter Property="Width" Value="150"/>
-        <Setter Property="Height" Value="40"/>
-        <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="Margin" Value="0 10 30 0"/>
-      </Style>
-      <Style Selector="Button.stopbutton:pressed /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
-      </Style>
-      <Style Selector="Button.stopbutton:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource srtr_red_hover}"/>
-      </Style>
-      <Style Selector="Button.inputselect">
-        <Setter Property="Width" Value="70"/>
-        <Setter Property="Height" Value="30"/>
-      </Style>
-      <Style Selector="Button.addorsubtract">
-        <Setter Property="Width" Value="30"/>
-        <Setter Property="Height" Value="30"/>
-      </Style>
-      <Style Selector="Button.msgbox_cont">
-        <Setter Property="Width" Value="80"/>
-        <Setter Property="Height" Value="40"/>
-      </Style>
-      <Style Selector="Button.msgbox_stop">
-        <Setter Property="Width" Value="80"/>
-        <Setter Property="Height" Value="40"/>
-        <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
-      </Style>
-      <Style Selector="Button.msgbox_stop:pressed /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
-      </Style>
-      <Style Selector="Button.msgbox_stop:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource srtr_red_hover}"/>
-      </Style>
-      <Style Selector="TextBlock.input_label">
-        <Setter Property="Width" Value="115"/>
-        <Setter Property="Height" Value="30"/>
-        <Setter Property="Margin" Value="0, 10, 0, 0"/>
-      </Style>
-      <Style Selector="TextBlock.log_info">
-        <Setter Property="HorizontalAlignment" Value="Left"/>
-        <Setter Property="FontSize" Value="11"/>
-        <Setter Property="Margin" Value="5,-20, 0, 0"/>
-        <Setter Property="Width" Value="500"/>
-      </Style>
-      <Style Selector="TextBox.input_text">
-        <Setter Property="Width" Value="540"/>
-        <Setter Property="Height" Value="30"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
-      </Style>
-      <Style Selector="ComboBox.model_select">
-        <Setter Property="Width" Value="200"/>
-        <Setter Property="Height" Value="25"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
-      </Style>
-      <Style Selector="TextBox.seed_text">
-        <Setter Property="Width" Value="100"/>
-        <Setter Property="Height" Value="30"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
-      </Style>
-      <Style Selector="TextBox.data_text">
-        <Setter Property="Width" Value="450"/>
-        <Setter Property="Height" Value="30"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
-      </Style>
-      <Style Selector="StackPanel.inputline">
-        <Setter Property="Margin" Value="5"/>
-        <Setter Property="Spacing" Value="10"/>
-        <Setter Property="Orientation" Value="Horizontal"/>
-      </Style>
-      <Style Selector="TextBox.input_text:pointerover /template/ Border#border">
-        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue_hover}"/>
-      </Style>
-      <Style Selector="TextBox.infopanel">
-        <Setter Property="Width" Value="500"/>
-        <Setter Property="Height" Value="670"/>
-        <Setter Property="AcceptsReturn" Value="True"/>
-        <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="IsReadOnly" Value="True"/>
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="Margin" Value="10 0 0 0"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
-      </Style>
-      <Style Selector="TextBox.infopanel:pointerover /template/ Border#border">
-        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
-      </Style>
-      <Style Selector="TextBox.infopanel:focus /template/ Border#border">
-        <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
-      </Style>
-      <Style Selector="NativeMenuBar">
-        <Setter Property="Template">
-          <ControlTemplate>
-            <Menu
+        <Style Selector="Menu:pointerover">
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+        <Style Selector="MenuItem:pointerover">
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+        <Style Selector="Button.gobutton">
+            <Setter Property="Width" Value="100"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0 10 15 0"/>
+        </Style>
+        <Style Selector="Button.stopbutton">
+            <Setter Property="Width" Value="100"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0 10 15 0"/>
+            <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
+        </Style>
+        <Style Selector="ProgressBar.progress">
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="Width" Value="760"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="0 5 0 10"/>
+            <Setter Property="Background" Value="#46aace"/>
+            <Setter Property="Foreground" Value="{DynamicResource srtr_blue}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+        <Style Selector="ProgressBar.iterprogress">
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="Width" Value="760"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="0 10 0 10"/>
+            <Setter Property="Background" Value="#62bdd1"/>
+            <Setter Property="Foreground" Value="{DynamicResource srtr_blue}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+        <Style Selector="TextBlock.progress_text">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="white"/>
+        </Style>
+        <Style Selector="Button.reqfields">
+            <Setter Property="Width" Value="150"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0 10 30 0"/>
+        </Style>
+        <Style Selector="Button.stopbutton:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
+        </Style>
+        <Style Selector="Button.stopbutton:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource srtr_red_hover}"/>
+        </Style>
+        <Style Selector="Button.inputselect">
+            <Setter Property="Width" Value="70"/>
+            <Setter Property="Height" Value="30"/>
+        </Style>
+        <Style Selector="Button.addorsubtract">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+        </Style>
+        <Style Selector="Button.msgbox_cont">
+            <Setter Property="Width" Value="80"/>
+            <Setter Property="Height" Value="40"/>
+        </Style>
+        <Style Selector="Button.msgbox_stop">
+            <Setter Property="Width" Value="80"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
+        </Style>
+        <Style Selector="Button.msgbox_stop:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource srtr_red}"/>
+        </Style>
+        <Style Selector="Button.msgbox_stop:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource srtr_red_hover}"/>
+        </Style>
+        <Style Selector="TextBlock.input_label">
+            <Setter Property="Width" Value="115"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="0, 10, 0, 0"/>
+        </Style>
+        <Style Selector="TextBlock.log_info">
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="5,-20, 0, 0"/>
+            <Setter Property="Width" Value="500"/>
+        </Style>
+        <Style Selector="TextBox.input_text">
+            <Setter Property="Width" Value="540"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
+        </Style>
+        <Style Selector="ComboBox.model_select">
+            <Setter Property="Width" Value="200"/>
+            <Setter Property="Height" Value="25"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue_hover}"/>
+        </Style>
+        <Style Selector="TextBox.seed_text">
+            <Setter Property="Width" Value="100"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="10,0, 0, 0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
+        </Style>
+        <Style Selector="TextBox.seed_text:pointerover /template/ Border#border">
+            <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue_hover}"/>
+        </Style>
+        <Style Selector="TextBox.data_text">
+            <Setter Property="Width" Value="450"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
+        </Style>
+        <Style Selector="StackPanel.inputline">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Spacing" Value="10"/>
+            <Setter Property="Orientation" Value="Horizontal"/>
+        </Style>
+        <Style Selector="TextBox.input_text:pointerover /template/ Border#border">
+            <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue_hover}"/>
+        </Style>
+        <Style Selector="TextBox.infopanel">
+            <Setter Property="Width" Value="500"/>
+            <Setter Property="Height" Value="670"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="10 0 0 0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
+        </Style>
+        <Style Selector="TextBox.infopanel:pointerover /template/ Border#border">
+            <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
+        </Style>
+        <Style Selector="TextBox.infopanel:focus /template/ Border#border">
+            <Setter Property="BorderBrush" Value="{DynamicResource srtr_blue}"/>
+        </Style>
+        <Style Selector="NativeMenuBar">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Menu
               IsVisible="{Binding $parent[TopLevel].(NativeMenu.IsNativeMenuExported), Converter={StaticResource AvaloniaThemesDefaultNativeMenuBarInverseBooleanValueConverter}}"
               Items="{Binding $parent[TopLevel].(NativeMenu.Menu).Items}">
-              <Menu.Styles>
-                <Style Selector="MenuItem">
-                  <Setter Property="Header" Value="{Binding Header}"/>
-                  <Setter Property="Items" Value="{Binding Menu.Items}"/>
-                  <Setter Property="Command" Value="{Binding Command}"/>
-                  <Setter Property="CommandParameter" Value="{Binding CommandParameter}"/>
-                  <Setter Property="(NativeMenuBar.EnableMenuItemClickForwarding)" Value="True"/>
-                  <Setter Property="IsEnabled" Value="{Binding Enabled}"/>
-                </Style>
-              </Menu.Styles>
-            </Menu>
-          </ControlTemplate>
-        </Setter>
-      </Style>
+                        <Menu.Styles>
+                            <Style Selector="MenuItem">
+                                <Setter Property="Header" Value="{Binding Header}"/>
+                                <Setter Property="Items" Value="{Binding Menu.Items}"/>
+                                <Setter Property="Command" Value="{Binding Command}"/>
+                                <Setter Property="CommandParameter" Value="{Binding CommandParameter}"/>
+                                <Setter Property="(NativeMenuBar.EnableMenuItemClickForwarding)" Value="True"/>
+                                <Setter Property="IsEnabled" Value="{Binding Enabled}"/>
+                            </Style>
+                        </Menu.Styles>
+                    </Menu>
+                </ControlTemplate>
+            </Setter>
+        </Style>
     </Application.Styles>
-  <Application.Resources>
-    <SolidColorBrush x:Key="srtr_blue">#2d62a1</SolidColorBrush>
-    <SolidColorBrush x:Key="srtr_blue_hover">#397ac8</SolidColorBrush>
-    <SolidColorBrush x:Key="srtr_red">#e45d2c</SolidColorBrush>
-    <SolidColorBrush x:Key="srtr_red_hover">#ee9c48</SolidColorBrush>
-    <LinearGradientBrush x:Key="BackgroundGradient">
-      <GradientStop Offset="0" Color="#dcecc9" />
-      <GradientStop Offset=".1" Color="#b3ddcc" />
-      <GradientStop Offset=".2" Color="#8acccd" />
-      <GradientStop Offset=".3" Color="#62bdd1" />
-      <GradientStop Offset=".4" Color="#46aace" />
-      <GradientStop Offset=".5" Color="#3d91bd" />
-      <GradientStop Offset=".6" Color="#3577ae" />
-      <GradientStop Offset=".7" Color="#2f5f9e" />
-      <GradientStop Offset=".8" Color="#26458e" />
-      <GradientStop Offset=".9" Color="#1c2b7f" />
-      <GradientStop Offset=".95" Color="#162065" />
-      <GradientStop Offset="1" Color="#151a4c" />
-    </LinearGradientBrush>
-  </Application.Resources>
+    <Application.Resources>
+        <SolidColorBrush x:Key="srtr_blue">#2d62a1</SolidColorBrush>
+        <SolidColorBrush x:Key="srtr_blue_hover">#397ac8</SolidColorBrush>
+        <SolidColorBrush x:Key="srtr_red">#e45d2c</SolidColorBrush>
+        <SolidColorBrush x:Key="srtr_red_hover">#ee9c48</SolidColorBrush>
+        <LinearGradientBrush x:Key="BackgroundGradient">
+            <GradientStop Offset="0" Color="#dcecc9" />
+            <GradientStop Offset=".1" Color="#b3ddcc" />
+            <GradientStop Offset=".2" Color="#8acccd" />
+            <GradientStop Offset=".3" Color="#62bdd1" />
+            <GradientStop Offset=".4" Color="#46aace" />
+            <GradientStop Offset=".5" Color="#3d91bd" />
+            <GradientStop Offset=".6" Color="#3577ae" />
+            <GradientStop Offset=".7" Color="#2f5f9e" />
+            <GradientStop Offset=".8" Color="#26458e" />
+            <GradientStop Offset=".9" Color="#1c2b7f" />
+            <GradientStop Offset=".95" Color="#162065" />
+            <GradientStop Offset="1" Color="#151a4c" />
+        </LinearGradientBrush>
+    </Application.Resources>
 </Application>
