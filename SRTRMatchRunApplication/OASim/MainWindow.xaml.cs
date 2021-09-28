@@ -199,6 +199,17 @@ namespace OASim
                         {
                             all_events = all_events.Where(x => x.Event_datetime < cutoff_date).ToList();
                         }
+
+                        // check that there are donor events
+                        if (!all_events.Any(x => x is Don_Event))
+                        {
+                            var message = "No donor events found" + Environment.NewLine + Environment.NewLine;
+                            var answer = await Dispatcher.UIThread.InvokeAsync(() => MessageBox.Show(this, message + "Continue Simulation?", "Warning:", MessageBox.MessageType.ErrorContinue, 500, 350));
+                            if (answer == MessageBox.MessageBoxResult.No)
+                            {
+                                cancelToken.Cancel();
+                            }
+                        }
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
