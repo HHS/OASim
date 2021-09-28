@@ -168,6 +168,27 @@ namespace OASimCLI
                         }
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
                         var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.requiredFields);
+                        // check if there are donor events
+                        if (!all_events.Any(x => x is Don_Event))
+                        {
+                            bool waitforresponse = true;
+                            Console.WriteLine("No donor events found");
+                            Console.WriteLine("Continue simulation? Y/N");
+                            while (waitforresponse)
+                            {
+                                var answer = Console.ReadLine().ToUpper();
+                                if (answer == "N")
+                                    return;
+                                else if (answer == "Y")
+                                {
+                                    waitforresponse = false;
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Continue matchun? Y/N");
+                                }
+                            }
+                        }
                         // clear tables
                         cand_tables.Clear();
                         don_tables.Clear();
