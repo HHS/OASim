@@ -9,7 +9,8 @@ using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.RequiredField;
-using static MatchRunEngine.DataClasses;
+using static MatchRunEngine.Candidate;
+using static MatchRunEngine.Donor;
 
 namespace MatchRunTests
 {

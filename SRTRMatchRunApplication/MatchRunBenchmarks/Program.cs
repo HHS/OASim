@@ -7,7 +7,8 @@ using BenchmarkDotNet.Running;
 using MatchRunEngine;
 using System.Linq;
 using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.DataClasses;
+using static MatchRunEngine.Candidate;
+using static MatchRunEngine.Donor;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.PolicyClass;
@@ -31,7 +32,7 @@ namespace MatchRunBenchmarks
         [Arguments("Liver", "1111923", "_Reduced")]
         [Arguments("Lung", "1152752", "")]
         [Arguments("HL", "1111617", "")]
-        public List<DataClasses.Candidate> MRFunctionBenchmark(string organ, string mr_id, string policy_suffix = "")
+        public List<Candidate> MRFunctionBenchmark(string organ, string mr_id, string policy_suffix = "")
         {
             string policy_file = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}AllocationPolicy{policy_suffix}.yml");
             string derived_file = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}DerivedFields.yml");
@@ -40,7 +41,7 @@ namespace MatchRunBenchmarks
             string cand_data = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}CandData.csv");
             string don_data = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}DonData.csv");
 
-            List<DataClasses.Candidate> SortedCands;
+            List<Candidate> SortedCands;
 
             var Policy = PolicyClass.DeseralizePolicy(policy_file);
 
@@ -107,9 +108,9 @@ namespace MatchRunBenchmarks
         }
 
         [Benchmark]
-        public List<DataClasses.Candidate> MRFunctionProfile()
+        public List<Candidate> MRFunctionProfile()
         {
-            List<DataClasses.Candidate> SortedCands;
+            List<Candidate> SortedCands;
 
             SortedCands = new MRFunction().RunMRFunction(Policy, Cands, Dons[0], FieldList, ScreenList);
 

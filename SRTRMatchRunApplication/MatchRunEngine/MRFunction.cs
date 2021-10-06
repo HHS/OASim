@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using Serilog;
-using static MatchRunEngine.DataClasses;
+using static MatchRunEngine.Candidate;
 
 namespace MatchRunEngine
 {

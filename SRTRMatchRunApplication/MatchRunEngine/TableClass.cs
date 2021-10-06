@@ -8,6 +8,8 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using static MatchRunEngine.Candidate;
+using static MatchRunEngine.Donor;
 
 namespace MatchRunEngine
 {
@@ -33,7 +35,7 @@ namespace MatchRunEngine
             Name = name;
             Values = CreateTable(path, column, is_multiple_lookup);
 
-            if (Values.Columns.Contains(DataClasses.cand_event_datetime) || Values.Columns.Contains(DataClasses.don_event_datetime))
+            if (Values.Columns.Contains(cand_event_datetime) || Values.Columns.Contains(don_event_datetime))
                 Type = tabletype.timevarying;
                 
         }
@@ -43,7 +45,7 @@ namespace MatchRunEngine
             Name = name;
             Values = CreateTableAsync(dsn_path, query_path, column, is_multiple_lookup).Result;
 
-            if (Values.Columns.Contains(DataClasses.cand_event_datetime) || Values.Columns.Contains(DataClasses.don_event_datetime))
+            if (Values.Columns.Contains(cand_event_datetime) || Values.Columns.Contains(don_event_datetime))
                 Type = tabletype.timevarying;
         }
 

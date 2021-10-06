@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using static MatchRunEngine.DataClasses;
+using static MatchRunEngine.DataHelper;
+using static MatchRunEngine.Candidate;
+using static MatchRunEngine.Donor;
 using System.Data;
 
 namespace MatchRunEngine

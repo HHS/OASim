@@ -10,7 +10,8 @@ using FluentAssertions;
 using MatchRunEngine;
 using System.Linq;
 using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.DataClasses;
+using static MatchRunEngine.Candidate;
+using static MatchRunEngine.Donor;
 
 [assembly: CollectionBehavior(CollectionBehavior.CollectionPerAssembly)]
 
@@ -41,7 +42,7 @@ namespace MatchRunTests
             string cand_data = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}CandData.csv");
             string don_data = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}DonData.csv");
 
-            List<DataClasses.Candidate> SortedCands;
+            List<Candidate> SortedCands;
 
             var Policy = PolicyClass.DeseralizePolicy(policy_file);
 
@@ -110,7 +111,7 @@ namespace MatchRunTests
             string cand_data = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}CandData.csv");
             string don_data = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}DonData.csv");
 
-            List<DataClasses.Candidate> SortedCands;
+            List<Candidate> SortedCands;
 
             var PolicySystem = new PolicySystem(policy_file, screened_file);
 

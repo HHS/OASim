@@ -8,6 +8,7 @@ using System.Data;
 using GenericParsing;
 using Serilog;
 
+
 namespace MatchRunEngine
 {
     /// <summary>
@@ -74,9 +75,9 @@ namespace MatchRunEngine
         }
 
         // used internally to improve ReturnType() method
-        protected object Evaluate(DataClasses.Donor Donor
-                                , DataClasses.Candidate CandidateToEvaluate
-                                , List<DataClasses.Candidate> Candidates
+        protected object Evaluate(Donor Donor
+                                , Candidate CandidateToEvaluate
+                                , List<Candidate> Candidates
                                 , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
@@ -107,9 +108,9 @@ namespace MatchRunEngine
         /// returns a string when called by an MRCategoricalExpression object, 
         /// returns a datetime when called by an MRDateTimeExpression object,
         /// and returns a double when called by an MRNumericExpression object </returns>
-        protected T evaluate<T>(DataClasses.Donor Donor
-                                , DataClasses.Candidate CandidateToEvaluate
-                                , List<DataClasses.Candidate> Candidates
+        protected T evaluate<T>(Donor Donor
+                                , Candidate CandidateToEvaluate
+                                , List<Candidate> Candidates
                                 , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
@@ -444,7 +445,7 @@ namespace MatchRunEngine
             // evaluate a field that requires aggregation for calculation
             void AggrFieldEval(string param, AggrField my_field)
             {
-                List<DataClasses.Candidate> internal_dataset = new List<DataClasses.Candidate>();
+                List<Candidate> internal_dataset = new List<Candidate>();
 
                 if (my_field.From == AggrFieldDescriptor.FromType.match_candidates)
                     internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.id) && !(x.MatchRunResults[Donor.id] is MRFunction.IMRResult.Screened) && !x.transplanted).ToList();
@@ -462,9 +463,9 @@ namespace MatchRunEngine
 
                 List<double> results = new List<double>();
 
-                foreach (DataClasses.Candidate cand in internal_dataset)
-                    if (my_field.Where.Evaluate(Donor, CandidateToEvaluate, new List<DataClasses.Candidate> { cand }, Fields, _cache))
-                        results.Add(my_field.Expression.Evaluate(Donor, CandidateToEvaluate, new List<DataClasses.Candidate> { cand }, Fields, _cache));
+                foreach (Candidate cand in internal_dataset)
+                    if (my_field.Where.Evaluate(Donor, CandidateToEvaluate, new List<Candidate> { cand }, Fields, _cache))
+                        results.Add(my_field.Expression.Evaluate(Donor, CandidateToEvaluate, new List<Candidate> { cand }, Fields, _cache));
 
                 results.Sort();
 
@@ -1244,9 +1245,9 @@ namespace MatchRunEngine
             NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
         }
 
-        public bool Evaluate(DataClasses.Donor Donor
-                             , DataClasses.Candidate CandidateToEvaluate
-                             , List<DataClasses.Candidate> Candidates
+        public bool Evaluate(Donor Donor
+                             , Candidate CandidateToEvaluate
+                             , List<Candidate> Candidates
                              , Dictionary<string, IField> Fields
                              , MRFunction.FieldCache cache = null)
         {
@@ -1570,9 +1571,9 @@ namespace MatchRunEngine
             return new MRCategoricalExpression(ExpressionString);
         }
 
-        public string Evaluate(DataClasses.Donor Donor
-                               , DataClasses.Candidate CandidateToEvaluate
-                               , List<DataClasses.Candidate> Candidates
+        public string Evaluate(Donor Donor
+                               , Candidate CandidateToEvaluate
+                               , List<Candidate> Candidates
                                , Dictionary<string, IField> Fields
                                , MRFunction.FieldCache cache = null)
         {
@@ -1604,9 +1605,9 @@ namespace MatchRunEngine
             return new MRNumericExpression(ExpressionString);
         }
 
-        public double Evaluate(DataClasses.Donor Donor
-                               , DataClasses.Candidate CandidateToEvaluate
-                               , List<DataClasses.Candidate> Candidates
+        public double Evaluate(Donor Donor
+                               , Candidate CandidateToEvaluate
+                               , List<Candidate> Candidates
                                , Dictionary<string, IField> Fields
                                , MRFunction.FieldCache cache = null)
         {
@@ -1639,9 +1640,9 @@ namespace MatchRunEngine
             return new MRDatetimeExpression(ExpressionString);
         }
 
-        public DateTime Evaluate(DataClasses.Donor Donor
-                               , DataClasses.Candidate CandidateToEvaluate
-                               , List<DataClasses.Candidate> Candidates
+        public DateTime Evaluate(Donor Donor
+                               , Candidate CandidateToEvaluate
+                               , List<Candidate> Candidates
                                , Dictionary<string, IField> Fields
                                , MRFunction.FieldCache cache = null)
         {
@@ -1675,10 +1676,10 @@ namespace MatchRunEngine
             return new MRCollectionExpression(ExpressionString);
         }
 
-        public List<string> Evaluate(DataClasses.Donor Donor
-                               , DataClasses.Candidate Candidate
+        public List<string> Evaluate(Donor Donor
+                               , Candidate Candidate
                                , Dictionary<string, IField> Fields
-                               , List<DataClasses.Candidate> GroupForSorting
+                               , List<Candidate> GroupForSorting
                                , MRFunction.FieldCache cache = null)
         {
             _cache = cache;

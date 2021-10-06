@@ -49,7 +49,7 @@ namespace MatchRunEngine
             requiredfields = GetRequiredFields(Policy, derived_list, Screens, tables_list, outputType, token);
         }
 
-        public List<DataClasses.Candidate> RunMatchRun(List<DataClasses.Candidate> candidates, DataClasses.Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
+        public List<Candidate> RunMatchRun(List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
         {
             return mrFunction.RunMRFunction(Policy, candidates, donor, Fields, Screens, token);
         }
