@@ -4,6 +4,8 @@ using System.Data;
 using System.Linq;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.DataHelper;
+using static MatchRunEngine.Data.ValueDictionary;
+using MatchRunEngine.Data;
 
 namespace MatchRunEngine
 {
@@ -22,34 +24,15 @@ namespace MatchRunEngine
         public DateTime? Eligibility_date { get; set; }
         public bool transplanted { get; set; }
 
-        public Dictionary<string, double?> NumericValues { get; set; }
-        public Dictionary<string, DateTime?> DatetimeValues { get; set; }
-        public Dictionary<string, string> CategoricalValues { get; set; }
-        public Dictionary<string, bool> BooleanValues { get; set; }
-        public Dictionary<string, string> OriginalFields { get; set; }
+        public ValueDictionary dictionaries { get; set; }
 
         public Dictionary<string, MRFunction.IMRResult> MatchRunResults { get; set; }
 
-        public Candidate(string id
-                        , string[] organsNeeded
-                        , Dictionary<string, double?> NumericValues
-                        , Dictionary<string, DateTime?> DatetimeValues
-                        , Dictionary<string, string> CategoricalValues
-                        , Dictionary<string, bool> BooleanValues
-                        , Dictionary<string, string> OriginalFields)
+        public Candidate(string id, string[] organsNeeded, ValueDictionary dictionaries)
         {
             this.id = id;
             this.organsNeeded.AddRange(organsNeeded);
-            // the ?? null handling allows one to create a new Candidate instance with 
-            // nulls passed in for any of the dictionaries - 
-            // i.e. Candidate my_donor = new Candidate("id", { "organ" }, null, null, null)
-            // ... this functionality is used in unit tests and could hypothetically be used
-            // throughout the program
-            this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
-            this.DatetimeValues = DatetimeValues ?? new Dictionary<string, DateTime?>();
-            this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
-            this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
-            this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
+            this.dictionaries = dictionaries;
 
             MatchRunResults = new Dictionary<string, MRFunction.IMRResult>();
         }
@@ -71,7 +54,7 @@ namespace MatchRunEngine
                 var patid = table.Values.Rows[rowindex][candid].ToString().Trim();
 
                 var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
-                var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, dictionaries.NumericValues, dictionaries.DatetimeValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields);
+                var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, dictionaries);
                 candidatelist.Add(candidate);
             }
             return candidatelist;
@@ -100,17 +83,13 @@ namespace MatchRunEngine
 
                     if (!candidatelist.Exists(x => x.id == patid))
                     {
-                        var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, dictionaries.NumericValues, dictionaries.DatetimeValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields);
+                        var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, dictionaries);
                         candidatelist.Add(candidate);
                     }
                     else
                     {
                         var candidate = candidatelist.Where(x => x.id == patid).FirstOrDefault();
-                        candidate.BooleanValues = MergeDictionaries(candidate.BooleanValues, dictionaries.BooleanValues);
-                        candidate.CategoricalValues = MergeDictionaries(candidate.CategoricalValues, dictionaries.CategoricalValues);
-                        candidate.DatetimeValues = MergeDictionaries(candidate.DatetimeValues, dictionaries.DatetimeValues);
-                        candidate.NumericValues = MergeDictionaries(candidate.NumericValues, dictionaries.NumericValues);
-                        candidate.OriginalFields = MergeDictionaries(candidate.OriginalFields, dictionaries.OriginalFields);
+                        candidate.dictionaries.MergeValueDictionaries(dictionaries);
                     }
                 }
             }
@@ -132,7 +111,7 @@ namespace MatchRunEngine
             var newcands = cand_events.Select(x => x.Id).Distinct().Except(candidates.Select(y => y.id));
             foreach (var cand_id in newcands)
             {
-                var cand = new Candidate(cand_id, new[] { "", "" }, new Dictionary<string, double?>(), new Dictionary<string, DateTime?>(), new Dictionary<string, string>(), new Dictionary<string, bool>(), new Dictionary<string, string>());
+                var cand = new Candidate(cand_id, new[] { "", "" }, new ValueDictionary());
                 candidates.Add(cand);
             }
             // determine each candidates eligiblity and add to dictionary
@@ -142,10 +121,10 @@ namespace MatchRunEngine
                 cand.Eligibility_date = first_event;
                 // get required fields not found in static data
                 var candfields = new List<string>();
-                candfields.AddRange(cand.BooleanValues.Keys.ToList());
-                candfields.AddRange(cand.CategoricalValues.Keys.ToList());
-                candfields.AddRange(cand.DatetimeValues.Keys.ToList());
-                candfields.AddRange(cand.NumericValues.Keys.ToList());
+                candfields.AddRange(cand.dictionaries.BooleanValues.Keys.ToList());
+                candfields.AddRange(cand.dictionaries.CategoricalValues.Keys.ToList());
+                candfields.AddRange(cand.dictionaries.DatetimeValues.Keys.ToList());
+                candfields.AddRange(cand.dictionaries.NumericValues.Keys.ToList());
                 var missing_req_fields = cand_req_fields.Except(candfields);
                 // parse candidate events
                 var selected_events = cand_events.Where(x => x.Id == cand.id);
@@ -158,10 +137,10 @@ namespace MatchRunEngine
                     {
                         foreach (Cand_Event candevent in eventtime)
                         {
-                            fields.AddRange(candevent.BooleanValues.Keys.ToList());
-                            fields.AddRange(candevent.CategoricalValues.Keys.ToList());
-                            fields.AddRange(candevent.DatetimeValues.Keys.ToList());
-                            fields.AddRange(candevent.NumericValues.Keys.ToList());
+                            fields.AddRange(candevent.Dictionaries.BooleanValues.Keys.ToList());
+                            fields.AddRange(candevent.Dictionaries.CategoricalValues.Keys.ToList());
+                            fields.AddRange(candevent.Dictionaries.DatetimeValues.Keys.ToList());
+                            fields.AddRange(candevent.Dictionaries.NumericValues.Keys.ToList());
                         }
                     }
                     if (fields.Count != fields.Distinct().Count())
@@ -176,19 +155,19 @@ namespace MatchRunEngine
                     Cand_Event cand_field = null;
                     if (requiredfields[field].Type == DataType.boolean)
                     {
-                        cand_field = selected_events.FirstOrDefault(x => x.BooleanValues.ContainsKey(field));
+                        cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.BooleanValues.ContainsKey(field));
                     }
                     else if (requiredfields[field].Type == DataType.categorical)
                     {
-                        cand_field = selected_events.FirstOrDefault(x => x.CategoricalValues.ContainsKey(field));
+                        cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.CategoricalValues.ContainsKey(field));
                     }
                     else if (requiredfields[field].Type == DataType.datetime)
                     {
-                        cand_field = selected_events.FirstOrDefault(x => x.DatetimeValues.ContainsKey(field));
+                        cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.DatetimeValues.ContainsKey(field));
                     }
                     else if (requiredfields[field].Type == DataType.numeric)
                     {
-                        cand_field = selected_events.FirstOrDefault(x => x.NumericValues.ContainsKey(field));
+                        cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.NumericValues.ContainsKey(field));
                     }
                     if (cand_field != null)
                     {

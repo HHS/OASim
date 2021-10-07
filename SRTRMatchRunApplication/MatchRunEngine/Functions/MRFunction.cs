@@ -286,7 +286,7 @@ namespace MatchRunEngine
             {
                 List<string> derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key).ToList();
                 List<string> derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key).ToList();
-                List<string> originputheaders = candidates[0].OriginalFields.Keys.Concat(donor.OriginalFields.Keys).Where(y => y != candid).Except(derivedinputheaders).ToList();
+                List<string> originputheaders = candidates[0].dictionaries.OriginalFields.Keys.Concat(donor.dictionaries.OriginalFields.Keys).Where(y => y != candid).Except(derivedinputheaders).ToList();
                 if (derivedcalcheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedcalcheaders);
                 if (derivedinputheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedinputheaders);
                 if (originputheaders.Count > 0) headers += delimiter + string.Join(delimiter, originputheaders);
@@ -315,11 +315,11 @@ namespace MatchRunEngine
                     }
                     // get non-calculated input values
                     if (outputType == OutputType.allfields) {
-                        foreach (var field in candidate.OriginalFields.Where(y => y.Key != candid).Where(x => !FieldList.ContainsKey(x.Key)))
+                        foreach (var field in candidate.dictionaries.OriginalFields.Where(y => y.Key != candid).Where(x => !FieldList.ContainsKey(x.Key)))
                         {
                             values.Add(field.Value);
                         }
-                        foreach (var field in donor.OriginalFields.Where(x => !FieldList.ContainsKey(x.Key)))
+                        foreach (var field in donor.dictionaries.OriginalFields.Where(x => !FieldList.ContainsKey(x.Key)))
                         {
                             values.Add(field.Value);
                         }

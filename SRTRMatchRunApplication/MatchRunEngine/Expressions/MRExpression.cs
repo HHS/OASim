@@ -372,22 +372,22 @@ namespace MatchRunEngine
                     {
                         if (my_field.Type == DataType.boolean)
                         {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.BooleanValues[param];
+                            ParserExpression.Parameters[param] = CandidateToEvaluate.dictionaries.BooleanValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.categorical)
                         {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.CategoricalValues[param];
+                            ParserExpression.Parameters[param] = CandidateToEvaluate.dictionaries.CategoricalValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.datetime)
                         {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.DatetimeValues[param];
+                            ParserExpression.Parameters[param] = CandidateToEvaluate.dictionaries.DatetimeValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.numeric)
                         {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.NumericValues[param];
+                            ParserExpression.Parameters[param] = CandidateToEvaluate.dictionaries.NumericValues[param];
                             return;
                         }
                         else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
@@ -398,22 +398,22 @@ namespace MatchRunEngine
                     {
                         if (my_field.Type == DataType.boolean)
                         {
-                            ParserExpression.Parameters[param] = Donor.BooleanValues[param];
+                            ParserExpression.Parameters[param] = Donor.dictionaries.BooleanValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.categorical)
                         {
-                            ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
+                            ParserExpression.Parameters[param] = Donor.dictionaries.CategoricalValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.datetime)
                         {
-                            ParserExpression.Parameters[param] = Donor.DatetimeValues[param];
+                            ParserExpression.Parameters[param] = Donor.dictionaries.DatetimeValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.numeric)
                         {
-                            ParserExpression.Parameters[param] = Donor.NumericValues[param];
+                            ParserExpression.Parameters[param] = Donor.dictionaries.NumericValues[param];
                             return;
                         }
                         else throw new ArgumentException("Field was not given a value type: " + my_field.Name);

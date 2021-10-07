@@ -4,7 +4,8 @@ using System.Data;
 using System.Linq;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.DataHelper;
-
+using static MatchRunEngine.Data.ValueDictionary;
+using MatchRunEngine.Data;
 
 namespace MatchRunEngine
 {
@@ -20,32 +21,13 @@ namespace MatchRunEngine
 
         public string id { get; set; }
         public string organType { get; set; }
-        public Dictionary<string, double?> NumericValues { get; set; }
-        public Dictionary<string, DateTime?> DatetimeValues { get; set; }
-        public Dictionary<string, string> CategoricalValues { get; set; }
-        public Dictionary<string, bool> BooleanValues { get; set; }
-        public Dictionary<string, string> OriginalFields { get; set; }
+        public ValueDictionary dictionaries { get; set; }
 
-        public Donor(string id
-                    , string organType
-                    , Dictionary<string, double?> NumericValues
-                    , Dictionary<string, DateTime?> DatetimeValues
-                    , Dictionary<string, string> CategoricalValues
-                    , Dictionary<string, bool> BooleanValues
-                    , Dictionary<string, string> OriginalFields)
+        public Donor(string id, string organType, ValueDictionary dictionaries)
         {
             this.id = id;
             this.organType = organType;
-            // the ?? null handling allows one to create a new Donor instance with 
-            // nulls passed in for any of the dictionaries - 
-            // i.e. Donor my_donor = new Donor("id", "organType", null, null, null)
-            // ... this functionality is used in unit tests and could hypothetically be used
-            // throughout the program
-            this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
-            this.DatetimeValues = DatetimeValues ?? new Dictionary<string, DateTime?>();
-            this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
-            this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
-            this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
+            this.dictionaries = dictionaries;
         }
 
         /// <summary>
@@ -65,7 +47,7 @@ namespace MatchRunEngine
                 var patid = table.Values.Rows[rowindex][donid].ToString().Trim();
 
                 var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
-                var donor = new Donor(patid, "organ_1", dictionaries.NumericValues, dictionaries.DatetimeValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields);
+                var donor = new Donor(patid, "organ_1", dictionaries);
                 donorlist.Add(donor);
             }
             return donorlist;
@@ -94,17 +76,13 @@ namespace MatchRunEngine
 
                     if (!donorlist.Exists(x => x.id == patid))
                     {
-                        var donor = new Donor(patid, "organ_1", dictionaries.NumericValues, dictionaries.DatetimeValues, dictionaries.CategoricalValues, dictionaries.BooleanValues, dictionaries.OriginalFields);
+                        var donor = new Donor(patid, "organ_1", dictionaries);
                         donorlist.Add(donor);
                     }
                     else
                     {
                         var donor = donorlist.Where(x => x.id == patid).FirstOrDefault();
-                        donor.BooleanValues = MergeDictionaries(donor.BooleanValues, dictionaries.BooleanValues);
-                        donor.CategoricalValues = MergeDictionaries(donor.CategoricalValues, dictionaries.CategoricalValues);
-                        donor.DatetimeValues = MergeDictionaries(donor.DatetimeValues, dictionaries.DatetimeValues);
-                        donor.NumericValues = MergeDictionaries(donor.NumericValues, dictionaries.NumericValues);
-                        donor.OriginalFields = MergeDictionaries(donor.OriginalFields, dictionaries.OriginalFields);
+                        donor.dictionaries.MergeValueDictionaries(dictionaries);
                     }
                 }
             }
