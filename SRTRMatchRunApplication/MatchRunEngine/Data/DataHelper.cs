@@ -1,52 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Linq;
-using static MatchRunEngine.Table;
+using MatchRunEngine.Data;
 
 namespace MatchRunEngine
 {
     public class DataHelper
     {
-        public struct Dictionaries
-        {
-            public Dictionary<string, double?> NumericValues { get; set; }
-            public Dictionary<string, DateTime?> DatetimeValues { get; set; }
-            public Dictionary<string, string> CategoricalValues { get; set; }
-            public Dictionary<string, bool> BooleanValues { get; set; }
-            public Dictionary<string, string> OriginalFields { get; set; }
-        }
-
-        public static Dictionary<string,T> MergeDictionaries<T>(Dictionary<string, T> dict1, Dictionary<string, T> dict2)
-        {
-            foreach (var entry in dict2)
-            {
-                if (dict1.ContainsKey(entry.Key))
-                {
-                    dict1[entry.Key] = entry.Value;
-                }
-                else
-                {
-                    dict1.Add(entry.Key, entry.Value);
-                }
-            }
-
-            return dict1;
-        }
-
         /// <summary>
         /// Parses a given row and fills in numeric and required field dictionaries
         /// </summary>
-        public static Dictionaries ParsePatientRow(string patid, DataTable table, int rowindex, Dictionary<string, RequiredField> requiredfields, bool allfields)
+        public static ValueDictionary ParsePatientRow(string patid, DataTable table, int rowindex, Dictionary<string, RequiredField> requiredfields, bool allfields)
         {
-            var dictionaries = new Dictionaries
-            {
-                NumericValues = new Dictionary<string, double?>(),
-                DatetimeValues = new Dictionary<string, DateTime?>(),
-                CategoricalValues = new Dictionary<string, string>(),
-                BooleanValues = new Dictionary<string, bool>(),
-                OriginalFields = new Dictionary<string, string>()
-            };
+            var dictionaries = new ValueDictionary();
             foreach (DataColumn col in table.Columns)
             {
                 if (requiredfields.ContainsKey(col.ColumnName))
@@ -66,7 +32,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Verifies that the field value is correct and adds it to the dictionary 
         /// </summary>
-        private static void ParseField(string id, string file_value, RequiredField requiredfield, Dictionaries dictionaries)
+        private static void ParseField(string id, string file_value, RequiredField requiredfield, ValueDictionary dictionaries)
         {
             // check for null value
             if (file_value == "NULL")
