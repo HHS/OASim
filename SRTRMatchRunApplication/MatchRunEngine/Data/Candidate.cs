@@ -2,10 +2,9 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using MatchRunEngine.Data;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.DataHelper;
-using static MatchRunEngine.Data.ValueDictionary;
-using MatchRunEngine.Data;
 
 namespace MatchRunEngine
 {
