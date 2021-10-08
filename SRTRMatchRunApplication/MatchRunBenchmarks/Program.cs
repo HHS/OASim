@@ -15,7 +15,7 @@ using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.DescriptorClass;
 using static MatchRunEngine.Table;
 using SimulationEngine;
-using static MatchRunEngine.EventHelper;
+using static MatchRunEngine.DataHelper;
 using BenchmarkDotNet.Configs;
 
 namespace MatchRunBenchmarks

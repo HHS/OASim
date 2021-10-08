@@ -11,6 +11,11 @@ using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using System.Threading;
+using System.Diagnostics;
+using Avalonia.VisualTree;
+using System.Collections.Concurrent;
+using Avalonia.Threading;
 using MatchRunEngine;
 using SimulationEngine;
 using static MatchRunEngine.MRFunction;
@@ -20,13 +25,7 @@ using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.Candidate;
-using static MatchRunEngine.Donor;
-using static MatchRunEngine.EventHelper;
-using System.Threading;
-using System.Diagnostics;
-using Avalonia.VisualTree;
-using System.Collections.Concurrent;
-using Avalonia.Threading;
+using static MatchRunEngine.DataHelper;
 
 namespace OASim
 {

@@ -120,10 +120,10 @@ namespace MatchRunEngine
                 cand.Eligibility_date = first_event;
                 // get required fields not found in static data
                 var candfields = new List<string>();
-                candfields.AddRange(cand.dictionaries.BooleanValues.Keys.ToList());
-                candfields.AddRange(cand.dictionaries.CategoricalValues.Keys.ToList());
-                candfields.AddRange(cand.dictionaries.DatetimeValues.Keys.ToList());
-                candfields.AddRange(cand.dictionaries.NumericValues.Keys.ToList());
+                candfields.AddRange(cand.dictionaries.BooleanValues.Keys);
+                candfields.AddRange(cand.dictionaries.CategoricalValues.Keys);
+                candfields.AddRange(cand.dictionaries.DatetimeValues.Keys);
+                candfields.AddRange(cand.dictionaries.NumericValues.Keys);
                 var missing_req_fields = cand_req_fields.Except(candfields);
                 // parse candidate events
                 var selected_events = cand_events.Where(x => x.Id == cand.id);
@@ -136,10 +136,10 @@ namespace MatchRunEngine
                     {
                         foreach (Cand_Event candevent in eventtime)
                         {
-                            fields.AddRange(candevent.Dictionaries.BooleanValues.Keys.ToList());
-                            fields.AddRange(candevent.Dictionaries.CategoricalValues.Keys.ToList());
-                            fields.AddRange(candevent.Dictionaries.DatetimeValues.Keys.ToList());
-                            fields.AddRange(candevent.Dictionaries.NumericValues.Keys.ToList());
+                            fields.AddRange(candevent.Dictionaries.BooleanValues.Keys);
+                            fields.AddRange(candevent.Dictionaries.CategoricalValues.Keys);
+                            fields.AddRange(candevent.Dictionaries.DatetimeValues.Keys);
+                            fields.AddRange(candevent.Dictionaries.NumericValues.Keys);
                         }
                     }
                     if (fields.Count != fields.Distinct().Count())
@@ -151,26 +151,10 @@ namespace MatchRunEngine
                 var first_events = new List<DateTime>();
                 foreach (var field in missing_req_fields)
                 {
-                    Cand_Event cand_field = null;
-                    if (requiredfields[field].Type == DataType.boolean)
+                    var cand_event = GetFirstCandEvent(field, selected_events, requiredfields);
+                    if (cand_event != null)
                     {
-                        cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.BooleanValues.ContainsKey(field));
-                    }
-                    else if (requiredfields[field].Type == DataType.categorical)
-                    {
-                        cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.CategoricalValues.ContainsKey(field));
-                    }
-                    else if (requiredfields[field].Type == DataType.datetime)
-                    {
-                        cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.DatetimeValues.ContainsKey(field));
-                    }
-                    else if (requiredfields[field].Type == DataType.numeric)
-                    {
-                        cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.NumericValues.ContainsKey(field));
-                    }
-                    if (cand_field != null)
-                    {
-                        first_events.Add(cand_field.Event_datetime);
+                        first_events.Add(cand_event.Event_datetime);
                     }
                 }
                 // if found, set eligiblity to be latest one

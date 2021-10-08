@@ -35,7 +35,7 @@ namespace MatchRunTests
         public void EligiblityTest()
         {
             var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
-            var all_events = EventHelper.ParseEvents(cand_tables, requiredfields);
+            var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
 
             candinfo["1"].Eligibility_date.Should().Be(DateTime.Parse("2019-12-29"));
@@ -63,7 +63,7 @@ namespace MatchRunTests
         {
             var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
             cand_tables = cand_tables.Where(x => x.Type is tabletype.timevarying).ToList();
-            var all_events = EventHelper.ParseEvents(cand_tables, requiredfields);
+            var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
 
             candinfo["1"].Eligibility_date.Should().Be(DateTime.Parse("2019-12-29"));
@@ -76,7 +76,7 @@ namespace MatchRunTests
         {
             var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
             cand_tables = cand_tables.Where(x => x.Type is tabletype.timevarying).ToList();
-            var all_events = EventHelper.ParseEvents(cand_tables, requiredfields);
+            var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var repeatevent = all_events[0];
             all_events.Add(repeatevent);
 
