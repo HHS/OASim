@@ -147,7 +147,7 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Gets the first candidate event matching the given field 
+        /// Gets the first candidate event matching the given field. Returns null if none found
         /// </summary>
         public static Cand_Event GetFirstCandEvent(string field, IEnumerable<Cand_Event> selected_events, Dictionary<string, RequiredField> requiredfields)
         {
