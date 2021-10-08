@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace MatchRunEngine.Data
+namespace MatchRunEngine
 {
     public class ValueDictionary
     {
@@ -29,6 +29,9 @@ namespace MatchRunEngine.Data
             this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
         }
 
+        /// <summary>
+        /// Merges the values with the given dictionary
+        /// </summary>
         public void MergeValueDictionaries(ValueDictionary dict_to_merge)
         {
             NumericValues = MergeDictionaries(NumericValues, dict_to_merge.NumericValues);
@@ -38,6 +41,9 @@ namespace MatchRunEngine.Data
             OriginalFields = MergeDictionaries(OriginalFields, dict_to_merge.OriginalFields);
         }
 
+        /// <summary>
+        /// Merges two given two dictionaries of any type into one and returns it
+        /// </summary>
         public static Dictionary<string, T> MergeDictionaries<T>(Dictionary<string, T> dict1, Dictionary<string, T> dict2)
         {
             foreach (var entry in dict2)
@@ -52,6 +58,17 @@ namespace MatchRunEngine.Data
                 }
             }
             return dict1;
+        }
+
+        /// <summary>
+        /// Adds all the keys from the given ValueDictionary to the given keys list
+        /// </summary>
+        public static void AddKeysToList(List<string> keys, ValueDictionary dictionary)
+        {
+            keys.AddRange(dictionary.BooleanValues.Keys);
+            keys.AddRange(dictionary.CategoricalValues.Keys);
+            keys.AddRange(dictionary.DatetimeValues.Keys);
+            keys.AddRange(dictionary.NumericValues.Keys);
         }
     }
 }

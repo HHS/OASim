@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using MatchRunEngine.Data;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
 
@@ -100,6 +99,9 @@ namespace MatchRunEngine
             }
         }
 
+        /// <summary>
+        /// Parses and creates a list of events from the given tables
+        /// </summary>
         public static List<IEvent> ParseEvents(List<Table> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var eventlist = new List<IEvent>();
@@ -144,6 +146,9 @@ namespace MatchRunEngine
             return eventlist.OrderBy(x => x.Event_datetime).ToList();
         }
 
+        /// <summary>
+        /// Gets the first candidate event matching the given field 
+        /// </summary>
         public static Cand_Event GetFirstCandEvent(string field, IEnumerable<Cand_Event> selected_events, Dictionary<string, RequiredField> requiredfields)
         {
             Cand_Event cand_field = null;

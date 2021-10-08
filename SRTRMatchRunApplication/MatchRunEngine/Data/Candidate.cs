@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using MatchRunEngine.Data;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.DataHelper;
+using static MatchRunEngine.ValueDictionary;
 
 namespace MatchRunEngine
 {
@@ -120,10 +120,7 @@ namespace MatchRunEngine
                 cand.Eligibility_date = first_event;
                 // get required fields not found in static data
                 var candfields = new List<string>();
-                candfields.AddRange(cand.dictionaries.BooleanValues.Keys);
-                candfields.AddRange(cand.dictionaries.CategoricalValues.Keys);
-                candfields.AddRange(cand.dictionaries.DatetimeValues.Keys);
-                candfields.AddRange(cand.dictionaries.NumericValues.Keys);
+                AddKeysToList(candfields, cand.dictionaries);
                 var missing_req_fields = cand_req_fields.Except(candfields);
                 // parse candidate events
                 var selected_events = cand_events.Where(x => x.Id == cand.id);
@@ -136,10 +133,7 @@ namespace MatchRunEngine
                     {
                         foreach (Cand_Event candevent in eventtime)
                         {
-                            fields.AddRange(candevent.Dictionaries.BooleanValues.Keys);
-                            fields.AddRange(candevent.Dictionaries.CategoricalValues.Keys);
-                            fields.AddRange(candevent.Dictionaries.DatetimeValues.Keys);
-                            fields.AddRange(candevent.Dictionaries.NumericValues.Keys);
+                            AddKeysToList(fields, candevent.Dictionaries);
                         }
                     }
                     if (fields.Count != fields.Distinct().Count())
@@ -168,6 +162,9 @@ namespace MatchRunEngine
             return cand_dict;
         }
 
+        /// <summary>
+        /// Returns list of eligible candidates given the update date  
+        /// </summary>
         public static List<Candidate> ReturnEligibleCandidates(Dictionary<string, Candidate> candidates, DateTime update)
         {
             return candidates.Where(x => x.Value.Eligibility_date <= update).Select(y => y.Value).ToList();

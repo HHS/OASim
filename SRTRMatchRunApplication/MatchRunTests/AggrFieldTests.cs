@@ -6,10 +6,9 @@ using Xunit;
 using Xunit.Abstractions;
 using static MatchRunEngine.MRFunction;
 using System.Data;
-using static MatchRunEngine.Data.ValueDictionary;
+using static MatchRunEngine.ValueDictionary;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
-using MatchRunEngine.Data;
 
 namespace MatchRunTests
 {
@@ -22,7 +21,7 @@ namespace MatchRunTests
             this.output = output;
         }
 
-        static Donor donor = new Donor("don1", "organ", new MatchRunEngine.Data.ValueDictionary());
+        static Donor donor = new Donor("don1", "organ", new ValueDictionary());
         static IMRResult.Offered mrresult = new IMRResult.Offered(1, "rulename1", "tiername1");
         static IMRResult.Screened screened = new IMRResult.Screened("fieldname", "expression");
         static Candidate cand1 = new Candidate("cand1", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null, null, null)) { MatchRunResults = { { donor.id, null } } };
