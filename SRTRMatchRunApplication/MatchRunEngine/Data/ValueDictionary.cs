@@ -21,11 +21,11 @@ namespace MatchRunEngine
         /// </summary>
         public Dictionary<string, string> CategoricalValues { get; set; }
         /// <summary>
-        /// The dictionary of boolean values represtented as bools
+        /// The dictionary of boolean values represented as bools
         /// </summary>
         public Dictionary<string, bool> BooleanValues { get; set; }
         /// <summary>
-        /// The dictionary of non-modified original values represented as strings 
+        /// The dictionary of unconverted original values represented as strings 
         /// </summary>
         public Dictionary<string, string> OriginalFields { get; set; }
 
