@@ -152,22 +152,15 @@ namespace MatchRunEngine
         public static Cand_Event GetFirstCandEvent(string field, IEnumerable<Cand_Event> selected_events, Dictionary<string, RequiredField> requiredfields)
         {
             Cand_Event cand_field = null;
-            if (requiredfields[field].Type == DataType.boolean)
+            cand_field = requiredfields[field].Type switch
             {
-                cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.BooleanValues.ContainsKey(field));
-            }
-            else if (requiredfields[field].Type == DataType.categorical)
-            {
-                cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.CategoricalValues.ContainsKey(field));
-            }
-            else if (requiredfields[field].Type == DataType.datetime)
-            {
-                cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.DatetimeValues.ContainsKey(field));
-            }
-            else if (requiredfields[field].Type == DataType.numeric)
-            {
-                cand_field = selected_events.FirstOrDefault(x => x.Dictionaries.NumericValues.ContainsKey(field));
-            }
+                DataType.boolean => selected_events.FirstOrDefault(x => x.Dictionaries.BooleanValues.ContainsKey(field)),
+                DataType.categorical => selected_events.FirstOrDefault(x => x.Dictionaries.CategoricalValues.ContainsKey(field)),
+                DataType.numeric => selected_events.FirstOrDefault(x => x.Dictionaries.NumericValues.ContainsKey(field)),
+                DataType.datetime => selected_events.FirstOrDefault(x => x.Dictionaries.DatetimeValues.ContainsKey(field)),
+                DataType.collection => throw new NotImplementedException(),
+                _ => throw new NotImplementedException(),
+            };
 
             if (cand_field != null)
             {
@@ -177,6 +170,29 @@ namespace MatchRunEngine
             {
                 return null;
             }
+        }
+
+        /// <summary>
+        /// Returns a list of data (cand or don) given a table, primary key and requiredfields
+        /// </summary>
+        public static List<(string id, ValueDictionary dictionary)> ParseTableForData(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields, string id)
+        {
+            if (!table.Values.Columns.Contains(id))
+            {
+                throw new Exception(string.Format("table {0} must have an id specified in the input data as {1}", table.Name, id));
+            }
+            var listofrows = new List<(string id, ValueDictionary dictionary)>();
+            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[id] };
+            foreach (DataRow row in table.Values.Rows)
+            {
+                var rowindex = table.Values.Rows.IndexOf(row);
+                var patid = table.Values.Rows[rowindex][id].ToString().Trim();
+
+                var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
+
+                listofrows.Add((patid, dictionaries));
+            }
+            return listofrows;
         }
     }
 }

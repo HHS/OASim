@@ -34,18 +34,10 @@ namespace MatchRunEngine
         public static List<Donor> ParseDonorTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var donorlist = new List<Donor>();
-            if (!table.Values.Columns.Contains(donid))
+            var listofrows = ParseTableForData(table, requiredfields, allfields, donid);
+            foreach (var row in listofrows)
             {
-                throw new Exception(string.Format("donor id must be specified in the input data as {0}", donid));
-            }
-            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[donid] };
-            foreach (DataRow row in table.Values.Rows)
-            {
-                var rowindex = table.Values.Rows.IndexOf(row);
-                var patid = table.Values.Rows[rowindex][donid].ToString().Trim();
-
-                var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
-                var donor = new Donor(patid, "organ_1", dictionaries);
+                var donor = new Donor(row.id, "organ_1", row.dictionary);
                 donorlist.Add(donor);
             }
             return donorlist;
@@ -60,27 +52,18 @@ namespace MatchRunEngine
             var donorlist = new List<Donor>();
             foreach (var table in tables.Where(x => x.Type == tabletype.stable))
             {
-                if (!ReturnTableColumns(table).Contains(donid))
+                var listofrows = ParseTableForData(table, requiredfields, allfields, donid);
+                foreach (var row in listofrows)
                 {
-                    throw new Exception(string.Format("donor id must be specified in the input data as {0}", donid));
-                }
-                table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[donid] };
-                foreach (DataRow row in table.Values.Rows)
-                {
-                    var rowindex = table.Values.Rows.IndexOf(row);
-                    var patid = table.Values.Rows[rowindex][donid].ToString().Trim();
-
-                    var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
-
-                    if (!donorlist.Exists(x => x.id == patid))
+                    if (!donorlist.Exists(x => x.id == row.id))
                     {
-                        var donor = new Donor(patid, "organ_1", dictionaries);
+                        var donor = new Donor(row.id, "organ_1", row.dictionary);
                         donorlist.Add(donor);
                     }
                     else
                     {
-                        var donor = donorlist.Where(x => x.id == patid).FirstOrDefault();
-                        donor.dictionaries.MergeValueDictionaries(dictionaries);
+                        var donor = donorlist.Where(x => x.id == row.id).FirstOrDefault();
+                        donor.dictionaries.MergeValueDictionaries(row.dictionary);
                     }
                 }
             }

@@ -42,18 +42,10 @@ namespace MatchRunEngine
         public static List<Candidate> ParseCandidateTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var candidatelist = new List<Candidate>();
-            if (!table.Values.Columns.Contains(candid))
+            var listofrows = ParseTableForData(table, requiredfields, allfields, candid);
+            foreach (var row in listofrows)
             {
-                throw new Exception(string.Format("candidate id must be specified in the input data as {0}", candid));
-            }
-            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[candid] };
-            foreach (DataRow row in table.Values.Rows)
-            {
-                var rowindex = table.Values.Rows.IndexOf(row);
-                var patid = table.Values.Rows[rowindex][candid].ToString().Trim();
-
-                var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
-                var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, dictionaries);
+                var candidate = new Candidate(row.id, new string[2] { "organ_1", "organ_2" }, row.dictionary);
                 candidatelist.Add(candidate);
             }
             return candidatelist;
@@ -68,27 +60,18 @@ namespace MatchRunEngine
             var candidatelist = new List<Candidate>();
             foreach (var table in tables.Where(x => x.Type == tabletype.stable))
             {
-                if (!ReturnTableColumns(table).Contains(candid))
+                var listofrows = ParseTableForData(table, requiredfields, allfields, candid);
+                foreach (var row in listofrows)
                 {
-                    throw new Exception(string.Format("candidate id must be specified in the input data as {0}", candid));
-                }
-                table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[candid] };
-                foreach (DataRow row in table.Values.Rows)
-                {
-                    var rowindex = table.Values.Rows.IndexOf(row);
-                    var patid = table.Values.Rows[rowindex][candid].ToString().Trim();
-
-                    var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
-
-                    if (!candidatelist.Exists(x => x.id == patid))
+                    if (!candidatelist.Exists(x => x.id == row.id))
                     {
-                        var candidate = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, dictionaries);
+                        var candidate = new Candidate(row.id, new string[2] { "organ_1", "organ_2" }, row.dictionary);
                         candidatelist.Add(candidate);
                     }
                     else
                     {
-                        var candidate = candidatelist.Where(x => x.id == patid).FirstOrDefault();
-                        candidate.dictionaries.MergeValueDictionaries(dictionaries);
+                        var candidate = candidatelist.Where(x => x.id == row.id).FirstOrDefault();
+                        candidate.dictionaries.MergeValueDictionaries(row.dictionary);
                     }
                 }
             }
