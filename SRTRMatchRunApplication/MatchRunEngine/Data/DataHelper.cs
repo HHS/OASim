@@ -7,11 +7,20 @@ using static MatchRunEngine.Donor;
 
 namespace MatchRunEngine
 {
+    /// <summary>
+    /// Provides functions to parse data for use with candidates, donors and events
+    /// </summary>
     public class DataHelper
     {
         /// <summary>
-        /// Parses a given row and fills in numeric and required field dictionaries
+        ///  Parses a given row and adds the fields to a ValueDictionary
         /// </summary>
+        /// <param name="patid">Id (cand or don) used for identifying patient</param>
+        /// <param name="table">The table to use for values</param>
+        /// <param name="rowindex">The row in the table to parse for values</param>
+        /// <param name="requiredfields">The dictionary of RequiredFields to identify what and how to parse them</param>
+        /// <param name="allfields">Flag to check if it should save the original values in string format</param>
+        /// <returns>A ValueDictionary filled with values from the given row of the table</returns>
         public static ValueDictionary ParsePatientRow(string patid, DataTable table, int rowindex, Dictionary<string, RequiredField> requiredfields, bool allfields)
         {
             var dictionaries = new ValueDictionary();
@@ -30,78 +39,93 @@ namespace MatchRunEngine
             return dictionaries;
         }
 
-
         /// <summary>
         /// Verifies that the field value is correct and adds it to the dictionary 
         /// </summary>
+        /// <param name="id">Id (cand or don) used to identify patient for error messages</param>
+        /// <param name="file_value">The value to parse in string format</param>
+        /// <param name="requiredfield">The required field corresponding to the value</param>
+        /// <param name="dictionaries">The ValueDictionary to add the parsed value to</param>
         private static void ParseField(string id, string file_value, RequiredField requiredfield, ValueDictionary dictionaries)
         {
             // check for null value
             if (file_value == "NULL")
             {
-                if (requiredfield.Type == DataType.numeric)
+                switch (requiredfield.Type)
                 {
-                    dictionaries.NumericValues.Add(requiredfield.Name, null);
-                }
-                else if (requiredfield.Type == DataType.datetime)
-                {
-                    dictionaries.DatetimeValues.Add(requiredfield.Name, null);
-                }
-                else if (requiredfield.Type == DataType.categorical)
-                {
-                    dictionaries.CategoricalValues.Add(requiredfield.Name, null);
-                }
-                else
-                {
-                    dictionaries.BooleanValues.Add(requiredfield.Name, false);
+                    case DataType.categorical:
+                        dictionaries.CategoricalValues.Add(requiredfield.Name, null);
+                        break;
+                    case DataType.numeric:
+                        dictionaries.NumericValues.Add(requiredfield.Name, null);
+                        break;
+                    case DataType.boolean:
+                        dictionaries.BooleanValues.Add(requiredfield.Name, false);
+                        break;
+                    case DataType.datetime:
+                        dictionaries.DatetimeValues.Add(requiredfield.Name, null);
+                        break;
+                    case DataType.collection:
+                        throw new NotImplementedException();
+                    default:
+                        throw new NotImplementedException();
                 }
             }
             else
             {
-                if (requiredfield.Type == DataType.numeric)
+                switch (requiredfield.Type)
                 {
-                    // try parsing the value as a double and exit with an error message if it fails
-                    if (!double.TryParse(file_value, out double numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
-                    {
-                        throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + requiredfield.Name);
-                    }
-                    dictionaries.NumericValues.Add(requiredfield.Name, numeric_value);
-                }
-                else if (requiredfield.Type == DataType.datetime)
-                {
-                    if (!DateTime.TryParse(file_value, out DateTime datetime_value))
-                    {
-                        throw new ArgumentException("Error: Candidate with ID " + id + " has an unparsable value of " + file_value + " for " + requiredfield.Name);
-                    }
-                    dictionaries.DatetimeValues.Add(requiredfield.Name, datetime_value);
-
-                }
-                else if (requiredfield.Type == DataType.categorical)
-                {
-                    if (requiredfield.checkLevels && !requiredfield.Levels.Contains(file_value))
-                    {
-                        throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + requiredfield.Name);
-                    }
-                    dictionaries.CategoricalValues.Add(requiredfield.Name, file_value);
-                }
-                else
-                {
-                    var boolval = file_value.ToLower() switch
-                    {
-                        "1" => true,
-                        "0" => false,
-                        "t" => true,
-                        "f" => false,
-                        _ => Convert.ToBoolean(file_value),
-                    };
-                    dictionaries.BooleanValues.Add(requiredfield.Name, boolval);
+                    case DataType.categorical:
+                        // if we need to verify that the value eligible, check if the requiredfield levels contain it
+                        if (requiredfield.checkLevels && !requiredfield.Levels.Contains(file_value))
+                        {
+                            throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + requiredfield.Name);
+                        }
+                        dictionaries.CategoricalValues.Add(requiredfield.Name, file_value);
+                        break;
+                    case DataType.numeric:
+                        // try parsing the value as a double and exit with an error message if it fails
+                        if (!double.TryParse(file_value, out double numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
+                        {
+                            throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + requiredfield.Name);
+                        }
+                        dictionaries.NumericValues.Add(requiredfield.Name, numeric_value); 
+                        break;
+                    case DataType.boolean:
+                        // try converting the string to a bool
+                        var boolval = file_value.ToLower() switch
+                        {
+                            "1" => true,
+                            "0" => false,
+                            "t" => true,
+                            "f" => false,
+                            _ => Convert.ToBoolean(file_value),
+                        };
+                        dictionaries.BooleanValues.Add(requiredfield.Name, boolval);
+                        break;
+                    case DataType.datetime:
+                        // try parsing the value as a DateTime and exit with an error message if it fails
+                        if (!DateTime.TryParse(file_value, out DateTime datetime_value))
+                        {
+                            throw new ArgumentException("Error: Candidate with ID " + id + " has an unparsable value of " + file_value + " for " + requiredfield.Name);
+                        }
+                        dictionaries.DatetimeValues.Add(requiredfield.Name, datetime_value); 
+                        break;
+                    case DataType.collection:
+                        throw new NotImplementedException();
+                    default:
+                        throw new NotImplementedException();
                 }
             }
         }
 
         /// <summary>
-        /// Parses and creates a list of events from the given tables
+        /// Parses and creates a list of events (cand and don) from the given tables
         /// </summary>
+        /// <param name="tables">List of tables to parse</param>
+        /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
+        /// <param name="allfields">Flag to check if it should save the original values in string format</param>
+        /// <returns>List of Events (Cand_Event and Don_Event) ordered by Event_datetime</returns>
         public static List<IEvent> ParseEvents(List<Table> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var eventlist = new List<IEvent>();
@@ -147,8 +171,12 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Gets the first candidate event matching the given field. Returns null if none found
+        /// Gets the first candidate event matching the given field. Returns null if none found. Used for determining eligibility 
         /// </summary>
+        /// <param name="field">The field used to find the first event it matches</param>
+        /// <param name="selected_events">The list of Cand_Events to check</param>
+        /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
+        /// <returns>The first Cand_Event that matches the given field or null if none found</returns>
         public static Cand_Event GetFirstCandEvent(string field, IEnumerable<Cand_Event> selected_events, Dictionary<string, RequiredField> requiredfields)
         {
             Cand_Event cand_field = null;
@@ -175,6 +203,11 @@ namespace MatchRunEngine
         /// <summary>
         /// Returns a list of data (cand or don) given a table, primary key and requiredfields
         /// </summary>
+        /// <param name="table">The Table to parse for values</param>
+        /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
+        /// <param name="allfields">Flag to check if it should save the original values in string format</param>
+        /// <param name="id">Patient Id used as a key</param>
+        /// <returns>List of tuples of the patient id and its dictionary</returns>
         public static List<(string id, ValueDictionary dictionary)> ParseTableForData(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields, string id)
         {
             if (!table.Values.Columns.Contains(id))
