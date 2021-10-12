@@ -181,7 +181,7 @@ namespace MatchRunBenchmarks
             {
                 if (update is Don_Event)
                 {
-                    var donor = (update as Don_Event).GetDonor();
+                    var donor = (update as Don_Event).CreateDonor();
                     //Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
                     var (cand_id, null_cand_ids) = allocation_system.Allocate(ReturnEligibleCandidates(cand_info, update.Event_datetime), donor, fields, random);
                     // add to output

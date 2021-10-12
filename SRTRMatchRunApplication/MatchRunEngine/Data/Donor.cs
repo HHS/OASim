@@ -63,35 +63,5 @@ namespace MatchRunEngine
             }
             return donorlist;
         }
-
-        /// <summary>
-        /// Creates a list of Donors with their dictionaries filled by required fields from the given list of static tables. Use allfields flag to save the original fields
-        /// </summary>
-        /// <param name="tables">List of Tables to parse to get the values</param>
-        /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
-        /// <param name="allfields">Flag used to save the fields in their original string format in the OriginalFields dictionary if set to true. False by default</param>
-        /// <returns>The list of Donors created from the table</returns>
-        public static List<Donor> ParseDonorTables(List<Table> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
-        {
-            var donorlist = new List<Donor>();
-            foreach (var table in tables.Where(x => x.Type == tabletype.stable))
-            {
-                var listofrows = ParseTableForData(table, requiredfields, allfields, donid);
-                foreach (var (id, dictionary) in listofrows)
-                {
-                    if (!donorlist.Exists(x => x.Id == id))
-                    {
-                        var donor = new Donor(id, "organ_1", dictionary);
-                        donorlist.Add(donor);
-                    }
-                    else
-                    {
-                        var donor = donorlist.Where(x => x.Id == id).FirstOrDefault();
-                        donor.Dictionaries.MergeValueDictionaries(dictionary);
-                    }
-                }
-            }
-            return donorlist;
-        }
     }
 }

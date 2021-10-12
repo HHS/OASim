@@ -92,7 +92,7 @@ namespace MatchRunEngine
         /// Creates a donor from the information saved in the Don_Event
         /// </summary>
         /// <returns>A donor with the Id and ValueDictionary from the Don_Event</returns>
-        public Donor GetDonor()
+        public Donor CreateDonor()
         {
             return new Donor(Id, "", Dictionaries);
         }
