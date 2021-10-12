@@ -54,7 +54,7 @@ namespace MatchRunEngine
         /// <param name="cand">Candidate to update</param>
         public void UpdateCand(Candidate cand)
         {
-            cand.dictionaries.MergeValueDictionaries(Dictionaries); 
+            cand.Dictionaries.MergeValueDictionaries(Dictionaries); 
         }
     }
 

@@ -313,10 +313,10 @@ namespace OASim
                     // if organ was placed, set the candidate as transplanted
                     if (cand_id != null)
                     {
-                        candidates[cand_id].transplanted = true;
+                        candidates[cand_id].Transplanted = true;
                     }
                 }
-                else if (update is Cand_Event && !(candidates[update.Id].transplanted))
+                else if (update is Cand_Event && !(candidates[update.Id].Transplanted))
                 {
                     Log.Information(string.Format("Candidate event for id {0} at {1}", update.Id, update.Event_datetime));
                     await Task.Run(() => (update as Cand_Event).UpdateCand(candidates[update.Id]));

@@ -170,7 +170,7 @@ namespace MatchRunEngine
                 token.ThrowIfCancellationRequested();
                 foreach (var field in screened_list)
                 {
-                    var candinfo = new { candidate.id, field.Name };
+                    var candinfo = new { candidate.Id, field.Name };
                     if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, FieldList, CandDonValues))
                     {
                         candidate.MatchRunResults[donor.Id] = new IMRResult.Screened(field.Name, field.ExpressionText);
@@ -194,7 +194,7 @@ namespace MatchRunEngine
                         token.ThrowIfCancellationRequested();
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
-                            var candinfo = new { candid = candidate.id, rulename = Rule.Name, rulenum = i };
+                            var candinfo = new { candid = candidate.Id, rulename = Rule.Name, rulenum = i };
                             if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, FieldList))
                             {
                                 Log.Information("Candidate matches filter {@candinfo}", candinfo);
@@ -232,7 +232,7 @@ namespace MatchRunEngine
                     if (unassigned_cands.Any())
                     {
                         string exception_message = "Error: not all candidates could be assigned. Your policy file is incomplete.";
-                        exception_message += "Candidate ids: " + string.Join(',', unassigned_cands.Select(x => x.id));
+                        exception_message += "Candidate ids: " + string.Join(',', unassigned_cands.Select(x => x.Id));
                         throw new ArgumentException(exception_message);
                     }
                     // sort the candidates by their tier and then their sort fields
@@ -286,7 +286,7 @@ namespace MatchRunEngine
             {
                 List<string> derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key).ToList();
                 List<string> derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key).ToList();
-                List<string> originputheaders = candidates[0].dictionaries.OriginalFields.Keys.Concat(donor.Dictionaries.OriginalFields.Keys).Where(y => y != candid).Except(derivedinputheaders).ToList();
+                List<string> originputheaders = candidates[0].Dictionaries.OriginalFields.Keys.Concat(donor.Dictionaries.OriginalFields.Keys).Where(y => y != candid).Except(derivedinputheaders).ToList();
                 if (derivedcalcheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedcalcheaders);
                 if (derivedinputheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedinputheaders);
                 if (originputheaders.Count > 0) headers += delimiter + string.Join(delimiter, originputheaders);
@@ -315,7 +315,7 @@ namespace MatchRunEngine
                     }
                     // get non-calculated input values
                     if (outputType == OutputType.allfields) {
-                        foreach (var field in candidate.dictionaries.OriginalFields.Where(y => y.Key != candid).Where(x => !FieldList.ContainsKey(x.Key)))
+                        foreach (var field in candidate.Dictionaries.OriginalFields.Where(y => y.Key != candid).Where(x => !FieldList.ContainsKey(x.Key)))
                         {
                             values.Add(field.Value);
                         }
@@ -338,7 +338,7 @@ namespace MatchRunEngine
                             , position.ToString()
                             , cand_status
                             , result.tier.ToString()
-                            , candidate.id
+                            , candidate.Id
                             , result.rulename
                             , result.tiername
                             , "\"" + string.Join(",", result.sortfields.Select(x => x.name)) + "\""
@@ -355,7 +355,7 @@ namespace MatchRunEngine
                             , position.ToString()
                             , cand_status
                             , ""
-                            , candidate.id
+                            , candidate.Id
                             , result.fieldname
                             , result.fieldexpression
                             , ""
@@ -372,7 +372,7 @@ namespace MatchRunEngine
                             , position.ToString()
                             , cand_status
                             , ""
-                            , candidate.id
+                            , candidate.Id
                             , ""
                             , ""
                             , ""
@@ -391,7 +391,7 @@ namespace MatchRunEngine
 
         private object GetCalculatedValue(IField field , Donor donor, Candidate candidate, Dictionary<string, IField> FieldList, List<Candidate> candidates)
         {
-            CandDonValues.TryGetValue(field, candidate.id, donor.Id, out object value);
+            CandDonValues.TryGetValue(field, candidate.Id, donor.Id, out object value);
             if (value is null)
             {
                 if (field is ExpressionField)
@@ -442,7 +442,7 @@ namespace MatchRunEngine
                         value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
                 }
 
-                CandDonValues.Add(field, candidate.id, donor.Id, value);
+                CandDonValues.Add(field, candidate.Id, donor.Id, value);
             }
 
             return value;

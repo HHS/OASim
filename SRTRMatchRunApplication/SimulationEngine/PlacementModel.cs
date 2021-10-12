@@ -61,7 +61,7 @@ namespace SimulationEngine
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
         {
             if (Index == null || Index >= candidates.Count) return null;
-            return candidates[Index.GetValueOrDefault()].id;
+            return candidates[Index.GetValueOrDefault()].Id;
         }
 
         /// <summary>
@@ -140,13 +140,13 @@ namespace SimulationEngine
                 var draw = random.NextDouble();
                 if (draw <= acceptance_probability)
                 {
-                    Log.Information("Offer {@i} accepted by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].id,acceptance_probability,draw);
-                    selected_id = candidates[i].id;
+                    Log.Information("Offer {@i} accepted by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].Id,acceptance_probability,draw);
+                    selected_id = candidates[i].Id;
                     break;
                 }
                 else
                 {
-                    Log.Debug("Offer {@i} rejected by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].id,acceptance_probability,draw);
+                    Log.Debug("Offer {@i} rejected by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].Id,acceptance_probability,draw);
                 }
             }
             if (selected_id is null) Log.Debug("Discarding organ from {@donor}",donor.Id);
@@ -221,7 +221,7 @@ namespace SimulationEngine
                 MathNet.Numerics.Distributions.Poisson.Sample(random, historical_offer_number - 1) + 1;
             Log.Debug("Selected offer number {@offer_number}", new_offer_number);
             // if selected offer number is past the end of the current match run, discard the organ; otherwise, place it
-            string selected_id = (new_offer_number <= candidates.Count) ? candidates[new_offer_number-1].id : null;
+            string selected_id = (new_offer_number <= candidates.Count) ? candidates[new_offer_number-1].Id : null;
             if (selected_id is null)
                 Log.Debug("Discarding organ from {@donor}", donor.Id);
             else

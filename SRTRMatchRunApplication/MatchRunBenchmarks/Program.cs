@@ -194,7 +194,7 @@ namespace MatchRunBenchmarks
                         cand_info.Remove(cand_id);
                     }
                 }
-                else if (update is Cand_Event && !removed_cands.Exists(x => x.id == update.Id))
+                else if (update is Cand_Event && !removed_cands.Exists(x => x.Id == update.Id))
                 {
                     (update as Cand_Event).UpdateCand(cand_info[update.Id]);
                 }

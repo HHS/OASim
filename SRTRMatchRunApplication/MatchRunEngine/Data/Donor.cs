@@ -37,7 +37,7 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="id">The Id in string format</param>
         /// <param name="organType">The OrganType in string format</param>
-        /// <param name="dictionaries">The Dictionaries in ValueDictionary format</param>
+        /// <param name="dictionaries">The Dictionaries containing the donor values in ValueDictionary format</param>
         public Donor(string id, string organType, ValueDictionary dictionaries)
         {
             Id = id;
@@ -51,7 +51,7 @@ namespace MatchRunEngine
         /// <param name="table">The Table file to parse to get the values</param>
         /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
         /// <param name="allfields">Flag used to save the fields in their original string format in the OriginalFields dictionary if set to true. False by default</param>
-        /// <returns></returns>
+        /// <returns>The list of Donors created from the table</returns>
         public static List<Donor> ParseDonorTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var donorlist = new List<Donor>();
@@ -70,7 +70,7 @@ namespace MatchRunEngine
         /// <param name="tables">List of Tables to parse to get the values</param>
         /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
         /// <param name="allfields">Flag used to save the fields in their original string format in the OriginalFields dictionary if set to true. False by default</param>
-        /// <returns></returns>
+        /// <returns>The list of Donors created from the table</returns>
         public static List<Donor> ParseDonorTables(List<Table> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var donorlist = new List<Donor>();
