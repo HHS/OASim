@@ -185,7 +185,7 @@ namespace MatchRunBenchmarks
                     //Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
                     var (cand_id, null_cand_ids) = allocation_system.Allocate(ReturnEligibleCandidates(cand_info, update.Event_datetime), donor, fields, random);
                     // add to output
-                    allocation_results.Add(1 + "," + donor.id + "," + cand_id);
+                    allocation_results.Add(1 + "," + donor.Id + "," + cand_id);
                     // if organ was placed, remove recipient from list
                     if (cand_id != null)
                     {

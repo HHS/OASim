@@ -138,7 +138,7 @@ namespace MatchRunEngine
                 IField current_field = Fields[param];
                 Type fieldtype = current_field.GetType();
 
-                if (_cache != null && _cache.TryGetValue(current_field, CandidateToEvaluate?.id, Donor?.id, out object cache_result))
+                if (_cache != null && _cache.TryGetValue(current_field, CandidateToEvaluate?.id, Donor?.Id, out object cache_result))
                 {
                     ParserExpression.Parameters[param] = cache_result;
                 }
@@ -177,11 +177,11 @@ namespace MatchRunEngine
 
                     if (_cache != null && !fieldtype.Equals(typeof(AggrField)))
                     {
-                        _cache.Add(current_field, CandidateToEvaluate?.id, Donor?.id, ParserExpression.Parameters[param]);
+                        _cache.Add(current_field, CandidateToEvaluate?.id, Donor?.Id, ParserExpression.Parameters[param]);
                     }
                 }
                 // log the resuls of the evaluation
-                var evalresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
+                var evalresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.Id, field = param, value = ParserExpression.Parameters[param] };
                 Log.Debug("Parameter evaluation results {@evalresults}", evalresults);
             }
 
@@ -214,7 +214,7 @@ namespace MatchRunEngine
                             }
                             if ((CandidateToEvaluate != null) && (Donor != null))
                             {
-                                CandidateToEvaluate.MatchRunResults[Donor.id] = new MRFunction.IMRResult.Null_Data();
+                                CandidateToEvaluate.MatchRunResults[Donor.Id] = new MRFunction.IMRResult.Null_Data();
                             }
                         }
 
@@ -398,22 +398,22 @@ namespace MatchRunEngine
                     {
                         if (my_field.Type == DataType.boolean)
                         {
-                            ParserExpression.Parameters[param] = Donor.dictionaries.BooleanValues[param];
+                            ParserExpression.Parameters[param] = Donor.Dictionaries.BooleanValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.categorical)
                         {
-                            ParserExpression.Parameters[param] = Donor.dictionaries.CategoricalValues[param];
+                            ParserExpression.Parameters[param] = Donor.Dictionaries.CategoricalValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.datetime)
                         {
-                            ParserExpression.Parameters[param] = Donor.dictionaries.DatetimeValues[param];
+                            ParserExpression.Parameters[param] = Donor.Dictionaries.DatetimeValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.numeric)
                         {
-                            ParserExpression.Parameters[param] = Donor.dictionaries.NumericValues[param];
+                            ParserExpression.Parameters[param] = Donor.Dictionaries.NumericValues[param];
                             return;
                         }
                         else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
@@ -427,7 +427,7 @@ namespace MatchRunEngine
                     }
                     else
                     {
-                        throw new KeyNotFoundException(string.Format("Value for {0} not found for donor {1}", param, Donor.id));
+                        throw new KeyNotFoundException(string.Format("Value for {0} not found for donor {1}", param, Donor.Id));
                     }
                 }
 
@@ -437,9 +437,9 @@ namespace MatchRunEngine
             // evaluate an HLACheck field
             void HLACheckFieldEval(string param, HLACheckField my_field)
             {
-                if (my_field.NumEquivalencies.ContainsKey((Donor?.id, CandidateToEvaluate?.id)))
-                    ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.id, CandidateToEvaluate?.id)];
-                else ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.id, "default")];
+                if (my_field.NumEquivalencies.ContainsKey((Donor?.Id, CandidateToEvaluate?.id)))
+                    ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, CandidateToEvaluate?.id)];
+                else ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, "default")];
             }
 
             // evaluate a field that requires aggregation for calculation
@@ -448,13 +448,13 @@ namespace MatchRunEngine
                 List<Candidate> internal_dataset = new List<Candidate>();
 
                 if (my_field.From == AggrFieldDescriptor.FromType.match_candidates)
-                    internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.id) && !(x.MatchRunResults[Donor.id] is MRFunction.IMRResult.Screened) && !x.transplanted).ToList();
+                    internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && !(x.MatchRunResults[Donor.Id] is MRFunction.IMRResult.Screened) && !x.transplanted).ToList();
                 else if (my_field.From == AggrFieldDescriptor.FromType.tier_candidates)
                 {
-                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.id) && (CandidateToEvaluate.MatchRunResults[Donor.id] is MRFunction.IMRResult.Offered))
+                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.Id) && (CandidateToEvaluate.MatchRunResults[Donor.Id] is MRFunction.IMRResult.Offered))
                     {
-                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.id] as MRFunction.IMRResult.Offered).tier;
-                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.id) && (x.MatchRunResults[Donor.id] is MRFunction.IMRResult.Offered) && (x.MatchRunResults[Donor.id] as MRFunction.IMRResult.Offered).tier == tier_num).ToList();
+                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.Id] as MRFunction.IMRResult.Offered).tier;
+                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && (x.MatchRunResults[Donor.Id] is MRFunction.IMRResult.Offered) && (x.MatchRunResults[Donor.Id] as MRFunction.IMRResult.Offered).tier == tier_num).ToList();
                     }
                     else throw new ArgumentException("cannot use tier_candidates internal dataset outside of a SortNumber");
                 }
@@ -1255,7 +1255,7 @@ namespace MatchRunEngine
             var result = evaluate<bool>(Donor, CandidateToEvaluate, Candidates, Fields);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
-                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.Id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;
@@ -1581,7 +1581,7 @@ namespace MatchRunEngine
             var result = evaluate<string>(Donor, CandidateToEvaluate, Candidates, Fields);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
-                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.Id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;
@@ -1615,7 +1615,7 @@ namespace MatchRunEngine
             var result = evaluate<double>(Donor, CandidateToEvaluate, Candidates, Fields);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
-                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.Id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;
@@ -1650,7 +1650,7 @@ namespace MatchRunEngine
             var result = evaluate<DateTime>(Donor, CandidateToEvaluate, Candidates, Fields);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
-                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.Id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;
@@ -1686,7 +1686,7 @@ namespace MatchRunEngine
             var result = evaluate<List<string>>(Donor, Candidate, GroupForSorting, Fields);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
-                var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.Id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;

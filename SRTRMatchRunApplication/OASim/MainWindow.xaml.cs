@@ -301,7 +301,7 @@ namespace OASim
                     Log.Information(string.Format("Donor event for id {0} at {1}", update.Id, update.Event_datetime));
                     var (cand_id, null_cand_ids) = await Task.Run(() => allocationSystem.Allocate(ReturnEligibleCandidates(candidates, update.Event_datetime), donor, Fields, random, cancelToken.Token));
                     // add to output
-                    allocation_results.Add((update.Event_datetime, iteration.ToString(), donor.id, cand_id));
+                    allocation_results.Add((update.Event_datetime, iteration.ToString(), donor.Id, cand_id));
                     // if any candidates couldn't be matched because of null values, output them to file
                     if (null_cand_ids.Count > 0)
                     {

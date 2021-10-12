@@ -231,7 +231,7 @@ namespace OASimCLI
                                 var donor = (update as Don_Event).GetDonor();
                                 var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random);
                                 // add to output
-                                allocation_results.Add((update.Event_datetime, (index + 1).ToString(), donor.id, cand_id));
+                                allocation_results.Add((update.Event_datetime, (index + 1).ToString(), donor.Id, cand_id));
                                 // if any candidates couldn't be matched because of null values, output them to file
                                 if (null_cand_ids.Count > 0)
                                 {
