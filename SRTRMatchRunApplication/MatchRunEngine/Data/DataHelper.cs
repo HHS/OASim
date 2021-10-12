@@ -76,7 +76,7 @@ namespace MatchRunEngine
                 switch (requiredfield.Type)
                 {
                     case DataType.categorical:
-                        // if we need to verify that the value eligible, check if the requiredfield levels contain it
+                        // if we need to verify that the value is eligible, check if the requiredfield levels contain it
                         if (requiredfield.checkLevels && !requiredfield.Levels.Contains(file_value))
                         {
                             throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + requiredfield.Name);
@@ -85,7 +85,7 @@ namespace MatchRunEngine
                         break;
                     case DataType.numeric:
                         // try parsing the value as a double and exit with an error message if it fails
-                        if (!double.TryParse(file_value, out double numeric_value) && !DateTime.TryParse(file_value, out DateTime dt))
+                        if (!double.TryParse(file_value, out double numeric_value))
                         {
                             throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + requiredfield.Name);
                         }
