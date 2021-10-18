@@ -85,7 +85,7 @@ namespace MatchRunCLI
             {
                 // Deserealize the inputs
                 Console.WriteLine("Reading allocation file...");
-                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                var derivedfile_list = new List<IFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.derived_file))
                 {
                     Console.WriteLine("Reading derived fields file...");
@@ -210,7 +210,7 @@ namespace MatchRunCLI
                 Console.WriteLine("Reading allocation file...");
                 var Policy = DeseralizePolicy(options.policy_file);
 
-                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                var derivedfile_list = new List<IFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.derived_file))
                 {
                     Console.WriteLine("Reading derived fields file...");

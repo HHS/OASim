@@ -44,7 +44,7 @@ namespace MatchRunEngine
             validation_results = Validate_Policy_File(Policy, GetValidationFields(Policy, screenlist), screenlist);
         }
 
-        public void SetRequiredFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, OutputType outputType, CancellationToken token = default)
+        public void SetRequiredFields(List<IFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, OutputType outputType, CancellationToken token = default)
         {
             requiredfields = GetRequiredFields(Policy, derived_list, Screens, tables_list, outputType, token);
         }

@@ -77,7 +77,7 @@ namespace MatchRunBenchmarks
         static readonly string don_data = Path.Combine(policy_implementation_path, "Liver Policy", "LiverDonData.csv");
 
         PolicyClass Policy;
-        List<IDerivedFieldDescriptor> DerivedFields;
+        List<IFieldDescriptor> DerivedFields;
         List<ExpressionFieldDescriptor> ScreenedFields;
         List<ITableDescriptor> Tables;
         Dictionary<string,RequiredField> RequiredFields;

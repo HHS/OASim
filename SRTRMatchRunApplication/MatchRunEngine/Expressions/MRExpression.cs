@@ -447,9 +447,9 @@ namespace MatchRunEngine
             {
                 List<Candidate> internal_dataset = new List<Candidate>();
 
-                if (my_field.From == AggrFieldDescriptor.FromType.match_candidates)
+                if (my_field.From == FromType.match_candidates)
                     internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && !(x.MatchRunResults[Donor.Id] is MRFunction.IMRResult.Screened) && !x.Transplanted).ToList();
-                else if (my_field.From == AggrFieldDescriptor.FromType.tier_candidates)
+                else if (my_field.From == FromType.tier_candidates)
                 {
                     if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.Id) && (CandidateToEvaluate.MatchRunResults[Donor.Id] is MRFunction.IMRResult.Offered))
                     {
@@ -475,15 +475,15 @@ namespace MatchRunEngine
                     return;
                 }
 
-                if (my_field.Type == AggrFieldDescriptor.AggrType.max)
+                if (my_field.Type == AggrType.max)
                     ParserExpression.Parameters[param] = results.Max();
-                else if (my_field.Type == AggrFieldDescriptor.AggrType.mean)
+                else if (my_field.Type == AggrType.mean)
                     ParserExpression.Parameters[param] = results.Average();
-                else if (my_field.Type == AggrFieldDescriptor.AggrType.median)
+                else if (my_field.Type == AggrType.median)
                     ParserExpression.Parameters[param] = results[Convert.ToInt32(Math.Ceiling(Convert.ToDouble(results.Count / 2)))]; // median will be defined as the lower of the two midpoints in a list with an even number of entries
-                else if (my_field.Type == AggrFieldDescriptor.AggrType.min)
+                else if (my_field.Type == AggrType.min)
                     ParserExpression.Parameters[param] = results.Min();
-                else if (my_field.Type == AggrFieldDescriptor.AggrType.sum)
+                else if (my_field.Type == AggrType.sum)
                     ParserExpression.Parameters[param] = results.Sum();
                 else throw new Exception("aggregate type not defined: " + my_field.Type.ToString());
             }

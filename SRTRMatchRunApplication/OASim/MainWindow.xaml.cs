@@ -113,7 +113,7 @@ namespace OASim
                 var stopwatch = new Stopwatch();
                 stopwatch.Start();
                 // deserialize derived fields and tables
-                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                var derivedfile_list = new List<IFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
                     WriteToInfoBox("Reading derived fields file...");
@@ -392,7 +392,7 @@ namespace OASim
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading allocation file...");
                 var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                var derivedfile_list = new List<IFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
                     await CancelOrWriteNextStepAsync("Reading derived fields file...");
@@ -557,7 +557,7 @@ namespace OASim
         private async Task ValidateReqFieldsAsync(List<string> cand_headers
                                           , List<string> don_headers
                                           , Dictionary<string, RequiredField> requiredfields
-                                          , List<IDerivedFieldDescriptor> derivedfieldlist)
+                                          , List<IFieldDescriptor> derivedfieldlist)
         {
             var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfields, derivedfieldlist));
             if (!validate_result.valid)

@@ -48,7 +48,7 @@ namespace SimulationEngine
         /// <param name="tablesfile_list">List of descriptors from the tables file.</param>
         /// <param name="output_type">Selected output type for the run.</param>
         /// <param name="token">Cancellation token from the calling environment.</param>
-        public void SetRequiredFields(List<IDerivedFieldDescriptor> derivedfile_list, List<ITableDescriptor> tablesfile_list, OutputType output_type, CancellationToken token = default)
+        public void SetRequiredFields(List<IFieldDescriptor> derivedfile_list, List<ITableDescriptor> tablesfile_list, OutputType output_type, CancellationToken token = default)
         {
             policySystem.SetRequiredFields(derivedfile_list, tablesfile_list, output_type);
             // this is a bit of a hack - it points the allocation system requiredFields and policy system requiredfields references at the same object

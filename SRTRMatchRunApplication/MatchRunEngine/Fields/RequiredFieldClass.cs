@@ -53,7 +53,7 @@ namespace MatchRunEngine
         /// Returns the list of required fields and levels given a policy object
         /// </summary>
         public static Dictionary<string, RequiredField> GetRequiredFields(PolicyClass Policy
-                                                                        , List<IDerivedFieldDescriptor> derived_list
+                                                                        , List<IFieldDescriptor> derived_list
                                                                         , List<ExpressionField> screened_list
                                                                         , List<ITableDescriptor> tables_list
                                                                         , MRFunction.OutputType outputType
@@ -139,7 +139,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Adds all the fields in derived fields. Use flag to only get fields required in policy
         /// </summary>
-        private static void AddDerivedFields(List<IDerivedFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, Dictionary<string, RequiredField> requiredfields, bool reqfields)
+        private static void AddDerivedFields(List<IFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, Dictionary<string, RequiredField> requiredfields, bool reqfields)
         {
             HashSet<string> FieldNames = new HashSet<string>();
             HashSet<string> addedfields = new HashSet<string>();
@@ -190,7 +190,7 @@ namespace MatchRunEngine
             }
         }
 
-        private static List<string> ParseExpressionField(IDerivedFieldDescriptor field, Dictionary<string, RequiredField> requiredfields)
+        private static List<string> ParseExpressionField(IFieldDescriptor field, Dictionary<string, RequiredField> requiredfields)
         {
             MRExpression MRExpr;
             DataType type;
@@ -226,7 +226,7 @@ namespace MatchRunEngine
             return MRExpr.FieldRefs.Keys.ToList();
         }
 
-        private static List<string> ParseAggregateField(IDerivedFieldDescriptor field, Dictionary<string, RequiredField> requiredfields)
+        private static List<string> ParseAggregateField(IFieldDescriptor field, Dictionary<string, RequiredField> requiredfields)
         {
             var expression = (field as AggrFieldDescriptor).Expression;
             var where = (field as AggrFieldDescriptor).Where;

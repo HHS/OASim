@@ -15,7 +15,7 @@ namespace MatchRunEngine
         public static (bool valid,List<string> missingfields) ValidateFields(List<string> candidate_headers
                                                                             , List<string> donor_headers
                                                                             , Dictionary<string, RequiredField> requiredfields
-                                                                            , List<IDerivedFieldDescriptor> derivedfieldlist)
+                                                                            , List<IFieldDescriptor> derivedfieldlist)
         {
             // create a list of headers from both cand and donor
             var headerfields = candidate_headers.Concat(donor_headers).ToList();
@@ -33,7 +33,7 @@ namespace MatchRunEngine
         public static Dictionary<string, string> GetFieldSources(Dictionary<string, RequiredField> requiredfields
                                                               , List<string> cand_headers
                                                               , List<string> don_headers
-                                                              , List<IDerivedFieldDescriptor> derived_list)
+                                                              , List<IFieldDescriptor> derived_list)
         {
             var Fields = new Dictionary<string, string>();
             string source;
@@ -60,7 +60,7 @@ namespace MatchRunEngine
         public static Dictionary<string, IField> CreateFields(Dictionary<string, RequiredField> requiredfields
                                                               , List<string> cand_headers
                                                               , List<string> don_headers
-                                                              , List<IDerivedFieldDescriptor> derived_list
+                                                              , List<IFieldDescriptor> derived_list
                                                               , List<ITableDescriptor> table_list)
         {
             var Fields = new Dictionary<string, IField>();

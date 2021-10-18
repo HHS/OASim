@@ -105,7 +105,7 @@ namespace OASimCLI
             try
             {
                 // Deserealize the inputs
-                var derivedfile_list = new List<IDerivedFieldDescriptor>();
+                var derivedfile_list = new List<IFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(options.derived_file))
                 {
                     Console.WriteLine("Reading derived fields file...");
