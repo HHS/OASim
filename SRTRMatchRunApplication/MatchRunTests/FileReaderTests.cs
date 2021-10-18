@@ -5,12 +5,13 @@ using MatchRunEngine;
 using System.IO;
 using FluentAssertions;
 using static MatchRunEngine.FieldReader;
-using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.TableDescriptor;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
+using static MatchRunEngine.FieldDescriptor;
 
 namespace MatchRunTests
 {

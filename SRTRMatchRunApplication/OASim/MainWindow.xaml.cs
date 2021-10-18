@@ -19,13 +19,14 @@ using Avalonia.Threading;
 using MatchRunEngine;
 using SimulationEngine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.TableDescriptor;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.DataHelper;
+using static MatchRunEngine.FieldDescriptor;
 
 namespace OASim
 {

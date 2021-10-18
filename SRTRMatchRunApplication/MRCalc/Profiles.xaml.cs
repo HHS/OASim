@@ -6,7 +6,7 @@ using System.IO;
 using System.Linq;
 using static MRCalc.MainWindow;
 using static MRCalc.InputModel;
-using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.TableDescriptor;
 using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;

@@ -12,7 +12,8 @@ using static MatchRunEngine.Donor;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.PolicyClass;
-using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.TableDescriptor;
+using static MatchRunEngine.FieldDescriptor;
 using static MatchRunEngine.Table;
 using SimulationEngine;
 using static MatchRunEngine.DataHelper;
@@ -45,12 +46,12 @@ namespace MatchRunBenchmarks
 
             var Policy = PolicyClass.DeseralizePolicy(policy_file);
 
-            var DerivedFields = DescriptorClass.DeseralizeDerivedInput(derived_file);
-            var ScreenedFields = DescriptorClass.DeseralizeScreenedInput(screened_file);
-            var Tables = DescriptorClass.DeseralizeTableInput(tables_file);
+            var DerivedFields = FieldDescriptor.DeseralizeDerivedInput(derived_file);
+            var ScreenedFields = FieldDescriptor.DeseralizeScreenedInput(screened_file);
+            var Tables = TableDescriptor.DeseralizeTableInput(tables_file);
             var RequiredFields = GetRequiredFields(Policy, DerivedFields, CreateScreenedFields(ScreenedFields), Tables, OutputType.reqfields);
-            var CandData = Table.BuildTableFromDescriptor(DescriptorClass.ReturnTableDescriptor("candidate", cand_data));
-            var DonData = Table.BuildTableFromDescriptor(DescriptorClass.ReturnTableDescriptor("donor", don_data));
+            var CandData = Table.BuildTableFromDescriptor(TableDescriptor.ReturnTableDescriptor("candidate", cand_data));
+            var DonData = Table.BuildTableFromDescriptor(TableDescriptor.ReturnTableDescriptor("donor", don_data));
             var CandHeaders = Table.ReturnTableColumns(CandData);
             var DonHeaders = Table.ReturnTableColumns(DonData);
             var FieldList = CreateFields(RequiredFields, CandHeaders, DonHeaders, DerivedFields, Tables);
@@ -93,12 +94,12 @@ namespace MatchRunBenchmarks
         public void GlobalSetup()
         {
             Policy = PolicyClass.DeseralizePolicy(policy_file);
-            DerivedFields = DescriptorClass.DeseralizeDerivedInput(derived_file);
-            ScreenedFields = DescriptorClass.DeseralizeScreenedInput(screened_file);
-            Tables = DescriptorClass.DeseralizeTableInput(tables_file);
+            DerivedFields = FieldDescriptor.DeseralizeDerivedInput(derived_file);
+            ScreenedFields = FieldDescriptor.DeseralizeScreenedInput(screened_file);
+            Tables = TableDescriptor.DeseralizeTableInput(tables_file);
             RequiredFields = GetRequiredFields(Policy, DerivedFields, CreateScreenedFields(ScreenedFields), Tables, OutputType.reqfields);
-            CandData = Table.BuildTableFromDescriptor(DescriptorClass.ReturnTableDescriptor("candidate", cand_data));
-            DonData = Table.BuildTableFromDescriptor(DescriptorClass.ReturnTableDescriptor("donor", don_data));
+            CandData = Table.BuildTableFromDescriptor(TableDescriptor.ReturnTableDescriptor("candidate", cand_data));
+            DonData = Table.BuildTableFromDescriptor(TableDescriptor.ReturnTableDescriptor("donor", don_data));
             CandHeaders = Table.ReturnTableColumns(CandData);
             DonHeaders = Table.ReturnTableColumns(DonData);
             FieldList = CreateFields(RequiredFields, CandHeaders, DonHeaders, DerivedFields, Tables);

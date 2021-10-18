@@ -12,11 +12,12 @@ using System.Collections.Concurrent;
 using System.Threading.Tasks;
 using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.TableDescriptor;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.DataHelper;
+using static MatchRunEngine.FieldDescriptor;
 
 namespace OASimCLI
 {
