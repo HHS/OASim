@@ -2,6 +2,10 @@
 
 namespace MatchRunEngine
 {
+    public enum AggrType { sum, max, min, mean, median };
+    public enum FromType { transplanted_candidates, match_candidates, tier_candidates }
+
+
     public class AggrFieldDescriptor : IFieldDescriptor
     {
         public string Name { get; set; }

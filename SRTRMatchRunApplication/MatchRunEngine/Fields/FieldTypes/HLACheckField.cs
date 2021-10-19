@@ -7,6 +7,8 @@ using static MatchRunEngine.Donor;
 
 namespace MatchRunEngine
 {
+    public enum HLAType { mismatch, screening };
+
     public class HLACheckFieldDescriptor : IFieldDescriptor
     {
         public string Name { get; set; }

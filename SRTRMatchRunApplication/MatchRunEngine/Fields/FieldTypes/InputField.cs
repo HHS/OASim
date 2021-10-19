@@ -1,5 +1,8 @@
 ﻿namespace MatchRunEngine
 {
+    public enum InputSource { candidate, donor };
+    public enum DataType { categorical, numeric, boolean, datetime, collection };
+
     public class InputField : IField
     {
         public InputSource Source { get; set; }
