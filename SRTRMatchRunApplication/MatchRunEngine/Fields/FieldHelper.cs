@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Data;
-using static MatchRunEngine.RequiredField;
 using System.IO;
 using YamlDotNet.Serialization;
+using static MatchRunEngine.RequiredField;
 
 namespace MatchRunEngine
 {
@@ -97,7 +97,7 @@ namespace MatchRunEngine
                     else if (field is LookupMultipleFieldDescriptor)
                     {
                         var fieldoftype = (field as LookupMultipleFieldDescriptor);
-                        var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table) as ITableDescriptor;
+                        var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table);
                         loaded_tables.TryGetValue(tabledesc.Name, out Table saved_table);
                         Fields.Add(field.Name, new LookupMultipleField(fieldoftype.Name, fieldoftype.Column, saved_table, fieldoftype.Where));
                     }

@@ -17,7 +17,7 @@ namespace MatchRunEngine
         /// <summary>
         /// True if user input for categorical field must be found in the policy files
         /// </summary>
-        public bool checkLevels { get; set; } = true;
+        public bool CheckLevels { get; set; } = true;
         public string Name { get; set; }
         /// <summary>
         /// Set of values found for the categorical field in the policy files
@@ -41,7 +41,7 @@ namespace MatchRunEngine
         public string ToString(string source)
         {
             if (Type is DataType.categorical)
-                return string.Join(',', Name, Type.ToString(), source, "\"" + string.Join(", ", Levels) + "\"", checkLevels.ToString());
+                return string.Join(',', Name, Type.ToString(), source, "\"" + string.Join(", ", Levels) + "\"", CheckLevels.ToString());
             else
                 return string.Join(',', Name, Type.ToString(), source);
         }
@@ -118,7 +118,8 @@ namespace MatchRunEngine
                         {
                             if (Sort.SortNumber.FieldRefs[field] == DataType.datetime)
                                 AddRequiredFields(requiredfields, field, DataType.datetime, (false, null));
-                            else AddRequiredFields(requiredfields, field, DataType.numeric, (false, null));
+                            else 
+                                AddRequiredFields(requiredfields, field, DataType.numeric, (false, null));
                         }
                     }
                 }
@@ -337,7 +338,7 @@ namespace MatchRunEngine
             if (type == DataType.categorical)
             {
                 if (!levelset.needs_validation)
-                    requiredfields[fieldname].checkLevels = false;
+                    requiredfields[fieldname].CheckLevels = false;
 
                 requiredfields[fieldname].AddLevels(levelset.levels);
             }

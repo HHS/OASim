@@ -77,7 +77,7 @@ namespace MatchRunEngine
                 {
                     case DataType.categorical:
                         // if we need to verify that the value is eligible, check if the requiredfield levels contain it
-                        if (requiredfield.checkLevels && !requiredfield.Levels.Contains(file_value))
+                        if (requiredfield.CheckLevels && !requiredfield.Levels.Contains(file_value))
                         {
                             throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + requiredfield.Name);
                         }
