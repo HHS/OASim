@@ -10,19 +10,34 @@ using static MatchRunEngine.Donor;
 
 namespace MatchRunEngine
 {
-
+    /// <summary>
+    /// The RequiredField class generates the required fields and their levels from the policy files, data and expressions
+    /// </summary>
     public class RequiredField
     {
+        /// <summary>
+        /// The name of the field as defined in the files
+        /// </summary>
+        public string Name { get; set; }
+        /// <summary>
+        /// What type of field it is, such as boolean or numeric
+        /// </summary>
         public DataType Type { get; set; }
         /// <summary>
         /// True if user input for categorical field must be found in the policy files
         /// </summary>
         public bool CheckLevels { get; set; } = true;
-        public string Name { get; set; }
         /// <summary>
         /// Set of values found for the categorical field in the policy files
         /// </summary>
         public HashSet<string> Levels { get; set; }
+
+        /// <summary>
+        /// Constructor for the Required Field 
+        /// </summary>
+        /// <param name="name">The name of the field</param>
+        /// <param name="type">The type of the field</param>
+        /// <param name="levels">The set of levels for the field found in the data</param>
         public RequiredField(string name, DataType type, HashSet<string> levels)
         {
             Name = name;
@@ -30,6 +45,10 @@ namespace MatchRunEngine
             Levels = levels;
         }
 
+        /// <summary>
+        /// Adds the given set of levels to the existing set
+        /// </summary>
+        /// <param name="levels">The set of levels to add</param>
         public void AddLevels(HashSet<string> levels)
         {
             if (levels != null)
@@ -38,6 +57,12 @@ namespace MatchRunEngine
             }
         }
 
+        /// <summary>
+        /// Returns a string with the field name, type and if its categorical its levels.
+        /// Used to generate the required fields report
+        /// </summary>
+        /// <param name="source">The source of the field as found by GetFieldSources</param>
+        /// <returns>The field information in string format</returns>
         public string ToString(string source)
         {
             if (Type is DataType.categorical)
@@ -46,12 +71,25 @@ namespace MatchRunEngine
                 return string.Join(',', Name, Type.ToString(), source);
         }
 
+        /// <summary>
+        /// A cancellation token used to stop upon user request
+        /// </summary>
         private static CancellationToken cancelToken;
+        /// <summary>
+        /// The dictionary of tables that have been parsed and saved to avoid doing it more than once
+        /// </summary>
         public static readonly Dictionary<string, Table> loaded_tables = new Dictionary<string, Table>();
 
         /// <summary>
-        /// Returns the list of required fields and levels given a policy object
+        /// Returns the dictionary of required fields and levels for the given policy
         /// </summary>
+        /// <param name="Policy">The Policy in PolicyClass format</param>
+        /// <param name="derived_list">The list of derived field descriptors</param>
+        /// <param name="screened_list">The list of screened expression fields </param>
+        /// <param name="tables_list">The list of table descriptors</param>
+        /// <param name="outputType">The output type which specifies which fields are required</param>
+        /// <param name="token">The cancellationtoken passed in from the user or default</param>
+        /// <returns>The dictionary of required fields</returns>
         public static Dictionary<string, RequiredField> GetRequiredFields(PolicyClass Policy
                                                                         , List<IFieldDescriptor> derived_list
                                                                         , List<ExpressionField> screened_list
@@ -81,8 +119,11 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Returns the list of required fields and levels needed to validate the policy
+        /// Returns the dictionary of required fields needed to validate the policy
         /// </summary>
+        /// <param name="Policy">The policy to be validated</param>
+        /// <param name="screened_list">The list of screened fields used with the policy</param>
+        /// <returns>The dictionary of fields required for the policy</returns>
         public static Dictionary<string, RequiredField> GetValidationFields(PolicyClass Policy, List<ExpressionFieldDescriptor> screened_list)
         {
             var requiredfields = new Dictionary<string, RequiredField>();
@@ -96,8 +137,10 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Adds all the fields in the policy file that are required to run the policy
+        /// Adds all the fields in the policy file that are required to run the policy to the dictionary
         /// </summary>
+        /// <param name="Policy">The policy to check for fields</param>
+        /// <param name="requiredfields">The dictionary of required fields to add to</param>
         private static void AddPolicyRequiredFields(PolicyClass Policy, Dictionary<string, RequiredField> requiredfields)
         {
             // parse each Rule in the Policy
@@ -127,8 +170,10 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Adds all the fields in the screened file that are required to run the policy
+        /// Adds all the fields in the screened file that are required to run the policy to the dictionary
         /// </summary>
+        /// <param name="screened_list">The list of expression fields used for screening</param>
+        /// <param name="requiredfields">The dictionary of required fields to add to</param>
         private static void AddScreenedRequiredFields(List<ExpressionField> screened_list, Dictionary<string, RequiredField> requiredfields)
         {
             foreach (var field in screened_list)
@@ -138,8 +183,12 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Adds all the fields in derived fields. Use flag to only get fields required in policy
+        /// Adds the fields in derived fields to the dictionary. Use the flag to only add fields required in policy
         /// </summary>
+        /// <param name="derived_list">The list of derived field descriptors</param>
+        /// <param name="tables_list">The list of table descriptors</param>
+        /// <param name="requiredfields">The dictionary of required fields to add to</param>
+        /// <param name="reqfields">True to only add fields required in polciy, False to add all fields</param>
         private static void AddDerivedFields(List<IFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, Dictionary<string, RequiredField> requiredfields, bool reqfields)
         {
             HashSet<string> FieldNames = new HashSet<string>();
@@ -191,6 +240,12 @@ namespace MatchRunEngine
             }
         }
 
+        /// <summary>
+        /// Parses the expression field to get all the fields it's using
+        /// </summary>
+        /// <param name="field">The field descriptor to convert into an expresion and parse</param>
+        /// <param name="requiredfields">The dictionary of required fields to add to</param>
+        /// <returns>The list of fields found in the expression</returns>
         private static List<string> ParseExpressionField(IFieldDescriptor field, Dictionary<string, RequiredField> requiredfields)
         {
             MRExpression MRExpr;
@@ -227,6 +282,12 @@ namespace MatchRunEngine
             return MRExpr.FieldRefs.Keys.ToList();
         }
 
+        /// <summary>
+        /// Parse the aggregate field to get all the fields it's using
+        /// </summary>
+        /// <param name="field">The field descriptor to convert into an expression and parse</param>
+        /// <param name="requiredfields">The dictionary of required fields to add to</param>
+        /// <returns>The list of fields found in the expression</returns>
         private static List<string> ParseAggregateField(IFieldDescriptor field, Dictionary<string, RequiredField> requiredfields)
         {
             var expression = (field as AggrFieldDescriptor).Expression;
@@ -249,6 +310,13 @@ namespace MatchRunEngine
             return MRExpr.FieldRefs.Keys.Concat(WhereExpr.FieldRefs.Keys).ToList();
         }
 
+        /// <summary>
+        /// Parse the HLA tables to get all the fields they're using
+        /// </summary>
+        /// <param name="hlafield">The field descriptor for the HLA field</param>
+        /// <param name="tables_list">The list of table descriptors</param>
+        /// <param name="requiredfields">The dictionary of required fields to add to/param>
+        /// <returns>The list of unique fields found in the three tables</returns>
         private static List<string> AddHLATables(HLACheckFieldDescriptor hlafield
                                         , List<ITableDescriptor> tables_list
                                         , Dictionary<string, RequiredField> requiredfields)
@@ -274,6 +342,14 @@ namespace MatchRunEngine
             return uniquefields;
         }
 
+        /// <summary>
+        /// Parse the given table to get all the fields it's using
+        /// </summary>
+        /// <param name="tabledesc">The descriptor for the table to parse</param>
+        /// <param name="requiredfields">The dictionary of required fields to add to</param>
+        /// <param name="is_multiple_lookup">Flag for if the field is multiple lookup or not, used to create table</param>
+        /// <param name="column">The column to use as a key for the table, null if doesn't apply</param>
+        /// <returns>The list of fields found in the given table</returns>
         private static List<string> AddTableFields(ITableDescriptor tabledesc
                                           , Dictionary<string, RequiredField> requiredfields
                                           , bool is_multiple_lookup
@@ -303,6 +379,11 @@ namespace MatchRunEngine
             return FieldNames;
         }
 
+        /// <summary>
+        /// Adds the fields found in the expression to the dictionary
+        /// </summary>
+        /// <param name="expression">The expression to parse</param>
+        /// <param name="requiredfields">The dictionary of requiredfields to add to</param>
         public static void AddExpressionFields(MRExpression expression, Dictionary<string, RequiredField> requiredfields)
         {
             foreach (var field in expression.FieldRefs)
@@ -321,10 +402,14 @@ namespace MatchRunEngine
             }
         }
 
-
         /// <summary>
-        /// Adds the field and its levels (if its a categorical) to the required field list
+        /// Adds the field and its levels (if its a categorical) ito the required field list.
+        /// Creates new requiredifield if it doesnt exist yet, if it does it only adds the levels 
         /// </summary>
+        /// <param name="requiredfields">The dictionary of requiredfields to add to</param>
+        /// <param name="fieldname">The name of the field to add</param>
+        /// <param name="type">The type of the field to add</param>
+        /// <param name="levelset">The validation flag and levels of the field to add</param>
         public static void AddRequiredFields(Dictionary<string, RequiredField> requiredfields
                                               , string fieldname
                                               , DataType type
@@ -348,6 +433,9 @@ namespace MatchRunEngine
         /// <summary>
         /// Writes the required field information to the given output directory
         /// </summary>
+        /// <param name="reqfields">The dictionry of required fields to write out</param>
+        /// <param name="fieldsource">The dictionary of field sources used to identify the field source</param>
+        /// <param name="file">The path of the output file</param>
         public static void WriteRequiredFields(Dictionary<string, RequiredField> reqfields, Dictionary<string, string> fieldsource, string file)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(file));
