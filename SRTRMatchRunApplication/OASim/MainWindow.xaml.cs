@@ -26,7 +26,6 @@ using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.DataHelper;
-using static MatchRunEngine.FieldDescriptor;
 
 namespace OASim
 {

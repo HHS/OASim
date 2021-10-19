@@ -17,7 +17,6 @@ using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.DataHelper;
-using static MatchRunEngine.FieldDescriptor;
 
 namespace OASimCLI
 {

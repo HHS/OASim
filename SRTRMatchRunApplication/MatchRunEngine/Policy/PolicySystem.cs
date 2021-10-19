@@ -4,7 +4,6 @@ using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.PolicyClass;
-using static MatchRunEngine.FieldDescriptor;
 using System.Threading;
 
 namespace MatchRunEngine

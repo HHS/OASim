@@ -9,7 +9,6 @@ using static MatchRunEngine.FieldReader;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
-using static MatchRunEngine.FieldDescriptor;
 using System.IO;
 using System.Linq;
 using MatchRunEngine;

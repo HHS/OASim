@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Data;
 using static MatchRunEngine.RequiredField;
+using System.IO;
+using YamlDotNet.Serialization;
 
 namespace MatchRunEngine
 {
@@ -153,6 +155,38 @@ namespace MatchRunEngine
                 ScreenedFields.Add(new ExpressionField(screen.Name, expression, DataType.boolean));
             }
             return ScreenedFields;
+        }
+
+        public static List<IFieldDescriptor> DeseralizeDerivedInput(string input)
+        {
+            var derived_input = new StreamReader(input);
+            var derived_deserializer = new DeserializerBuilder()
+                .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
+                .WithTagMapping("!lookup", typeof(LookupFieldDescriptor))
+                .WithTagMapping("!lookup_multiple", typeof(LookupMultipleFieldDescriptor))
+                .WithTagMapping("!aggr", typeof(AggrFieldDescriptor))
+                .WithTagMapping("!hlacheck", typeof(HLACheckFieldDescriptor))
+                .Build();
+            var fields = derived_deserializer.Deserialize<List<IFieldDescriptor>>(derived_input);
+            derived_input.Close();
+            // create empty list if nothing is deserialized
+            if (fields == null)
+                fields = new List<IFieldDescriptor>();
+            return fields;
+        }
+
+        public static List<ExpressionFieldDescriptor> DeseralizeScreenedInput(string input)
+        {
+            var derived_input = new StreamReader(input);
+            var derived_deserializer = new DeserializerBuilder()
+                .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
+                .Build();
+            var fields = derived_deserializer.Deserialize<List<ExpressionFieldDescriptor>>(derived_input);
+            derived_input.Close();
+            // create empty list if nothing is deserialized
+            if (fields == null)
+                fields = new List<ExpressionFieldDescriptor>();
+            return fields;
         }
     }
 }
