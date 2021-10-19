@@ -8,7 +8,7 @@ using YamlDotNet.Serialization;
 
 namespace MatchRunEngine
 {
-    public class FieldReader
+    public class FieldHelper
     {
         /// <summary>
         /// Checks that the given candidate and donor headers have all the required fields,

@@ -7,7 +7,7 @@ using System.Text;
 using Xunit;
 using Xunit.Abstractions;
 using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.FieldReader;
+using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableDescriptor;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.Table;

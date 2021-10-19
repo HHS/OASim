@@ -9,7 +9,7 @@ using System.Linq;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
-using static MatchRunEngine.FieldReader;
+using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.TableDescriptor;
@@ -45,8 +45,8 @@ namespace MatchRunBenchmarks
 
             var Policy = PolicyClass.DeseralizePolicy(policy_file);
 
-            var DerivedFields = FieldReader.DeseralizeDerivedInput(derived_file);
-            var ScreenedFields = FieldReader.DeseralizeScreenedInput(screened_file);
+            var DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
+            var ScreenedFields = FieldHelper.DeseralizeScreenedInput(screened_file);
             var Tables = TableDescriptor.DeseralizeTableInput(tables_file);
             var RequiredFields = GetRequiredFields(Policy, DerivedFields, CreateScreenedFields(ScreenedFields), Tables, OutputType.reqfields);
             var CandData = Table.BuildTableFromDescriptor(TableDescriptor.ReturnTableDescriptor("candidate", cand_data));
@@ -93,8 +93,8 @@ namespace MatchRunBenchmarks
         public void GlobalSetup()
         {
             Policy = PolicyClass.DeseralizePolicy(policy_file);
-            DerivedFields = FieldReader.DeseralizeDerivedInput(derived_file);
-            ScreenedFields = FieldReader.DeseralizeScreenedInput(screened_file);
+            DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
+            ScreenedFields = FieldHelper.DeseralizeScreenedInput(screened_file);
             Tables = TableDescriptor.DeseralizeTableInput(tables_file);
             RequiredFields = GetRequiredFields(Policy, DerivedFields, CreateScreenedFields(ScreenedFields), Tables, OutputType.reqfields);
             CandData = Table.BuildTableFromDescriptor(TableDescriptor.ReturnTableDescriptor("candidate", cand_data));

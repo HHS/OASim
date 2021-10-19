@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Xunit;
 using Xunit.Abstractions;
-using static MatchRunEngine.FieldReader;
+using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredField;
 using System.IO;
 using FluentAssertions;
@@ -46,8 +46,8 @@ namespace MatchRunTests
 
             var Policy = PolicyClass.DeseralizePolicy(policy_file);
 
-            var DerivedFields = FieldReader.DeseralizeDerivedInput(derived_file);
-            var ScreenedFields = FieldReader.DeseralizeScreenedInput(screened_file);
+            var DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
+            var ScreenedFields = FieldHelper.DeseralizeScreenedInput(screened_file);
             var Tables = TableDescriptor.DeseralizeTableInput(tables_file);
             var RequiredFields = GetRequiredFields(Policy, DerivedFields, CreateScreenedFields(ScreenedFields), Tables, OutputType.reqfields);
             var CandData = Table.BuildTableFromDescriptor(TableDescriptor.ReturnTableDescriptor("candidate", cand_data));
@@ -115,7 +115,7 @@ namespace MatchRunTests
 
             var PolicySystem = new PolicySystem(policy_file, screened_file);
 
-            var DerivedFields = FieldReader.DeseralizeDerivedInput(derived_file);
+            var DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
             var Tables = TableDescriptor.DeseralizeTableInput(tables_file);
             PolicySystem.SetRequiredFields(DerivedFields, Tables, OutputType.reqfields);
 
