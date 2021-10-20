@@ -7,29 +7,69 @@ using static MatchRunEngine.Donor;
 
 namespace MatchRunEngine
 {
+    /// <summary>
+    /// Defines the type of HLA to calculate
+    /// </summary>
     public enum HLAType { mismatch, screening };
 
+    /// <summary>
+    /// The descriptor for the HLA Check Field which is used to deserialize from yaml
+    /// </summary>
     public class HLACheckFieldDescriptor : IFieldDescriptor
     {
+        /// <summary>
+        /// The name of the field as defined in the input
+        /// </summary>
         public string Name { get; set; }
+        /// <summary>
+        /// The type of HLA to calculate
+        /// </summary>
         public HLAType? Type { get; set; }
+        /// <summary>
+        /// The first table
+        /// </summary>
         public string Table1 { get; set; }
+        /// <summary>
+        /// The second table
+        /// </summary>
         public string Table2 { get; set; }
+        /// <summary>
+        /// The third table
+        /// </summary>
         public string Table3 { get; set; }
+        /// <summary>
+        /// The descriptor information converted to a string
+        /// </summary>
+        /// <returns>string representation of the descriptor</returns>
         public override string ToString() => $"name={Name}, type={Type}";
     }
 
+    /// <summary>
+    /// The HLA Check field used to evaluate the given tables
+    /// </summary>
     public class HLACheckField : IField
     {
+        /// <summary>
+        /// The name of the field as defined in the data
+        /// </summary>
         public string Name { get; set; }
+        /// <summary>
+        /// The type of HLA this field is evaluating
+        /// </summary>
         public HLAType? Type { get; set; }
+        /// <summary>
+        /// The dictionary of equivalencies for each donor and candidate pairing
+        /// </summary>
         public Dictionary<(string don_id, string cand_id), int> NumEquivalencies { get; set; }
-
-        public HLACheckField(string name
-                             , HLAType? type
-                             , DataTable datatable1
-                             , DataTable datatable2
-                             , DataTable datatable3)
+        /// <summary>
+        /// The constructor for the HLA Check field that evaluates the tables and fills in the NumEquivalencies dictionary
+        /// </summary>
+        /// <param name="name">The name of the field</param>
+        /// <param name="type">The type of the field</param>
+        /// <param name="datatable1">The first table</param>
+        /// <param name="datatable2">The second table</param>
+        /// <param name="datatable3">The third table</param>
+        public HLACheckField(string name, HLAType? type, DataTable datatable1, DataTable datatable2, DataTable datatable3)
         {
             Name = name;
             Type = type;
