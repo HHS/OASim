@@ -159,7 +159,7 @@ namespace SimulationEngine
         /// <param name="required_fields"></param>
         public void AddRequiredFields(Dictionary<string, RequiredField> required_fields)
         {
-            RequiredField.AddExpressionFields(Terms,required_fields);
+            RequiredFieldHelper.AddExpressionFields(Terms,required_fields);
         }
 
         /// <summary>
@@ -235,7 +235,7 @@ namespace SimulationEngine
         /// <param name="required_fields"></param>
         public void AddRequiredFields(Dictionary<string, RequiredField> required_fields)
         {
-            RequiredField.AddRequiredFields(required_fields, OfferField, DataType.numeric, (false,null));
+            RequiredFieldHelper.AddRequiredFields(required_fields, OfferField, DataType.numeric, (false,null));
         }
 
         /// <summary>

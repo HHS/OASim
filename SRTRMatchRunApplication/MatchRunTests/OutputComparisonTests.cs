@@ -4,7 +4,7 @@ using System.Text;
 using Xunit;
 using Xunit.Abstractions;
 using static MatchRunEngine.FieldHelper;
-using static MatchRunEngine.RequiredField;
+using static MatchRunEngine.RequiredFieldHelper;
 using System.IO;
 using FluentAssertions;
 using MatchRunEngine;

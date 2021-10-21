@@ -8,7 +8,7 @@ using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableDescriptor;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.PolicyClass;
-using static MatchRunEngine.RequiredField;
+using static MatchRunEngine.RequiredFieldHelper;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
 

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Data;
 using System.IO;
 using YamlDotNet.Serialization;
-using static MatchRunEngine.RequiredField;
+using static MatchRunEngine.RequiredFieldHelper;
 
 namespace MatchRunEngine
 {
