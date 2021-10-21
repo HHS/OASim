@@ -49,7 +49,7 @@ namespace MatchRunTests
             var DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
             var ScreenedFields = FieldHelper.DeseralizeScreenedInput(screened_file);
             var Tables = TableDescriptor.DeseralizeTableInput(tables_file);
-            var RequiredFields = GetRequiredFields(Policy, DerivedFields, CreateScreenedFields(ScreenedFields), Tables, OutputType.reqfields);
+            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(Policy, DerivedFields, CreateScreenedFields(ScreenedFields), Tables, OutputType.reqfields);
             var CandData = Table.BuildTableFromDescriptor(TableDescriptor.ReturnTableDescriptor("candidate", cand_data));
             var DonData = Table.BuildTableFromDescriptor(TableDescriptor.ReturnTableDescriptor("donor", don_data));
             var CandHeaders = Table.ReturnTableColumns(CandData);

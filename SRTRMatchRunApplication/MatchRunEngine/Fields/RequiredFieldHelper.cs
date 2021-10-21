@@ -24,6 +24,13 @@ namespace MatchRunEngine
         /// </summary>
         public static readonly Dictionary<string, Table> loaded_tables = new Dictionary<string, Table>();
 
+        private Dictionary<string, RequiredField> _requiredfields;
+
+        public RequiredFieldHelper()
+        {
+            _requiredfields = new Dictionary<string, RequiredField>();
+        }
+
         /// <summary>
         /// Returns the dictionary of required fields and levels for the given policy
         /// </summary>
@@ -34,7 +41,7 @@ namespace MatchRunEngine
         /// <param name="outputType">The output type which specifies which fields are required</param>
         /// <param name="token">The cancellationtoken passed in from the user or default</param>
         /// <returns>The dictionary of required fields</returns>
-        public static Dictionary<string, RequiredField> GetRequiredFields(PolicyClass Policy
+        public Dictionary<string, RequiredField> GetRequiredFields(PolicyClass Policy
                                                                         , List<IFieldDescriptor> derived_list
                                                                         , List<ExpressionField> screened_list
                                                                         , List<ITableDescriptor> tables_list
@@ -42,24 +49,23 @@ namespace MatchRunEngine
                                                                         , CancellationToken token = default)
         {
             cancelToken = token;
-            var requiredfields = new Dictionary<string, RequiredField>();
             // add all the fields and levels used in the policy
-            AddPolicyRequiredFields(Policy, requiredfields);
+            AddPolicyRequiredFields(Policy, _requiredfields);
             // add all the fields and levels used in screened fields
-            AddScreenedRequiredFields(screened_list, requiredfields);
+            AddScreenedRequiredFields(screened_list, _requiredfields);
             // add all the fields and levels used in derived fields
-            AddDerivedFields(derived_list, tables_list, requiredfields, true);
+            AddDerivedFields(derived_list, tables_list, _requiredfields, true);
             // parse other derived fields if needed
             if (outputType is MRFunction.OutputType.derivedfields || outputType is MRFunction.OutputType.allfields)
-                AddDerivedFields(derived_list, tables_list, requiredfields, false);
+                AddDerivedFields(derived_list, tables_list, _requiredfields, false);
 
             // add candid and donid as required fields that don't need validation and clear its levels
-            AddRequiredFields(requiredfields, candid, DataType.categorical, (false, null));
-            AddRequiredFields(requiredfields, donid, DataType.categorical, (false, null));
-            requiredfields[candid].Levels.Clear();
-            requiredfields[donid].Levels.Clear();
+            AddRequiredFields(_requiredfields, candid, DataType.categorical, (false, null));
+            AddRequiredFields(_requiredfields, donid, DataType.categorical, (false, null));
+            _requiredfields[candid].Levels.Clear();
+            _requiredfields[donid].Levels.Clear();
 
-            return requiredfields;
+            return _requiredfields;
         }
 
         /// <summary>
@@ -68,16 +74,15 @@ namespace MatchRunEngine
         /// <param name="Policy">The policy to be validated</param>
         /// <param name="screened_list">The list of screened fields used with the policy</param>
         /// <returns>The dictionary of fields required for the policy</returns>
-        public static Dictionary<string, RequiredField> GetValidationFields(PolicyClass Policy, List<ExpressionFieldDescriptor> screened_list)
+        public Dictionary<string, RequiredField> GetValidationFields(PolicyClass Policy, List<ExpressionFieldDescriptor> screened_list)
         {
-            var requiredfields = new Dictionary<string, RequiredField>();
             // add all the fields and levels used in the policy
-            AddPolicyRequiredFields(Policy, requiredfields);
+            AddPolicyRequiredFields(Policy, _requiredfields);
             // add all the fields and levels used in screened fields when specifictier is true
             var screens = CreateScreenedFields(screened_list.Where(item => item.SpecificTier).ToList());
-            AddScreenedRequiredFields(screens, requiredfields);
+            AddScreenedRequiredFields(screens, _requiredfields);
 
-            return requiredfields;
+            return _requiredfields;
         }
 
         /// <summary>

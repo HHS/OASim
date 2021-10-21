@@ -40,12 +40,12 @@ namespace MatchRunEngine
             {
                 screenlist = DeseralizeScreenedInput(screenfile);
             }
-            validation_results = Validate_Policy_File(Policy, GetValidationFields(Policy, screenlist), screenlist);
+            validation_results = Validate_Policy_File(Policy, new RequiredFieldHelper().GetValidationFields(Policy, screenlist), screenlist);
         }
 
         public void SetRequiredFields(List<IFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, OutputType outputType, CancellationToken token = default)
         {
-            requiredfields = GetRequiredFields(Policy, derived_list, Screens, tables_list, outputType, token);
+            requiredfields = new RequiredFieldHelper().GetRequiredFields(Policy, derived_list, Screens, tables_list, outputType, token);
         }
 
         public List<Candidate> RunMatchRun(List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
