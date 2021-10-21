@@ -26,7 +26,7 @@ namespace MatchRunEngine
         /// <summary>
         /// The dictionary of required fields to return, used internally to update it
         /// </summary>
-        public Dictionary<string, RequiredField> _requiredfields;
+        private readonly Dictionary<string, RequiredField> _requiredfields;
 
         /// <summary>
         /// Empty constuctor for RequiredFieldHelper that creates a new dictionary of required fields
