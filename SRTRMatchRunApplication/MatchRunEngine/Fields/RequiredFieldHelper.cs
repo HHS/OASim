@@ -18,7 +18,7 @@ namespace MatchRunEngine
         /// <summary>
         /// A cancellation token used to stop upon user request
         /// </summary>
-        private static CancellationToken cancelToken;
+        private static CancellationToken _cancelToken;
         /// <summary>
         /// The dictionary of tables that have been parsed and saved to avoid doing it more than once
         /// </summary>
@@ -61,7 +61,7 @@ namespace MatchRunEngine
                                                                         , MRFunction.OutputType outputType
                                                                         , CancellationToken token = default)
         {
-            cancelToken = token;
+            _cancelToken = token;
             // add all the fields and levels used in the policy
             AddPolicyRequiredFields(Policy);
             // add all the fields and levels used in screened fields
@@ -310,7 +310,7 @@ namespace MatchRunEngine
             IEnumerable<string> distinctrow = null;
             if (!loaded_tables.TryGetValue(tabledesc.Name, out Table table))
             {
-                table = Table.BuildTableFromDescriptor(tabledesc, is_multiple_lookup, column, cancelToken);
+                table = Table.BuildTableFromDescriptor(tabledesc, is_multiple_lookup, column, _cancelToken);
                 loaded_tables.Add(table.Name, table);
             }
             FieldNames = table.Values.Columns.Cast<DataColumn>().Where(x => x.ColumnName != column).Select(y => y.ColumnName).ToList();
