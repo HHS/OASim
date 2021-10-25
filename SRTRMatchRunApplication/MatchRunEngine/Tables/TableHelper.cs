@@ -17,10 +17,23 @@ namespace MatchRunEngine
     /// </summary>
     public class TableHelper
     {
+        /// <summary>
+        /// CancellationToken used to stop table creation from the UI
+        /// </summary>
         private static CancellationToken cancelToken;
+        /// <summary>
+        /// Saves the time and row information for the parsed tables 
+        /// </summary>
         public static List<(string name, double time, int rowcount)> query_info = new List<(string, double, int)>();
 
-        // creates table from its descriptor (file and database), supports cancellationtokens
+        /// <summary>
+        /// Creates a table from its descriptor 
+        /// </summary>
+        /// <param name="tabledesc">The descriptor that has the table info</param>
+        /// <param name="is_multiple_lookup">Set to true if its multiple lookup, false by default</param>
+        /// <param name="column">The column to use as the key or null</param>
+        /// <param name="token">CancellationToken used to stop the table creation</param>
+        /// <returns>The table created from the input</returns>
         public static Table BuildTableFromDescriptor(ITableDescriptor tabledesc, bool is_multiple_lookup = false, string column = null, CancellationToken token = default)
         {
             Table table = null;
@@ -38,7 +51,11 @@ namespace MatchRunEngine
             return table;
         }
 
-        // creates a list of tables by parsing the given directory
+        /// <summary>
+        /// Creates a list of tables by parsing the given directory
+        /// </summary>
+        /// <param name="directory">The directory to parse for tables</param>
+        /// <returns>The list of tables created from the directory</returns>
         public static List<Table> BuildTablesFromDirectory(string directory)
         {
             if (!Directory.Exists(directory))
@@ -61,12 +78,22 @@ namespace MatchRunEngine
             return tables;
         }
 
+        /// <summary>
+        /// Gets the columns from the given table
+        /// </summary>
+        /// <param name="table">The table to parse for columns</param>
+        /// <returns>The columns as a list of strings</returns>
         public static List<string> ReturnTableColumns(Table table)
         {
             var columns = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
             return columns;
         }
 
+        /// <summary>
+        /// Gets the columns from the given list of tables
+        /// </summary>
+        /// <param name="tables">The list of tables to parse for columns</param>
+        /// <returns>The columns as a list of strings</returns>
         public static List<string> ReturnTableColumns(List<Table> tables)
         {
             var columns = new List<string>();
@@ -77,7 +104,13 @@ namespace MatchRunEngine
             return columns.Distinct().ToList();
         }
 
-        // create a table from a flat file
+        /// <summary>
+        /// Creates a DataTable from the given file
+        /// </summary>
+        /// <param name="table_location">The location of the file</param>
+        /// <param name="lookup">The column to get the value from</param>
+        /// <param name="is_multiple_lookup">True if its a multiple lookup table, false otherwise</param>
+        /// <returns>The created DataTable</returns>
         public static DataTable CreateTable(string table_location, string lookup, bool is_multiple_lookup)
         {
             var stopwatch = new Stopwatch();
@@ -109,10 +142,12 @@ namespace MatchRunEngine
                         for (int i = 0; i < parser.ColumnCount; i++)
                         {
                             tempFileColumns.Add(parser.GetColumnName(i));
-                            column = new DataColumn();
-                            column.DataType = typeof(string);
-                            column.ColumnName = parser.GetColumnName(i);
-                            column.ReadOnly = true;
+                            column = new DataColumn
+                            {
+                                DataType = typeof(string),
+                                ColumnName = parser.GetColumnName(i),
+                                ReadOnly = true
+                            };
                             table.Columns.Add(column);
                         }
 
@@ -141,7 +176,14 @@ namespace MatchRunEngine
             return table;
         }
 
-        // create a table from a query and dsn connection
+        /// <summary>
+        /// Creates a DataTable from the given dsn and query files
+        /// </summary>
+        /// <param name="dsn_location">The location of the DSN file</param>
+        /// <param name="query_path">The location of the query file</param>
+        /// <param name="lookup">The column to get the value from</param>
+        /// <param name="is_multiple_lookup">True if its a multiple lookup table, false otherwise</param>
+        /// <returns>The created DataTable</returns>
         public static async Task<DataTable> CreateTableAsync(string dsn_location, string query_path, string lookup, bool is_multiple_lookup)
         {
             var stopwatch = new Stopwatch();
@@ -165,6 +207,11 @@ namespace MatchRunEngine
             return table;
         }
 
+        /// <summary>
+        /// Gets the OdbcConnection using the given DSN file
+        /// </summary>
+        /// <param name="dsn_location">The location of the DSN file</param>
+        /// <returns>The created and opened OdbcConnection</returns>
         private static OdbcConnection GetQueryConnection(string dsn_location)
         {
             var conn = new OdbcConnection
@@ -175,11 +222,19 @@ namespace MatchRunEngine
             return conn;
         }
 
+        /// <summary>
+        /// Gets the result of the query using the given connection
+        /// </summary>
+        /// <param name="conn">The OdbcConnection to use to run the query</param>
+        /// <param name="query_path">The path of the query file</param>
+        /// <returns>The OdbcDataReader created by running the query</returns>
         private static async Task<OdbcDataReader> GetQueryResultAsync(OdbcConnection conn, string query_path)
         {
             var query = File.ReadAllText(query_path).ToString();
-            var command = new OdbcCommand(query, conn);
-            command.CommandTimeout = 120;
+            var command = new OdbcCommand(query, conn)
+            {
+                CommandTimeout = 120
+            };
             var result = await command.ExecuteReaderAsync(cancelToken);
             return result as OdbcDataReader;
         }
