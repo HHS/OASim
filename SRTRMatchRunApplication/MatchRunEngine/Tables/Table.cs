@@ -28,7 +28,7 @@ namespace MatchRunEngine
         /// </summary>
         public TableType Type { get; set; }
         /// <summary>
-        /// Constructor for creating a simple stable table
+        /// Constructor for creating a table from an existing DataTable
         /// </summary>
         /// <param name="name">The name of the table</param>
         /// <param name="table">The datatable to save</param>
@@ -36,6 +36,7 @@ namespace MatchRunEngine
         {
             Name = name;
             Values = table;
+            Type = GetTableType();
         }
         /// <summary>
         /// Constructor for creating a stable or timevarying table from a path 
@@ -48,9 +49,7 @@ namespace MatchRunEngine
         {
             Name = name;
             Values = CreateTable(path, column, is_multiple_lookup);
-
-            if (Values.Columns.Contains(cand_event_datetime) || Values.Columns.Contains(don_event_datetime))
-                Type = TableType.timevarying;              
+            Type = GetTableType();
         }
         /// <summary>
         /// Constructor for creating a stable or timevarying table from a db query
@@ -64,18 +63,19 @@ namespace MatchRunEngine
         {
             Name = name;
             Values = CreateTableAsync(dsn_path, query_path, column, is_multiple_lookup).Result;
-
-            if (Values.Columns.Contains(cand_event_datetime) || Values.Columns.Contains(don_event_datetime))
-                Type = TableType.timevarying;
+            Type = GetTableType();
         }
 
         /// <summary>
-        /// Clears the table by emptying its values and setting its name to null
+        /// Gets the type of table based on if it has event_datetime columns
         /// </summary>
-        public void Clear()
+        /// <returns>The type of the table</returns>
+        private TableType GetTableType()
         {
-            Name = null;
-            Values.Clear();
+            if (Values.Columns.Contains(cand_event_datetime) || Values.Columns.Contains(don_event_datetime))
+                return TableType.timevarying;
+            else
+                return TableType.stable;
         }
     }
 }

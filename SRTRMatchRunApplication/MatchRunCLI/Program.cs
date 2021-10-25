@@ -130,8 +130,8 @@ namespace MatchRunCLI
                 Console.WriteLine("Parsing donor file...");
                 var donors = ParseDonorTable(don_table, PolicySystem.requiredfields, options.output_type == OutputType.allfields);
                 // clear tables
-                cand_table.Clear();
-                don_table.Clear();
+                cand_table = null;
+                don_table = null;
                 // run the matchrun to get the sorted list of candidates
                 Console.WriteLine("Running matchrun function...");
                 var Fields = CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);

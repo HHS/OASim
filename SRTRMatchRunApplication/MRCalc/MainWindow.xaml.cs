@@ -143,8 +143,8 @@ namespace MRCalc
                 CancelOrWriteNextStep("Parsing donor file...");
                 var donors = await Task.Run(() => ParseDonorTable(don_table, PolicySystem.requiredfields, inputpanel.output_type == OutputType.allfields));
                 // clear tables
-                cand_table.Clear();
-                don_table.Clear();
+                cand_table = null;
+                don_table = null;
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
                 var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
