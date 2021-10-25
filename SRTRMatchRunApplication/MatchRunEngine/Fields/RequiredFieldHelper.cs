@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using static MatchRunEngine.FieldHelper;
+using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
 
@@ -310,7 +311,7 @@ namespace MatchRunEngine
             IEnumerable<string> distinctrow = null;
             if (!loaded_tables.TryGetValue(tabledesc.Name, out Table table))
             {
-                table = Table.BuildTableFromDescriptor(tabledesc, is_multiple_lookup, column, _cancelToken);
+                table = BuildTableFromDescriptor(tabledesc, is_multiple_lookup, column, _cancelToken);
                 loaded_tables.Add(table.Name, table);
             }
             FieldNames = table.Values.Columns.Cast<DataColumn>().Where(x => x.ColumnName != column).Select(y => y.ColumnName).ToList();

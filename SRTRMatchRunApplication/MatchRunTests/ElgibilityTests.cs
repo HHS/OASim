@@ -34,7 +34,7 @@ namespace MatchRunTests
         [Fact]
         public void EligiblityTest()
         {
-            var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
+            var cand_tables = TableHelper.BuildTablesFromDirectory(cand_folder);
             var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
 
@@ -46,7 +46,7 @@ namespace MatchRunTests
         [Fact]
         public void StaticEligibiltyTest()
         {
-            var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
+            var cand_tables = TableHelper.BuildTablesFromDirectory(cand_folder);
             var don_event_only = new List<IEvent>
             {
                 new Don_Event("1", DateTime.Parse("2019-07-07"), new ValueDictionary())
@@ -61,8 +61,8 @@ namespace MatchRunTests
         [Fact]
         public void TimeVaryingEligibiltyTest()
         {
-            var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
-            cand_tables = cand_tables.Where(x => x.Type is tabletype.timevarying).ToList();
+            var cand_tables = TableHelper.BuildTablesFromDirectory(cand_folder);
+            cand_tables = cand_tables.Where(x => x.Type is TableType.timevarying).ToList();
             var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
 
@@ -74,8 +74,8 @@ namespace MatchRunTests
         [Fact]
         public void DuplicateEventTest()
         {
-            var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
-            cand_tables = cand_tables.Where(x => x.Type is tabletype.timevarying).ToList();
+            var cand_tables = TableHelper.BuildTablesFromDirectory(cand_folder);
+            cand_tables = cand_tables.Where(x => x.Type is TableType.timevarying).ToList();
             var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var repeatevent = all_events[0];
             all_events.Add(repeatevent);

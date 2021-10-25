@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using static MatchRunEngine.Table;
+using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.ValueDictionary;
 
@@ -92,7 +92,7 @@ namespace MatchRunEngine
         public static List<Candidate> ParseCandidateTables(List<Table> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var candidatelist = new List<Candidate>();
-            foreach (var table in tables.Where(x => x.Type == tabletype.stable))
+            foreach (var table in tables.Where(x => x.Type == TableType.stable))
             {
                 var listofrows = ParseTableForData(table, requiredfields, allfields, candid);
                 foreach (var (id, dictionary) in listofrows)

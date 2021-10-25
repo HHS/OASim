@@ -13,7 +13,7 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.TableDescriptor;
+using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldHelper;

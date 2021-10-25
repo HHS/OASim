@@ -12,7 +12,7 @@ using System.Collections.Concurrent;
 using System.Threading.Tasks;
 using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.TableDescriptor;
+using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.Candidate;

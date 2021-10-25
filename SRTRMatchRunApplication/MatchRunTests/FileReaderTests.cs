@@ -5,7 +5,7 @@ using MatchRunEngine;
 using System.IO;
 using FluentAssertions;
 using static MatchRunEngine.FieldHelper;
-using static MatchRunEngine.TableDescriptor;
+using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.RequiredFieldHelper;

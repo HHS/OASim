@@ -132,7 +132,7 @@ namespace MatchRunEngine
             string idcol;
             string eventcol;
 
-            foreach (var table in tables.Where(x => x.Type == tabletype.timevarying))
+            foreach (var table in tables.Where(x => x.Type == TableType.timevarying))
             {
                 if (table.Values.Columns.Contains(candid))
                 {

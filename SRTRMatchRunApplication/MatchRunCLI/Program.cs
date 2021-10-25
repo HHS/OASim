@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using CommandLine;
 using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.TableDescriptor;
+using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.PolicyClass;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldHelper;

@@ -8,52 +8,17 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using static MatchRunEngine.Candidate;
-using static MatchRunEngine.Donor;
+using YamlDotNet.Serialization;
 
 namespace MatchRunEngine
 {
-    public enum tabletype { stable, timevarying}; 
-
-    public class Table
+    /// <summary>
+    /// Functions for deserializing table descriptors and creating tables
+    /// </summary>
+    public class TableHelper
     {
-        public string Name { get; set; }
-        public DataTable Values { get; set; }
-        public tabletype Type { get; set; }
-
-        public static List<(string name, double time, int rowcount)> query_info = new List<(string, double, int)>();
         private static CancellationToken cancelToken;
-
-        public Table(string name, DataTable table)
-        {
-            Name = name;
-            Values = table;
-        }
-
-        public Table(string name, string path, bool is_multiple_lookup, string column = null)
-        {
-            Name = name;
-            Values = CreateTable(path, column, is_multiple_lookup);
-
-            if (Values.Columns.Contains(cand_event_datetime) || Values.Columns.Contains(don_event_datetime))
-                Type = tabletype.timevarying;
-                
-        }
-
-        public Table(string name, string dsn_path, string query_path, bool is_multiple_lookup, string column = null)
-        {
-            Name = name;
-            Values = CreateTableAsync(dsn_path, query_path, column, is_multiple_lookup).Result;
-
-            if (Values.Columns.Contains(cand_event_datetime) || Values.Columns.Contains(don_event_datetime))
-                Type = tabletype.timevarying;
-        }
-
-        public void Clear()
-        {
-            Name = null;
-            Values.Clear();
-        }
+        public static List<(string name, double time, int rowcount)> query_info = new List<(string, double, int)>();
 
         // creates table from its descriptor (file and database), supports cancellationtokens
         public static Table BuildTableFromDescriptor(ITableDescriptor tabledesc, bool is_multiple_lookup = false, string column = null, CancellationToken token = default)
@@ -217,6 +182,83 @@ namespace MatchRunEngine
             command.CommandTimeout = 120;
             var result = await command.ExecuteReaderAsync(cancelToken);
             return result as OdbcDataReader;
+        }
+
+        /// <summary>
+        /// Deserializes the given yaml file into a list of table descriptors and replaces partial paths with full paths
+        /// </summary>
+        /// <param name="input">The path of the yaml file</param>
+        /// <returns>The list of table descriptors</returns>
+        public static List<ITableDescriptor> DeseralizeTableInput(string input)
+        {
+            var derived_input = new StreamReader(input);
+            var derived_deserializer = new DeserializerBuilder()
+                .WithTagMapping("!file", typeof(FileTableDescriptor))
+                .WithTagMapping("!db", typeof(DbTableDescriptor))
+                .Build();
+
+            var fields = derived_deserializer.Deserialize<List<ITableDescriptor>>(derived_input);
+            derived_input.Close();
+            // create empty list if nothing is deserialized
+            if (fields == null)
+                fields = new List<ITableDescriptor>();
+            // check if any table is using a relative path and convert it to full
+            foreach (var table in fields)
+            {
+                if (table is FileTableDescriptor)
+                {
+                    (table as FileTableDescriptor).Path = ReturnFullPath((table as FileTableDescriptor).Path, input);
+                }
+                else if (table is DbTableDescriptor)
+                {
+                    (table as DbTableDescriptor).DsnPath = ReturnFullPath((table as DbTableDescriptor).DsnPath, input);
+                    (table as DbTableDescriptor).QueryPath = ReturnFullPath((table as DbTableDescriptor).QueryPath, input);
+                }
+            }
+            return fields;
+        }
+
+        /// <summary>
+        /// Creates a table descriptor matching the type of data given (file if no dsn path provided, db if it is)
+        /// </summary>
+        /// <param name="name">The name of the descriptor</param>
+        /// <param name="path">The path of the file</param>
+        /// <param name="dsn">The nullable path fo the DSN file</param>
+        /// <returns>The table descriptor matching the given data</returns>
+        public static ITableDescriptor ReturnTableDescriptor(string name, string path, string dsn = null)
+        {
+            if (dsn == null)
+            {
+                return new FileTableDescriptor(name, path);
+            }
+            else
+            {
+                return new DbTableDescriptor(name, dsn, path);
+            }
+        }
+
+        /// <summary>
+        /// Returns the full path of the given path using the given current directory
+        /// </summary>
+        /// <param name="path">The path to convert to a full path</param>
+        /// <param name="current_directory">The directory to use to create the full path</param>
+        /// <returns>The full path of the given path</returns>
+        private static string ReturnFullPath(string path, string current_directory)
+        {
+            if (File.Exists(path))
+            {
+                return path;
+            }
+            var spitter = new string[] { "//", "\\", "/", @"\" };
+            var location = Path.GetDirectoryName(current_directory).Split(spitter, StringSplitOptions.None);
+            var patharray = location.Concat(path.Split(spitter, StringSplitOptions.None)).ToArray();
+
+            if (current_directory.StartsWith('/'))
+                patharray[0] = string.Concat('/', patharray[0]);
+
+            var newpath = Path.GetFullPath(Path.Combine(patharray));
+
+            return newpath;
         }
     }
 }
