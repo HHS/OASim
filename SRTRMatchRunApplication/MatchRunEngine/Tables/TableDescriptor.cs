@@ -40,6 +40,14 @@ namespace MatchRunEngine
             Name = name;
             Path = path;
         }
+
+        /// <summary>
+        /// Empty constuctor for the file table descriptor
+        /// </summary>
+        public FileTableDescriptor()
+        {
+
+        }
     }
 
     /// <summary>
@@ -70,6 +78,14 @@ namespace MatchRunEngine
             Name = name;
             DsnPath = dsnpath;
             QueryPath = querypath;
+        }
+
+        /// <summary>
+        /// Empty constructor for the db table descriptor
+        /// </summary>
+        public DbTableDescriptor()
+        {
+
         }
     }
 
