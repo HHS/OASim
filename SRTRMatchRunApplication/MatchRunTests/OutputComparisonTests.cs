@@ -123,17 +123,17 @@ namespace MatchRunTests
             var DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
             var CandHeaders = TableHelper.ReturnTableColumns(CandData);
             var DonHeaders = TableHelper.ReturnTableColumns(DonData);
-            var Fields = CreateFields(PolicySystem.requiredfields, CandHeaders, DonHeaders, DerivedFields, Tables);
+            var Fields = CreateFields(PolicySystem.RequiredFields, CandHeaders, DonHeaders, DerivedFields, Tables);
 
-            var Cands = ParseCandidateTable(CandData, PolicySystem.requiredfields);
-            var Dons = ParseDonorTable(DonData, PolicySystem.requiredfields);
+            var Cands = ParseCandidateTable(CandData, PolicySystem.RequiredFields);
+            var Dons = ParseDonorTable(DonData, PolicySystem.RequiredFields);
             SortedCands = PolicySystem.RunMatchRun(Cands, Dons[0], Fields);
             //RequiredFields.Clear();
 
             string temp_output_path = Path.Combine(output_path, $"{organ}_temp_output.csv");
             string file_to_compare = Path.Combine(output_path, $"{organ}Matchrun{mr_id}.csv");
 
-            PolicySystem.mrFunction.WriteCandidatesToFile(SortedCands, Dons[0], Fields, OutputType.standard, temp_output_path);
+            PolicySystem.MRFunction.WriteCandidatesToFile(SortedCands, Dons[0], Fields, OutputType.standard, temp_output_path);
 
             var new_output = File.ReadLines(temp_output_path);
             var standard_output = File.ReadLines(file_to_compare);

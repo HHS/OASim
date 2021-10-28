@@ -136,18 +136,18 @@ namespace MRCalc
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
                 WriteToInfoBox("Validating that all required fields are present in input data...");
-                await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
+                await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.RequiredFields, derivedfile_list);
                 // Create candidate and donor lists
                 CancelOrWriteNextStep("Parsing candidate file...");
-                var candidates = await Task.Run(() => ParseCandidateTable(cand_table, PolicySystem.requiredfields, inputpanel.output_type == OutputType.allfields));
+                var candidates = await Task.Run(() => ParseCandidateTable(cand_table, PolicySystem.RequiredFields, inputpanel.output_type == OutputType.allfields));
                 CancelOrWriteNextStep("Parsing donor file...");
-                var donors = await Task.Run(() => ParseDonorTable(don_table, PolicySystem.requiredfields, inputpanel.output_type == OutputType.allfields));
+                var donors = await Task.Run(() => ParseDonorTable(don_table, PolicySystem.RequiredFields, inputpanel.output_type == OutputType.allfields));
                 // clear tables
                 cand_table = null;
                 don_table = null;
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
-                var Fields = await Task.Run(() => CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
+                var Fields = await Task.Run(() => CreateFields(PolicySystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
                 await RunMRFunctionAsync(PolicySystem, candidates, donors[0], Fields);
 
                 stopwatch.Stop();
@@ -450,7 +450,7 @@ namespace MRCalc
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => policySystem.mrFunction.WriteCandidatesToFile(candidates, donor, Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
+            await Task.Run(() => policySystem.MRFunction.WriteCandidatesToFile(candidates, donor, Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
         }
 
         /// <summary>
@@ -461,18 +461,18 @@ namespace MRCalc
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
             policySystem.ValidatePolicy(screenfile);
-            if (!policySystem.validation_results.All_Rules_Valid)
+            if (!policySystem.Validation_results.All_Rules_Valid)
             {
                 var directory = Path.Combine(new FileInfo(inputpanel.policy_file.value).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, policySystem.validation_results.Messages);
+                File.WriteAllLines(policydoc, policySystem.Validation_results.Messages);
 
-                if (policySystem.validation_results.Messages.Count <= 25)
-                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.validation_results.Messages));
+                if (policySystem.Validation_results.Messages.Count <= 25)
+                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.Validation_results.Messages));
                 else
                 {
-                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.validation_results.Messages.Take(24)));
+                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.Validation_results.Messages.Take(24)));
                     WriteToInfoBox("...more than 25 lines in policy validation report.");
                 }
                 WriteToInfoBox(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));

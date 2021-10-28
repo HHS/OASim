@@ -114,7 +114,7 @@ namespace MatchRunCLI
                 var cand_headers = ReturnTableColumns(cand_table);
                 var don_headers = ReturnTableColumns(don_table);
                 Console.WriteLine("Validating that all required fields are present in input data...");
-                var validate_result = ValidateFields(cand_headers, don_headers, PolicySystem.requiredfields, derivedfile_list);
+                var validate_result = ValidateFields(cand_headers, don_headers, PolicySystem.RequiredFields, derivedfile_list);
                 if (!validate_result.valid)
                 {
                     var missing_message = "Error: The following required fields are missing: ";
@@ -126,15 +126,15 @@ namespace MatchRunCLI
                 }
                 // create the candidate and donor lists
                 Console.WriteLine("Parsing candidate file...");
-                var candidates = ParseCandidateTable(cand_table, PolicySystem.requiredfields, options.output_type == OutputType.allfields);
+                var candidates = ParseCandidateTable(cand_table, PolicySystem.RequiredFields, options.output_type == OutputType.allfields);
                 Console.WriteLine("Parsing donor file...");
-                var donors = ParseDonorTable(don_table, PolicySystem.requiredfields, options.output_type == OutputType.allfields);
+                var donors = ParseDonorTable(don_table, PolicySystem.RequiredFields, options.output_type == OutputType.allfields);
                 // clear tables
                 cand_table = null;
                 don_table = null;
                 // run the matchrun to get the sorted list of candidates
                 Console.WriteLine("Running matchrun function...");
-                var Fields = CreateFields(PolicySystem.requiredfields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+                var Fields = CreateFields(PolicySystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
                 candidates = PolicySystem.RunMatchRun(candidates, donors[0], Fields);
                 // if any candidates couldn't be matched because of null values, output them to file
                 var null_cands = candidates.Where(x => x.MatchRunResults[donors[0].Id] is IMRResult.Null_Data).Select(x => x.Id).ToList();
@@ -146,7 +146,7 @@ namespace MatchRunCLI
                     Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                PolicySystem.mrFunction.WriteCandidatesToFile(candidates, donors[0], Fields, options.output_type, options.output_file);
+                PolicySystem.MRFunction.WriteCandidatesToFile(candidates, donors[0], Fields, options.output_type, options.output_file);
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
@@ -168,12 +168,12 @@ namespace MatchRunCLI
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
             policySystem.ValidatePolicy(options.screened_file);
-            if (!policySystem.validation_results.All_Rules_Valid)
+            if (!policySystem.Validation_results.All_Rules_Valid)
             { 
                 var directory = Path.Combine(new FileInfo(options.policy_file).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, policySystem.validation_results.Messages);
+                File.WriteAllLines(policydoc, policySystem.Validation_results.Messages);
 
                 Console.WriteLine(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
 

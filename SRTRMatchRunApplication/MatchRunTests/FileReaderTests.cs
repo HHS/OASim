@@ -74,8 +74,8 @@ namespace MatchRunTests
                 PolicySystem.SetRequiredFields(derived_list, tables_list, MRFunction.OutputType.reqfields);
                 PolicySystem.Policy.RuleList.Count.Should().Be(2);
                 PolicySystem.Screens.Count.Should().Be(4);
-                PolicySystem.requiredfields.Count.Should().Be(30);
-                var levels = PolicySystem.requiredfields["abo_compat"];
+                PolicySystem.RequiredFields.Count.Should().Be(30);
+                var levels = PolicySystem.RequiredFields["abo_compat"];
                 levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
             }
         }

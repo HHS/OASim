@@ -281,12 +281,12 @@ namespace OASimCLI
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
             policySystem.ValidatePolicy(options.screened_file);
-            if (!policySystem.validation_results.All_Rules_Valid)
+            if (!policySystem.Validation_results.All_Rules_Valid)
             {
                 var directory = Path.Combine(new FileInfo(options.policy_file).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, policySystem.validation_results.Messages);
+                File.WriteAllLines(policydoc, policySystem.Validation_results.Messages);
 
                 Console.WriteLine(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
 

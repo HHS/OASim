@@ -578,18 +578,18 @@ namespace OASim
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
             policySystem.ValidatePolicy(screenfile);
-            if (!policySystem.validation_results.All_Rules_Valid)
+            if (!policySystem.Validation_results.All_Rules_Valid)
             {
                 var directory = Path.Combine(new FileInfo(inputpanel.policy_file.value).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, policySystem.validation_results.Messages);
+                File.WriteAllLines(policydoc, policySystem.Validation_results.Messages);
 
-                if (policySystem.validation_results.Messages.Count <= 25)
-                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.validation_results.Messages));
+                if (policySystem.Validation_results.Messages.Count <= 25)
+                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.Validation_results.Messages));
                 else
                 {
-                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.validation_results.Messages.Take(24)));
+                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.Validation_results.Messages.Take(24)));
                     WriteToInfoBox("...more than 25 lines in policy validation report.");
                 }
                 WriteToInfoBox(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));

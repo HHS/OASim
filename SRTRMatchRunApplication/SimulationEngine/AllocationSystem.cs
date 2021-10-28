@@ -56,7 +56,7 @@ namespace SimulationEngine
             // this should be OK as long as we are not actually using the policy system required fields for anything
             // we could replace it with a deep clone if we needed to keep the two dictionaries separate in the future,
             // or create a separate dictionary and merge them together
-            requiredFields = policySystem.requiredfields;
+            requiredFields = policySystem.RequiredFields;
             placementModel.AddRequiredFields(requiredFields);
         }
 
@@ -71,7 +71,7 @@ namespace SimulationEngine
         public (string cand_id, HashSet<string> null_cand_ids) Allocate(List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, Random random, CancellationToken token = default)
         {
             // clear the cache
-            policySystem.mrFunction.CandDonValues.Clear();
+            policySystem.MRFunction.CandDonValues.Clear();
             // run the match run
             candidates = policySystem.RunMatchRun(candidates, donor, Fields, token);
             // filter down to potential recipients (offered result)
