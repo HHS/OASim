@@ -214,7 +214,7 @@ namespace MatchRunEngine
                             }
                             if ((CandidateToEvaluate != null) && (Donor != null))
                             {
-                                CandidateToEvaluate.MatchRunResults[Donor.Id] = new IMRResult.Null_Data();
+                                CandidateToEvaluate.MatchRunResults[Donor.Id] = new Null_Data();
                             }
                         }
 
@@ -448,13 +448,13 @@ namespace MatchRunEngine
                 List<Candidate> internal_dataset = new List<Candidate>();
 
                 if (my_field.From == FromType.match_candidates)
-                    internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && !(x.MatchRunResults[Donor.Id] is IMRResult.Screened) && !x.Transplanted).ToList();
+                    internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && !(x.MatchRunResults[Donor.Id] is Screened) && !x.Transplanted).ToList();
                 else if (my_field.From == FromType.tier_candidates)
                 {
-                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.Id) && (CandidateToEvaluate.MatchRunResults[Donor.Id] is IMRResult.Offered))
+                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.Id) && (CandidateToEvaluate.MatchRunResults[Donor.Id] is Offered))
                     {
-                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.Id] as IMRResult.Offered).tier;
-                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && (x.MatchRunResults[Donor.Id] is IMRResult.Offered) && (x.MatchRunResults[Donor.Id] as IMRResult.Offered).tier == tier_num).ToList();
+                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.Id] as Offered).Tier;
+                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && (x.MatchRunResults[Donor.Id] is Offered) && (x.MatchRunResults[Donor.Id] as Offered).Tier == tier_num).ToList();
                     }
                     else throw new ArgumentException("cannot use tier_candidates internal dataset outside of a SortNumber");
                 }

@@ -36,7 +36,7 @@ namespace MatchRunEngine
                     var candinfo = new { candidate.Id, field.Name };
                     if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, FieldList, CandDonValues))
                     {
-                        candidate.MatchRunResults[donor.Id] = new IMRResult.Screened(field.Name, field.ExpressionText);
+                        candidate.MatchRunResults[donor.Id] = new Screened(field.Name, field.ExpressionText);
                         Log.Information("Candidate screened out {@candinfo}", candinfo);
                         break;
                     }
@@ -51,7 +51,7 @@ namespace MatchRunEngine
                 {
                     Log.Information("Donor matches filter {@doninfo}", doninfo);
                     // go through the candidates and assign them to tiers
-                    var cands_passed_screen = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id) || x.MatchRunResults[donor.Id] is IMRResult.Null_Data).ToList();
+                    var cands_passed_screen = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id) || x.MatchRunResults[donor.Id] is Null_Data).ToList();
                     foreach (var candidate in cands_passed_screen)
                     {
                         token.ThrowIfCancellationRequested();
@@ -61,7 +61,7 @@ namespace MatchRunEngine
                             if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, FieldList))
                             {
                                 Log.Information("Candidate matches filter {@candinfo}", candinfo);
-                                candidate.MatchRunResults[donor.Id] = new IMRResult.Offered(i, Rule.Name, Rule.TierList[i].CandidateFilterText);
+                                candidate.MatchRunResults[donor.Id] = new Offered(i, Rule.Name, Rule.TierList[i].CandidateFilterText);
                                 break;
                             }
                             Log.Information("Candidate does not match filter {@candinfo}", candinfo);
@@ -71,7 +71,7 @@ namespace MatchRunEngine
                     for (int i = 0; i < Rule.TierList.Count; i++)
                     {
                         token.ThrowIfCancellationRequested();
-                        var cands = cands_passed_screen.Where(x => (x.MatchRunResults[donor.Id] is IMRResult.Offered) && (x.MatchRunResults[donor.Id] as IMRResult.Offered).tier == i).ToList();
+                        var cands = cands_passed_screen.Where(x => (x.MatchRunResults[donor.Id] is Offered) && (x.MatchRunResults[donor.Id] as Offered).Tier == i).ToList();
                         if (cands.Count() == 0) continue;
                         foreach (var cand in cands)
                         {
@@ -87,7 +87,7 @@ namespace MatchRunEngine
 
                                 sortresults.Add((sortfield.SortNumberText, value));
                             }
-                            cand.MatchRunResults[donor.Id] = new IMRResult.Offered(i, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
+                            cand.MatchRunResults[donor.Id] = new Offered(i, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
                         }
                     }
                     // verify that all candidates have been assigned (also means donor has been assigned)
@@ -99,19 +99,19 @@ namespace MatchRunEngine
                         throw new ArgumentException(exception_message);
                     }
                     // sort the candidates by their tier and then their sort fields
-                    var offered_cands = candidates.Where(x => x.MatchRunResults[donor.Id] is IMRResult.Offered).Select(x => x.MatchRunResults[donor.Id]).ToList();
+                    var offered_cands = candidates.Where(x => x.MatchRunResults[donor.Id] is Offered).Select(x => x.MatchRunResults[donor.Id]).ToList();
                     offered_cands.Sort();
                     // set offer numbers and correct tiers so they start at 1 and not 0
                     int offernum = 1;
                     for (int i = 0; i < offered_cands.Count(); i++)
                     {
-                        (offered_cands[i] as IMRResult.Offered).offer_number = offernum;
-                        (offered_cands[i] as IMRResult.Offered).tier += 1;
+                        (offered_cands[i] as Offered).Offer_Number = offernum;
+                        (offered_cands[i] as Offered).Tier += 1;
                         offernum++;
                     }
                     // add screened and null cands to the sorted list
-                    offered_cands.AddRange(candidates.Where(x => x.MatchRunResults[donor.Id] is IMRResult.Screened).Select(x => x.MatchRunResults[donor.Id]));
-                    offered_cands.AddRange(candidates.Where(x => x.MatchRunResults[donor.Id] is IMRResult.Null_Data).Select(x => x.MatchRunResults[donor.Id]));
+                    offered_cands.AddRange(candidates.Where(x => x.MatchRunResults[donor.Id] is Screened).Select(x => x.MatchRunResults[donor.Id]));
+                    offered_cands.AddRange(candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.MatchRunResults[donor.Id]));
                     // order candidates by the sorted list
                     candidates = candidates.OrderBy(x => offered_cands.IndexOf(x.MatchRunResults[donor.Id])).ToList();
                     break;
@@ -192,26 +192,26 @@ namespace MatchRunEngine
                 string cand_string = "";
                 string cand_status = "";
 
-                if (candidate.MatchRunResults[donor.Id] is IMRResult.Offered)
+                if (candidate.MatchRunResults[donor.Id] is Offered)
                 {
-                    var result = candidate.MatchRunResults[donor.Id] as IMRResult.Offered;
+                    var result = candidate.MatchRunResults[donor.Id] as Offered;
                     cand_status = "offered";
                     cand_string = string.Join(
                             delimiter
                             , position.ToString()
                             , cand_status
-                            , result.tier.ToString()
+                            , result.Tier.ToString()
                             , candidate.Id
-                            , result.rulename
-                            , result.tiername
-                            , "\"" + string.Join(",", result.sortfields.Select(x => x.name)) + "\""
-                            , "\"" + string.Join(",", result.sortfields.Select(x => x.value)) + "\""
+                            , result.RuleName
+                            , result.TierName
+                            , "\"" + string.Join(",", result.SortFields.Select(x => x.name)) + "\""
+                            , "\"" + string.Join(",", result.SortFields.Select(x => x.value)) + "\""
                          );
                     if (values.Count > 0) cand_string = string.Join(delimiter, cand_string, string.Join(delimiter, values));
                 }
-                else if (candidate.MatchRunResults[donor.Id] is IMRResult.Screened)
+                else if (candidate.MatchRunResults[donor.Id] is Screened)
                 {
-                    var result = candidate.MatchRunResults[donor.Id] as IMRResult.Screened;
+                    var result = candidate.MatchRunResults[donor.Id] as Screened;
                     cand_status = "screened";
                     cand_string = string.Join(
                             delimiter
@@ -219,16 +219,16 @@ namespace MatchRunEngine
                             , cand_status
                             , ""
                             , candidate.Id
-                            , result.fieldname
-                            , result.fieldexpression
+                            , result.FieldName
+                            , result.FieldExpression
                             , ""
                             , ""
                          );
                     if (values.Count > 0) cand_string = string.Join(delimiter, cand_string, string.Join(delimiter, values));
                 }
-                else if (candidate.MatchRunResults[donor.Id] is IMRResult.Null_Data)
+                else if (candidate.MatchRunResults[donor.Id] is Null_Data)
                 {
-                    var result = candidate.MatchRunResults[donor.Id] as IMRResult.Null_Data;
+                    var result = candidate.MatchRunResults[donor.Id] as Null_Data;
                     cand_status = "null_data";
                     cand_string = string.Join(
                             delimiter
