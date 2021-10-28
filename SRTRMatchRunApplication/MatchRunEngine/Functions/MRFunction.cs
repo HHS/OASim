@@ -5,13 +5,12 @@ using System.Linq;
 using System.Threading;
 using Serilog;
 using static MatchRunEngine.Candidate;
+using static MatchRunEngine.FieldCache;
 
 namespace MatchRunEngine
 {
     public class MRFunction
     {
-        public static readonly string delimiter = ",";
-
         public enum OutputType { standard, reqfields, derivedfields, allfields };
 
         public FieldCache CandDonValues { get; set; }
@@ -19,48 +18,6 @@ namespace MatchRunEngine
         public MRFunction()
         {
             CandDonValues = new FieldCache();
-        }
-
-        /// <summary>
-        /// Stores results of expression evaluations 
-        /// </summary>
-        public class FieldCache
-        {
-            private readonly Dictionary<string, object> values;
-
-            public FieldCache()
-            {
-                values = new Dictionary<string, object>();
-            }
-
-            public void Clear()
-            {
-                values.Clear();
-            }
-
-            public static string CreateKey(IField field, string cand_id, string don_id)
-            {
-                Type fieldtype = field.GetType();
-                string key = string.Join(delimiter, new string[] { field.Name, cand_id, don_id });
-                if (fieldtype.Equals(typeof(AggrField)))
-                    key = string.Join(delimiter, new string[] { field.Name, "_aggr_", don_id });
-
-                return key;
-            }
-
-            public bool TryGetValue(IField field, string cand_id, string don_id, out object result)
-            {
-                var key = CreateKey(field, cand_id, don_id);
-                bool value_found = values.TryGetValue(key, out object value);
-                result = value;
-                return value_found;
-            }
-
-            public void Add(IField field, string cand_id, string don_id, object value)
-            {
-                var key = CreateKey(field, cand_id, don_id);
-                values[key] = value;
-            }
         }
 
         public interface IMRResult : IComparable<IMRResult>

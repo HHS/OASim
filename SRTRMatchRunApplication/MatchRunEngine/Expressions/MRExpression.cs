@@ -65,7 +65,7 @@ namespace MatchRunEngine
         /// a tuple that tells if the expression can be validated and if not, why
         /// </summary>
         public (bool can_be_validated, ValidationError? error_type) ValidationFlag { get; protected set; }
-        public MRFunction.FieldCache _cache { get; set; }
+        public FieldCache _cache { get; set; }
 
         protected MRExpression() { }
 
@@ -1249,7 +1249,7 @@ namespace MatchRunEngine
                              , Candidate CandidateToEvaluate
                              , List<Candidate> Candidates
                              , Dictionary<string, IField> Fields
-                             , MRFunction.FieldCache cache = null)
+                             , FieldCache cache = null)
         {
             _cache = cache;
             var result = evaluate<bool>(Donor, CandidateToEvaluate, Candidates, Fields);
@@ -1575,7 +1575,7 @@ namespace MatchRunEngine
                                , Candidate CandidateToEvaluate
                                , List<Candidate> Candidates
                                , Dictionary<string, IField> Fields
-                               , MRFunction.FieldCache cache = null)
+                               , FieldCache cache = null)
         {
             _cache = cache;
             var result = evaluate<string>(Donor, CandidateToEvaluate, Candidates, Fields);
@@ -1609,7 +1609,7 @@ namespace MatchRunEngine
                                , Candidate CandidateToEvaluate
                                , List<Candidate> Candidates
                                , Dictionary<string, IField> Fields
-                               , MRFunction.FieldCache cache = null)
+                               , FieldCache cache = null)
         {
             _cache = cache;
             var result = evaluate<double>(Donor, CandidateToEvaluate, Candidates, Fields);
@@ -1644,7 +1644,7 @@ namespace MatchRunEngine
                                , Candidate CandidateToEvaluate
                                , List<Candidate> Candidates
                                , Dictionary<string, IField> Fields
-                               , MRFunction.FieldCache cache = null)
+                               , FieldCache cache = null)
         {
             _cache = cache;
             var result = evaluate<DateTime>(Donor, CandidateToEvaluate, Candidates, Fields);
@@ -1680,7 +1680,7 @@ namespace MatchRunEngine
                                , Candidate Candidate
                                , Dictionary<string, IField> Fields
                                , List<Candidate> GroupForSorting
-                               , MRFunction.FieldCache cache = null)
+                               , FieldCache cache = null)
         {
             _cache = cache;
             var result = evaluate<List<string>>(Donor, Candidate, GroupForSorting, Fields);
