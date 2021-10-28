@@ -11,7 +11,7 @@ using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.Table;
-using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.Policy;
 
 namespace MatchRunTests
 {

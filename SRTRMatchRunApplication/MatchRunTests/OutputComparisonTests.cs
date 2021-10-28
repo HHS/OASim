@@ -44,7 +44,7 @@ namespace MatchRunTests
 
             List<Candidate> SortedCands;
 
-            var Policy = PolicyClass.DeseralizePolicy(policy_file);
+            var Policy = MatchRunEngine.Policy.DeseralizePolicy(policy_file);
 
             var DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
             var ScreenedFields = FieldHelper.DeseralizeScreenedInput(screened_file);

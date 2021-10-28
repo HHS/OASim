@@ -3,14 +3,14 @@ using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;
 using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.Policy;
 using System.Threading;
 
 namespace MatchRunEngine
 {
     public class PolicySystem
     {
-        public PolicyClass Policy { get; set; }
+        public Policy Policy { get; set; }
 
         public List<ExpressionField> Screens {get; set;}
 

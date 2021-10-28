@@ -160,7 +160,7 @@ namespace MatchRunEngine
         /// <summary>
         /// Runs the matchrun, saves the result in candidates MatchRunResults and returns the sorted candidates
         /// </summary>
-        public List<Candidate> RunMRFunction(PolicyClass policy, List<Candidate> candidates, Donor donor, Dictionary<string, IField> FieldList, List<ExpressionField> screened_list, CancellationToken token = default)
+        public List<Candidate> RunMRFunction(Policy policy, List<Candidate> candidates, Donor donor, Dictionary<string, IField> FieldList, List<ExpressionField> screened_list, CancellationToken token = default)
         {
             CandDonValues.Clear();
 

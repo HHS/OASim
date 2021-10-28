@@ -55,7 +55,7 @@ namespace MatchRunEngine
         /// <param name="outputType">The output type which specifies which fields are required</param>
         /// <param name="token">The cancellationtoken passed in from the user or default</param>
         /// <returns>The dictionary of required fields</returns>
-        public Dictionary<string, RequiredField> GetRequiredFields(PolicyClass Policy
+        public Dictionary<string, RequiredField> GetRequiredFields(Policy Policy
                                                                         , List<IFieldDescriptor> derived_list
                                                                         , List<ExpressionField> screened_list
                                                                         , List<ITableDescriptor> tables_list
@@ -88,7 +88,7 @@ namespace MatchRunEngine
         /// <param name="Policy">The policy to be validated</param>
         /// <param name="screened_list">The list of screened fields used with the policy</param>
         /// <returns>The dictionary of fields required for the policy</returns>
-        public Dictionary<string, RequiredField> GetValidationFields(PolicyClass Policy, List<ExpressionFieldDescriptor> screened_list)
+        public Dictionary<string, RequiredField> GetValidationFields(Policy Policy, List<ExpressionFieldDescriptor> screened_list)
         {
             // add all the fields and levels used in the policy
             AddPolicyRequiredFields(Policy);
@@ -103,7 +103,7 @@ namespace MatchRunEngine
         /// Adds all the fields in the policy file that are required to run the policy to the dictionary
         /// </summary>
         /// <param name="Policy">The policy to check for fields</param>
-        private void AddPolicyRequiredFields(PolicyClass Policy)
+        private void AddPolicyRequiredFields(Policy Policy)
         {
             // parse each Rule in the Policy
             foreach (var Rule in Policy.RuleList)

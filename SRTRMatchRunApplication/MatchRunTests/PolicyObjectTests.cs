@@ -9,7 +9,7 @@ using System.Reflection;
 using System.Linq;
 using FluentAssertions;
 using static MatchRunEngine.FieldHelper;
-using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.Policy;
 
 namespace MatchRunTests
 {
@@ -27,10 +27,10 @@ namespace MatchRunTests
         {
             string FilePath = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\yamlfile.yml";
 
-            PolicyClass ManualPolicy = null;
-            List<RuleClass> PolicyRules = new List<RuleClass>();
-            List<TierClass> TierList = new List<TierClass>();
-            List<SortClass> Fields = new List<SortClass>();
+            Policy ManualPolicy = null;
+            List<Rule> PolicyRules = new List<Rule>();
+            List<Tier> TierList = new List<Tier>();
+            List<Sort> Fields = new List<Sort>();
 
             string PolicyName = "Test Policy, that uses this name";
 
@@ -56,44 +56,44 @@ namespace MatchRunTests
             string SortNumber1 = "[numeric_field_2]";
             string SortNumber2 = "[numeric_field_3]";
 
-            ManualPolicy = new PolicyClass(PolicyName,PolicyRules);
+            ManualPolicy = new Policy(PolicyName,PolicyRules);
 
-            ManualPolicy.RuleList.Add(new RuleClass(RuleName1, DonorFilter1, TierList));
-            ManualPolicy.RuleList.Add(new RuleClass(RuleName2, DonorFilter2, TierList));
+            ManualPolicy.RuleList.Add(new Rule(RuleName1, DonorFilter1, TierList));
+            ManualPolicy.RuleList.Add(new Rule(RuleName2, DonorFilter2, TierList));
 
-            ManualPolicy.RuleList[0].TierList.Add(new TierClass(CandidateFilter11, Fields));
-            ManualPolicy.RuleList[0].TierList.Add(new TierClass(CandidateFilter12, Fields));
-            ManualPolicy.RuleList[0].TierList.Add(new TierClass(CandidateFilter13, Fields));
-            ManualPolicy.RuleList[0].TierList.Add(new TierClass(CandidateFilter14, Fields));
-            ManualPolicy.RuleList[0].TierList.Add(new TierClass(CandidateFilter15, Fields));
+            ManualPolicy.RuleList[0].TierList.Add(new Tier(CandidateFilter11, Fields));
+            ManualPolicy.RuleList[0].TierList.Add(new Tier(CandidateFilter12, Fields));
+            ManualPolicy.RuleList[0].TierList.Add(new Tier(CandidateFilter13, Fields));
+            ManualPolicy.RuleList[0].TierList.Add(new Tier(CandidateFilter14, Fields));
+            ManualPolicy.RuleList[0].TierList.Add(new Tier(CandidateFilter15, Fields));
 
-            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter21, Fields));
-            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter22, Fields));
-            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter23, Fields));
-            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter24, Fields));
-            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter25, Fields));
-            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter26, Fields));
-            ManualPolicy.RuleList[1].TierList.Add(new TierClass(CandidateFilter27, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new Tier(CandidateFilter21, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new Tier(CandidateFilter22, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new Tier(CandidateFilter23, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new Tier(CandidateFilter24, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new Tier(CandidateFilter25, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new Tier(CandidateFilter26, Fields));
+            ManualPolicy.RuleList[1].TierList.Add(new Tier(CandidateFilter27, Fields));
 
-            ManualPolicy.RuleList[0].TierList[0].SortFields.Add(new SortClass(SortNumber1));
-            ManualPolicy.RuleList[0].TierList[0].SortFields.Add(new SortClass(SortNumber2));
-            ManualPolicy.RuleList[0].TierList[1].SortFields.Add(new SortClass(SortNumber1));
-            ManualPolicy.RuleList[0].TierList[1].SortFields.Add(new SortClass(SortNumber2));
-            ManualPolicy.RuleList[0].TierList[2].SortFields.Add(new SortClass(SortNumber2));
-            ManualPolicy.RuleList[0].TierList[3].SortFields.Add(new SortClass(SortNumber2));
-            ManualPolicy.RuleList[0].TierList[4].SortFields.Add(new SortClass(SortNumber2));
+            ManualPolicy.RuleList[0].TierList[0].SortFields.Add(new Sort(SortNumber1));
+            ManualPolicy.RuleList[0].TierList[0].SortFields.Add(new Sort(SortNumber2));
+            ManualPolicy.RuleList[0].TierList[1].SortFields.Add(new Sort(SortNumber1));
+            ManualPolicy.RuleList[0].TierList[1].SortFields.Add(new Sort(SortNumber2));
+            ManualPolicy.RuleList[0].TierList[2].SortFields.Add(new Sort(SortNumber2));
+            ManualPolicy.RuleList[0].TierList[3].SortFields.Add(new Sort(SortNumber2));
+            ManualPolicy.RuleList[0].TierList[4].SortFields.Add(new Sort(SortNumber2));
 
-            ManualPolicy.RuleList[1].TierList[0].SortFields.Add(new SortClass(SortNumber1));
-            ManualPolicy.RuleList[1].TierList[0].SortFields.Add(new SortClass(SortNumber2));
-            ManualPolicy.RuleList[1].TierList[1].SortFields.Add(new SortClass(SortNumber1));
-            ManualPolicy.RuleList[1].TierList[1].SortFields.Add(new SortClass(SortNumber2));
-            ManualPolicy.RuleList[1].TierList[2].SortFields.Add(new SortClass(SortNumber2));
-            ManualPolicy.RuleList[1].TierList[3].SortFields.Add(new SortClass(SortNumber2));
-            ManualPolicy.RuleList[1].TierList[4].SortFields.Add(new SortClass(SortNumber2));
-            ManualPolicy.RuleList[1].TierList[5].SortFields.Add(new SortClass(SortNumber2));
-            ManualPolicy.RuleList[1].TierList[6].SortFields.Add(new SortClass(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[0].SortFields.Add(new Sort(SortNumber1));
+            ManualPolicy.RuleList[1].TierList[0].SortFields.Add(new Sort(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[1].SortFields.Add(new Sort(SortNumber1));
+            ManualPolicy.RuleList[1].TierList[1].SortFields.Add(new Sort(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[2].SortFields.Add(new Sort(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[3].SortFields.Add(new Sort(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[4].SortFields.Add(new Sort(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[5].SortFields.Add(new Sort(SortNumber2));
+            ManualPolicy.RuleList[1].TierList[6].SortFields.Add(new Sort(SortNumber2));
 
-            PolicyClass DeserializedPolicy = DeseralizePolicy(FilePath);
+            Policy DeserializedPolicy = DeseralizePolicy(FilePath);
 
             DeserializedPolicy.RuleList[0].Should().BeEquivalentTo(ManualPolicy.RuleList[0]);
             DeserializedPolicy.RuleList[1].Should().BeEquivalentTo(ManualPolicy.RuleList[1]);

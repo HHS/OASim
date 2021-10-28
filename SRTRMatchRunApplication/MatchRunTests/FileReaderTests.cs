@@ -7,7 +7,7 @@ using FluentAssertions;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.Table;
-using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.Policy;
 using static MatchRunEngine.RequiredFieldHelper;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
@@ -44,7 +44,7 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = DeseralizePolicy(policy_file);
+                Policy Policy = DeseralizePolicy(policy_file);
                 Policy.RuleList.Count.Should().Be(2);
                 Policy.RuleList[0].TierList.Count.Should().Be(36);
             }

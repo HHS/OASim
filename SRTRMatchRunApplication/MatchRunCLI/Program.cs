@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using CommandLine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.Policy;
 using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;

@@ -11,7 +11,7 @@ using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;
-using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.Policy;
 using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.Table;
 using SimulationEngine;
@@ -43,7 +43,7 @@ namespace MatchRunBenchmarks
 
             List<Candidate> SortedCands;
 
-            var Policy = PolicyClass.DeseralizePolicy(policy_file);
+            var Policy = MatchRunEngine.Policy.DeseralizePolicy(policy_file);
 
             var DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
             var ScreenedFields = FieldHelper.DeseralizeScreenedInput(screened_file);
@@ -75,7 +75,7 @@ namespace MatchRunBenchmarks
         static readonly string cand_data = Path.Combine(policy_implementation_path, "Liver Policy", "LiverCandData.csv");
         static readonly string don_data = Path.Combine(policy_implementation_path, "Liver Policy", "LiverDonData.csv");
 
-        PolicyClass Policy;
+        Policy Policy;
         List<IFieldDescriptor> DerivedFields;
         List<ExpressionFieldDescriptor> ScreenedFields;
         List<ITableDescriptor> Tables;
@@ -92,7 +92,7 @@ namespace MatchRunBenchmarks
         [GlobalSetup]
         public void GlobalSetup()
         {
-            Policy = PolicyClass.DeseralizePolicy(policy_file);
+            Policy = Policy.DeseralizePolicy(policy_file);
             DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
             ScreenedFields = FieldHelper.DeseralizeScreenedInput(screened_file);
             Tables = TableHelper.DeseralizeTableInput(tables_file);
