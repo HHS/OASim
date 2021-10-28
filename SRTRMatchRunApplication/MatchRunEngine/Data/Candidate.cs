@@ -46,7 +46,7 @@ namespace MatchRunEngine
         /// <summary>
         /// A dictionary of match run results with the donor id as the key
         /// </summary>
-        public Dictionary<string, MRFunction.IMRResult> MatchRunResults { get; set; }
+        public Dictionary<string, IMRResult> MatchRunResults { get; set; }
 
         /// <summary>
         /// The constructor used to create a Candidate from the given data
@@ -60,7 +60,7 @@ namespace MatchRunEngine
             OrgansNeeded.AddRange(organsNeeded);
             Dictionaries = dictionaries;
 
-            MatchRunResults = new Dictionary<string, MRFunction.IMRResult>();
+            MatchRunResults = new Dictionary<string, IMRResult>();
         }
 
         /// <summary>
