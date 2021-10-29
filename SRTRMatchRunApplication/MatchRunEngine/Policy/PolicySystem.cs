@@ -2,7 +2,6 @@
 using System.Threading;
 using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldHelper;
-using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.Policy;
 
 namespace MatchRunEngine
