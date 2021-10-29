@@ -59,7 +59,7 @@ namespace MatchRunEngine
                                                                         , List<IFieldDescriptor> derived_list
                                                                         , List<ExpressionField> screened_list
                                                                         , List<ITableDescriptor> tables_list
-                                                                        , MRFunction.OutputType outputType
+                                                                        , OutputType outputType
                                                                         , CancellationToken token = default)
         {
             _cancelToken = token;
@@ -70,7 +70,7 @@ namespace MatchRunEngine
             // add all the fields and levels used in derived fields
             AddDerivedFields(derived_list, tables_list, true);
             // parse other derived fields if needed
-            if (outputType is MRFunction.OutputType.derivedfields || outputType is MRFunction.OutputType.allfields)
+            if (outputType is OutputType.derivedfields || outputType is OutputType.allfields)
                 AddDerivedFields(derived_list, tables_list, false);
 
             // add candid and donid as required fields that don't need validation and clear its levels

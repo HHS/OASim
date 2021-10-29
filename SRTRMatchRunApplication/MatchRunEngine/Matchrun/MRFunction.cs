@@ -9,10 +9,10 @@ using static MatchRunEngine.FieldCache;
 
 namespace MatchRunEngine
 {
+    public enum OutputType { standard, reqfields, derivedfields, allfields };
+
     public class MRFunction
     {
-        public enum OutputType { standard, reqfields, derivedfields, allfields };
-
         public FieldCache CandDonValues { get; set; }
 
         public MRFunction()

@@ -10,7 +10,7 @@ using System.Reactive.Linq;
 using System.IO;
 using static MatchRunEngine.TableHelper;
 using static MRCalc.InputModel;
-using static MatchRunEngine.MRFunction;
+using MatchRunEngine;
 
 namespace MRCalc
 {
