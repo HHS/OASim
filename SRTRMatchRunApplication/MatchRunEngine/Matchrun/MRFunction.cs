@@ -9,24 +9,42 @@ using static MatchRunEngine.FieldCache;
 
 namespace MatchRunEngine
 {
+    /// <summary>
+    /// Defines the types of output allowed by the system which determines the fields that get parsed and calculated
+    /// </summary>
     public enum OutputType { standard, reqfields, derivedfields, allfields };
 
+    /// <summary>
+    /// The MRFunction class runs the matchrun, saves calculated values and writes the output
+    /// </summary>
     public class MRFunction
     {
+        /// <summary>
+        /// The FieldCache of values saved and reused during the matchrun
+        /// </summary>
         public FieldCache CandDonValues { get; set; }
 
+        /// <summary>
+        /// Constructor for the MRFunction which creates a new FieldCache
+        /// </summary>
         public MRFunction()
         {
             CandDonValues = new FieldCache();
         }
 
         /// <summary>
-        /// Runs the matchrun, saves the result in candidates MatchRunResults and returns the sorted candidates
+        ///  Runs the matchrun, saves the result in candidates MatchRunResults and returns the sorted candidates
         /// </summary>
-        public List<Candidate> RunMRFunction(Policy policy, List<Candidate> candidates, Donor donor, Dictionary<string, IField> FieldList, List<ExpressionField> screened_list, CancellationToken token = default)
+        /// <param name="policy">The Policy to use</param>
+        /// <param name="candidates">The list of candidates to match to the donor</param>
+        /// <param name="donor">The donor to match to the candidates</param>
+        /// <param name="Fields">The dictionary of Fields to use</param>
+        /// <param name="screened_list">The list of screens to apply to the matchrun</param>
+        /// <param name="token">The optional CancellationToken to stop the run early</param>
+        /// <returns>The list of Candidates sorted by their ranking with their MatchRunResults</returns>
+        public List<Candidate> RunMRFunction(Policy policy, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, List<ExpressionField> screened_list, CancellationToken token = default)
         {
             CandDonValues.Clear();
-
             // remove patients that fail any of the screened fields
             foreach (var candidate in candidates)
             {
@@ -34,7 +52,7 @@ namespace MatchRunEngine
                 foreach (var field in screened_list)
                 {
                     var candinfo = new { candidate.Id, field.Name };
-                    if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, FieldList, CandDonValues))
+                    if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues))
                     {
                         candidate.MatchRunResults[donor.Id] = new Screened(field.Name, field.ExpressionText);
                         Log.Information("Candidate screened out {@candinfo}", candinfo);
@@ -47,7 +65,7 @@ namespace MatchRunEngine
             foreach (var Rule in policy.RuleList)
             {
                 var doninfo = new { donid = donor.Id, filter = Rule.DonorFilterText };
-                if (Rule.DonorFilter.Evaluate(donor, null, null, FieldList, CandDonValues))
+                if (Rule.DonorFilter.Evaluate(donor, null, null, Fields, CandDonValues))
                 {
                     Log.Information("Donor matches filter {@doninfo}", doninfo);
                     // go through the candidates and assign them to tiers
@@ -58,7 +76,7 @@ namespace MatchRunEngine
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             var candinfo = new { candid = candidate.Id, rulename = Rule.Name, rulenum = i };
-                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, FieldList))
+                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, Fields))
                             {
                                 Log.Information("Candidate matches filter {@candinfo}", candinfo);
                                 candidate.MatchRunResults[donor.Id] = new Offered(i, Rule.Name, Rule.TierList[i].CandidateFilterText);
@@ -80,9 +98,9 @@ namespace MatchRunEngine
                             {
                                 object value;
                                 if (sortfield.SortNumber is MRDatetimeExpression)
-                                    value = (sortfield.SortNumber as MRDatetimeExpression).Evaluate(donor, cand, candidates, FieldList, CandDonValues);
+                                    value = (sortfield.SortNumber as MRDatetimeExpression).Evaluate(donor, cand, candidates, Fields, CandDonValues);
                                 else if (sortfield.SortNumber is MRNumericExpression)
-                                    value = (sortfield.SortNumber as MRNumericExpression).Evaluate(donor, cand, candidates, FieldList, CandDonValues);
+                                    value = (sortfield.SortNumber as MRNumericExpression).Evaluate(donor, cand, candidates, Fields, CandDonValues);
                                 else throw new ArgumentException("sort numbers can only be numbers or datetimes: " + sortfield.SortNumberText);
 
                                 sortresults.Add((sortfield.SortNumberText, value));
@@ -122,8 +140,14 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Writes a list of MRCandidate objects to the given file location
+        /// Writes the list of candidates and their values to the output location
         /// </summary>
+        /// <param name="candidates">The list of candidates to write out</param>
+        /// <param name="donor">The donor to use for getting values</param>
+        /// <param name="Fields">The dictionary of Fields to use</param>
+        /// <param name="outputType">The type of output requested</param>
+        /// <param name="output">The output location as a string</param>
+        /// <param name="token">The optional CancellationToken to stop the writing early</param>
         public void WriteCandidatesToFile(List<Candidate> candidates,Donor donor,Dictionary<string, IField> Fields,OutputType outputType,string output, CancellationToken token = default)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
@@ -132,7 +156,7 @@ namespace MatchRunEngine
 
             var FieldList = new Dictionary<string, IField>(Fields);
             FieldList.Remove(candid);
-
+            // get the right set of headers to use based on the type of output
             if (outputType == OutputType.reqfields)
             {
                 List<string> derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key).ToList();
@@ -155,7 +179,7 @@ namespace MatchRunEngine
                 if (originputheaders.Count > 0) headers += delimiter + string.Join(delimiter, originputheaders);
             };
             candidate_output.Add(headers);
-
+            // get the values for the headers from each candidate
             int position = 1;
             foreach (var candidate in candidates)
             {
@@ -166,14 +190,14 @@ namespace MatchRunEngine
                     foreach (var field in FieldList.Where(y => !(y.Value is InputField)))
                     {
                         var value = GetCalculatedValue(field.Value, donor, candidate, FieldList, candidates);
-                        values.Add(value.ToString());
+                        values.Add(value);
                     }
                     // get calculated input values
                     if (outputType != OutputType.derivedfields) {
                         foreach (var field in FieldList.Where(y => y.Value is InputField))
                         {
                             var value = GetCalculatedValue(field.Value, donor, candidate, FieldList, candidates);
-                            values.Add(value.ToString());
+                            values.Add(value);
                         }
                     }
                     // get non-calculated input values
@@ -191,7 +215,7 @@ namespace MatchRunEngine
 
                 string cand_string = "";
                 string cand_status = "";
-
+                // create the output line based on the type of matchrunresult the candidate had
                 if (candidate.MatchRunResults[donor.Id] is Offered)
                 {
                     var result = candidate.MatchRunResults[donor.Id] as Offered;
@@ -252,7 +276,16 @@ namespace MatchRunEngine
             File.WriteAllLines(output, candidate_output);
         }
 
-        private object GetCalculatedValue(IField field , Donor donor, Candidate candidate, Dictionary<string, IField> FieldList, List<Candidate> candidates)
+        /// <summary>
+        /// Checks for the value in the FieldCache and if not found calculates it
+        /// </summary>
+        /// <param name="field">The field to check</param>
+        /// <param name="donor">The donor to use for the calculation</param>
+        /// <param name="candidate">The candidate the field applies to</param>
+        /// <param name="Fields">The dictionary of fields to use</param>
+        /// <param name="candidates">The list of candidates to use in case the expression needs it</param>
+        /// <returns>The value of the field as a string</returns>
+        private string GetCalculatedValue(IField field , Donor donor, Candidate candidate, Dictionary<string, IField> Fields, List<Candidate> candidates)
         {
             CandDonValues.TryGetValue(field, candidate.Id, donor.Id, out object value);
             if (value is null)
@@ -262,22 +295,22 @@ namespace MatchRunEngine
                     var calcfield = field as ExpressionField;
                     if (calcfield.Expression is MRBooleanExpression)
                     {
-                        value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
+                        value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
                     }
                     else if (calcfield.Expression is MRCategoricalExpression)
                     {
-                        value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
+                        value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
                     }
                     else if (calcfield.Expression is MRDatetimeExpression)
                     {
-                        value = (calcfield.Expression as MRDatetimeExpression).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
+                        value = (calcfield.Expression as MRDatetimeExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
                     }
                     else
-                        value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, candidates, FieldList,  CandDonValues);
+                        value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, candidates, Fields,  CandDonValues);
                 }
                 else if (field is LookupField)
                 {
-                    value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
+                    value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
                 }
                 else if (field is AggrField)
                 {
@@ -285,43 +318,46 @@ namespace MatchRunEngine
                 }
                 else if (field is HLACheckField)
                 {
-                    value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
+                    value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
                 }
                 else if (field is InputField)
                 {
                     if ((field as InputField).Type is DataType.boolean)
                     {
-                        value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
+                        value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
                     }
                     else if ((field as InputField).Type is DataType.categorical)
                     {
-                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
+                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
                     }
                     else if ((field as InputField).Type is DataType.datetime)
                     {
-                        value = new MRDatetimeExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
+                        value = new MRDatetimeExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
                     }
                     else
-                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, FieldList, CandDonValues);
+                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
                 }
 
                 CandDonValues.Add(field, candidate.Id, donor.Id, value);
             }
 
-            return value;
+            return value.ToString();
         }
 
+        /// <summary>
+        /// Writes the Null Candidate ids to a file
+        /// </summary>
+        /// <param name="candidates">The list of candidates to write out</param>
+        /// <param name="output">The location of the output</param>
         public static void WriteNullCandidateIDsToFile(List<string> candidates, string output)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
-            using (StreamWriter file = File.CreateText(output))
+            using StreamWriter file = File.CreateText(output);
+            string headers = candid;
+            file.WriteLine(headers);
+            for (int i = 0; i < candidates.Count; i++)
             {
-                string headers = "candidate id";
-                file.WriteLine(headers);
-                for (int i = 0; i < candidates.Count; i++)
-                {
-                    file.WriteLine(candidates[i]);
-                }
+                file.WriteLine(candidates[i]);
             }
         }
     }
