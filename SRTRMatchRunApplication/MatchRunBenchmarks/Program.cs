@@ -149,7 +149,7 @@ namespace MatchRunBenchmarks
             allocation_system = new AllocationSystem(new PolicySystem(Path.Combine(liver_path,"LiverAllocationPolicy_Reduced.yml"),
                                                                       Path.Combine(liver_path, "LiverScreenedFields.yml")),
                                                      Path.Combine(mvp_path, "OfferOnlyPlacementModel.yml"),
-                                                     IPlacementModel.model_type.offer_only);
+                                                     Model_Type.offer_only);
             allocation_system.SetRequiredFields(derivedfile_list, tablesfile_list, OutputType.standard);
 
             // read input data

@@ -34,15 +34,15 @@ namespace SimulationEngine
         /// <param name="policysystem">The PolicySystem to use</param>
         /// <param name="placement_file">The location of the placement file</param>
         /// <param name="placement_type">The type of placement</param>
-        public AllocationSystem(PolicySystem policysystem, string placement_file, IPlacementModel.model_type placement_type)
+        public AllocationSystem(PolicySystem policysystem, string placement_file, Model_Type placement_type)
         {
             PolicySystem = policysystem;
 
             IPlacementModel placement_model = placement_type switch
             {
-                IPlacementModel.model_type.fixed_offer => new FixedOfferModel(placement_file),
-                IPlacementModel.model_type.offer_acceptance => new OfferAcceptanceModel(placement_file),
-                IPlacementModel.model_type.offer_only => new OfferOnlyModel(placement_file),
+                Model_Type.fixed_offer => new FixedOfferModel(placement_file),
+                Model_Type.offer_acceptance => new OfferAcceptanceModel(placement_file),
+                Model_Type.offer_only => new OfferOnlyModel(placement_file),
                 _ => throw new NotImplementedException(),
             };
             PlacementModel = placement_model;

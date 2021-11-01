@@ -70,7 +70,7 @@ namespace OASim
         public string log_level = "0";
 
         public OutputType output_type = OutputType.standard;
-        public IPlacementModel.model_type model_type = 0;
+        public Model_Type model_type = 0;
 
 
 
@@ -149,7 +149,7 @@ namespace OASim
             random_seed = new InputFile(this.FindControl<TextBox>("seed_text"), "");
             cutoff_date = new InputFile(this.FindControl<TextBox>("cutoff_text"), "");
             model_select = this.FindControl<ComboBox>("model_select");
-            model_select.Items = Enum.GetNames(typeof(IPlacementModel.model_type));
+            model_select.Items = Enum.GetNames(typeof(Model_Type));
             model_select.SelectedIndex = 0;
             model_select.SelectionChanged += SetModelSelect;
         }
@@ -210,9 +210,9 @@ namespace OASim
 
         private void SetModelSelect(object sender, SelectionChangedEventArgs e)
         {
-            IPlacementModel.model_type type;
+            Model_Type type;
             if (model_select.SelectedIndex != -1)
-                type = (IPlacementModel.model_type)model_select.SelectedIndex;
+                type = (Model_Type)model_select.SelectedIndex;
             else
                 type = 0;
 

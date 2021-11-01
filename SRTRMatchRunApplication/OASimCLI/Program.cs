@@ -37,7 +37,7 @@ namespace OASimCLI
             public string tables_file { get; set; }
 
             [Option("model_type", Required = true, HelpText = "This is the type of model being used (fixed_offer, poisson, or logistic_regression")]
-            public IPlacementModel.model_type model_type { get; set; }
+            public Model_Type model_type { get; set; }
 
             [Option("model", Required = true, HelpText = "This is the placement model file in yaml format.")]
             public string model_file { get; set; }
