@@ -190,10 +190,10 @@ namespace OASim
                         var don_tables = BuildTablesFromDirectory(don_iterations.Length > 1 ? don_iterations[index] : don_iterations[0]);
                         var cand_headers = ReturnTableColumns(cand_tables);
                         var don_headers = ReturnTableColumns(don_tables);
-                        await ValidateReqFieldsAsync(cand_headers, don_headers, allocationSystem.requiredFields, derivedfile_list);
+                        await ValidateReqFieldsAsync(cand_headers, don_headers, allocationSystem.RequiredFields, derivedfile_list);
                         // Create list of events and candidate info
-                        var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
-                        var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.requiredFields);
+                        var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.RequiredFields);
+                        var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.RequiredFields);
                         // select events before cutoff if one is used
                         if (cutoff_date != null)
                         {
@@ -214,7 +214,7 @@ namespace OASim
                         cand_tables.Clear();
                         don_tables.Clear();
                         // create fields
-                        var Fields = CreateFields(allocationSystem.requiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+                        var Fields = CreateFields(allocationSystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
                         // run the simulation
                         await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, index + 1, allocation_results);
                         await Task.Run(() => iter_complete++);

@@ -3,32 +3,40 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using static MatchRunEngine.MRFunction;
 
 namespace SimulationEngine
 {
+    /// <summary>
+    /// The AllocationSystem runs the matchrun and then places the organ
+    /// </summary>
     public class AllocationSystem
     {
         /// <summary>
         /// The policy system used by this allocation system.
         /// </summary>
-        public PolicySystem policySystem { get; set; }
+        public PolicySystem PolicySystem { get; set; }
 
         /// <summary>
         /// The placement model used by this allocation system.
         /// </summary>
-        public IPlacementModel placementModel { get; set; }
+        public IPlacementModel PlacementModel { get; set; }
 
         /// <summary>
         /// The fields required by this allocation system. This includes the
         /// required fields from the policy system, plus any additional
         /// requirements from the placement model.
         /// </summary>
-        public Dictionary<string, RequiredField> requiredFields { get; set; }
+        public Dictionary<string, RequiredField> RequiredFields { get; set; }
 
+        /// <summary>
+        /// Constructor for the Allocation System
+        /// </summary>
+        /// <param name="policysystem">The PolicySystem to use</param>
+        /// <param name="placement_file">The location of the placement file</param>
+        /// <param name="placement_type">The type of placement</param>
         public AllocationSystem(PolicySystem policysystem, string placement_file, IPlacementModel.model_type placement_type)
         {
-            policySystem = policysystem;
+            PolicySystem = policysystem;
 
             IPlacementModel placement_model = placement_type switch
             {
@@ -37,12 +45,12 @@ namespace SimulationEngine
                 IPlacementModel.model_type.offer_only => new OfferOnlyModel(placement_file),
                 _ => throw new NotImplementedException(),
             };
-            placementModel = placement_model;
+            PlacementModel = placement_model;
         }
 
         /// <summary>
         /// Determine the required fields for the allocation system and store
-        /// them in the <c>requiredFields</c> property.
+        /// them in the <c>RequiredFields</c> property.
         /// </summary>
         /// <param name="derivedfile_list">List of descriptors from the derived fields file.</param>
         /// <param name="tablesfile_list">List of descriptors from the tables file.</param>
@@ -50,14 +58,14 @@ namespace SimulationEngine
         /// <param name="token">Cancellation token from the calling environment.</param>
         public void SetRequiredFields(List<IFieldDescriptor> derivedfile_list, List<ITableDescriptor> tablesfile_list, OutputType output_type, CancellationToken token = default)
         {
-            policySystem.SetRequiredFields(derivedfile_list, tablesfile_list, output_type);
+            PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, output_type);
             // this is a bit of a hack - it points the allocation system requiredFields and policy system requiredfields references at the same object
             // the fields added to the allocation system's requiredFields will also be added to the policy system's requiredfields
             // this should be OK as long as we are not actually using the policy system required fields for anything
             // we could replace it with a deep clone if we needed to keep the two dictionaries separate in the future,
             // or create a separate dictionary and merge them together
-            requiredFields = policySystem.RequiredFields;
-            placementModel.AddRequiredFields(requiredFields);
+            RequiredFields = PolicySystem.RequiredFields;
+            PlacementModel.AddRequiredFields(RequiredFields);
         }
 
         /// <summary>
@@ -71,15 +79,15 @@ namespace SimulationEngine
         public (string cand_id, HashSet<string> null_cand_ids) Allocate(List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, Random random, CancellationToken token = default)
         {
             // clear the cache
-            policySystem.MRFunction.CandDonValues.Clear();
+            PolicySystem.MRFunction.CandDonValues.Clear();
             // run the match run
-            candidates = policySystem.RunMatchRun(candidates, donor, Fields, token);
+            candidates = PolicySystem.RunMatchRun(candidates, donor, Fields, token);
             // filter down to potential recipients (offered result)
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
             var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.Id] is Offered).ToList();
             var null_cand_ids = candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
             // place the organ
-            var selected_cand = placementModel.PlaceOrgan(donor, potential_recipients, Fields, random);
+            var selected_cand = PlacementModel.PlaceOrgan(donor, potential_recipients, Fields, random);
             return ValueTuple.Create(selected_cand, null_cand_ids);
         }
     }

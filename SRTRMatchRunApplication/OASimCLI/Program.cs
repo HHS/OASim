@@ -124,7 +124,7 @@ namespace OASimCLI
                     Console.WriteLine("Creating policy system from policy file...");
                 Console.WriteLine("Creating allocation system...");
                 var mainallocationSystem = new AllocationSystem(new PolicySystem(options.policy_file, options.screened_file), options.model_file, options.model_type);
-                if (!ValidatePolicy(mainallocationSystem.policySystem, options, true))
+                if (!ValidatePolicy(mainallocationSystem.PolicySystem, options, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
                 mainallocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
@@ -172,7 +172,7 @@ namespace OASimCLI
                         var don_tables = BuildTablesFromDirectory(options.donor_folders.ElementAt(don_ind));
                         var cand_headers = ReturnTableColumns(cand_tables);
                         var don_headers = ReturnTableColumns(don_tables);
-                        var validate_result = ValidateFields(cand_headers, don_headers, allocationSystem.requiredFields, derivedfile_list);
+                        var validate_result = ValidateFields(cand_headers, don_headers, allocationSystem.RequiredFields, derivedfile_list);
                         if (!validate_result.valid)
                         {
                             var missing_message = "Error: The following required fields are missing: ";
@@ -182,13 +182,13 @@ namespace OASimCLI
                             }
                             throw new Exception(missing_message);
                         }
-                        var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
+                        var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.RequiredFields);
                         // select events before cutoff if one is used
                         if (cutoff_date != null)
                         {
                             all_events = all_events.Where(x => x.Event_datetime < cutoff_date).ToList();
                         }
-                        var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.requiredFields);
+                        var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.RequiredFields);
                         // check if there are donor events
                         if (!all_events.Any(x => x is Don_Event))
                         {
@@ -214,7 +214,7 @@ namespace OASimCLI
                         cand_tables.Clear();
                         don_tables.Clear();
                         // create fields
-                        var Fields = CreateFields(allocationSystem.requiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+                        var Fields = CreateFields(allocationSystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
                         // to get reproducibility with parallel execution, give each iteration its own Random instance
                         var random_seed = starting_seed + index * 100;
                         Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, random_seed);

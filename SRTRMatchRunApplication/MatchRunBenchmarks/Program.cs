@@ -155,19 +155,19 @@ namespace MatchRunBenchmarks
             // read input data
             var cand_tables = BuildTablesFromDirectory(Path.Combine(liver_path, "candidate_data_time_var_and_static"));
             var don_tables = BuildTablesFromDirectory(Path.Combine(liver_path, "donor_data"));
-            all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocation_system.requiredFields);
+            all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocation_system.RequiredFields);
             var cand_headers = ReturnTableColumns(cand_tables);
             var don_headers = ReturnTableColumns(don_tables);
             cand_tables.Clear();
             don_tables.Clear();
-            fields = CreateFields(allocation_system.policySystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+            fields = CreateFields(allocation_system.PolicySystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
         }
 
         [IterationSetup]
         public void IterationSetup()
         {
             var cand_tables = BuildTablesFromDirectory(Path.Combine(liver_path, "candidate_data_time_var_and_static"));
-            cand_info = CreateCandidatesForSimulation(cand_tables, all_events, allocation_system.requiredFields);
+            cand_info = CreateCandidatesForSimulation(cand_tables, all_events, allocation_system.RequiredFields);
             cand_tables.Clear();
             random = new Random(9389029);
         }
