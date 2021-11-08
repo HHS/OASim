@@ -3,17 +3,10 @@ using System.Collections.Generic;
 using CommandLine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.Policy;
-using static MatchRunEngine.Table;
-using static MatchRunEngine.FieldHelper;
-using static MatchRunEngine.RequiredFieldHelper;
-using static MatchRunEngine.Candidate;
-using static MatchRunEngine.Donor;
 using System.IO;
 using System.Linq;
 using MatchRunEngine;
 using Serilog;
-using Serilog.Core;
 using Serilog.Events;
 using Microsoft.Extensions.Configuration;
 
@@ -82,62 +75,52 @@ namespace MatchRunCLI
             Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
             try
             {
-                // Deserealize the inputs
-                Console.WriteLine("Reading allocation file...");
-                var derivedfile_list = new List<IFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.derived_file))
+                // Create inputs for MatchRun System.
+                var inputs = new Inputs
                 {
-                    Console.WriteLine("Reading derived fields file...");
-                    derivedfile_list = DeseralizeDerivedInput(options.derived_file);
-                }
-
-                var tablesfile_list = new List<ITableDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.tables_file))
-                {
-                    Console.WriteLine("Reading tables file...");
-                    tablesfile_list = DeseralizeTableInput(options.tables_file);
-                }
-                // validate policysystem
-                var PolicySystem = new PolicySystem(options.policy_file, options.screened_file);
-                if (!ValidatePolicy(PolicySystem, options, true))
-                    return;
+                    Policy_File = options.policy_file,
+                    Derived_File = options.derived_file,
+                    Screened_File = options.screened_file,
+                    Tables_File = options.tables_file,
+                    CandidateDescriptor = CreateDescriptorFromArgs("candidate", options.candidate.ToArray()),
+                    DonorDescriptor = CreateDescriptorFromArgs("donor", options.donor.ToArray())
+                };
+                // Create new MatchRun System.
+                Console.WriteLine("Creating MatchRun System...");
+                var system = new MatchRunSystem(inputs);
+                // Create the Policy System and validate it
+                Console.WriteLine("Creating and validating Policy System...");
+                system.CreatePolicySystem();
+                if (!ValidatePolicy(system, true)) return;
+                // Set the required fields
                 Console.WriteLine("Creating list of required fields and levels...");
-                PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
+                system.SetRequiredFields(options.output_type);
                 WriteTableCreateInfo();
-                // read the candidate and donor file headers to check if they have all the required fields
-                Console.WriteLine("Creating candidate table...");
-                var cand_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("candidate", options.candidate.ToArray()));
+                // Set up Candidate and Donor tables and validate their fields
+                Console.WriteLine("Parsing candidate and donor data and validating it...");
+                system.ParseCandAndDonTables();
                 WriteTableCreateInfo();
-                Console.WriteLine("Creating donor table...");
-                var don_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("donor", options.donor.ToArray()));
-                WriteTableCreateInfo();
-                var cand_headers = ReturnTableColumns(cand_table);
-                var don_headers = ReturnTableColumns(don_table);
-                Console.WriteLine("Validating that all required fields are present in input data...");
-                var validate_result = ValidateFields(cand_headers, don_headers, PolicySystem.RequiredFields, derivedfile_list);
-                if (!validate_result.valid)
+                var (valid, missingfields) = system.ValidateFields();
+                if (!valid)
                 {
                     var missing_message = "Error: The following required fields are missing: ";
-                    foreach (var field in validate_result.missingfields)
+                    foreach (var field in missingfields)
                     {
                         missing_message = missing_message + Environment.NewLine + field;
                     }
                     throw new Exception(missing_message);
                 }
-                // create the candidate and donor lists
-                Console.WriteLine("Parsing candidate file...");
-                var candidates = ParseCandidateTable(cand_table, PolicySystem.RequiredFields, options.output_type == OutputType.allfields);
-                Console.WriteLine("Parsing donor file...");
-                var donors = ParseDonorTable(don_table, PolicySystem.RequiredFields, options.output_type == OutputType.allfields);
-                // clear tables
-                cand_table = null;
-                don_table = null;
-                // run the matchrun to get the sorted list of candidates
-                Console.WriteLine("Running matchrun function...");
-                var Fields = CreateFields(PolicySystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
-                candidates = PolicySystem.RunMatchRun(candidates, donors[0], Fields);
+                // Create Candidates and Donors
+                Console.WriteLine("Creating candidates and donors...");
+                system.CreateCandsAndDons(options.output_type == OutputType.allfields);
+                // Set Fields to use in the matchrun
+                Console.WriteLine("Creating Fields...");
+                system.SetFields();
+                // Run the matchrun
+                Console.WriteLine("Running MatchRun function...");
+                var sorted_cands = system.RunMatchRun();
                 // if any candidates couldn't be matched because of null values, output them to file
-                var null_cands = candidates.Where(x => x.MatchRunResults[donors[0].Id] is Null_Data).Select(x => x.Id).ToList();
+                var null_cands = sorted_cands.Where(x => x.MatchRunResults[system.Donors[0].Id] is Null_Data).Select(x => x.Id).ToList();
                 if (null_cands.Count > 0)
                 {
                     var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
@@ -146,7 +129,7 @@ namespace MatchRunCLI
                     Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                PolicySystem.MRFunction.WriteCandidatesToFile(candidates, donors[0], Fields, options.output_type, options.output_file);
+                system.WriteCandsToFile(options.output_type, options.output_file);
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
@@ -164,16 +147,16 @@ namespace MatchRunCLI
         }
 
 
-        public static bool ValidatePolicy(PolicySystem policySystem, Options options, bool matchrun)
+        public static bool ValidatePolicy(MatchRunSystem system, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
-            policySystem.ValidatePolicy(options.screened_file);
-            if (!policySystem.Validation_results.All_Rules_Valid)
+            var results = system.ValidatePolicy();
+            if (!results.All_Rules_Valid)
             { 
-                var directory = Path.Combine(new FileInfo(options.policy_file).Directory.ToString(), "policy_validation");
+                var directory = Path.Combine(new FileInfo(system.Inputs.Policy_File).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, policySystem.Validation_results.Messages);
+                File.WriteAllLines(policydoc, results.Messages);
 
                 Console.WriteLine(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
 
@@ -205,46 +188,36 @@ namespace MatchRunCLI
             var filepath = Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv");
             try
             {
-                // create the Policy object from the policy_file
-                Console.WriteLine("Reading allocation file...");
-                var Policy = DeseralizePolicy(options.policy_file);
-
-                var derivedfile_list = new List<IFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.derived_file))
+                // Create inputs for MatchRun System.
+                var inputs = new Inputs
                 {
-                    Console.WriteLine("Reading derived fields file...");
-                    derivedfile_list = DeseralizeDerivedInput(options.derived_file);
-                }
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.screened_file))
-                {
-                    Console.WriteLine("Reading screened fields file...");
-                    screenedfile_list = DeseralizeScreenedInput(options.screened_file);
-                }
-                var tablesfile_list = new List<ITableDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.tables_file))
-                {
-                    Console.WriteLine("Reading tables file...");
-                    tablesfile_list = DeseralizeTableInput(options.tables_file);
-                }
-
-                // create the required fields list from the Policy object
+                    Policy_File = options.policy_file,
+                    Derived_File = options.derived_file,
+                    Screened_File = options.screened_file,
+                    Tables_File = options.tables_file,
+                    CandidateDescriptor = CreateDescriptorFromArgs("candidate", options.candidate.ToArray()),
+                    DonorDescriptor = CreateDescriptorFromArgs("donor", options.donor.ToArray())
+                };
+                // Create new MatchRun System.
+                Console.WriteLine("Creating MatchRun System...");
+                var system = new MatchRunSystem(inputs);
+                // Create the Policy System and validate it
+                Console.WriteLine("Creating and validating Policy System...");
+                system.CreatePolicySystem();
+                // Set the required fields
                 Console.WriteLine("Creating list of required fields and levels...");
-                var RequiredFields = new RequiredFieldHelper().GetRequiredFields(Policy, derivedfile_list, CreateScreenedFields(screenedfile_list), tablesfile_list, OutputType.reqfields);
+                system.SetRequiredFields(options.output_type);
                 WriteTableCreateInfo();
-
-                // read the candidate and donor file headers to check if they have all the required fields
-                Console.WriteLine("Creating candidate table...");
-                var cand_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("candidate", options.candidate.ToArray()));
+                // Set up Candidate and Donor tables and validate their fields
+                Console.WriteLine("Parsing candidate and donor data...");
+                system.ParseCandAndDonTables();
                 WriteTableCreateInfo();
-                Console.WriteLine("Creating donor table...");
-                var don_table = BuildTableFromDescriptor(CreateDescriptorFromArgs("donor", options.donor.ToArray()));
-                WriteTableCreateInfo();
-                var cand_headers = ReturnTableColumns(cand_table);
-                var don_headers = ReturnTableColumns(don_table);
-                // Get field sources for the report
-                var FieldList = GetFieldSources(RequiredFields, cand_headers, don_headers, derivedfile_list);
-                WriteRequiredFields(RequiredFields, FieldList, filepath);
+                // Set Fields to use in the matchrun
+                Console.WriteLine("Creating Fields...");
+                system.SetFields();
+                // Run the matchrun
+                Console.WriteLine("Preparing report...");
+                system.WriteReqFieldReport(filepath);
             }
             catch (Exception ex)
             {
@@ -263,8 +236,11 @@ namespace MatchRunCLI
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
 
-                var PolicySystem = new PolicySystem(options.policy_file, options.screened_file);
-                ValidatePolicy(PolicySystem, options, false);
+                var system = new MatchRunSystem
+                {
+                    PolicySystem = new PolicySystem(options.policy_file, options.screened_file)
+                };
+                ValidatePolicy(system, false);
             }
             catch (Exception ex)
             {

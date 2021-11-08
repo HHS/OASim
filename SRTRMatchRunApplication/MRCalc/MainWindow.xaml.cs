@@ -3,10 +3,8 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.Configuration;
 using Serilog;
-using Serilog.Core;
 using Serilog.Events;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
@@ -14,12 +12,7 @@ using System.Threading.Tasks;
 using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.Policy;
-using static MatchRunEngine.Table;
-using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;
-using static MatchRunEngine.Candidate;
-using static MatchRunEngine.Donor;
 using System.Threading;
 using System.Diagnostics;
 using Avalonia.VisualTree;
@@ -106,49 +99,36 @@ namespace MRCalc
                 var stopwatch = new Stopwatch();
                 stopwatch.Start();
 
-                // Deserialize the inputs
-                WriteToInfoBox("Reading allocation file...");
-                var derivedfile_list = new List<IFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
+                // Create inputs for match run system
+                var inputs = new Inputs
                 {
-                    CancelOrWriteNextStep("Reading derived fields file...");
-                    derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
-                }
-                var tablesfile_list = new List<ITableDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
-                {
-                    CancelOrWriteNextStep("Reading tables file...");
-                    tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
-                }
-                // create a new PolicySystem, validate it and get required fields
-                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
-                await ValidatePolicyAsync(PolicySystem, inputpanel.screened_file.value, true);
+                    Policy_File = inputpanel.policy_file.value,
+                    Derived_File = inputpanel.derived_file.value,
+                    Screened_File = inputpanel.screened_file.value,
+                    Tables_File = inputpanel.tables_file.value,
+                    CandidateDescriptor = inputpanel.candidate_table,
+                    DonorDescriptor = inputpanel.donor_table
+                };
+                CancelOrWriteNextStep("Creating MatchRun System...");
+                var system = new MatchRunSystem(inputs, cancelToken.Token);
+                system.CreatePolicySystem();
+                await ValidatePolicyAsync(system, true);
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                await Task.Run(() => PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, inputpanel.output_type, cancelToken.Token));
+                await Task.Run(() => system.SetRequiredFields(inputpanel.output_type));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
-                CancelOrWriteNextStep("Creating candidate table...");
-                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, false, null, cancelToken.Token));
+                CancelOrWriteNextStep("Parsing candidate and donor data...");
+                system.ParseCandAndDonTables();
                 CancelOrWriteTableInfo();
-                CancelOrWriteNextStep("Creating donor table...");
-                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, false, null, cancelToken.Token));
-                CancelOrWriteTableInfo();
-                var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
-                var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
                 WriteToInfoBox("Validating that all required fields are present in input data...");
-                await ValidateReqFieldsAsync(cand_headers, don_headers, PolicySystem.RequiredFields, derivedfile_list);
+                await ValidateReqFieldsAsync(system);
                 // Create candidate and donor lists
-                CancelOrWriteNextStep("Parsing candidate file...");
-                var candidates = await Task.Run(() => ParseCandidateTable(cand_table, PolicySystem.RequiredFields, inputpanel.output_type == OutputType.allfields));
-                CancelOrWriteNextStep("Parsing donor file...");
-                var donors = await Task.Run(() => ParseDonorTable(don_table, PolicySystem.RequiredFields, inputpanel.output_type == OutputType.allfields));
-                // clear tables
-                cand_table = null;
-                don_table = null;
+                CancelOrWriteNextStep("Creating Candidates and Donors...");
+                system.CreateCandsAndDons(inputpanel.output_type == OutputType.allfields);
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
-                var Fields = await Task.Run(() => CreateFields(PolicySystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list));
-                await RunMRFunctionAsync(PolicySystem, candidates, donors[0], Fields);
+                system.SetFields();
+                await RunMRFunctionAsync(system);
 
                 stopwatch.Stop();
 
@@ -211,8 +191,11 @@ namespace MRCalc
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading allocation file...");
                 // Validate the Policy
-                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
-                await ValidatePolicyAsync(PolicySystem, inputpanel.screened_file.value, false);
+                var system = new MatchRunSystem
+                {
+                    PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value)
+                };
+                await ValidatePolicyAsync(system, false);
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -250,43 +233,29 @@ namespace MRCalc
             var filepath = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "requiredfields.csv");
             try
             {
-                // Read in policy and field information and create a list of Required Fields and levels
-                WriteToInfoBox("Reading allocation file...");
-                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
-                var derivedfile_list = new List<IFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
+                // Create inputs for match run system
+                var inputs = new Inputs
                 {
-                    CancelOrWriteNextStep("Reading derived fields file...");
-                    derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
-                }
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
-                {
-                    CancelOrWriteNextStep("Reading screened fields file...");
-                    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
-                }
-                var tablesfile_list = new List<ITableDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
-                {
-                    CancelOrWriteNextStep("Reading tables file...");
-                    tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
-                }
+                    Policy_File = inputpanel.policy_file.value,
+                    Derived_File = inputpanel.derived_file.value,
+                    Screened_File = inputpanel.screened_file.value,
+                    Tables_File = inputpanel.tables_file.value,
+                    CandidateDescriptor = inputpanel.candidate_table,
+                    DonorDescriptor = inputpanel.donor_table
+                };
+                CancelOrWriteNextStep("Creating MatchRun System...");
+                var system = new MatchRunSystem(inputs, cancelToken.Token);
+                system.CreatePolicySystem();
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => new RequiredFieldHelper().GetRequiredFields(Policy, derivedfile_list, CreateScreenedFields(screenedfile_list), tablesfile_list, OutputType.reqfields, cancelToken.Token));
+                await Task.Run(() => system.SetRequiredFields(inputpanel.output_type));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
-                CancelOrWriteNextStep("Creating candidate table...");
-                var cand_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.candidate_table, false, null, cancelToken.Token));
+                CancelOrWriteNextStep("Parsing candidate and donor data...");
+                system.ParseCandAndDonTables();
                 CancelOrWriteTableInfo();
-                CancelOrWriteNextStep("Creating donor table...");
-                var don_table = await Task.Run(() => BuildTableFromDescriptor(inputpanel.donor_table, false, null, cancelToken.Token));
-                CancelOrWriteTableInfo();
-                var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
-                var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
-                // Get field sources for the report
-                var FieldList = await Task.Run(() => GetFieldSources(RequiredFields, cand_headers, don_headers, derivedfile_list));
-                WriteRequiredFields(RequiredFields, FieldList, filepath);
-
+                // Prepare the report
+                CancelOrWriteNextStep("Preparing report...");
+                system.WriteReqFieldReport(filepath);
                 WriteToInfoBox("Required fields report written to " + filepath);
 
             }
@@ -414,16 +383,13 @@ namespace MRCalc
         /// Checks that all required fields are present, 
         /// if not writes the missing fields out and quits matchrun
         /// </summary>
-        private async Task ValidateReqFieldsAsync(List<string> cand_headers
-                                          , List<string> don_headers
-                                          , Dictionary<string, RequiredField> requiredfields
-                                          , List<IFieldDescriptor> derivedfieldlist)
+        private async Task ValidateReqFieldsAsync(MatchRunSystem system)
         {
-            var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfields, derivedfieldlist));
-            if (!validate_result.valid)
+            var (valid, missingfields) = await Task.Run(() => system.ValidateFields());
+            if (!valid)
             {
                 var missing_message = "Error: The following required fields are missing: ";
-                foreach (var field in validate_result.missingfields)
+                foreach (var field in missingfields)
                 { 
                     missing_message = missing_message + Environment.NewLine + field;
                 }
@@ -435,12 +401,12 @@ namespace MRCalc
         /// Runs the matchrun, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunMRFunctionAsync(PolicySystem policySystem, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields)
+        private async Task RunMRFunctionAsync(MatchRunSystem system)
         {
-            candidates = await Task.Run(() => policySystem.RunMatchRun(candidates, donor, Fields, cancelToken.Token));
+            var candidates = await Task.Run(() => system.RunMatchRun());
             cancelToken.Token.ThrowIfCancellationRequested();
             // if any candidates couldn't be matched because of null values, output them to file
-            var null_cands = candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToList();
+            var null_cands = candidates.Where(x => x.MatchRunResults[system.Donors[0].Id] is Null_Data).Select(x => x.Id).ToList();
             if (null_cands.Count > 0)
             {
                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
@@ -450,29 +416,28 @@ namespace MRCalc
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => policySystem.MRFunction.WriteCandidatesToFile(candidates, donor, Fields, inputpanel.output_type, inputpanel.output_file.value, cancelToken.Token));
+            await Task.Run(() => system.WriteCandsToFile(inputpanel.output_type, inputpanel.output_file.value));
         }
 
         /// <summary>
         /// Runs validation on policy, prints out any errors found and asks if the user wants to continue
         /// </summary>
-        private async Task ValidatePolicyAsync(PolicySystem policySystem, string screenfile, bool matchrun)
+        private async Task ValidatePolicyAsync(MatchRunSystem system, bool matchrun)
         {
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
-
-            policySystem.ValidatePolicy(screenfile);
-            if (!policySystem.Validation_results.All_Rules_Valid)
+            var result = system.ValidatePolicy();
+            if (!result.All_Rules_Valid)
             {
-                var directory = Path.Combine(new FileInfo(inputpanel.policy_file.value).Directory.ToString(), "policy_validation");
+                var directory = Path.Combine(new FileInfo(system.Inputs.Policy_File).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, policySystem.Validation_results.Messages);
+                File.WriteAllLines(policydoc, result.Messages);
 
-                if (policySystem.Validation_results.Messages.Count <= 25)
-                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.Validation_results.Messages));
+                if (result.Messages.Count <= 25)
+                    WriteToInfoBox(string.Join(Environment.NewLine, result.Messages));
                 else
                 {
-                    WriteToInfoBox(string.Join(Environment.NewLine, policySystem.Validation_results.Messages.Take(24)));
+                    WriteToInfoBox(string.Join(Environment.NewLine, result.Messages.Take(24)));
                     WriteToInfoBox("...more than 25 lines in policy validation report.");
                 }
                 WriteToInfoBox(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
