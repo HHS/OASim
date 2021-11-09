@@ -14,7 +14,7 @@ namespace SimulationEngine
         /// <summary>
         /// The policy system used by this allocation system.
         /// </summary>
-        public PolicySystem PolicySystem { get; set; }
+        public MatchRunSystem MatchRunSystem { get; set; }
 
         /// <summary>
         /// The placement model used by this allocation system.
@@ -36,7 +36,10 @@ namespace SimulationEngine
         /// <param name="placement_type">The type of placement</param>
         public AllocationSystem(PolicySystem policysystem, string placement_file, Model_Type placement_type)
         {
-            PolicySystem = policysystem;
+            MatchRunSystem = new MatchRunSystem
+            {
+                PolicySystem = policysystem
+            };
 
             IPlacementModel placement_model = placement_type switch
             {
@@ -59,20 +62,16 @@ namespace SimulationEngine
         public void SetRequiredFields(List<IFieldDescriptor> derivedfile_list, List<ITableDescriptor> tablesfile_list, OutputType output_type, CancellationToken token = default)
         {
             // temp fix to make allocation system work with new matchrunsystem and no reqfields in policysystem
-            var system = new MatchRunSystem
-            {
-                PolicySystem = PolicySystem,
-                DerivedFieldDescriptors = derivedfile_list,
-                TableDescriptors = tablesfile_list,
-                OutputType = output_type
-            };
-            system.SetRequiredFields();
+            MatchRunSystem.DerivedFieldDescriptors = derivedfile_list;
+            MatchRunSystem.TableDescriptors = tablesfile_list;
+            MatchRunSystem.OutputType = output_type;
+            MatchRunSystem.SetRequiredFields();
             // this is a bit of a hack - it points the allocation system requiredFields and policy system requiredfields references at the same object
             // the fields added to the allocation system's requiredFields will also be added to the policy system's requiredfields
             // this should be OK as long as we are not actually using the policy system required fields for anything
             // we could replace it with a deep clone if we needed to keep the two dictionaries separate in the future,
             // or create a separate dictionary and merge them together
-            RequiredFields = system.RequiredFields;
+            RequiredFields = MatchRunSystem.RequiredFields;
             PlacementModel.AddRequiredFields(RequiredFields);
         }
 
@@ -87,9 +86,16 @@ namespace SimulationEngine
         public (string cand_id, HashSet<string> null_cand_ids) Allocate(List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, Random random, CancellationToken token = default)
         {
             // clear the cache
-            PolicySystem.MRFunction.CandDonValues.Clear();
+            MatchRunSystem.MRFunction.CandDonValues.Clear();
+            //set system fields (temp)
+            MatchRunSystem.Candidates = candidates;
+            MatchRunSystem.Donors = new List<Donor>
+            {
+                donor
+            };
+            MatchRunSystem.Fields = Fields;
             // run the match run
-            candidates = PolicySystem.RunMatchRun(candidates, donor, Fields, token);
+            candidates = MatchRunSystem.RunMatchRun();
             // filter down to potential recipients (offered result)
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
             var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.Id] is Offered).ToList();

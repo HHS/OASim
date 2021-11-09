@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Threading;
 using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.Policy;
@@ -23,10 +22,6 @@ namespace MatchRunEngine
         /// The results of validating the Policy system
         /// </summary>
         public Validation_Results_Output Validation_results { get; set; }
-        /// <summary>
-        /// The matchrun function to use to run the policy
-        /// </summary>
-        public MRFunction MRFunction { get; set; }
 
         /// <summary>
         /// The constructor for the Policy System
@@ -42,7 +37,6 @@ namespace MatchRunEngine
                 screenlist = DeseralizeScreenedInput(screenfile);
             }
             Screens = CreateScreenedFields(screenlist);
-            MRFunction = new MRFunction();
         }
 
         /// <summary>
@@ -57,19 +51,6 @@ namespace MatchRunEngine
                 screenlist = DeseralizeScreenedInput(screenfile);
             }
             Validation_results = Validate_Policy_File(Policy, new RequiredFieldHelper().GetValidationFields(Policy, screenlist), screenlist);
-        }
-
-        /// <summary>
-        /// Function to run the matchrun and return the list of candidates
-        /// </summary>
-        /// <param name="candidates">List of candidates to use</param>
-        /// <param name="donor">The donor to use</param>
-        /// <param name="Fields">The dictionary of fields to use</param>
-        /// <param name="token">The cancellationtoken used to stop the function if requested<</param>
-        /// <returns>The list of sorted candidates with matchrun results</returns>
-        public List<Candidate> RunMatchRun(List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
-        {
-            return MRFunction.RunMRFunction(Policy, candidates, donor, Fields, Screens, token);
         }
     }
 }

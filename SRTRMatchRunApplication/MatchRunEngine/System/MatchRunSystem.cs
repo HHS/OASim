@@ -31,6 +31,7 @@ namespace MatchRunEngine
 
         public Dictionary<string, RequiredField> RequiredFields { get; set; }
 
+        public MRFunction MRFunction { get; set; } = new MRFunction();
 
         private readonly CancellationToken _cancellationToken;
 
@@ -98,13 +99,13 @@ namespace MatchRunEngine
 
         public List<Candidate> RunMatchRun()
         {
-            Candidates = PolicySystem.RunMatchRun(Candidates, Donors[0], Fields, _cancellationToken);
+            Candidates = MRFunction.RunMRFunction(PolicySystem.Policy, Candidates, Donors[0], Fields, PolicySystem.Screens,_cancellationToken);
             return Candidates;
         }
 
         public void WriteCandsToFile(string outputLocation)
         {
-            PolicySystem.MRFunction.WriteCandidatesToFile(Candidates, Donors[0], Fields, OutputType, outputLocation, _cancellationToken);
+            MRFunction.WriteCandidatesToFile(Candidates, Donors[0], Fields, OutputType, outputLocation, _cancellationToken);
         }
 
         public void WriteReqFieldReport(string outputLocation)

@@ -124,7 +124,7 @@ namespace OASimCLI
                     Console.WriteLine("Creating policy system from policy file...");
                 Console.WriteLine("Creating allocation system...");
                 var mainallocationSystem = new AllocationSystem(new PolicySystem(options.policy_file, options.screened_file), options.model_file, options.model_type);
-                if (!ValidatePolicy(mainallocationSystem.PolicySystem, options, true))
+                if (!ValidatePolicy(mainallocationSystem.MatchRunSystem.PolicySystem, options, true))
                     return;
                 Console.WriteLine("Creating list of required fields and levels...");
                 mainallocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
