@@ -110,11 +110,11 @@ namespace MRCalc
                     DonorDescriptor = inputpanel.donor_table
                 };
                 CancelOrWriteNextStep("Creating MatchRun System...");
-                var system = new MatchRunSystem(inputs, cancelToken.Token);
+                var system = new MatchRunSystem(inputs, inputpanel.output_type, cancelToken.Token);
                 system.CreatePolicySystem();
                 await ValidatePolicyAsync(system, true);
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                await Task.Run(() => system.SetRequiredFields(inputpanel.output_type));
+                await Task.Run(() => system.SetRequiredFields());
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Parsing candidate and donor data...");
@@ -124,7 +124,7 @@ namespace MRCalc
                 await ValidateReqFieldsAsync(system);
                 // Create candidate and donor lists
                 CancelOrWriteNextStep("Creating Candidates and Donors...");
-                system.CreateCandsAndDons(inputpanel.output_type == OutputType.allfields);
+                system.CreateCandsAndDons();
                 // Run the matchrun
                 CancelOrWriteNextStep("Running matchrun function...");
                 system.SetFields();
@@ -244,10 +244,10 @@ namespace MRCalc
                     DonorDescriptor = inputpanel.donor_table
                 };
                 CancelOrWriteNextStep("Creating MatchRun System...");
-                var system = new MatchRunSystem(inputs, cancelToken.Token);
+                var system = new MatchRunSystem(inputs, inputpanel.output_type, cancelToken.Token);
                 system.CreatePolicySystem();
                 CancelOrWriteNextStep("Creating list of required fields and levels...");
-                await Task.Run(() => system.SetRequiredFields(inputpanel.output_type));
+                await Task.Run(() => system.SetRequiredFields());
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 CancelOrWriteNextStep("Parsing candidate and donor data...");
@@ -416,7 +416,7 @@ namespace MRCalc
             }
             cancelToken.Token.ThrowIfCancellationRequested();
             // output the sorted candidates to file
-            await Task.Run(() => system.WriteCandsToFile(inputpanel.output_type, inputpanel.output_file.value));
+            await Task.Run(() => system.WriteCandsToFile(inputpanel.output_file.value));
         }
 
         /// <summary>

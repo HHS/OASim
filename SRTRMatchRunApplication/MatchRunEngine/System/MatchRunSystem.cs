@@ -13,10 +13,13 @@ namespace MatchRunEngine
     {
         public Inputs Inputs { get; set; }
 
-        public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; }
-        public List<ITableDescriptor> TableDescriptors { get; set; }
+        public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; } = new List<IFieldDescriptor>();
+        public List<ITableDescriptor> TableDescriptors { get; set; } = new List<ITableDescriptor>();
         public Dictionary<string, IField> Fields { get; set; }
+
         public PolicySystem PolicySystem { get; set; }
+
+        public OutputType OutputType { get; set; }
 
         public Table CandidateTable { get; set; }
         public List<string> CandidateHeaders { get; set; }
@@ -30,17 +33,12 @@ namespace MatchRunEngine
 
         public MatchRunSystem()
         {
-            DerivedFieldDescriptors = new List<IFieldDescriptor>();
-            TableDescriptors = new List<ITableDescriptor>();
         }
-        public MatchRunSystem(Inputs inputs, CancellationToken token = default)
+        public MatchRunSystem(Inputs inputs, OutputType outputType, CancellationToken token = default)
         {
             Inputs = inputs;
-
+            OutputType = outputType;
             _cancellationToken = token;
-
-            DerivedFieldDescriptors = new List<IFieldDescriptor>();
-            TableDescriptors = new List<ITableDescriptor>();
         }
 
         public void CreatePolicySystem()
@@ -54,7 +52,7 @@ namespace MatchRunEngine
             return PolicySystem.Validation_results;
         }
 
-        public void SetRequiredFields(OutputType outputType)
+        public void SetRequiredFields()
         {
             if (!string.IsNullOrWhiteSpace(Inputs.Derived_File))
             {
@@ -65,7 +63,7 @@ namespace MatchRunEngine
                 TableDescriptors = DeseralizeTableInput(Inputs.Tables_File);
             }
 
-            PolicySystem.SetRequiredFields(DerivedFieldDescriptors, TableDescriptors, outputType, _cancellationToken);
+            PolicySystem.SetRequiredFields(DerivedFieldDescriptors, TableDescriptors, OutputType, _cancellationToken);
         }
 
         public void ParseCandAndDonTables()
@@ -82,8 +80,10 @@ namespace MatchRunEngine
             return FieldHelper.ValidateFields(CandidateHeaders, DonorHeaders, PolicySystem.RequiredFields, DerivedFieldDescriptors);
         }
 
-        public void CreateCandsAndDons(bool allfields)
+        public void CreateCandsAndDons()
         {
+            bool allfields = OutputType == OutputType.allfields;
+
             Candidates = ParseCandidateTable(CandidateTable, PolicySystem.RequiredFields, allfields);
             Donors = ParseDonorTable(DonorTable, PolicySystem.RequiredFields, allfields);
         }
@@ -99,9 +99,9 @@ namespace MatchRunEngine
             return Candidates;
         }
 
-        public void WriteCandsToFile(OutputType outputType, string outputLocation)
+        public void WriteCandsToFile(string outputLocation)
         {
-            PolicySystem.MRFunction.WriteCandidatesToFile(Candidates, Donors[0], Fields, outputType, outputLocation, _cancellationToken);
+            PolicySystem.MRFunction.WriteCandidatesToFile(Candidates, Donors[0], Fields, OutputType, outputLocation, _cancellationToken);
         }
 
         public void WriteReqFieldReport(string outputLocation)

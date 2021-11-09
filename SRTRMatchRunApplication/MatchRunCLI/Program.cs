@@ -87,14 +87,14 @@ namespace MatchRunCLI
                 };
                 // Create new MatchRun System.
                 Console.WriteLine("Creating MatchRun System...");
-                var system = new MatchRunSystem(inputs);
+                var system = new MatchRunSystem(inputs, options.output_type);
                 // Create the Policy System and validate it
                 Console.WriteLine("Creating and validating Policy System...");
                 system.CreatePolicySystem();
                 if (!ValidatePolicy(system, true)) return;
                 // Set the required fields
                 Console.WriteLine("Creating list of required fields and levels...");
-                system.SetRequiredFields(options.output_type);
+                system.SetRequiredFields();
                 WriteTableCreateInfo();
                 // Set up Candidate and Donor tables and validate their fields
                 Console.WriteLine("Parsing candidate and donor data and validating it...");
@@ -112,7 +112,7 @@ namespace MatchRunCLI
                 }
                 // Create Candidates and Donors
                 Console.WriteLine("Creating candidates and donors...");
-                system.CreateCandsAndDons(options.output_type == OutputType.allfields);
+                system.CreateCandsAndDons();
                 // Set Fields to use in the matchrun
                 Console.WriteLine("Creating Fields...");
                 system.SetFields();
@@ -129,7 +129,7 @@ namespace MatchRunCLI
                     Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
-                system.WriteCandsToFile(options.output_type, options.output_file);
+                system.WriteCandsToFile(options.output_file);
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
@@ -200,13 +200,13 @@ namespace MatchRunCLI
                 };
                 // Create new MatchRun System.
                 Console.WriteLine("Creating MatchRun System...");
-                var system = new MatchRunSystem(inputs);
+                var system = new MatchRunSystem(inputs, options.output_type);
                 // Create the Policy System and validate it
                 Console.WriteLine("Creating and validating Policy System...");
                 system.CreatePolicySystem();
                 // Set the required fields
                 Console.WriteLine("Creating list of required fields and levels...");
-                system.SetRequiredFields(options.output_type);
+                system.SetRequiredFields();
                 WriteTableCreateInfo();
                 // Set up Candidate and Donor tables and validate their fields
                 Console.WriteLine("Parsing candidate and donor data...");
