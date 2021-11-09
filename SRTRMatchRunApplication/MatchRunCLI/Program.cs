@@ -88,18 +88,13 @@ namespace MatchRunCLI
                 // Create new MatchRun System.
                 Console.WriteLine("Creating MatchRun System...");
                 var system = new MatchRunSystem(inputs, options.output_type);
-                // Create the Policy System and validate it
-                Console.WriteLine("Creating and validating Policy System...");
-                system.CreatePolicySystem();
+                // validate policy system
                 if (!ValidatePolicy(system, true)) return;
                 // Set the required fields
-                Console.WriteLine("Creating list of required fields and levels...");
-                system.SetRequiredFields();
+                Console.WriteLine("Parsing tables and creating required fields and levels...");
+                system.ParseTablesAndSetRequiredFields();
                 WriteTableCreateInfo();
-                // Set up Candidate and Donor tables and validate their fields
-                Console.WriteLine("Parsing candidate and donor data and validating it...");
-                system.ParseCandAndDonTables();
-                WriteTableCreateInfo();
+                // validate that all the fields exist in the data
                 var (valid, missingfields) = system.ValidateFields();
                 if (!valid)
                 {
@@ -110,14 +105,8 @@ namespace MatchRunCLI
                     }
                     throw new Exception(missing_message);
                 }
-                // Create Candidates and Donors
-                Console.WriteLine("Creating candidates and donors...");
-                system.CreateCandsAndDons();
-                // Set Fields to use in the matchrun
-                Console.WriteLine("Creating Fields...");
-                system.SetFields();
                 // Run the matchrun
-                Console.WriteLine("Running MatchRun function...");
+                Console.WriteLine("Setting up and running matchrun function...");
                 var sorted_cands = system.RunMatchRun();
                 // if any candidates couldn't be matched because of null values, output them to file
                 var null_cands = sorted_cands.Where(x => x.MatchRunResults[system.Donors[0].Id] is Null_Data).Select(x => x.Id).ToList();
@@ -201,21 +190,11 @@ namespace MatchRunCLI
                 // Create new MatchRun System.
                 Console.WriteLine("Creating MatchRun System...");
                 var system = new MatchRunSystem(inputs, options.output_type);
-                // Create the Policy System and validate it
-                Console.WriteLine("Creating and validating Policy System...");
-                system.CreatePolicySystem();
                 // Set the required fields
-                Console.WriteLine("Creating list of required fields and levels...");
-                system.SetRequiredFields();
+                Console.WriteLine("Parsing tables and creating list of required fields and levels...");
+                system.ParseTablesAndSetRequiredFields();
                 WriteTableCreateInfo();
-                // Set up Candidate and Donor tables and validate their fields
-                Console.WriteLine("Parsing candidate and donor data...");
-                system.ParseCandAndDonTables();
-                WriteTableCreateInfo();
-                // Set Fields to use in the matchrun
-                Console.WriteLine("Creating Fields...");
-                system.SetFields();
-                // Run the matchrun
+                // generate the report
                 Console.WriteLine("Preparing report...");
                 system.WriteReqFieldReport(filepath);
             }

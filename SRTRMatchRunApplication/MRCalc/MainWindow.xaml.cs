@@ -111,23 +111,14 @@ namespace MRCalc
                 };
                 CancelOrWriteNextStep("Creating MatchRun System...");
                 var system = new MatchRunSystem(inputs, inputpanel.output_type, cancelToken.Token);
-                system.CreatePolicySystem();
                 await ValidatePolicyAsync(system, true);
-                CancelOrWriteNextStep("Creating list of required fields and levels...");
-                await Task.Run(() => system.SetRequiredFields());
-                CancelOrWriteTableInfo();
-                // Create candidate and donor tables and validate that all the required fields are present
-                CancelOrWriteNextStep("Parsing candidate and donor data...");
-                system.ParseCandAndDonTables();
+                CancelOrWriteNextStep("Parsing tables and creating the list of required fields and levels...");
+                await Task.Run(() => system.ParseTablesAndSetRequiredFields());
                 CancelOrWriteTableInfo();
                 WriteToInfoBox("Validating that all required fields are present in input data...");
                 await ValidateReqFieldsAsync(system);
-                // Create candidate and donor lists
-                CancelOrWriteNextStep("Creating Candidates and Donors...");
-                system.CreateCandsAndDons();
                 // Run the matchrun
-                CancelOrWriteNextStep("Running matchrun function...");
-                system.SetFields();
+                CancelOrWriteNextStep("Running the matchrun...");
                 await RunMRFunctionAsync(system);
 
                 stopwatch.Stop();
@@ -245,13 +236,8 @@ namespace MRCalc
                 };
                 CancelOrWriteNextStep("Creating MatchRun System...");
                 var system = new MatchRunSystem(inputs, inputpanel.output_type, cancelToken.Token);
-                system.CreatePolicySystem();
-                CancelOrWriteNextStep("Creating list of required fields and levels...");
-                await Task.Run(() => system.SetRequiredFields());
-                CancelOrWriteTableInfo();
-                // Create candidate and donor tables and validate that all the required fields are present
-                CancelOrWriteNextStep("Parsing candidate and donor data...");
-                system.ParseCandAndDonTables();
+                CancelOrWriteNextStep("Parsing tables and creating a list of required fields and levels...");
+                await Task.Run(() => system.ParseTablesAndSetRequiredFields());
                 CancelOrWriteTableInfo();
                 // Prepare the report
                 CancelOrWriteNextStep("Preparing report...");

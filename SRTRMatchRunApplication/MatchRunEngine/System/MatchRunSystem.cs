@@ -43,10 +43,7 @@ namespace MatchRunEngine
             Inputs = inputs;
             OutputType = outputType;
             _cancellationToken = token;
-        }
 
-        public void CreatePolicySystem()
-        {
             PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File);
         }
 
@@ -56,7 +53,13 @@ namespace MatchRunEngine
             return PolicySystem.Validation_results;
         }
 
-        public void SetRequiredFields()
+        public void ParseTablesAndSetRequiredFields()
+        {
+            SetRequiredFields();
+            ParseCandAndDonTables();
+        }
+
+        private void SetRequiredFields()
         {
             if (!string.IsNullOrWhiteSpace(Inputs.Derived_File))
             {
@@ -70,7 +73,7 @@ namespace MatchRunEngine
             RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem.Policy, DerivedFieldDescriptors, PolicySystem.Screens, TableDescriptors, OutputType, _cancellationToken);
         }
 
-        public void ParseCandAndDonTables()
+        private void ParseCandAndDonTables()
         {
             CandidateTable = BuildTableFromDescriptor(Inputs.CandidateDescriptor, false, null, _cancellationToken);
             CandidateHeaders = ReturnTableColumns(CandidateTable);
@@ -84,7 +87,7 @@ namespace MatchRunEngine
             return FieldHelper.ValidateFields(CandidateHeaders, DonorHeaders, RequiredFields, DerivedFieldDescriptors);
         }
 
-        public void CreateCandsAndDons()
+        private void CreateCandsAndDons()
         {
             bool allfields = OutputType == OutputType.allfields;
 
@@ -92,13 +95,15 @@ namespace MatchRunEngine
             Donors = ParseDonorTable(DonorTable, RequiredFields, allfields);
         }
 
-        public void SetFields()
+        private void SetFields()
         {
             Fields = CreateFields(RequiredFields, CandidateHeaders, DonorHeaders, DerivedFieldDescriptors, TableDescriptors);
         }
 
         public List<Candidate> RunMatchRun()
         {
+            CreateCandsAndDons();
+            SetFields();
             Candidates = MRFunction.RunMRFunction(PolicySystem.Policy, Candidates, Donors[0], Fields, PolicySystem.Screens,_cancellationToken);
             return Candidates;
         }

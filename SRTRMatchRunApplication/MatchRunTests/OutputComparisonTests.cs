@@ -123,11 +123,7 @@ namespace MatchRunTests
             };
 
             var MatchRunSystem = new MatchRunSystem(Inputs, OutputType.standard);
-            MatchRunSystem.CreatePolicySystem();
-            MatchRunSystem.SetRequiredFields();
-            MatchRunSystem.ParseCandAndDonTables();
-            MatchRunSystem.CreateCandsAndDons();
-            MatchRunSystem.SetFields();
+            MatchRunSystem.ParseTablesAndSetRequiredFields();
             MatchRunSystem.RunMatchRun();
 
             string temp_output_path = Path.Combine(output_path, $"{organ}_temp_output.csv");

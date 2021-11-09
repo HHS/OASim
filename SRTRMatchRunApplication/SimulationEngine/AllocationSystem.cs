@@ -65,7 +65,7 @@ namespace SimulationEngine
             MatchRunSystem.DerivedFieldDescriptors = derivedfile_list;
             MatchRunSystem.TableDescriptors = tablesfile_list;
             MatchRunSystem.OutputType = output_type;
-            MatchRunSystem.SetRequiredFields();
+            MatchRunSystem.ParseTablesAndSetRequiredFields();
             // this is a bit of a hack - it points the allocation system requiredFields and policy system requiredfields references at the same object
             // the fields added to the allocation system's requiredFields will also be added to the policy system's requiredfields
             // this should be OK as long as we are not actually using the policy system required fields for anything
