@@ -100,7 +100,7 @@ namespace MRCalc
                 stopwatch.Start();
 
                 // Create inputs for match run system
-                var inputs = new Inputs
+                var inputs = new MatchRunInputs
                 {
                     Policy_File = inputpanel.policy_file.value,
                     Derived_File = inputpanel.derived_file.value,
@@ -234,7 +234,7 @@ namespace MRCalc
             try
             {
                 // Create inputs for match run system
-                var inputs = new Inputs
+                var inputs = new MatchRunInputs
                 {
                     Policy_File = inputpanel.policy_file.value,
                     Derived_File = inputpanel.derived_file.value,

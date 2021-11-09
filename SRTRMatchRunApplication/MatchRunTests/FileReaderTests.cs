@@ -63,24 +63,6 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public void ValidatePolicySystemRequiredFields()
-        {
-            using (StringWriter sw = new StringWriter())
-            {
-                Console.SetOut(sw);
-                var derived_list = DeseralizeDerivedInput(derived_file);
-                var tables_list = DeseralizeTableInput(tables_file);
-                var PolicySystem = new PolicySystem(policy_file, screened_file);
-                PolicySystem.SetRequiredFields(derived_list, tables_list, OutputType.reqfields);
-                PolicySystem.Policy.RuleList.Count.Should().Be(2);
-                PolicySystem.Screens.Count.Should().Be(4);
-                PolicySystem.RequiredFields.Count.Should().Be(30);
-                var levels = PolicySystem.RequiredFields["abo_compat"];
-                levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
-            }
-        }
-
-        [Fact]
         public void ValidateCreatedFields()
         {
             using (StringWriter sw = new StringWriter())

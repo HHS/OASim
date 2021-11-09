@@ -12,6 +12,7 @@ using System.Linq;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
+using static MatchRunEngine.TableHelper;
 
 [assembly: CollectionBehavior(CollectionBehavior.CollectionPerAssembly)]
 
@@ -102,7 +103,7 @@ namespace MatchRunTests
         [InlineData("Liver", "1111923", "_Reduced")]
         [InlineData("Lung", "1152752")]
         [InlineData("HL", "1111617")]
-        public void PolicySystemComparisonTest(string organ, string mr_id, string policy_suffix = "")
+        public void MatchRunSystemComparisonTest(string organ, string mr_id, string policy_suffix = "")
         {
             string policy_file = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}AllocationPolicy{policy_suffix}.yml");
             string derived_file = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}DerivedFields.yml");
@@ -111,29 +112,28 @@ namespace MatchRunTests
             string cand_data = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}CandData.csv");
             string don_data = Path.Combine(policy_implementation_path, $"{organ} Policy", $"{organ}DonData.csv");
 
-            List<Candidate> SortedCands;
+            var Inputs = new MatchRunInputs
+            {
+                Policy_File = policy_file,
+                Derived_File = derived_file,
+                Screened_File = screened_file,
+                Tables_File = tables_file,
+                CandidateDescriptor = ReturnTableDescriptor("candidate", cand_data),
+                DonorDescriptor = ReturnTableDescriptor("donor", don_data)
+            };
 
-            var PolicySystem = new PolicySystem(policy_file, screened_file);
-
-            var DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
-            var Tables = TableHelper.DeseralizeTableInput(tables_file);
-            PolicySystem.SetRequiredFields(DerivedFields, Tables, OutputType.reqfields);
-
-            var CandData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("candidate", cand_data));
-            var DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
-            var CandHeaders = TableHelper.ReturnTableColumns(CandData);
-            var DonHeaders = TableHelper.ReturnTableColumns(DonData);
-            var Fields = CreateFields(PolicySystem.RequiredFields, CandHeaders, DonHeaders, DerivedFields, Tables);
-
-            var Cands = ParseCandidateTable(CandData, PolicySystem.RequiredFields);
-            var Dons = ParseDonorTable(DonData, PolicySystem.RequiredFields);
-            SortedCands = PolicySystem.RunMatchRun(Cands, Dons[0], Fields);
-            //RequiredFields.Clear();
+            var MatchRunSystem = new MatchRunSystem(Inputs, OutputType.standard);
+            MatchRunSystem.CreatePolicySystem();
+            MatchRunSystem.SetRequiredFields();
+            MatchRunSystem.ParseCandAndDonTables();
+            MatchRunSystem.CreateCandsAndDons();
+            MatchRunSystem.SetFields();
+            MatchRunSystem.RunMatchRun();
 
             string temp_output_path = Path.Combine(output_path, $"{organ}_temp_output.csv");
             string file_to_compare = Path.Combine(output_path, $"{organ}Matchrun{mr_id}.csv");
 
-            PolicySystem.MRFunction.WriteCandidatesToFile(SortedCands, Dons[0], Fields, OutputType.standard, temp_output_path);
+            MatchRunSystem.WriteCandsToFile(temp_output_path);
 
             var new_output = File.ReadLines(temp_output_path);
             var standard_output = File.ReadLines(file_to_compare);

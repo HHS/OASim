@@ -58,13 +58,21 @@ namespace SimulationEngine
         /// <param name="token">Cancellation token from the calling environment.</param>
         public void SetRequiredFields(List<IFieldDescriptor> derivedfile_list, List<ITableDescriptor> tablesfile_list, OutputType output_type, CancellationToken token = default)
         {
-            PolicySystem.SetRequiredFields(derivedfile_list, tablesfile_list, output_type);
+            // temp fix to make allocation system work with new matchrunsystem and no reqfields in policysystem
+            var system = new MatchRunSystem
+            {
+                PolicySystem = PolicySystem,
+                DerivedFieldDescriptors = derivedfile_list,
+                TableDescriptors = tablesfile_list,
+                OutputType = output_type
+            };
+            system.SetRequiredFields();
             // this is a bit of a hack - it points the allocation system requiredFields and policy system requiredfields references at the same object
             // the fields added to the allocation system's requiredFields will also be added to the policy system's requiredfields
             // this should be OK as long as we are not actually using the policy system required fields for anything
             // we could replace it with a deep clone if we needed to keep the two dictionaries separate in the future,
             // or create a separate dictionary and merge them together
-            RequiredFields = PolicySystem.RequiredFields;
+            RequiredFields = system.RequiredFields;
             PlacementModel.AddRequiredFields(RequiredFields);
         }
 

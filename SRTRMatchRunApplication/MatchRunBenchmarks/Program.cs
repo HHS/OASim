@@ -160,7 +160,7 @@ namespace MatchRunBenchmarks
             var don_headers = ReturnTableColumns(don_tables);
             cand_tables.Clear();
             don_tables.Clear();
-            fields = CreateFields(allocation_system.PolicySystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+            fields = CreateFields(allocation_system.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
         }
 
         [IterationSetup]

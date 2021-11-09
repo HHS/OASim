@@ -1,6 +1,6 @@
 ﻿namespace MatchRunEngine
 {
-    public class Inputs
+    public class MatchRunInputs
     {
         public string Policy_File { get; set; }
         public string Derived_File { get; set; }

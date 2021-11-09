@@ -24,10 +24,6 @@ namespace MatchRunEngine
         /// </summary>
         public Validation_Results_Output Validation_results { get; set; }
         /// <summary>
-        /// The dictionary of RequiredFields for this Policy system
-        /// </summary>
-        public Dictionary<string, RequiredField> RequiredFields { get; set; }
-        /// <summary>
         /// The matchrun function to use to run the policy
         /// </summary>
         public MRFunction MRFunction { get; set; }
@@ -61,18 +57,6 @@ namespace MatchRunEngine
                 screenlist = DeseralizeScreenedInput(screenfile);
             }
             Validation_results = Validate_Policy_File(Policy, new RequiredFieldHelper().GetValidationFields(Policy, screenlist), screenlist);
-        }
-
-        /// <summary>
-        /// Function to set the required fields for the policy system
-        /// </summary>
-        /// <param name="derived_list">The list of derived field descriptors</param>
-        /// <param name="tables_list">The list of table descriptors</param>
-        /// <param name="outputType">The type of output requested (determines which fields are required)</param>
-        /// <param name="token">The cancellationtoken used to stop the function if requested</param>
-        public void SetRequiredFields(List<IFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, OutputType outputType, CancellationToken token = default)
-        {
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(Policy, derived_list, Screens, tables_list, outputType, token);
         }
 
         /// <summary>

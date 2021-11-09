@@ -76,7 +76,7 @@ namespace MatchRunCLI
             try
             {
                 // Create inputs for MatchRun System.
-                var inputs = new Inputs
+                var inputs = new MatchRunInputs
                 {
                     Policy_File = options.policy_file,
                     Derived_File = options.derived_file,
@@ -189,7 +189,7 @@ namespace MatchRunCLI
             try
             {
                 // Create inputs for MatchRun System.
-                var inputs = new Inputs
+                var inputs = new MatchRunInputs
                 {
                     Policy_File = options.policy_file,
                     Derived_File = options.derived_file,
