@@ -15,11 +15,13 @@ namespace MatchRunEngine
 
         public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; } = new List<IFieldDescriptor>();
         public List<ITableDescriptor> TableDescriptors { get; set; } = new List<ITableDescriptor>();
+
         public Dictionary<string, IField> Fields { get; set; }
+        public Dictionary<string, RequiredField> RequiredFields { get; set; }
 
         public PolicySystem PolicySystem { get; set; }
-
         public OutputType OutputType { get; set; }
+        public MRFunction MRFunction { get; set; } = new MRFunction();
 
         public Table CandidateTable { get; set; }
         public List<string> CandidateHeaders { get; set; }
@@ -29,15 +31,12 @@ namespace MatchRunEngine
         public List<string> DonorHeaders { get; set; }
         public List<Donor> Donors { get; set; }
 
-        public Dictionary<string, RequiredField> RequiredFields { get; set; }
-
-        public MRFunction MRFunction { get; set; } = new MRFunction();
-
         private readonly CancellationToken _cancellationToken;
 
         public MatchRunSystem()
         {
         }
+
         public MatchRunSystem(MatchRunInputs inputs, OutputType outputType, CancellationToken token = default)
         {
             Inputs = inputs;
@@ -57,6 +56,29 @@ namespace MatchRunEngine
         {
             SetRequiredFields();
             ParseCandAndDonTables();
+        }
+
+        public (bool valid, List<string> missingfields) ValidateFields()
+        {
+            return FieldHelper.ValidateFields(CandidateHeaders, DonorHeaders, RequiredFields, DerivedFieldDescriptors);
+        }
+        public List<Candidate> RunMatchRun()
+        {
+            CreateCandsAndDons();
+            SetFields();
+            Candidates = MRFunction.RunMRFunction(PolicySystem.Policy, Candidates, Donors[0], Fields, PolicySystem.Screens, _cancellationToken);
+            return Candidates;
+        }
+
+        public void WriteCandsToFile(string outputLocation)
+        {
+            MRFunction.WriteCandidatesToFile(Candidates, Donors[0], Fields, OutputType, outputLocation, _cancellationToken);
+        }
+
+        public void WriteReqFieldReport(string outputLocation)
+        {
+            var fieldsources = GetFieldSources(RequiredFields, CandidateHeaders, DonorHeaders, DerivedFieldDescriptors);
+            WriteRequiredFields(RequiredFields, fieldsources, outputLocation);
         }
 
         private void SetRequiredFields()
@@ -82,11 +104,6 @@ namespace MatchRunEngine
             DonorHeaders = ReturnTableColumns(DonorTable);
         }
 
-        public (bool valid, List<string> missingfields) ValidateFields()
-        {
-            return FieldHelper.ValidateFields(CandidateHeaders, DonorHeaders, RequiredFields, DerivedFieldDescriptors);
-        }
-
         private void CreateCandsAndDons()
         {
             bool allfields = OutputType == OutputType.allfields;
@@ -98,25 +115,6 @@ namespace MatchRunEngine
         private void SetFields()
         {
             Fields = CreateFields(RequiredFields, CandidateHeaders, DonorHeaders, DerivedFieldDescriptors, TableDescriptors);
-        }
-
-        public List<Candidate> RunMatchRun()
-        {
-            CreateCandsAndDons();
-            SetFields();
-            Candidates = MRFunction.RunMRFunction(PolicySystem.Policy, Candidates, Donors[0], Fields, PolicySystem.Screens,_cancellationToken);
-            return Candidates;
-        }
-
-        public void WriteCandsToFile(string outputLocation)
-        {
-            MRFunction.WriteCandidatesToFile(Candidates, Donors[0], Fields, OutputType, outputLocation, _cancellationToken);
-        }
-
-        public void WriteReqFieldReport(string outputLocation)
-        {
-            var fieldsources = GetFieldSources(RequiredFields, CandidateHeaders, DonorHeaders, DerivedFieldDescriptors);
-            WriteRequiredFields(RequiredFields, fieldsources, outputLocation);
         }
     }
 }
