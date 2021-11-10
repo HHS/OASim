@@ -113,7 +113,7 @@ namespace MRCalc
                 var system = new MatchRunSystem(inputs, inputpanel.output_type, cancelToken.Token);
                 await ValidatePolicyAsync(system, true);
                 CancelOrWriteNextStep("Parsing tables and creating the list of required fields and levels...");
-                await Task.Run(() => system.ParseTablesAndSetRequiredFields());
+                await Task.Run(() => system.SetRequiredFieldsAndParseTables());
                 CancelOrWriteTableInfo();
                 WriteToInfoBox("Validating that all required fields are present in input data...");
                 await ValidateReqFieldsAsync(system);
@@ -237,7 +237,7 @@ namespace MRCalc
                 CancelOrWriteNextStep("Creating MatchRun System...");
                 var system = new MatchRunSystem(inputs, inputpanel.output_type, cancelToken.Token);
                 CancelOrWriteNextStep("Parsing tables and creating a list of required fields and levels...");
-                await Task.Run(() => system.ParseTablesAndSetRequiredFields());
+                await Task.Run(() => system.SetRequiredFieldsAndParseTables());
                 CancelOrWriteTableInfo();
                 // Prepare the report
                 CancelOrWriteNextStep("Preparing report...");

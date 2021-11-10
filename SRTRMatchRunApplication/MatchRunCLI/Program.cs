@@ -92,7 +92,7 @@ namespace MatchRunCLI
                 if (!ValidatePolicy(system, true)) return;
                 // Set the required fields
                 Console.WriteLine("Parsing tables and creating required fields and levels...");
-                system.ParseTablesAndSetRequiredFields();
+                system.SetRequiredFieldsAndParseTables();
                 WriteTableCreateInfo();
                 // validate that all the fields exist in the data
                 var (valid, missingfields) = system.ValidateFields();
@@ -192,7 +192,7 @@ namespace MatchRunCLI
                 var system = new MatchRunSystem(inputs, options.output_type);
                 // Set the required fields
                 Console.WriteLine("Parsing tables and creating list of required fields and levels...");
-                system.ParseTablesAndSetRequiredFields();
+                system.SetRequiredFieldsAndParseTables();
                 WriteTableCreateInfo();
                 // generate the report
                 Console.WriteLine("Preparing report...");
