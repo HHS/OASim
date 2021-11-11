@@ -48,25 +48,23 @@ namespace MatchRunEngine
         /// <summary>
         /// Returns the dictionary of required fields and levels for the given policy
         /// </summary>
-        /// <param name="Policy">The Policy in PolicyClass format</param>
+        /// <param name="PolicySystem">The PolicySystem to use</param>
         /// <param name="derived_list">The list of derived field descriptors</param>
-        /// <param name="screened_list">The list of screened expression fields </param>
         /// <param name="tables_list">The list of table descriptors</param>
         /// <param name="outputType">The output type which specifies which fields are required</param>
         /// <param name="token">The cancellationtoken passed in from the user or default</param>
         /// <returns>The dictionary of required fields</returns>
-        public Dictionary<string, RequiredField> GetRequiredFields(Policy Policy
+        public Dictionary<string, RequiredField> GetRequiredFields(PolicySystem PolicySystem
                                                                         , List<IFieldDescriptor> derived_list
-                                                                        , List<ExpressionField> screened_list
                                                                         , List<ITableDescriptor> tables_list
                                                                         , OutputType outputType
                                                                         , CancellationToken token = default)
         {
             _cancelToken = token;
             // add all the fields and levels used in the policy
-            AddPolicyRequiredFields(Policy);
+            AddPolicyRequiredFields(PolicySystem.Policy);
             // add all the fields and levels used in screened fields
-            AddScreenedRequiredFields(screened_list);
+            AddScreenedRequiredFields(PolicySystem.Screens);
             // add all the fields and levels used in derived fields
             AddDerivedFields(derived_list, tables_list, true);
             // parse other derived fields if needed

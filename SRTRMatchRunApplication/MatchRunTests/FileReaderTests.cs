@@ -84,11 +84,10 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
+                var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
-                var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(Policy, derived_list, CreateScreenedFields(screened_list), tables_list, OutputType.reqfields);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list, OutputType.reqfields);
                 RequiredFieldsList.Count.Should().Be(30);
                 var levels = RequiredFieldsList["abo_compat"];
                 levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
@@ -101,11 +100,10 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
+                var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
-                var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(Policy, derived_list, CreateScreenedFields(screened_list), tables_list, OutputType.reqfields);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list, OutputType.reqfields);
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
                 var cand_headers = ReturnTableColumns(cand_table);
@@ -131,11 +129,10 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
+                var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
-                var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(Policy, derived_list, CreateScreenedFields(screened_list), tables_list, OutputType.reqfields);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list, OutputType.reqfields);
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
                 var cand_headers = ReturnTableColumns(cand_table);
@@ -153,11 +150,10 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
+                var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
-                var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(Policy, derived_list, CreateScreenedFields(screened_list), tables_list, OutputType.reqfields);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list, OutputType.reqfields);
 
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));

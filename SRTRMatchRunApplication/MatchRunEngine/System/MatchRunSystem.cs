@@ -170,7 +170,7 @@ namespace MatchRunEngine
             DerivedFieldDescriptors = !string.IsNullOrWhiteSpace(Inputs.Derived_File) ? DeseralizeDerivedInput(Inputs.Derived_File) : new List<IFieldDescriptor>();
             TableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
                                       
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem.Policy, DerivedFieldDescriptors, PolicySystem.Screens, TableDescriptors, OutputType, _cancellationToken);
+            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, DerivedFieldDescriptors, TableDescriptors, OutputType, _cancellationToken);
         }
 
         /// <summary>

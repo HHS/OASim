@@ -390,18 +390,12 @@ namespace OASim
             {
                 // Read in policy and field information and create a list of Required Fields and levels
                 WriteToInfoBox("Reading allocation file...");
-                var Policy = await Task.Run(() => DeseralizePolicy(inputpanel.policy_file.value));
+                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
                 var derivedfile_list = new List<IFieldDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
                 {
                     await CancelOrWriteNextStepAsync("Reading derived fields file...");
                     derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
-                }
-                var screenedfile_list = new List<ExpressionFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.screened_file.value))
-                {
-                    await CancelOrWriteNextStepAsync("Reading screened fields file...");
-                    screenedfile_list = await Task.Run(() => DeseralizeScreenedInput(inputpanel.screened_file.value));
                 }
                 var tablesfile_list = new List<ITableDescriptor>();
                 if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
@@ -410,7 +404,7 @@ namespace OASim
                     tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
                 }
                 await CancelOrWriteNextStepAsync("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => new RequiredFieldHelper().GetRequiredFields(Policy, derivedfile_list, CreateScreenedFields(screenedfile_list), tablesfile_list, OutputType.reqfields, cancelToken.Token));
+                var RequiredFields = await Task.Run(() => new RequiredFieldHelper().GetRequiredFields(PolicySystem, derivedfile_list, tablesfile_list, OutputType.reqfields, cancelToken.Token));
                 CancelOrWriteTableInfo();
                 // Create candidate and donor tables and validate that all the required fields are present
                 await CancelOrWriteNextStepAsync("Creating candidate table...");
