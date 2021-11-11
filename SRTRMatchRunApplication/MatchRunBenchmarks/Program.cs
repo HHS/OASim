@@ -54,7 +54,7 @@ namespace MatchRunBenchmarks
             var FieldList = CreateFields(RequiredFields, CandHeaders, DonHeaders, DerivedFields, Tables);
             var Cands = ParseCandidateTable(CandData, RequiredFields);
             var Dons = ParseDonorTable(DonData, RequiredFields);
-            SortedCands = new MRFunction().RunMRFunction(PolicySystem.Policy, Cands, Dons[0], FieldList, PolicySystem.Screens);
+            SortedCands = new MRFunction().RunMRFunction(PolicySystem, Cands, Dons[0], FieldList);
             RequiredFields.Clear();
 
             return SortedCands;
@@ -73,6 +73,7 @@ namespace MatchRunBenchmarks
         static readonly string don_data = Path.Combine(policy_implementation_path, "Liver Policy", "LiverDonData.csv");
 
         Policy Policy;
+        PolicySystem PolicySystem;
         List<IFieldDescriptor> DerivedFields;
         List<ExpressionFieldDescriptor> ScreenedFields;
         List<ITableDescriptor> Tables;
@@ -89,7 +90,7 @@ namespace MatchRunBenchmarks
         [GlobalSetup]
         public void GlobalSetup()
         {
-            var PolicySystem = new PolicySystem(policy_file, screened_file);
+            PolicySystem = new PolicySystem(policy_file, screened_file);
             DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
             Tables = TableHelper.DeseralizeTableInput(tables_file);
             RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, DerivedFields, Tables, OutputType.reqfields);
@@ -107,7 +108,7 @@ namespace MatchRunBenchmarks
         {
             List<Candidate> SortedCands;
 
-            SortedCands = new MRFunction().RunMRFunction(Policy, Cands, Dons[0], FieldList, ScreenList);
+            SortedCands = new MRFunction().RunMRFunction(PolicySystem, Cands, Dons[0], FieldList);
 
             return SortedCands;
         }

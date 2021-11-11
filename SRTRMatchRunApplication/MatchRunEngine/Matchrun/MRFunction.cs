@@ -35,21 +35,20 @@ namespace MatchRunEngine
         /// <summary>
         ///  Runs the matchrun, saves the result in candidates MatchRunResults and returns the sorted candidates
         /// </summary>
-        /// <param name="policy">The Policy to use</param>
+        /// <param name="policySystem">The PolicySystem to use</param>
         /// <param name="candidates">The list of candidates to match to the donor</param>
         /// <param name="donor">The donor to match to the candidates</param>
         /// <param name="Fields">The dictionary of Fields to use</param>
-        /// <param name="screened_list">The list of screens to apply to the matchrun</param>
         /// <param name="token">The optional CancellationToken to stop the run early</param>
         /// <returns>The list of Candidates sorted by their ranking with their MatchRunResults</returns>
-        public List<Candidate> RunMRFunction(Policy policy, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, List<ExpressionField> screened_list, CancellationToken token = default)
+        public List<Candidate> RunMRFunction(PolicySystem policySystem, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
         {
             CandDonValues.Clear();
             // remove patients that fail any of the screened fields
             foreach (var candidate in candidates)
             {
                 token.ThrowIfCancellationRequested();
-                foreach (var field in screened_list)
+                foreach (var field in policySystem.Screens)
                 {
                     var candinfo = new { candidate.Id, field.Name };
                     if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues))
@@ -62,7 +61,7 @@ namespace MatchRunEngine
                 }
             }
             // find filter that matches donor
-            foreach (var Rule in policy.RuleList)
+            foreach (var Rule in policySystem.Policy.RuleList)
             {
                 var doninfo = new { donid = donor.Id, filter = Rule.DonorFilterText };
                 if (Rule.DonorFilter.Evaluate(donor, null, null, Fields, CandDonValues))

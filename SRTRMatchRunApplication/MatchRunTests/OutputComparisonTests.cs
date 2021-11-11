@@ -56,7 +56,7 @@ namespace MatchRunTests
             var FieldList = CreateFields(RequiredFields, CandHeaders, DonHeaders, DerivedFields, Tables);
             var Cands = ParseCandidateTable(CandData, RequiredFields);
             var Dons = ParseDonorTable(DonData, RequiredFields);
-            SortedCands = new MRFunction().RunMRFunction(PolicySystem.Policy, Cands, Dons[0], FieldList, PolicySystem.Screens);
+            SortedCands = new MRFunction().RunMRFunction(PolicySystem, Cands, Dons[0], FieldList);
             RequiredFields.Clear();
 
             string temp_output_path = Path.Combine(output_path, $"{organ}_temp_output.csv");

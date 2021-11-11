@@ -139,7 +139,7 @@ namespace MatchRunEngine
         {
             CreateCandsAndDons();
             SetFields();
-            Candidates = MRFunction.RunMRFunction(PolicySystem.Policy, Candidates, Donors[0], Fields, PolicySystem.Screens, _cancellationToken);
+            Candidates = MRFunction.RunMRFunction(PolicySystem, Candidates, Donors[0], Fields, _cancellationToken);
             return Candidates;
         }
 
