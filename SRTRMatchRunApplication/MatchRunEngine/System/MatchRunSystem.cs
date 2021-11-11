@@ -31,11 +31,11 @@ namespace MatchRunEngine
         /// <summary>
         /// The list of Derived Field Descriptors parsed from the given input file
         /// </summary>
-        public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; } = new List<IFieldDescriptor>();
+        public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; }
         /// <summary>
         /// The list of Table Descriptors parsed from the given input file
         /// </summary>
-        public List<ITableDescriptor> TableDescriptors { get; set; } = new List<ITableDescriptor>();
+        public List<ITableDescriptor> TableDescriptors { get; set; }
 
         /// <summary>
         /// The Dictionary of RequiredFields as deifned by the given policy and derived fields
@@ -167,15 +167,9 @@ namespace MatchRunEngine
         /// </summary>
         private void SetRequiredFields()
         {
-            if (!string.IsNullOrWhiteSpace(Inputs.Derived_File))
-            {
-                DerivedFieldDescriptors = DeseralizeDerivedInput(Inputs.Derived_File);
-            }
-            if (!string.IsNullOrWhiteSpace(Inputs.Tables_File))
-            {
-                TableDescriptors = DeseralizeTableInput(Inputs.Tables_File);
-            }
-
+            DerivedFieldDescriptors = !string.IsNullOrWhiteSpace(Inputs.Derived_File) ? DeseralizeDerivedInput(Inputs.Derived_File) : new List<IFieldDescriptor>();
+            TableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
+                                      
             RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem.Policy, DerivedFieldDescriptors, PolicySystem.Screens, TableDescriptors, OutputType, _cancellationToken);
         }
 
