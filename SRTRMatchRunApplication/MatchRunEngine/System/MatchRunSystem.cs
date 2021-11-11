@@ -29,9 +29,9 @@ namespace MatchRunEngine
 
 
         /// <summary>
-        /// The list of Derived Field Descriptors parsed from the given input file
+        /// The list of Field Descriptors parsed from the derived file and data
         /// </summary>
-        public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; }
+        public List<IFieldDescriptor> FieldDescriptors { get; set; }
         /// <summary>
         /// The list of Table Descriptors parsed from the given input file
         /// </summary>
@@ -60,10 +60,6 @@ namespace MatchRunEngine
         /// </summary>
         public Table CandidateTable { get; set; }
         /// <summary>
-        /// The headers for the CandidateTable that define the available candidate fields
-        /// </summary>
-        public List<string> CandidateHeaders { get; set; }
-        /// <summary>
         /// The list of candidate objects created to use in the matchrun
         /// </summary>
         public List<Candidate> Candidates { get; set; }
@@ -72,10 +68,6 @@ namespace MatchRunEngine
         /// The table of donor data created from the input
         /// </summary>
         public Table DonorTable { get; set; }
-        /// <summary>
-        /// The headers for the DonorTable that define the available donor fields
-        /// </summary>
-        public List<string> DonorHeaders { get; set; }
         /// <summary>
         /// The list of donor objects created to use in the matchrun
         /// </summary>
@@ -118,8 +110,8 @@ namespace MatchRunEngine
         /// </summary>
         public void SetRequiredFieldsAndParseTables()
         {
-            SetRequiredFields();
             ParseCandAndDonTables();
+            SetRequiredFields();
         }
 
         /// <summary>
@@ -128,7 +120,7 @@ namespace MatchRunEngine
         /// <returns>True with an empty list if all the required fields are found and False with a list of missing field names if not</returns>
         public (bool valid, List<string> missingfields) ValidateFields()
         {
-            return FieldHelper.ValidateFields(CandidateHeaders, DonorHeaders, RequiredFields, DerivedFieldDescriptors);
+            return FieldHelper.ValidateFields(RequiredFields, FieldDescriptors);
         }
 
         /// <summary>
@@ -158,31 +150,28 @@ namespace MatchRunEngine
         /// <param name="outputLocation">The location of the file to write to</param>
         public void WriteReqFieldReport(string outputLocation)
         {
-            var fieldsources = GetFieldSources(RequiredFields, CandidateHeaders, DonorHeaders, DerivedFieldDescriptors);
+            var fieldsources = GetFieldSources(RequiredFields, FieldDescriptors);
             WriteRequiredFields(RequiredFields, fieldsources, outputLocation);
         }
 
         /// <summary>
-        /// Deserializes the derived field and table files and then creates the required fields dictionary
+        /// Deserializes table files, creates descriptors, and then creates the required fields dictionary
         /// </summary>
         private void SetRequiredFields()
         {
-            DerivedFieldDescriptors = !string.IsNullOrWhiteSpace(Inputs.Derived_File) ? DeseralizeDerivedInput(Inputs.Derived_File) : new List<IFieldDescriptor>();
+            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, ReturnTableColumns(CandidateTable), ReturnTableColumns(DonorTable));
             TableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
                                       
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, DerivedFieldDescriptors, TableDescriptors, OutputType, _cancellationToken);
+            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, TableDescriptors, OutputType, _cancellationToken);
         }
 
         /// <summary>
-        /// Creates the candidate and donor tables and saves their headers
+        /// Creates the candidate and donor tables
         /// </summary>
         private void ParseCandAndDonTables()
         {
             CandidateTable = BuildTableFromDescriptor(Inputs.CandidateDescriptor, false, null, _cancellationToken);
-            CandidateHeaders = ReturnTableColumns(CandidateTable);
-
             DonorTable = BuildTableFromDescriptor(Inputs.DonorDescriptor, false, null, _cancellationToken);
-            DonorHeaders = ReturnTableColumns(DonorTable);
         }
 
         /// <summary>
@@ -201,7 +190,7 @@ namespace MatchRunEngine
         /// </summary>
         private void SetFields()
         {
-            Fields = CreateFields(RequiredFields, CandidateHeaders, DonorHeaders, DerivedFieldDescriptors, TableDescriptors);
+            Fields = CreateFields(RequiredFields, FieldDescriptors, TableDescriptors);
         }
     }
 }

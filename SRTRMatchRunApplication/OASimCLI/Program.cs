@@ -172,7 +172,8 @@ namespace OASimCLI
                         var don_tables = BuildTablesFromDirectory(options.donor_folders.ElementAt(don_ind));
                         var cand_headers = ReturnTableColumns(cand_tables);
                         var don_headers = ReturnTableColumns(don_tables);
-                        var validate_result = ValidateFields(cand_headers, don_headers, allocationSystem.RequiredFields, derivedfile_list);
+                        var field_descriptors = CreateFieldDescriptors(options.derived_file, cand_headers, don_headers);
+                        var validate_result = ValidateFields(allocationSystem.RequiredFields, field_descriptors);
                         if (!validate_result.valid)
                         {
                             var missing_message = "Error: The following required fields are missing: ";
@@ -214,7 +215,7 @@ namespace OASimCLI
                         cand_tables.Clear();
                         don_tables.Clear();
                         // create fields
-                        var Fields = CreateFields(allocationSystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+                        var Fields = CreateFields(allocationSystem.RequiredFields, field_descriptors, tablesfile_list);
                         // to get reproducibility with parallel execution, give each iteration its own Random instance
                         var random_seed = starting_seed + index * 100;
                         Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, random_seed);

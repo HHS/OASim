@@ -44,14 +44,14 @@ namespace MatchRunBenchmarks
             List<Candidate> SortedCands;
 
             var PolicySystem = new PolicySystem(policy_file, screened_file);
-            var DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
             var Tables = TableHelper.DeseralizeTableInput(tables_file);
-            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, DerivedFields, Tables, OutputType.reqfields);
             var CandData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("candidate", cand_data));
             var DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
             var CandHeaders = TableHelper.ReturnTableColumns(CandData);
             var DonHeaders = TableHelper.ReturnTableColumns(DonData);
-            var FieldList = CreateFields(RequiredFields, CandHeaders, DonHeaders, DerivedFields, Tables);
+            var FieldDescriptors = CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
+            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
+            var FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);
             var Cands = ParseCandidateTable(CandData, RequiredFields);
             var Dons = ParseDonorTable(DonData, RequiredFields);
             SortedCands = new MRFunction().RunMRFunction(PolicySystem, Cands, Dons[0], FieldList);
@@ -72,10 +72,8 @@ namespace MatchRunBenchmarks
         static readonly string cand_data = Path.Combine(policy_implementation_path, "Liver Policy", "LiverCandData.csv");
         static readonly string don_data = Path.Combine(policy_implementation_path, "Liver Policy", "LiverDonData.csv");
 
-        Policy Policy;
         PolicySystem PolicySystem;
-        List<IFieldDescriptor> DerivedFields;
-        List<ExpressionFieldDescriptor> ScreenedFields;
+        List<IFieldDescriptor> FieldDescriptors;
         List<ITableDescriptor> Tables;
         Dictionary<string,RequiredField> RequiredFields;
         Table CandData;
@@ -83,7 +81,6 @@ namespace MatchRunBenchmarks
         List<string> CandHeaders;
         List<string> DonHeaders;
         Dictionary<string, IField> FieldList;
-        List<ExpressionField> ScreenList;
         List<Candidate> Cands;
         List<Donor> Dons;
 
@@ -91,14 +88,14 @@ namespace MatchRunBenchmarks
         public void GlobalSetup()
         {
             PolicySystem = new PolicySystem(policy_file, screened_file);
-            DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
-            Tables = TableHelper.DeseralizeTableInput(tables_file);
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, DerivedFields, Tables, OutputType.reqfields);
             CandData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("candidate", cand_data));
             DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
             CandHeaders = TableHelper.ReturnTableColumns(CandData);
             DonHeaders = TableHelper.ReturnTableColumns(DonData);
-            FieldList = CreateFields(RequiredFields, CandHeaders, DonHeaders, DerivedFields, Tables);
+            FieldDescriptors = FieldHelper.CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
+            Tables = TableHelper.DeseralizeTableInput(tables_file);
+            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
+            FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);
             Cands = ParseCandidateTable(CandData, RequiredFields);
             Dons = ParseDonorTable(DonData, RequiredFields);
         }
@@ -136,7 +133,6 @@ namespace MatchRunBenchmarks
             var Policy = DeseralizePolicy(Path.Combine(liver_path,"LiverAllocationPolicy_Reduced.yml"));
             var screenedfile_list = DeseralizeScreenedInput(Path.Combine(liver_path,"LiverScreenedFields.yml"));
             var placement_model = new OfferOnlyModel(Path.Combine(mvp_path, "OfferOnlyPlacementModel.yml"));
-            var derivedfile_list = DeseralizeDerivedInput(Path.Combine(liver_path, "LiverDerivedFields.yml"));
             var tablesfile_list = DeseralizeTableInput(Path.Combine(liver_path, "LiverTables.yml"));
 
 
@@ -146,7 +142,6 @@ namespace MatchRunBenchmarks
                                                                       Path.Combine(liver_path, "LiverScreenedFields.yml")),
                                                      Path.Combine(mvp_path, "OfferOnlyPlacementModel.yml"),
                                                      Model_Type.offer_only);
-            allocation_system.SetRequiredFields(derivedfile_list, tablesfile_list, OutputType.standard);
 
             // read input data
             var cand_tables = BuildTablesFromDirectory(Path.Combine(liver_path, "candidate_data_time_var_and_static"));
@@ -156,7 +151,9 @@ namespace MatchRunBenchmarks
             var don_headers = ReturnTableColumns(don_tables);
             cand_tables.Clear();
             don_tables.Clear();
-            fields = CreateFields(allocation_system.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+            var field_descriptors = CreateFieldDescriptors(Path.Combine(liver_path, "LiverDerivedFields.yml"), cand_headers, don_headers);
+            allocation_system.SetRequiredFields(field_descriptors, tablesfile_list, OutputType.standard);
+            fields = CreateFields(allocation_system.RequiredFields, field_descriptors, tablesfile_list);
         }
 
         [IterationSetup]

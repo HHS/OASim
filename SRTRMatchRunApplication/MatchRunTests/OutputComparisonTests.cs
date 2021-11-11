@@ -46,14 +46,14 @@ namespace MatchRunTests
             List<Candidate> SortedCands;
 
             var PolicySystem = new PolicySystem(policy_file, screened_file);
-            var DerivedFields = FieldHelper.DeseralizeDerivedInput(derived_file);
             var Tables = TableHelper.DeseralizeTableInput(tables_file);
-            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, DerivedFields, Tables, OutputType.reqfields);
             var CandData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("candidate", cand_data));
             var DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
             var CandHeaders = TableHelper.ReturnTableColumns(CandData);
             var DonHeaders = TableHelper.ReturnTableColumns(DonData);
-            var FieldList = CreateFields(RequiredFields, CandHeaders, DonHeaders, DerivedFields, Tables);
+            var FieldDescriptors = CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
+            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
+            var FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);
             var Cands = ParseCandidateTable(CandData, RequiredFields);
             var Dons = ParseDonorTable(DonData, RequiredFields);
             SortedCands = new MRFunction().RunMRFunction(PolicySystem, Cands, Dons[0], FieldList);

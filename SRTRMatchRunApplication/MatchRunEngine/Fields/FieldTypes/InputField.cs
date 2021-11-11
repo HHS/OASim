@@ -10,6 +10,32 @@
     public enum DataType { categorical, numeric, boolean, datetime, collection };
 
     /// <summary>
+    /// The descriptor for the Input Field which is created from the data headers
+    /// </summary>
+    public class InputFieldDescriptor : IFieldDescriptor
+    {
+        /// <summary>
+        /// The name of the field as defined in the input
+        /// </summary>
+        public string Name { get; set; }
+        /// <summary>
+        /// The source of the input
+        /// </summary>
+        public InputSource Source { get; set; }
+        /// <summary>
+        /// The descriptor information converted to a string
+        /// </summary>
+        /// <returns>string representation of the descriptor</returns>
+        public override string ToString() => $"name={Name}, source={Source}";
+
+        public InputFieldDescriptor(string name, InputSource source)
+        {
+            Name = name;
+            Source = source;
+        }
+    }
+
+    /// <summary>
     /// The InputField comes from the input data of the candidate or donor
     /// </summary>
     public class InputField : IField

@@ -62,7 +62,7 @@ namespace SimulationEngine
         public void SetRequiredFields(List<IFieldDescriptor> derivedfile_list, List<ITableDescriptor> tablesfile_list, OutputType output_type, CancellationToken token = default)
         {
             // temp fix to make allocation system work with new matchrunsystem and no reqfields in policysystem
-            MatchRunSystem.DerivedFieldDescriptors = derivedfile_list;
+            MatchRunSystem.FieldDescriptors = derivedfile_list;
             MatchRunSystem.TableDescriptors = tablesfile_list;
             MatchRunSystem.OutputType = output_type;
             MatchRunSystem.SetRequiredFieldsAndParseTables();

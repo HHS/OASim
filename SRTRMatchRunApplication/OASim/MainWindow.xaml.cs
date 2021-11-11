@@ -190,7 +190,7 @@ namespace OASim
                         var don_tables = BuildTablesFromDirectory(don_iterations.Length > 1 ? don_iterations[index] : don_iterations[0]);
                         var cand_headers = ReturnTableColumns(cand_tables);
                         var don_headers = ReturnTableColumns(don_tables);
-                        await ValidateReqFieldsAsync(cand_headers, don_headers, allocationSystem.RequiredFields, derivedfile_list);
+                        await ValidateReqFieldsAsync(allocationSystem.RequiredFields, derivedfile_list);
                         // Create list of events and candidate info
                         var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.RequiredFields);
                         var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.RequiredFields);
@@ -214,7 +214,7 @@ namespace OASim
                         cand_tables.Clear();
                         don_tables.Clear();
                         // create fields
-                        var Fields = CreateFields(allocationSystem.RequiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
+                        var Fields = CreateFields(allocationSystem.RequiredFields, derivedfile_list, tablesfile_list);
                         // run the simulation
                         await RunSimulationAsync(all_events, allocationSystem, candinfo, Fields, random, index + 1, allocation_results);
                         await Task.Run(() => iter_complete++);
@@ -416,7 +416,8 @@ namespace OASim
                 var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
                 var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
                 // Get field sources for the report
-                var FieldList = await Task.Run(() => GetFieldSources(RequiredFields, cand_headers, don_headers, derivedfile_list));
+                var field_descriptors = await Task.Run(() => CreateFieldDescriptors(inputpanel.derived_file.value, cand_headers, don_headers));
+                var FieldList = await Task.Run(() => GetFieldSources(RequiredFields, field_descriptors));
                 WriteRequiredFields(RequiredFields, FieldList, filepath);
 
                 WriteToInfoBox("Required fields report written to " + filepath);
@@ -547,12 +548,9 @@ namespace OASim
         /// Checks that all required fields are present, 
         /// if not writes the missing fields out and quits simulation
         /// </summary>
-        private async Task ValidateReqFieldsAsync(List<string> cand_headers
-                                          , List<string> don_headers
-                                          , Dictionary<string, RequiredField> requiredfields
-                                          , List<IFieldDescriptor> derivedfieldlist)
+        private async Task ValidateReqFieldsAsync(Dictionary<string, RequiredField> requiredfields, List<IFieldDescriptor> fieldDescriptors)
         {
-            var validate_result = await Task.Run(() => ValidateFields(cand_headers, don_headers, requiredfields, derivedfieldlist));
+            var validate_result = await Task.Run(() => ValidateFields(requiredfields, fieldDescriptors));
             if (!validate_result.valid)
             {
                 var missing_message = "Error: The following required fields are missing: ";
