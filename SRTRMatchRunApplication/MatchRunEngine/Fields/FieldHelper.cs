@@ -5,7 +5,6 @@ using System.Data;
 using System.IO;
 using YamlDotNet.Serialization;
 using static MatchRunEngine.RequiredFieldHelper;
-using static MatchRunEngine.TableHelper;
 
 namespace MatchRunEngine
 {
