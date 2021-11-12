@@ -28,6 +28,11 @@
         /// <returns>string representation of the descriptor</returns>
         public override string ToString() => $"name={Name}, source={Source}";
 
+        /// <summary>
+        /// The constructor for the Input Field Descriptor since it's not deserialized 
+        /// </summary>
+        /// <param name="name">The name of the field</param>
+        /// <param name="source">The source of the field</param>
         public InputFieldDescriptor(string name, InputSource source)
         {
             Name = name;
