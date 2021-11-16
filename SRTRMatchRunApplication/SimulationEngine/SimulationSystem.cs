@@ -1,8 +1,10 @@
 ﻿using MatchRunEngine;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading;
+using static MatchRunEngine.ValidationFunctions;
+using static MatchRunEngine.FieldHelper;
+using static MatchRunEngine.TableHelper;
 
 namespace SimulationEngine
 {
@@ -26,7 +28,7 @@ namespace SimulationEngine
         public PolicySystem PolicySystem { get; set; }
         public IPlacementModel PlacementModel { get; set; }
 
-        // add set of Iteration systems (AllocationSystem?) here
+        public List<AllocationSystem> Iterations { get; set; } = new List<AllocationSystem>();
 
         public SimulationSystem()
         {
@@ -50,8 +52,40 @@ namespace SimulationEngine
                 _ => throw new NotImplementedException(),
             };
             PlacementModel = placement_model;
-
         }
 
+        public Validation_Results_Output ValidatePolicy()
+        {
+            PolicySystem.ValidatePolicy(Inputs.Screened_File);
+            return PolicySystem.Validation_results;
+        }
+
+        public void SetRequiredFields()
+        {
+            // get headers from the first iteration - assumes all iterations share the same columns and field definitions
+            var cand_headers = ReturnTableColumns(BuildTablesFromDirectory(Inputs.Iterations[0].Candidate_Folder));
+            var don_headers = ReturnTableColumns(BuildTablesFromDirectory(Inputs.Iterations[0].Donor_Folder));
+
+            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+            TableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
+
+            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, TableDescriptors, OutputType, _cancellationToken);
+            PlacementModel.AddRequiredFields(RequiredFields);
+        }
+
+        public (bool valid, List<string> missingfields) ValidateFields()
+        {
+            return FieldHelper.ValidateFields(RequiredFields, FieldDescriptors);
+        }
+
+        public void SetUpSystem()
+        {
+            Fields = CreateFields(RequiredFields, FieldDescriptors, TableDescriptors);
+            for (int i = 0; i < Inputs.Iterations.Count; i++)
+            {
+                var seed = RandomSeed + i * 100;
+                Iterations.Add(new AllocationSystem(PolicySystem, PlacementModel, Fields, RequiredFields, CutoffDateTime, Inputs.Iterations[i], seed, _cancellationToken));
+            }
+        }
     }
 }

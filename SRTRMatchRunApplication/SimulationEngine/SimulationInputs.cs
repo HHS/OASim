@@ -17,6 +17,6 @@ namespace SimulationEngine
         public Model_Type Model_Type { get; set; }
         public string Model_File { get; set; }
 
-        public IEnumerable<IterationInputs> Iterations { get; set; }
+        public List<IterationInputs> Iterations { get; set; }
     }
 }
