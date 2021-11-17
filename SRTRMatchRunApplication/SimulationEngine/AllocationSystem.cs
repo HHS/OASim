@@ -7,6 +7,7 @@ using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.Candidate;
 using System.IO;
+using System.Threading.Tasks;
 
 namespace SimulationEngine
 {
@@ -15,67 +16,53 @@ namespace SimulationEngine
     /// </summary>
     public class AllocationSystem
     {
-        public PolicySystem PolicySystem { get; set; }
-        public IPlacementModel PlacementModel { get; set; }
-
+        private SimulationSystem MainSystem { get; set; }
         public IterationInputs IterationInputs { get; set; }
 
         public Dictionary<string, Candidate> Candidates { get; set; }
 
         public List<IEvent> Events { get; set; }
 
-        public Dictionary<string, RequiredField> RequiredFields { get; set; }
-        public Dictionary<string, IField> Fields { get; set; }
-
-        public DateTime? CutoffDateTime { get; set; }
+        public int Index { get; set; }
 
         public Random Random { get; set; }
 
-        private readonly CancellationToken _cancellationToken;
-
-
-
         public MRFunction MRFunction { get; set; } = new MRFunction();
 
-        public AllocationSystem(PolicySystem policysystem, IPlacementModel placementModel, Dictionary<string, IField> fields, 
-                                Dictionary<string, RequiredField> requiredfields, DateTime? cutoffDateTime, 
-                                IterationInputs iterationInputs, int randomseed, CancellationToken cancellationToken = default)
+        public AllocationSystem(SimulationSystem system, IterationInputs inputs, int iteration)
         {
-            PolicySystem = policysystem;
-            PlacementModel = placementModel;
-            RequiredFields = requiredfields;
-            Fields = fields;
-            CutoffDateTime = cutoffDateTime;
-            IterationInputs = iterationInputs;
-            Random = new Random(randomseed);
-
-            _cancellationToken = cancellationToken;
+            MainSystem = system;
+            IterationInputs = inputs;
+            Index = iteration + 1;
+            Random = new Random(MainSystem.RandomSeed + iteration * 100);
         }
 
         public void SetCandidatesAndEvents()
         {
             var cand_tables = BuildTablesFromDirectory(IterationInputs.Candidate_Folder);
             var don_tables = BuildTablesFromDirectory(IterationInputs.Donor_Folder);
-            Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), RequiredFields);
+            Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), MainSystem.RequiredFields);
             // select events before cutoff if one is used
-            if (CutoffDateTime != null)
+            if (MainSystem.CutoffDateTime != null)
             {
-                Events = Events.Where(x => x.Event_datetime < CutoffDateTime).ToList();
+                Events = Events.Where(x => x.Event_datetime < MainSystem.CutoffDateTime).ToList();
             }
-            Candidates = CreateCandidatesForSimulation(cand_tables, Events, RequiredFields);
+            Candidates = CreateCandidatesForSimulation(cand_tables, Events, MainSystem.RequiredFields);
         }
 
-        public void RunSimulation(string output_file)
+        public List<(DateTime, string, string, string)> RunSimulation(string output_file)
         {
-            foreach (var update in Events)
+            var results = new List<(DateTime, string, string, string)>();
+            for (int i = 0; i < Events.Count; i++)
             {
+                var update = Events[i];
                 if (update is Don_Event)
                 {
                     var donor = (update as Don_Event).CreateDonor();
                     var (cand_id, null_cand_ids) = Allocate(ReturnEligibleCandidates(Candidates, update.Event_datetime), donor);
                     // add to output
                     // todo: return as progress?
-                    //allocation_results.Add((update.Event_datetime, (index + 1).ToString(), donor.Id, cand_id));
+                    results.Add((update.Event_datetime, Index.ToString(), donor.Id, cand_id));
                     // if any candidates couldn't be matched because of null values, output them to file
                     if (null_cand_ids.Count > 0)
                     {
@@ -93,6 +80,7 @@ namespace SimulationEngine
                     (update as Cand_Event).UpdateCand(Candidates[update.Id]);
                 }
             }
+            return results;
         }
 
         public (string cand_id, HashSet<string> null_cand_ids) Allocate(List<Candidate> candidates, Donor donor)
@@ -100,13 +88,13 @@ namespace SimulationEngine
             // clear the cache
             MRFunction.CandDonValues.Clear();
             // run the match run
-            candidates = MRFunction.RunMRFunction(PolicySystem, candidates, donor, Fields, _cancellationToken);
+            candidates = MRFunction.RunMRFunction(MainSystem.PolicySystem, candidates, donor, MainSystem.Fields, MainSystem._cancellationToken);
             // filter down to potential recipients (offered result)
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
             var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.Id] is Offered).ToList();
             var null_cand_ids = candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
             // place the organ
-            var selected_cand = PlacementModel.PlaceOrgan(donor, potential_recipients, Fields, Random);
+            var selected_cand = MainSystem.PlacementModel.PlaceOrgan(donor, potential_recipients, MainSystem.Fields, Random);
             return ValueTuple.Create(selected_cand, null_cand_ids);
         }
     }

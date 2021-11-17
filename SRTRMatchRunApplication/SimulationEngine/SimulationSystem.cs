@@ -14,7 +14,7 @@ namespace SimulationEngine
 
         public OutputType OutputType { get; set; }
 
-        private readonly CancellationToken _cancellationToken;
+        public readonly CancellationToken _cancellationToken;
 
         public int RandomSeed { get; set; }
 
@@ -83,8 +83,7 @@ namespace SimulationEngine
             Fields = CreateFields(RequiredFields, FieldDescriptors, TableDescriptors);
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
-                var seed = RandomSeed + i * 100;
-                Iterations.Add(new AllocationSystem(PolicySystem, PlacementModel, Fields, RequiredFields, CutoffDateTime, Inputs.Iterations[i], seed, _cancellationToken));
+                Iterations.Add(new AllocationSystem(this, Inputs.Iterations[i], i));
             }
         }
     }
