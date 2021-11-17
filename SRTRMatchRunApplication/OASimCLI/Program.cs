@@ -184,7 +184,7 @@ namespace OASimCLI
                     tasks.Add(Task.Run(() =>
                     {
                         Console.WriteLine($"Creating candidates and events for iteration {0}", index + 1);
-                        var iteration = system.Iterations[i];
+                        var iteration = system.Iterations[index];
                         var random_seed = iteration.SetCandidatesAndEvents();
                         // check if there are donor events
                         if (!iteration.Events.Any(x => x is Don_Event))
