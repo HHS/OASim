@@ -37,11 +37,12 @@ namespace SimulationEngine
 
         }
 
-        public SimulationSystem(SimulationInputs inputs, OutputType outputType, int? randomSeed, CancellationToken token = default)
+        public SimulationSystem(SimulationInputs inputs, OutputType outputType, int? randomSeed, DateTime? cutoff_date, CancellationToken token = default)
         {
             Inputs = inputs;
             OutputType = outputType;
             RandomSeed = randomSeed is null ? Environment.TickCount : (int)randomSeed;
+            CutoffDateTime = cutoff_date is null ? null : cutoff_date;
             _cancellationToken = token;
 
             PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File);
