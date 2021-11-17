@@ -29,10 +29,12 @@ namespace SimulationEngine
 
         public MRFunction MRFunction { get; set; } = new MRFunction();
 
-        public AllocationSystem(SimulationSystem system, IterationInputs inputs, int iteration)
+        public List<(DateTime, string, string, string)> results = new List<(DateTime, string, string, string)>();
+
+        public AllocationSystem(SimulationSystem system, int iteration)
         {
             MainSystem = system;
-            IterationInputs = inputs;
+            IterationInputs = system.Inputs.Iterations[iteration];
             Index = iteration + 1;
             Random = new Random(MainSystem.RandomSeed + iteration * 100);
         }
@@ -52,7 +54,6 @@ namespace SimulationEngine
 
         public List<(DateTime, string, string, string)> RunSimulation(string output_file)
         {
-            var results = new List<(DateTime, string, string, string)>();
             for (int i = 0; i < Events.Count; i++)
             {
                 var update = Events[i];

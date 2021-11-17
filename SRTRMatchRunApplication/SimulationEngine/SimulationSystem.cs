@@ -5,6 +5,8 @@ using System.Threading;
 using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableHelper;
+using System.IO;
+using System.Linq;
 
 namespace SimulationEngine
 {
@@ -83,8 +85,21 @@ namespace SimulationEngine
             Fields = CreateFields(RequiredFields, FieldDescriptors, TableDescriptors);
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
-                Iterations.Add(new AllocationSystem(this, Inputs.Iterations[i], i));
+                Iterations.Add(new AllocationSystem(this, i));
             }
+        }
+
+        public void WriteSimulationResults(string output_file)
+        {
+            new FileInfo(output_file).Directory.Create();
+            var allocation_results = new List<(DateTime, string, string, string)>();
+            foreach (var iteration in Iterations)
+            {
+                allocation_results.AddRange(iteration.results);
+            }
+            var sorted_results = allocation_results.OrderBy(x => int.Parse(x.Item2)).ThenBy(x => x.Item1);
+            var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4)).Prepend("iteration,don_id,cand_id");
+            File.WriteAllLines(output_file, alloc_strings);
         }
     }
 }
