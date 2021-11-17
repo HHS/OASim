@@ -35,11 +35,10 @@ namespace SimulationEngine
         {
             MainSystem = system;
             IterationInputs = system.Inputs.Iterations[iteration];
-            Index = iteration + 1;
-            Random = new Random(MainSystem.RandomSeed + iteration * 100);
+            Index = iteration;
         }
 
-        public void SetCandidatesAndEvents()
+        public int SetCandidatesAndEvents()
         {
             var cand_tables = BuildTablesFromDirectory(IterationInputs.Candidate_Folder);
             var don_tables = BuildTablesFromDirectory(IterationInputs.Donor_Folder);
@@ -50,6 +49,10 @@ namespace SimulationEngine
                 Events = Events.Where(x => x.Event_datetime < MainSystem.CutoffDateTime).ToList();
             }
             Candidates = CreateCandidatesForSimulation(cand_tables, Events, MainSystem.RequiredFields);
+            // create random and return seed used
+            var seed = MainSystem.RandomSeed + Index * 100;
+            Random = new Random(seed);
+            return seed;
         }
 
         public List<(DateTime, string, string, string)> RunSimulation(string output_file)
@@ -63,7 +66,7 @@ namespace SimulationEngine
                     var (cand_id, null_cand_ids) = Allocate(ReturnEligibleCandidates(Candidates, update.Event_datetime), donor);
                     // add to output
                     // todo: return as progress?
-                    results.Add((update.Event_datetime, Index.ToString(), donor.Id, cand_id));
+                    results.Add((update.Event_datetime, (Index + 1).ToString(), donor.Id, cand_id));
                     // if any candidates couldn't be matched because of null values, output them to file
                     if (null_cand_ids.Count > 0)
                     {
