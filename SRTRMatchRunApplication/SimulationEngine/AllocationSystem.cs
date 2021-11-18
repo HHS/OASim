@@ -44,9 +44,9 @@ namespace SimulationEngine
             var don_tables = BuildTablesFromDirectory(IterationInputs.Donor_Folder);
             Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), MainSystem.RequiredFields);
             // select events before cutoff if one is used
-            if (MainSystem.CutoffDateTime != null)
+            if (MainSystem.CutoffDate != null)
             {
-                Events = Events.Where(x => x.Event_datetime < MainSystem.CutoffDateTime).ToList();
+                Events = Events.Where(x => x.Event_datetime < MainSystem.CutoffDate).ToList();
             }
             Candidates = CreateCandidatesForSimulation(cand_tables, Events, MainSystem.RequiredFields);
             // create random and return seed used

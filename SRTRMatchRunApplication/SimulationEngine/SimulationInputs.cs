@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace SimulationEngine
 {
@@ -16,6 +17,8 @@ namespace SimulationEngine
         public string Tables_File { get; set; }
         public Model_Type Model_Type { get; set; }
         public string Model_File { get; set; }
+        public int? Random_Seed { get; set; }
+        public DateTime? Cutoff_Date { get; set; }
 
         public List<IterationInputs> Iterations { get; set; }
     }

@@ -20,7 +20,7 @@ namespace SimulationEngine
 
         public int RandomSeed { get; set; }
 
-        public DateTime? CutoffDateTime { get; set; }
+        public DateTime? CutoffDate { get; set; }
 
         public List<IFieldDescriptor> FieldDescriptors { get; set; }
         public List<ITableDescriptor> TableDescriptors { get; set; }
@@ -37,12 +37,12 @@ namespace SimulationEngine
 
         }
 
-        public SimulationSystem(SimulationInputs inputs, OutputType outputType, int? randomSeed, DateTime? cutoff_date, CancellationToken token = default)
+        public SimulationSystem(SimulationInputs inputs, OutputType outputType, CancellationToken token = default)
         {
             Inputs = inputs;
             OutputType = outputType;
-            RandomSeed = randomSeed is null ? Environment.TickCount : (int)randomSeed;
-            CutoffDateTime = cutoff_date is null ? null : cutoff_date;
+            RandomSeed = inputs.Random_Seed is null ? Environment.TickCount : (int)inputs.Random_Seed;
+            CutoffDate = inputs.Cutoff_Date is null ? null : inputs.Cutoff_Date;
             _cancellationToken = token;
 
             PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File);

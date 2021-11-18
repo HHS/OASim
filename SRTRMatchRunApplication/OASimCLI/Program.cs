@@ -147,11 +147,13 @@ namespace OASimCLI
                     Tables_File = options.tables_file,
                     Model_Type = options.model_type,
                     Model_File = options.model_file,
+                    Random_Seed = options.random_seed,
+                    Cutoff_Date = cutoff_date,
                     Iterations = iteration_inputs
                 };
                 // create simulationsystem
                 Console.WriteLine("Creating Simulation System...");
-                system = new SimulationSystem(inputs, options.output_type, options.random_seed, cutoff_date);
+                system = new SimulationSystem(inputs, options.output_type);
                 // validate the policy
                 if (!ValidatePolicy(system, options, true))
                     return;
