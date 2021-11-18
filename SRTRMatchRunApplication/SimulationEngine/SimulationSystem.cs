@@ -76,11 +76,6 @@ namespace SimulationEngine
             PlacementModel.AddRequiredFields(RequiredFields);
         }
 
-        public (bool valid, List<string> missingfields) ValidateFields()
-        {
-            return FieldHelper.ValidateFields(RequiredFields, FieldDescriptors);
-        }
-
         public void SetUpSystem()
         {
             Fields = CreateFields(RequiredFields, FieldDescriptors, TableDescriptors);

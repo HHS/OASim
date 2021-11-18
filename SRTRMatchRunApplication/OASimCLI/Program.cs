@@ -161,17 +161,6 @@ namespace OASimCLI
                 Console.WriteLine("Parsing and setting the required fields...");
                 system.SetRequiredFields();
                 WriteTableCreateInfo();
-                // validate fields (todo: validate all of them)
-                var (valid, missingfields) = system.ValidateFields();
-                if (!valid)
-                {
-                    var missing_message = "Error: The following required fields are missing: ";
-                    foreach (var field in missingfields)
-                    {
-                        missing_message = missing_message + Environment.NewLine + field;
-                    }
-                    throw new Exception(missing_message);
-                }
                 // set up the iterations
                 Console.WriteLine("Setting up iterations...");
                 system.SetUpSystem();
@@ -187,7 +176,17 @@ namespace OASimCLI
                     {
                         Console.WriteLine($"Creating candidates and events for iteration {0}", index + 1);
                         var iteration = system.Iterations[index];
-                        var random_seed = iteration.SetCandidatesAndEvents();
+                        // validate fields for this iteration
+                        var (valid, missingfields) = iteration.ValidateAndCreateData();
+                        if (!valid)
+                        {
+                            var missing_message = "Error: The following required fields are missing: ";
+                            foreach (var field in missingfields)
+                            {
+                                missing_message = missing_message + Environment.NewLine + field;
+                            }
+                            throw new Exception(missing_message);
+                        }
                         // check if there are donor events
                         if (!iteration.Events.Any(x => x is Don_Event))
                         {
@@ -209,7 +208,7 @@ namespace OASimCLI
                                 }
                             }
                         }
-                        Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, random_seed);
+                        Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, iteration.Random_Seed);
                         Console.WriteLine($"Running simulation for iteration {0}", index + 1);
                         var results = iteration.RunSimulation(options.output_file);
                         pbar.Tick();

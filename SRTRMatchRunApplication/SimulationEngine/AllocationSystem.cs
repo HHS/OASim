@@ -6,6 +6,7 @@ using System.Threading;
 using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.Candidate;
+using static MatchRunEngine.FieldHelper;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -25,6 +26,7 @@ namespace SimulationEngine
 
         public int Index { get; set; }
 
+        public int Random_Seed { get; set; }
         public Random Random { get; set; }
 
         public MRFunction MRFunction { get; set; } = new MRFunction();
@@ -38,21 +40,34 @@ namespace SimulationEngine
             Index = iteration;
         }
 
-        public int SetCandidatesAndEvents()
+        public (bool valid, List<string> missingfields) ValidateAndCreateData()
         {
             var cand_tables = BuildTablesFromDirectory(IterationInputs.Candidate_Folder);
             var don_tables = BuildTablesFromDirectory(IterationInputs.Donor_Folder);
-            Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), MainSystem.RequiredFields);
-            // select events before cutoff if one is used
-            if (MainSystem.CutoffDate != null)
+            // validate that all the required fields are found in this iterations data
+            var cand_headers = ReturnTableColumns(cand_tables);
+            var don_headers = ReturnTableColumns(don_tables);
+            var descriptors = CreateFieldDescriptors(MainSystem.Inputs.Derived_File, cand_headers, don_headers);
+            var validation_results = ValidateFields(MainSystem.RequiredFields, descriptors);
+            if (!validation_results.valid)
             {
-                Events = Events.Where(x => x.Event_datetime < MainSystem.CutoffDate).ToList();
+                return validation_results;
             }
-            Candidates = CreateCandidatesForSimulation(cand_tables, Events, MainSystem.RequiredFields);
-            // create random and return seed used
-            var seed = MainSystem.RandomSeed + Index * 100;
-            Random = new Random(seed);
-            return seed;
+            else
+            {
+                Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), MainSystem.RequiredFields);
+                // select events before cutoff if one is used
+                if (MainSystem.CutoffDate != null)
+                {
+                    Events = Events.Where(x => x.Event_datetime < MainSystem.CutoffDate).ToList();
+                }
+                Candidates = CreateCandidatesForSimulation(cand_tables, Events, MainSystem.RequiredFields);
+                // create random seed and new random
+                Random_Seed = MainSystem.RandomSeed + Index * 100;
+                Random = new Random(Random_Seed);
+
+                return validation_results;
+            }
         }
 
         public List<(DateTime, string, string, string)> RunSimulation(string output_file)
