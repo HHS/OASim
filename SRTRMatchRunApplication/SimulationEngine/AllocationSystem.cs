@@ -70,36 +70,44 @@ namespace SimulationEngine
             }
         }
 
-        public List<(DateTime, string, string, string)> RunSimulation(string output_file)
+        public async Task<int> RunSimulation(string output_file, IProgress<int> progress)
         {
-            for (int i = 0; i < Events.Count; i++)
+            int processCount = await Task.Run(() =>
             {
-                var update = Events[i];
-                if (update is Don_Event)
+                for (int i = 0; i < Events.Count; i++)
                 {
-                    var donor = (update as Don_Event).CreateDonor();
-                    var (cand_id, null_cand_ids) = Allocate(ReturnEligibleCandidates(Candidates, update.Event_datetime), donor);
-                    // add to output
-                    // todo: return as progress?
-                    results.Add((update.Event_datetime, (Index + 1).ToString(), donor.Id, cand_id));
-                    // if any candidates couldn't be matched because of null values, output them to file
-                    if (null_cand_ids.Count > 0)
+                    var update = Events[i];
+                    if (update is Don_Event)
                     {
-                        var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), "null_candidates.csv");
-                        MRFunction.WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                        var donor = (update as Don_Event).CreateDonor();
+                        var (cand_id, null_cand_ids) = Allocate(ReturnEligibleCandidates(Candidates, update.Event_datetime), donor);
+                        // add to output
+                        // todo: return as progress?
+                        results.Add((update.Event_datetime, (Index + 1).ToString(), donor.Id, cand_id));
+                        // if any candidates couldn't be matched because of null values, output them to file
+                        if (null_cand_ids.Count > 0)
+                        {
+                            var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), "null_candidates.csv");
+                            MRFunction.WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                        }
+                        // if organ was placed, set the candidate as transplanted
+                        if (cand_id != null)
+                        {
+                            Candidates[cand_id].Transplanted = true;
+                        }
                     }
-                    // if organ was placed, set the candidate as transplanted
-                    if (cand_id != null)
+                    else if (update is Cand_Event && !(Candidates[update.Id].Transplanted))
                     {
-                        Candidates[cand_id].Transplanted = true;
+                        (update as Cand_Event).UpdateCand(Candidates[update.Id]);
+                    }
+                    if (progress != null)
+                    {
+                        progress.Report((i));
                     }
                 }
-                else if (update is Cand_Event && !(Candidates[update.Id].Transplanted))
-                {
-                    (update as Cand_Event).UpdateCand(Candidates[update.Id]);
-                }
-            }
-            return results;
+                return Events.Count;
+            });
+            return processCount;
         }
 
         public (string cand_id, HashSet<string> null_cand_ids) Allocate(List<Candidate> candidates, Donor donor)

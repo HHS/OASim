@@ -210,9 +210,17 @@ namespace OASimCLI
                         }
                         Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, iteration.Random_Seed);
                         Console.WriteLine($"Running simulation for iteration {0}", index + 1);
-                        var results = iteration.RunSimulation(options.output_file);
-                        pbar.Tick();
+
+                        using var child = pbar.Spawn(iteration.Events.Count, $"Iteration {index + 1}", childOptions);
+                        void ReportProgress(int value)
+                        {
+                            child.Message = $"Iteration {index + 1}, seed {iteration.Random_Seed} (event {value++}/{iteration.Events.Count})";
+                            child.Tick();
+                        }   
+                        var progressIndicator = new Progress<int>(ReportProgress);
+                        var results = iteration.RunSimulation(options.output_file, progressIndicator);
                     }));
+                    pbar.Tick();
                 }
                 // run the iterations
                 Task t = Task.WhenAll(tasks.ToArray());
