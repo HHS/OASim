@@ -208,14 +208,14 @@ namespace MatchRunEngine
             MRExpression MRExpr;
             DataType type;
 
-            var expression = (field as ExpressionFieldDescriptor).Expression;
+            var expression = (field as ExpressionFieldDescriptor).Expression ?? throw new ArgumentException("Error: Null expression", field.Name);
 
             if (_requiredfields.ContainsKey(field.Name))
                 type = _requiredfields[field.Name].Type;
             else
             {
                 if (MRExpression.ReturnType(expression) == null)
-                    throw new Exception("type could not be determined for expression: " + expression);
+                    throw new Exception(string.Format($"Field {0} could not be determined the type for expression {1}", field.Name, expression));
                 type = MRExpression.ReturnType(expression).GetValueOrDefault();
                 _requiredfields.Add(field.Name, new RequiredField(field.Name, type, new HashSet<string>()));
             }
@@ -232,7 +232,7 @@ namespace MatchRunEngine
                 MRExpr = new MRBooleanExpression(expression);
 
             if (MRExpr.FieldRefs.Keys.Contains(field.Name))
-                throw new Exception(string.Format("Expression error: Field '{0}' cannot reference itself in '{1}'", field.Name, expression));
+                throw new Exception(string.Format($"Field {0} cannot reference itself in {1}", field.Name, expression));
 
             AddExpressionFields(MRExpr);
 
@@ -246,8 +246,8 @@ namespace MatchRunEngine
         /// <returns>The list of fields found in the expression</returns>
         private List<string> ParseAggregateField(IFieldDescriptor field)
         {
-            var expression = (field as AggrFieldDescriptor).Expression;
-            var where = (field as AggrFieldDescriptor).Where;
+            var expression = (field as AggrFieldDescriptor).Expression ?? throw new ArgumentException("Error: Null expression", field.Name);
+            var where = (field as AggrFieldDescriptor).Where ?? throw new ArgumentException("Error: Null where expression", field.Name);
 
             var MRExpr = new MRNumericExpression(expression);
             var WhereExpr = new MRBooleanExpression(where);
@@ -256,9 +256,9 @@ namespace MatchRunEngine
                 _requiredfields.Add(field.Name, new RequiredField(field.Name, DataType.numeric, new HashSet<string>()));
 
             if (MRExpr.FieldRefs.Keys.Contains(field.Name))
-                throw new Exception(string.Format("Expression error: Field '{0}' cannot reference itself in '{1}'", field.Name, expression));
+                throw new Exception(string.Format($"Field {0} cannot reference itself in {1}", field.Name, expression));
             if (WhereExpr.FieldRefs.Keys.Contains(field.Name))
-                throw new Exception(string.Format("Expression error: Field '{0}' cannot reference itself in '{1}'", field.Name, where));
+                throw new Exception(string.Format($"Field {0} cannot reference itself in {1}", field.Name, where));
 
             AddExpressionFields(MRExpr);
             AddExpressionFields(WhereExpr);
