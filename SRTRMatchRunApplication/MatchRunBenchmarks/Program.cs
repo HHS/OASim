@@ -118,6 +118,7 @@ namespace MatchRunBenchmarks
         Dictionary<string, Candidate> cand_info;
         Dictionary<string, IField> fields;
         Random random;
+        SimulationSystem system;
 
         static readonly string repo_root = Path.Combine("..", "..", "..", "..", "..", "..",
             "..", "..", "..", "..");
@@ -135,67 +136,33 @@ namespace MatchRunBenchmarks
             var placement_model = new OfferOnlyModel(Path.Combine(mvp_path, "OfferOnlyPlacementModel.yml"));
             var tablesfile_list = DeseralizeTableInput(Path.Combine(liver_path, "LiverTables.yml"));
 
-
-
-            // set up allocation system
-            allocation_system = new AllocationSystem(new PolicySystem(Path.Combine(liver_path,"LiverAllocationPolicy_Reduced.yml"),
-                                                                      Path.Combine(liver_path, "LiverScreenedFields.yml")),
-                                                     Path.Combine(mvp_path, "OfferOnlyPlacementModel.yml"),
-                                                     Model_Type.offer_only);
-
-            // read input data
-            var cand_tables = BuildTablesFromDirectory(Path.Combine(liver_path, "candidate_data_time_var_and_static"));
-            var don_tables = BuildTablesFromDirectory(Path.Combine(liver_path, "donor_data"));
-            all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocation_system.RequiredFields);
-            var cand_headers = ReturnTableColumns(cand_tables);
-            var don_headers = ReturnTableColumns(don_tables);
-            cand_tables.Clear();
-            don_tables.Clear();
-            var field_descriptors = CreateFieldDescriptors(Path.Combine(liver_path, "LiverDerivedFields.yml"), cand_headers, don_headers);
-            allocation_system.SetRequiredFields(field_descriptors, tablesfile_list, OutputType.standard);
-            fields = CreateFields(allocation_system.RequiredFields, field_descriptors, tablesfile_list);
-        }
-
-        [IterationSetup]
-        public void IterationSetup()
-        {
-            var cand_tables = BuildTablesFromDirectory(Path.Combine(liver_path, "candidate_data_time_var_and_static"));
-            cand_info = CreateCandidatesForSimulation(cand_tables, all_events, allocation_system.RequiredFields);
-            cand_tables.Clear();
-            random = new Random(9389029);
-        }
-
-        [Benchmark]
-        public List<String> SimulationCoreLoop()
-        {
-            var removed_cands = new List<Candidate>();
-            var allocation_results = new List<string> {"iteration, don_id, cand_id"};
-            foreach (var update in all_events)
+            var iteration_inputs = new List<IterationInputs>
             {
-                if (update is Don_Event)
+                new IterationInputs
                 {
-                    var donor = (update as Don_Event).CreateDonor();
-                    //Console.WriteLine("Donor event for id {0} at {1}", update.Id, update.Event_datetime);
-                    var (cand_id, null_cand_ids) = allocation_system.Allocate(ReturnEligibleCandidates(cand_info, update.Event_datetime), donor, fields, random);
-                    // add to output
-                    allocation_results.Add(1 + "," + donor.Id + "," + cand_id);
-                    // if organ was placed, remove recipient from list
-                    if (cand_id != null)
-                    {
-                        var placed_cand = cand_info[cand_id];
-                        removed_cands.Add(placed_cand);
-                        cand_info.Remove(cand_id);
-                    }
+                    Candidate_Folder = Path.Combine(liver_path, "candidate_data_time_var_and_static"),
+                    Donor_Folder = Path.Combine(liver_path, "donor_data")
                 }
-                else if (update is Cand_Event && !removed_cands.Exists(x => x.Id == update.Id))
-                {
-                    (update as Cand_Event).UpdateCand(cand_info[update.Id]);
-                }
-            }
-            return allocation_results;
+            };
+            // create simulationinputs
+            var inputs = new SimulationInputs
+            {
+                Policy_File = Path.Combine(liver_path, "LiverAllocationPolicy_Reduced.yml"),
+                Derived_File = Path.Combine(liver_path, "LiverDerivedFields.yml"),
+                Screened_File = Path.Combine(liver_path, "LiverScreenedFields.yml"),
+                Tables_File = Path.Combine(liver_path, "LiverTables.yml"),
+                Model_Type = Model_Type.offer_only,
+                Model_File = Path.Combine(liver_path, "LiverTables.yml"),
+                Random_Seed = 9389029,
+                Iterations = iteration_inputs
+            };
+            system = new SimulationSystem(inputs, OutputType.standard);
+            system.SetRequiredFields();
+            system.SetUpSystem();
+            system.Iterations[0].ValidateAndCreateData();
+            system.Iterations[0].RunSimulation("test", null);
+            system.WriteSimulationResults("test");
         }
-
-
     }
     class Program
     {

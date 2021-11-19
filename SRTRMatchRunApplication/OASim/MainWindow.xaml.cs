@@ -3,7 +3,6 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.Configuration;
 using Serilog;
-using Serilog.Core;
 using Serilog.Events;
 using System;
 using System.Collections.Generic;
@@ -18,14 +17,9 @@ using System.Collections.Concurrent;
 using Avalonia.Threading;
 using MatchRunEngine;
 using SimulationEngine;
-using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.Policy;
-using static MatchRunEngine.Table;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;
-using static MatchRunEngine.Candidate;
-using static MatchRunEngine.DataHelper;
 
 namespace OASim
 {
