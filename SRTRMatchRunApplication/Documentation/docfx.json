@@ -21,14 +21,20 @@
     "content": [
       {
         "files": [
+          "*.yml",
+          "*.md"
+        ]
+      },
+      {
+        "files": [
           "api/**.yml",
           "api/index.md"
         ]
       },
       {
         "files": [
-          "toc.yml",
-          "*.md"
+          "design_docs/**.yml",
+          "design_docs/**.md"
         ]
       }
     ],
