@@ -11,12 +11,7 @@ using ShellProgressBar;
 using System.Collections.Concurrent;
 using System.Threading.Tasks;
 using MatchRunEngine;
-using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.Table;
-using static MatchRunEngine.FieldHelper;
-using static MatchRunEngine.Candidate;
-using static MatchRunEngine.DataHelper;
 
 namespace OASimCLI
 {
@@ -77,7 +72,7 @@ namespace OASimCLI
             inputs.WithParsed(o => RunMatchRun(o));
         }
 
-        public static void RunMatchRun(Options options)
+        public static async Task RunMatchRun(Options options)
         {
             if (options.loglevel != null)
             {
@@ -172,7 +167,7 @@ namespace OASimCLI
                 {
                     var index = i;
                     pbar.Message = $"Running {n_iter} simulation iterations";
-                    tasks.Add(Task.Run(() =>
+                    tasks.Add(Task.Run(async () =>
                     {
                         Console.WriteLine($"Creating candidates and events for iteration {0}", index + 1);
                         var iteration = system.Iterations[index];
@@ -218,13 +213,14 @@ namespace OASimCLI
                             child.Tick();
                         }   
                         var progressIndicator = new Progress<int>(ReportProgress);
-                        var results = iteration.RunSimulation(options.output_file, progressIndicator);
+                        var results = await iteration.RunSimulation(options.output_file, progressIndicator);
+                        pbar.Tick();
                     }));
-                    pbar.Tick();
                 }
                 // run the iterations
                 Task t = Task.WhenAll(tasks.ToArray());
                 t.Wait();
+
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {

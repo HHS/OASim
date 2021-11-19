@@ -102,7 +102,7 @@ namespace SimulationEngine
                     }
                     if (progress != null)
                     {
-                        progress.Report((i));
+                        progress.Report((i+1));
                     }
                 }
                 return Events.Count;
