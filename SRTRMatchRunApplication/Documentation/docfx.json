@@ -64,7 +64,8 @@
     "globalMetadataFiles": [],
     "fileMetadataFiles": [],
     "template": [
-      "default"
+      "default",
+      "templates/lightbox-featherlight"
     ],
     "postProcessors": [],
     "markdownEngineName": "markdig",
