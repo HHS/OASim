@@ -144,6 +144,12 @@ namespace OASim
                         WriteToInfoBox($"Using cutoff date of {cutoff_date}");
                     }
                 }
+                int? random_seed = null;
+                var parse_seed = int.TryParse(inputpanel.random_seed.value, out var parsed_seed);
+                if (parse_seed)
+                {
+                    random_seed = parsed_seed;
+                }
                 // create simulationinputs
                 var inputs = new SimulationInputs
                 {
@@ -153,7 +159,7 @@ namespace OASim
                     Tables_File = inputpanel.tables_file.value,
                     Model_Type = inputpanel.model_type,
                     Model_File = inputpanel.placement_file.value,
-                    Random_Seed = int.Parse(inputpanel.random_seed.value),
+                    Random_Seed = random_seed,
                     Cutoff_Date = cutoff_date,
                     Iterations = iteration_inputs
                 };
@@ -185,8 +191,6 @@ namespace OASim
                     tasks.Add(Task.Run(async () =>
                     {
                         var iteration = system.Iterations[index];
-                        Log.Information($"Iteration {0} using random seed {1}", index++, iteration.Random_Seed);
-                        await CancelOrWriteNextStepAsync(string.Format($"Running iteration {0} with random seed {1}...", index++, iteration.Random_Seed));
                         // validate fields for this iteration
                         var (valid, missingfields) = await Task.Run(() => iteration.ValidateAndCreateData());
                         if (!valid)
@@ -207,8 +211,10 @@ namespace OASim
                             {
                                 cancelToken.Cancel();
                             }
-                        }                      
+                        }
                         // run the simulation
+                        Log.Information($"Iteration {0} using random seed {1}", index, iteration.Random_Seed);
+                        await CancelOrWriteNextStepAsync(string.Format($"Running iteration {0} with random seed {1}...", index, iteration.Random_Seed));
                         await RunSimulationAsync(iteration, index, inputpanel.output_file.value);
                         await Task.Run(() => iter_complete++);
                         await Dispatcher.UIThread.InvokeAsync(() => mainprogresstext.Text = string.Format("iterations: {0}/{1}", iter_complete, n_iter));
