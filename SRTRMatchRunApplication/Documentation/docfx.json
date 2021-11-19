@@ -50,6 +50,10 @@
         ]
       }
     ],
+    "globalMetadata": {
+      "_appTitle": "OASim",
+      "_appLogoPath": "images/SRTR-logo-square_sm.jpg"
+    },
     "dest": "_site",
     "globalMetadataFiles": [],
     "fileMetadataFiles": [],
