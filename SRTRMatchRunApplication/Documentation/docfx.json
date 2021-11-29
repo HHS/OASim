@@ -58,7 +58,12 @@
     ],
     "globalMetadata": {
       "_appTitle": "OASim",
-      "_appLogoPath": "images/SRTR-logo-square_sm.jpg"
+      "_appLogoPath": "images/SRTR-logo-square_sm.jpg",
+      "_gitContribute": {
+        "repo": "https://gitlab.cdrg.org/cdrg/SRTR/OASim",
+        "branch": "develop"
+      },
+      "_gitUrlPattern": "github"
     },
     "dest": "_site",
     "globalMetadataFiles": [],
