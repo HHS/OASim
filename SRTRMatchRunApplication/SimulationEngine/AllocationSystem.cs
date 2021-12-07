@@ -18,6 +18,10 @@ namespace SimulationEngine
     public class AllocationSystem
     {
         private SimulationSystem MainSystem { get; set; }
+
+        private PolicySystem PolicySystem { get; set; }
+        private Dictionary<string, IField> Fields { get; set; }
+
         public IterationInputs IterationInputs { get; set; }
 
         public Dictionary<string, Candidate> Candidates { get; set; }
@@ -38,6 +42,9 @@ namespace SimulationEngine
             MainSystem = system;
             IterationInputs = system.Inputs.Iterations[iteration];
             Index = iteration;
+            // create policy system and fields for each iteraton to avoid concurrency errors with expressions
+            PolicySystem = new PolicySystem(MainSystem.Inputs.Policy_File, MainSystem.Inputs.Screened_File);
+            Fields = CreateFields(MainSystem.RequiredFields, MainSystem.FieldDescriptors, MainSystem.TableDescriptors);
         }
 
         public (bool valid, List<string> missingfields) ValidateAndCreateData()
@@ -87,7 +94,8 @@ namespace SimulationEngine
                         // if any candidates couldn't be matched because of null values, output them to file
                         if (null_cand_ids.Count > 0)
                         {
-                            var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), "null_candidates.csv");
+                            var filename = Index + "_" + i + "_" + "null_candidates.csv";
+                            var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), filename);
                             MRFunction.WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
                         }
                         // if organ was placed, set the candidate as transplanted
@@ -115,13 +123,13 @@ namespace SimulationEngine
             // clear the cache
             MRFunction.CandDonValues.Clear();
             // run the match run
-            candidates = MRFunction.RunMRFunction(MainSystem.PolicySystem, candidates, donor, MainSystem.Fields, MainSystem._cancellationToken);
+            candidates = MRFunction.RunMRFunction(PolicySystem, candidates, donor, Fields, MainSystem._cancellationToken);
             // filter down to potential recipients (offered result)
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
             var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.Id] is Offered).ToList();
             var null_cand_ids = candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
             // place the organ
-            var selected_cand = MainSystem.PlacementModel.PlaceOrgan(donor, potential_recipients, MainSystem.Fields, Random);
+            var selected_cand = MainSystem.PlacementModel.PlaceOrgan(donor, potential_recipients, Fields, Random);
             return ValueTuple.Create(selected_cand, null_cand_ids);
         }
     }
