@@ -213,9 +213,9 @@ namespace OASim
                             }
                         }
                         // run the simulation
-                        Log.Information($"Iteration {0} using random seed {1}", index, iteration.Random_Seed);
-                        await CancelOrWriteNextStepAsync(string.Format($"Running iteration {0} with random seed {1}...", index, iteration.Random_Seed));
-                        await RunSimulationAsync(iteration, index, inputpanel.output_file.value);
+                        Log.Information($"Iteration {0} using random seed {1}", iteration.Index + 1, iteration.Random_Seed);
+                        await CancelOrWriteNextStepAsync(string.Format("Running iteration {0} with random seed {1}...", iteration.Index + 1, iteration.Random_Seed));
+                        await RunSimulationAsync(iteration, inputpanel.output_file.value);
                         await Task.Run(() => iter_complete++);
                         await Dispatcher.UIThread.InvokeAsync(() => mainprogresstext.Text = string.Format("iterations: {0}/{1}", iter_complete, n_iter));
                         await Dispatcher.UIThread.InvokeAsync(() => mainprogressbar.Value = iter_complete);
@@ -273,12 +273,12 @@ namespace OASim
         /// Runs the simulation, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunSimulationAsync(AllocationSystem allocationSystem, int iteration, string output_file)
+        private async Task RunSimulationAsync(AllocationSystem allocationSystem, string output_file)
         {
             var iter_total_events = allocationSystem.Events.Count();
             var event_progress = (double)1 / iter_total_events;
             var update_progress = Math.Ceiling((double)iter_total_events / 100);
-            var progressgrid = progresspanel.Children[iteration] as Grid;
+            var progressgrid = progresspanel.Children[allocationSystem.Index] as Grid;
             var progressbar = progressgrid.Children[0] as ProgressBar;
             var progresstext = progressgrid.Children[1] as TextBlock;
             await Dispatcher.UIThread.InvokeAsync(() => progressbar.Maximum = 1);
@@ -286,14 +286,14 @@ namespace OASim
             {
                 if (value % update_progress == 0)
                 {
-                    await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0}, event {1}/{2}", iteration, value + 1, iter_total_events));
+                    await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0}, event {1}/{2}", allocationSystem.Index + 1, value + 1, iter_total_events));
                     await Dispatcher.UIThread.InvokeAsync(() => progressbar.Value = (value + 1) * event_progress);
                 }
                 cancelToken.Token.ThrowIfCancellationRequested();
             }
             var progressIndicator = new Progress<int>(ReportProgressAsync);
             var results = await allocationSystem.RunSimulationAsync(output_file, progressIndicator);
-            await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0} completed", iteration));
+            await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0} completed", allocationSystem.Index + 1));
         }
 
         public async void ValidatePolicyReport()
