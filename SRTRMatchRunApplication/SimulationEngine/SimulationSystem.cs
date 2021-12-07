@@ -1,42 +1,79 @@
 ﻿using MatchRunEngine;
 using System;
+using System.IO;
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading;
 using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableHelper;
-using System.IO;
-using System.Linq;
 
 namespace SimulationEngine
 {
+    /// <summary>
+    /// The system that sets up the simulation and creates iterations
+    /// </summary>
     public class SimulationSystem
     {
+        /// <summary>
+        /// The inputs used for setting up and running the simulation
+        /// </summary>
         public SimulationInputs Inputs { get; set; }
-
+        /// <summary>
+        /// The type of output requested which determines the fields that get added and written out
+        /// </summary>
         public OutputType OutputType { get; set; }
-
+        /// <summary>
+        /// The token used to cancel the simulation early
+        /// </summary>
         public readonly CancellationToken _cancellationToken;
-
+        /// <summary>
+        /// The starting random seed, if input is not provided it is generated from the tick count
+        /// </summary>
         public int RandomSeed { get; set; }
-
+        /// <summary>
+        /// The date to parse the events by 
+        /// </summary>
         public DateTime? CutoffDate { get; set; }
-
+        /// <summary>
+        /// The list of field descriptors created from the input
+        /// </summary>
         public List<IFieldDescriptor> FieldDescriptors { get; set; }
+        /// <summary>
+        /// The list of table descriptors created from the input
+        /// </summary>
         public List<ITableDescriptor> TableDescriptors { get; set; }
+        /// <summary>
+        /// The dictionary of RequiredFields for the given Policy and Placement Model
+        /// </summary>
         public Dictionary<string, RequiredField> RequiredFields { get; set; }
-        public Dictionary<string, IField> Fields { get; set; }
-
+        /// <summary>
+        /// The Policy System used to validate the policy and create required fields
+        /// </summary>
         public PolicySystem PolicySystem { get; set; }
+        /// <summary>
+        /// The placement model to use to place the allocated organs
+        /// </summary>
         public IPlacementModel PlacementModel { get; set; }
-
+        /// <summary>
+        /// The list of iterations created from the IterationInputs in SimulationInputs
+        /// </summary>
         public List<AllocationSystem> Iterations { get; set; } = new List<AllocationSystem>();
 
+        /// <summary>
+        /// Empty constructor for the SimulationSystem
+        /// </summary>
         public SimulationSystem()
         {
 
         }
 
+        /// <summary>
+        /// The constructor for the SimulationSystem that takes in inputs
+        /// </summary>
+        /// <param name="inputs">The inputs to use for creating the system</param>
+        /// <param name="outputType">The type of output requested</param>
+        /// <param name="token">The cancellation token used to stop the run early</param>
         public SimulationSystem(SimulationInputs inputs, OutputType outputType, CancellationToken token = default)
         {
             Inputs = inputs;
@@ -57,12 +94,19 @@ namespace SimulationEngine
             PlacementModel = placement_model;
         }
 
+        /// <summary>
+        /// Validate the Policy System
+        /// </summary>
+        /// <returns>The validation results</returns>
         public Validation_Results_Output ValidatePolicy()
         {
             PolicySystem.ValidatePolicy(Inputs.Screened_File);
             return PolicySystem.Validation_results;
         }
 
+        /// <summary>
+        /// Parses the inputs to set the required fields for this system
+        /// </summary>
         public void SetRequiredFields()
         {
             // get headers from the first iteration - assumes all iterations share the same columns and field definitions
@@ -76,15 +120,21 @@ namespace SimulationEngine
             PlacementModel.AddRequiredFields(RequiredFields);
         }
 
+        /// <summary>
+        /// Creates the list of iterations
+        /// </summary>
         public void SetUpSystem()
         {
-            Fields = CreateFields(RequiredFields, FieldDescriptors, TableDescriptors);
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
                 Iterations.Add(new AllocationSystem(this, i));
             }
         }
 
+        /// <summary>
+        /// Writes the results of the simulation by combining all the iteration results
+        /// </summary>
+        /// <param name="output_file">The path of the output file</param>
         public void WriteSimulationResults(string output_file)
         {
             new FileInfo(output_file).Directory.Create();
