@@ -292,7 +292,7 @@ namespace OASim
                 cancelToken.Token.ThrowIfCancellationRequested();
             }
             var progressIndicator = new Progress<int>(ReportProgressAsync);
-            var results = await allocationSystem.RunSimulation(output_file, progressIndicator);
+            var results = await allocationSystem.RunSimulationAsync(output_file, progressIndicator);
             await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0} completed", iteration));
         }
 

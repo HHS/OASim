@@ -69,7 +69,7 @@ namespace OASimCLI
         static void Main(string[] args)
         {
             var inputs = Parser.Default.ParseArguments<Options>(args);
-            inputs.WithParsed(o => RunMatchRun(o));
+            inputs.WithParsed(async o => await RunMatchRun(o));
         }
 
         public static async Task RunMatchRun(Options options)
@@ -213,13 +213,13 @@ namespace OASimCLI
                             child.Tick();
                         }   
                         var progressIndicator = new Progress<int>(ReportProgress);
-                        var results = await iteration.RunSimulation(options.output_file, progressIndicator);
+                        var results = await iteration.RunSimulationAsync(options.output_file, progressIndicator);
                         pbar.Tick();
                     }));
                 }
                 // run the iterations
                 Task t = Task.WhenAll(tasks.ToArray());
-                t.Wait();
+                await t;
 
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))

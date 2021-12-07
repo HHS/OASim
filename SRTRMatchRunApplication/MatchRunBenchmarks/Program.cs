@@ -160,7 +160,7 @@ namespace MatchRunBenchmarks
             system.SetRequiredFields();
             system.SetUpSystem();
             system.Iterations[0].ValidateAndCreateData();
-            system.Iterations[0].RunSimulation("test", null);
+            system.Iterations[0].RunSimulationAsync("test", null);
             system.WriteSimulationResults("test");
         }
     }
