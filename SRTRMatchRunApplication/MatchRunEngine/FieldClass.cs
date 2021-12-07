@@ -199,7 +199,7 @@ namespace MatchRunEngine
             // create hashsets of all don_ids and cand_ids
             HashSet<string> don_ids = new HashSet<string>(query.Keys);
             HashSet<string> cand_ids = new HashSet<string>(cand_table.AsEnumerable().Select(x => x.Field<string>(DataClasses.candid)));
-            
+
             // fill num_mismatches with the number of unique hla values as the default value
             // since that's the max number of mismatches possible 
             foreach (string don_id in don_ids)
