@@ -69,10 +69,10 @@ namespace OASimCLI
         static void Main(string[] args)
         {
             var inputs = Parser.Default.ParseArguments<Options>(args);
-            inputs.WithParsed(async o => await RunMatchRun(o));
+            inputs.WithParsed(o => RunMatchRun(o));
         }
 
-        public static async Task RunMatchRun(Options options)
+        public static void RunMatchRun(Options options)
         {
             if (options.loglevel != null)
             {
@@ -219,7 +219,7 @@ namespace OASimCLI
                 }
                 // run the iterations
                 Task t = Task.WhenAll(tasks.ToArray());
-                await t;
+                t.Wait();
 
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
