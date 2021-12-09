@@ -191,7 +191,7 @@ namespace MatchRunEngine
         /// <returns>List of candidates eligible for the event</returns>
         public static List<Candidate> ReturnEligibleCandidates(Dictionary<string, Candidate> candidates, DateTime event_datetime)
         {
-            return candidates.Where(x => x.Value.Eligibility_date <= event_datetime).Select(y => y.Value).ToList();
+            return candidates.Where(x => x.Value.Eligibility_date <= event_datetime & !x.Value.Transplanted).Select(y => y.Value).ToList();
         }
     }
 }
