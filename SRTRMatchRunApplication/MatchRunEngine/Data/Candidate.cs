@@ -9,7 +9,7 @@ using static MatchRunEngine.ValueDictionary;
 namespace MatchRunEngine
 {
     /// <summary>
-    /// Candidate represents a single candidate and all of their input data (id, organ(s) needed, and input values)
+    /// Candidate stores a single set of data (id, organ(s) needed, and data parsed as fields) for a single candidate; in the context of a simulation a candidate object only represents values as of the last processed candidate event. 
     /// </summary>
     public class Candidate
     {
@@ -191,7 +191,7 @@ namespace MatchRunEngine
         /// <returns>List of candidates eligible for the event</returns>
         public static List<Candidate> ReturnEligibleCandidates(Dictionary<string, Candidate> candidates, DateTime event_datetime)
         {
-            return candidates.Where(x => x.Value.Eligibility_date <= event_datetime).Select(y => y.Value).ToList();
+            return candidates.Where(x => x.Value.Eligibility_date <= event_datetime & !x.Value.Transplanted).Select(y => y.Value).ToList();
         }
     }
 }
