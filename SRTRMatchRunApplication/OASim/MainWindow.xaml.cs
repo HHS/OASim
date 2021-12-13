@@ -192,7 +192,7 @@ namespace OASim
                     {
                         var iteration = system.Iterations[index];
                         // validate fields for this iteration
-                        var (valid, missingfields) = await Task.Run(() => iteration.ValidateAndCreateData());
+                        var (valid, missingfields) = await Task.Run(() => iteration.ValidateAndCreateData(system.Inputs.Derived_File, system.RequiredFields, system.CutoffDate, system.RandomSeed));
                         if (!valid)
                         {
                             var missing_message = "Error: The following required fields are missing: ";

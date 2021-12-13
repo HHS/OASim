@@ -172,7 +172,7 @@ namespace OASimCLI
                         Console.WriteLine($"Creating candidates and events for iteration {0}", index + 1);
                         var iteration = system.Iterations[index];
                         // validate fields for this iteration
-                        var (valid, missingfields) = iteration.ValidateAndCreateData();
+                        var (valid, missingfields) = iteration.ValidateAndCreateData(system.Inputs.Derived_File, system.RequiredFields, system.CutoffDate, system.RandomSeed);
                         if (!valid)
                         {
                             var missing_message = "Error: The following required fields are missing: ";

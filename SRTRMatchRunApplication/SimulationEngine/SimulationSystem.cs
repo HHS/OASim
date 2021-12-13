@@ -127,7 +127,13 @@ namespace SimulationEngine
         {
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
-                Iterations.Add(new AllocationSystem(this, i));
+                var allocsystem = new AllocationSystem(i, Inputs.Iterations[i], PlacementModel, _cancellationToken)
+                {
+                    // create policy system and fields for each iteraton to avoid concurrency errors with expressions
+                    PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File),
+                    Fields = CreateFields(RequiredFields, FieldDescriptors, TableDescriptors)
+                };
+                Iterations.Add(allocsystem);
             }
         }
 

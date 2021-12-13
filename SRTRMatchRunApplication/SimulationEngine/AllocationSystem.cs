@@ -8,6 +8,7 @@ using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.FieldHelper;
+using System.Threading;
 
 namespace SimulationEngine
 {
@@ -17,17 +18,19 @@ namespace SimulationEngine
     public class AllocationSystem
     {
         /// <summary>
-        /// The SimulationSystem used for its parameters
-        /// </summary>
-        private SimulationSystem MainSystem { get; set; }
-        /// <summary>
         /// The PolicySystem created per iteration
         /// </summary>
-        private PolicySystem PolicySystem { get; set; }
+        public PolicySystem PolicySystem { get; set; }
         /// <summary>
         /// The Dictionary of Fields to use to run the allocation
         /// </summary>
-        private Dictionary<string, IField> Fields { get; set; }
+        public Dictionary<string, IField> Fields { get; set; }
+
+        private CancellationToken CancelToken { get; set; }
+
+        public IPlacementModel PlacementModel { get; set; }
+
+        public IterationInputs Inputs { get; set; }
         /// <summary>
         /// The Dictionary of Candidates at however many events have been parsed
         /// </summary>
@@ -62,43 +65,44 @@ namespace SimulationEngine
         /// </summary>
         /// <param name="system">The SimulationSystem running it</param>
         /// <param name="iteration">The order of this iteration</param>
-        public AllocationSystem(SimulationSystem system, int iteration)
+        public AllocationSystem(int iteration, IterationInputs inputs, IPlacementModel model, CancellationToken token = default)
         {
-            MainSystem = system;
             Index = iteration;
-            // create policy system and fields for each iteraton to avoid concurrency errors with expressions
-            PolicySystem = new PolicySystem(MainSystem.Inputs.Policy_File, MainSystem.Inputs.Screened_File);
-            Fields = CreateFields(MainSystem.RequiredFields, MainSystem.FieldDescriptors, MainSystem.TableDescriptors);
+            Inputs = inputs;
+            PlacementModel = model;
+
+            CancelToken = token;
+
         }
 
         /// <summary>
         /// Creates the list of candidates and events if the data is valid
         /// </summary>
         /// <returns>True and an empty list if the data is valid, false and a list of missing fields if it's not</returns>
-        public (bool valid, List<string> missingfields) ValidateAndCreateData()
+        public (bool valid, List<string> missingfields) ValidateAndCreateData(string derived_file, Dictionary<string, RequiredField> reqfields, DateTime? cutoff, int randomseed)
         {
-            var cand_tables = BuildTablesFromDirectory(MainSystem.Inputs.Iterations[Index].Candidate_Folder);
-            var don_tables = BuildTablesFromDirectory(MainSystem.Inputs.Iterations[Index].Donor_Folder);
+            var cand_tables = BuildTablesFromDirectory(Inputs.Candidate_Folder);
+            var don_tables = BuildTablesFromDirectory(Inputs.Donor_Folder);
             // validate that all the required fields are found in this iterations data
             var cand_headers = ReturnTableColumns(cand_tables);
             var don_headers = ReturnTableColumns(don_tables);
-            var descriptors = CreateFieldDescriptors(MainSystem.Inputs.Derived_File, cand_headers, don_headers);
-            var validation_results = ValidateFields(MainSystem.RequiredFields, descriptors);
+            var descriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
+            var validation_results = ValidateFields(reqfields, descriptors);
             if (!validation_results.valid)
             {
                 return validation_results;
             }
             else
             {
-                Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), MainSystem.RequiredFields);
+                Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), reqfields);
                 // select events before cutoff if one is used
-                if (MainSystem.CutoffDate != null)
+                if (cutoff != null)
                 {
-                    Events = Events.Where(x => x.Event_datetime < MainSystem.CutoffDate).ToList();
+                    Events = Events.Where(x => x.Event_datetime < cutoff).ToList();
                 }
-                Candidates = CreateCandidatesForSimulation(cand_tables, Events, MainSystem.RequiredFields);
+                Candidates = CreateCandidatesForSimulation(cand_tables, Events, reqfields);
                 // create random seed and new random
-                Random_Seed = MainSystem.RandomSeed + Index * 100;
+                Random_Seed = randomseed + Index * 100;
                 Random = new Random(Random_Seed);
 
                 return validation_results;
@@ -162,13 +166,13 @@ namespace SimulationEngine
             // clear the cache
             MRFunction.CandDonValues.Clear();
             // run the match run
-            candidates = MRFunction.RunMRFunction(PolicySystem, candidates, donor, Fields, MainSystem._cancellationToken);
+            candidates = MRFunction.RunMRFunction(PolicySystem, candidates, donor, Fields, CancelToken);
             // filter down to potential recipients (offered result)
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
             var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.Id] is Offered).ToList();
             var null_cand_ids = candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
             // place the organ
-            var selected_cand = MainSystem.PlacementModel.PlaceOrgan(donor, potential_recipients, Fields, Random);
+            var selected_cand = PlacementModel.PlaceOrgan(donor, potential_recipients, Fields, Random);
             return ValueTuple.Create(selected_cand, null_cand_ids);
         }
     }
