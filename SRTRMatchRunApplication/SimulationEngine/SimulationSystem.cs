@@ -40,9 +40,9 @@ namespace SimulationEngine
         /// </summary>
         public List<IFieldDescriptor> FieldDescriptors { get; set; }
         /// <summary>
-        /// The list of table descriptors created from the input
+        /// The list of lookup table descriptors created from the input
         /// </summary>
-        public List<ITableDescriptor> TableDescriptors { get; set; }
+        public List<ITableDescriptor> LookUpTableDescriptors { get; set; }
         /// <summary>
         /// The dictionary of RequiredFields for the given Policy and Placement Model
         /// </summary>
@@ -114,9 +114,9 @@ namespace SimulationEngine
             var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
 
             FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
-            TableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
+            LookUpTableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
 
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, TableDescriptors, OutputType, _cancellationToken);
+            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
             PlacementModel.AddRequiredFields(RequiredFields);
         }
 
@@ -131,7 +131,7 @@ namespace SimulationEngine
                 {
                     // create policy system and fields for each iteraton to avoid concurrency errors with expressions
                     PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File),
-                    Fields = CreateFields(RequiredFields, FieldDescriptors, TableDescriptors)
+                    Fields = CreateFields(RequiredFields, FieldDescriptors, LookUpTableDescriptors)
                 };
                 Iterations.Add(allocsystem);
             }

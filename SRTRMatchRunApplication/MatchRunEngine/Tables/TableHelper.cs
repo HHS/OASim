@@ -114,12 +114,6 @@ namespace MatchRunEngine
             return columns;
         }
 
-        private static List<string> ParseHeadersFromFile(string filepath)
-        {
-            var headers = File.ReadLines(filepath).First(x => !x.StartsWith("#"));
-            return headers.Split(",").ToList();
-        }
-
         /// <summary>
         /// Gets the columns from the given list of tables
         /// </summary>
@@ -133,6 +127,12 @@ namespace MatchRunEngine
                 columns.AddRange(GetHeaders(table));
             }
             return columns.Distinct().ToList();
+        }
+
+        private static List<string> ParseHeadersFromFile(string filepath)
+        {
+            var headers = File.ReadLines(filepath).First(x => !x.StartsWith("#"));
+            return headers.Split(",").ToList();
         }
 
         /// <summary>
