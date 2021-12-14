@@ -124,7 +124,7 @@ namespace MatchRunEngine
             var first_event = all_events.First().Event_datetime;
             var cand_events = all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
             var cand_dict = new Dictionary<string, Candidate>();
-            var cand_req_fields = ReturnTableColumns(cand_tables).Intersect(requiredfields.Select(x => x.Key));
+            var cand_req_fields = GetHeaders(cand_tables).Intersect(requiredfields.Select(x => x.Key));
             // create candidates from static tables
             var candidates = ParseCandidateTables(cand_tables, requiredfields, false);
             // add candidates only found in timevarying tables

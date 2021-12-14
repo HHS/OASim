@@ -78,15 +78,46 @@ namespace MatchRunEngine
             return tables;
         }
 
-        /// <summary>
-        /// Gets the columns from the given table
-        /// </summary>
-        /// <param name="table">The table to parse for columns</param>
-        /// <returns>The columns as a list of strings</returns>
-        public static List<string> ReturnTableColumns(Table table)
+        public static List<string> GetHeaders(ITableDescriptor descriptor)
+        {
+            if (descriptor is FileTableDescriptor)
+            {
+                return ParseHeadersFromFile((descriptor as FileTableDescriptor).Path);
+            }
+            else
+            {
+                var table = BuildTableFromDescriptor(descriptor);
+                return GetHeaders(table);
+            }
+        }
+
+        public static List<string> GetHeaders(string directory)
+        {
+            var headers = new List<string>();
+            foreach (var table in Directory.EnumerateFiles(directory))
+            {
+                headers.AddRange(ParseHeadersFromFile(table));
+            }
+            foreach (var folder in Directory.EnumerateDirectories(directory))
+            {
+                foreach (var table in Directory.EnumerateFiles(folder))
+                {
+                    headers.AddRange(ParseHeadersFromFile(table));
+                }
+            }
+            return headers.Distinct().ToList();
+        }
+
+        public static List<string> GetHeaders(Table table)
         {
             var columns = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
             return columns;
+        }
+
+        private static List<string> ParseHeadersFromFile(string filepath)
+        {
+            var headers = File.ReadLines(filepath).First(x => !x.StartsWith("#"));
+            return headers.Split(",").ToList();
         }
 
         /// <summary>
@@ -94,12 +125,12 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="tables">The list of tables to parse for columns</param>
         /// <returns>The columns as a list of strings</returns>
-        public static List<string> ReturnTableColumns(List<Table> tables)
+        public static List<string> GetHeaders(List<Table> tables)
         {
             var columns = new List<string>();
             foreach (var table in tables)
             {
-                columns.AddRange(ReturnTableColumns(table));
+                columns.AddRange(GetHeaders(table));
             }
             return columns.Distinct().ToList();
         }

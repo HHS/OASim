@@ -84,8 +84,8 @@ namespace SimulationEngine
             var cand_tables = BuildTablesFromDirectory(Inputs.Candidate_Folder);
             var don_tables = BuildTablesFromDirectory(Inputs.Donor_Folder);
             // validate that all the required fields are found in this iterations data
-            var cand_headers = ReturnTableColumns(cand_tables);
-            var don_headers = ReturnTableColumns(don_tables);
+            var cand_headers = GetHeaders(cand_tables);
+            var don_headers = GetHeaders(don_tables);
             var descriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
             var validation_results = ValidateFields(reqfields, descriptors);
             if (!validation_results.valid)

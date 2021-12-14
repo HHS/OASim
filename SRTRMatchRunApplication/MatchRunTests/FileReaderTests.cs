@@ -104,8 +104,8 @@ namespace MatchRunTests
                 var tables_list = DeseralizeTableInput(tables_file);
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
-                var cand_headers = ReturnTableColumns(cand_table);
-                var don_headers = ReturnTableColumns(don_table);
+                var cand_headers = GetHeaders(cand_table);
+                var don_headers = GetHeaders(don_table);
                 var FieldDescriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
                 var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, tables_list, OutputType.reqfields);
                 var valid_field_check = ValidateFields(RequiredFieldsList, FieldDescriptors);
@@ -114,7 +114,7 @@ namespace MatchRunTests
                 valid_field_check.missingfields.Count.Should().Be(0);
 
                 var bad_candtable = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", bad_cand_file));
-                var bad_candheader = ReturnTableColumns(bad_candtable);
+                var bad_candheader = GetHeaders(bad_candtable);
                 var bad_descriptors = CreateFieldDescriptors(derived_file, bad_candheader, don_headers);
                 var bad_field_check = ValidateFields(RequiredFieldsList, bad_descriptors);
 
@@ -134,8 +134,8 @@ namespace MatchRunTests
                 var tables_list = DeseralizeTableInput(tables_file);
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
-                var cand_headers = ReturnTableColumns(cand_table);
-                var don_headers = ReturnTableColumns(don_table);
+                var cand_headers = GetHeaders(cand_table);
+                var don_headers = GetHeaders(don_table);
                 var field_descriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
                 var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, field_descriptors, tables_list, OutputType.reqfields);
                 var FieldList = CreateFields(RequiredFieldsList, field_descriptors, tables_list);

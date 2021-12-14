@@ -387,8 +387,8 @@ namespace OASim
                 await CancelOrWriteNextStepAsync("Creating donor table...");
                 var don_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.donor_folder.value.Split(",").First()));
                 CancelOrWriteTableInfo();
-                var cand_headers = await Task.Run(() => ReturnTableColumns(cand_table));
-                var don_headers = await Task.Run(() => ReturnTableColumns(don_table));
+                var cand_headers = await Task.Run(() => GetHeaders(cand_table));
+                var don_headers = await Task.Run(() => GetHeaders(don_table));
                 // Get field sources for the report
                 var field_descriptors = await Task.Run(() => CreateFieldDescriptors(inputpanel.derived_file.value, cand_headers, don_headers));
                 var FieldList = await Task.Run(() => GetFieldSources(RequiredFields, field_descriptors));

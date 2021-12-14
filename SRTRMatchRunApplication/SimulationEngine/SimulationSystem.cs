@@ -110,8 +110,8 @@ namespace SimulationEngine
         public void SetRequiredFields()
         {
             // get headers from the first iteration - assumes all iterations share the same columns and field definitions
-            var cand_headers = ReturnTableColumns(BuildTablesFromDirectory(Inputs.Iterations[0].Candidate_Folder));
-            var don_headers = ReturnTableColumns(BuildTablesFromDirectory(Inputs.Iterations[0].Donor_Folder));
+            var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
+            var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
 
             FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
             TableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();

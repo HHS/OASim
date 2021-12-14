@@ -159,7 +159,7 @@ namespace MatchRunEngine
         /// </summary>
         private void SetRequiredFields()
         {
-            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, ReturnTableColumns(CandidateTable), ReturnTableColumns(DonorTable));
+            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, GetHeaders(CandidateTable), GetHeaders(DonorTable));
             TableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
                                       
             RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, TableDescriptors, OutputType, _cancellationToken);
