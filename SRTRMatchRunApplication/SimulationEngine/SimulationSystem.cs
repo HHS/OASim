@@ -120,14 +120,13 @@ namespace SimulationEngine
         public List<(int iteration, bool valid, List<string> missingfields)> ValidateIterations()
         {
             var results = new List<(int, bool, List<string>)>();
-            // get headers from the first iteration to create full list of descriptors
-            var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
-            var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
-            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
-
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
-                var (valid, missingfields) = ValidateFields(RequiredFields, FieldDescriptors);
+                var cand_headers = GetHeaders(Inputs.Iterations[i].Candidate_Folder);
+                var don_headers = GetHeaders(Inputs.Iterations[i].Donor_Folder);
+                var iter_descriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+
+                var (valid, missingfields) = ValidateFields(RequiredFields, iter_descriptors);
                 results.Add((i, valid, missingfields));
             }
             return results;
@@ -138,6 +137,11 @@ namespace SimulationEngine
         /// </summary>
         public void SetUpSystem()
         {
+            // set FieldDescriptors using the first iterations headers
+            var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
+            var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
+            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
                 var allocsystem = new AllocationSystem(i, Inputs.Iterations[i], PlacementModel, _cancellationToken)
