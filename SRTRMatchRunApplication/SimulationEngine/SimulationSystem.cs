@@ -109,15 +109,28 @@ namespace SimulationEngine
         /// </summary>
         public void SetRequiredFields()
         {
-            // get headers from the first iteration - assumes all iterations share the same columns and field definitions
-            var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
-            var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
-
-            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+            var derived_descriptors = !string.IsNullOrWhiteSpace(Inputs.Derived_File) ? DeseralizeDerivedInput(Inputs.Derived_File) : new List<IFieldDescriptor>();
             LookUpTableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
 
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
+            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_descriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
             PlacementModel.AddRequiredFields(RequiredFields);
+        }
+
+
+        public List<(int iteration, bool valid, List<string> missingfields)> ValidateIterations()
+        {
+            var results = new List<(int, bool, List<string>)>();
+            // get headers from the first iteration to create full list of descriptors
+            var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
+            var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
+            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+
+            for (int i = 0; i < Inputs.Iterations.Count; i++)
+            {
+                var (valid, missingfields) = ValidateFields(RequiredFields, FieldDescriptors);
+                results.Add((i, valid, missingfields));
+            }
+            return results;
         }
 
         /// <summary>

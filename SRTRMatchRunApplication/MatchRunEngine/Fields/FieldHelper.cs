@@ -24,7 +24,7 @@ namespace MatchRunEngine
             // create a list of headers from both cand and donor
             var headerfields = field_descriptors.Where(x => x is InputFieldDescriptor).Select(x => x.Name);
             var derivednames = field_descriptors.Where(x => !(x is InputFieldDescriptor)).Select(x => x.Name);
-            var requiredheaderfields = requiredfields.Select(x => x.Key).Except(derivednames).ToList();
+            var requiredheaderfields = requiredfields.Select(x => x.Key).Except(derivednames);
             var missingfields = requiredheaderfields.Except(headerfields).ToList();
             // if there is at least one missing field, return false
             if (missingfields.Count > 0)

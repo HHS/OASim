@@ -79,34 +79,21 @@ namespace SimulationEngine
         /// Creates the list of candidates and events if the data is valid
         /// </summary>
         /// <returns>True and an empty list if the data is valid, false and a list of missing fields if it's not</returns>
-        public (bool valid, List<string> missingfields) ValidateAndCreateData(string derived_file, Dictionary<string, RequiredField> reqfields, DateTime? cutoff, int randomseed)
+        public void CreateData(Dictionary<string, RequiredField> reqfields, DateTime? cutoff, int randomseed)
         {
             var cand_tables = BuildTablesFromDirectory(Inputs.Candidate_Folder);
             var don_tables = BuildTablesFromDirectory(Inputs.Donor_Folder);
-            // validate that all the required fields are found in this iterations data
-            var cand_headers = GetHeaders(cand_tables);
-            var don_headers = GetHeaders(don_tables);
-            var descriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
-            var validation_results = ValidateFields(reqfields, descriptors);
-            if (!validation_results.valid)
-            {
-                return validation_results;
-            }
-            else
-            {
-                Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), reqfields);
-                // select events before cutoff if one is used
-                if (cutoff != null)
-                {
-                    Events = Events.Where(x => x.Event_datetime < cutoff).ToList();
-                }
-                Candidates = CreateCandidatesForSimulation(cand_tables, Events, reqfields);
-                // create random seed and new random
-                Random_Seed = randomseed + Index * 100;
-                Random = new Random(Random_Seed);
 
-                return validation_results;
+            Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), reqfields);
+            // select events before cutoff if one is used
+            if (cutoff != null)
+            {
+                Events = Events.Where(x => x.Event_datetime < cutoff).ToList();
             }
+            Candidates = CreateCandidatesForSimulation(cand_tables, Events, reqfields);
+            // create random seed and new random
+            Random_Seed = randomseed + Index * 100;
+            Random = new Random(Random_Seed);
         }
 
         /// <summary>

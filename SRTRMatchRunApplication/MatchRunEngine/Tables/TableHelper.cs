@@ -131,7 +131,7 @@ namespace MatchRunEngine
 
         private static List<string> ParseHeadersFromFile(string filepath)
         {
-            var headers = File.ReadLines(filepath).First(x => !x.StartsWith("#"));
+            var headers = File.ReadLines(filepath).First(x => !x.StartsWith("#")).Replace("\"", "");
             return headers.Split(",").ToList();
         }
 

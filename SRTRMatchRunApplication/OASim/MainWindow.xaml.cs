@@ -169,9 +169,26 @@ namespace OASim
                 // validate the policy
                 await ValidatePolicyAsync(system, true);
                 // set the required fields
-                WriteToInfoBox("Parsing and setting the required fields...");
+                WriteToInfoBox("Setting the required fields...");
                 await Task.Run(() => system.SetRequiredFields());
                 CancelOrWriteTableInfo();
+                // validate each iteration
+                WriteToInfoBox("Validating that each iteration contains the required fields...");
+                var validation_results = system.ValidateIterations();
+                if (validation_results.Any(x => !x.valid))
+                {
+                    var missing_message = "Error: The following iterations are missing required fields: ";
+                    foreach (var (iteration, valid, missingfields) in validation_results.Where(x => !x.valid))
+                    {
+                        missing_message += Environment.NewLine + $"Iteration {iteration + 1} : ";
+                        foreach (var field in missingfields)
+                        {
+                            missing_message += Environment.NewLine + field;
+                        }
+                        missing_message += Environment.NewLine;
+                    }
+                    throw new Exception(missing_message);
+                }
                 // set up the iterations
                 WriteToInfoBox("Setting up iterations...");
                 system.SetUpSystem();
@@ -191,17 +208,7 @@ namespace OASim
                     tasks.Add(Task.Run(async () =>
                     {
                         var iteration = system.Iterations[index];
-                        // validate fields for this iteration
-                        var (valid, missingfields) = await Task.Run(() => iteration.ValidateAndCreateData(system.Inputs.Derived_File, system.RequiredFields, system.CutoffDate, system.RandomSeed));
-                        if (!valid)
-                        {
-                            var missing_message = "Error: The following required fields are missing: ";
-                            foreach (var field in missingfields)
-                            {
-                                missing_message = missing_message + Environment.NewLine + field;
-                            }
-                            throw new Exception(missing_message);
-                        }
+                        await Task.Run(() => iteration.CreateData(system.RequiredFields, system.CutoffDate, system.RandomSeed));
                         // check that there are donor events
                         if (!iteration.Events.Any(x => x is Don_Event))
                         {
