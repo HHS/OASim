@@ -208,7 +208,7 @@ namespace OASim
                     tasks.Add(Task.Run(async () =>
                     {
                         var iteration = system.Iterations[index];
-                        await Task.Run(() => iteration.CreateData(system.RequiredFields, system.CutoffDate, system.RandomSeed));
+                        await Task.Run(() => iteration.CreateData(system.RequiredFields, system.CutoffDate));
                         // check that there are donor events
                         if (!iteration.Events.Any(x => x is Don_Event))
                         {

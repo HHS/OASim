@@ -2,13 +2,12 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.Candidate;
-using static MatchRunEngine.FieldHelper;
-using System.Threading;
 
 namespace SimulationEngine
 {
@@ -25,11 +24,17 @@ namespace SimulationEngine
         /// The Dictionary of Fields to use to run the allocation
         /// </summary>
         public Dictionary<string, IField> Fields { get; set; }
-
+        /// <summary>
+        /// The CancellationToken to use to stop the run early
+        /// </summary>
         private CancellationToken CancelToken { get; set; }
-
+        /// <summary>
+        /// The PlacementModel to use to allocate the organ
+        /// </summary>
         public IPlacementModel PlacementModel { get; set; }
-
+        /// <summary>
+        /// The candidate and donor folders to parse
+        /// </summary>
         public IterationInputs Inputs { get; set; }
         /// <summary>
         /// The Dictionary of Candidates at however many events have been parsed
@@ -61,25 +66,32 @@ namespace SimulationEngine
         public List<(DateTime, string, string, string)> results = new List<(DateTime, string, string, string)>();
 
         /// <summary>
-        /// The constructor for the Allocation System 
+        /// The constructor for the allocation system
         /// </summary>
-        /// <param name="system">The SimulationSystem running it</param>
-        /// <param name="iteration">The order of this iteration</param>
-        public AllocationSystem(int iteration, IterationInputs inputs, IPlacementModel model, CancellationToken token = default)
+        /// <param name="iteration">The order of this allocationsystem</param>
+        /// <param name="inputs">The candidate and donor folders</param>
+        /// <param name="model">The placement model to use to allocate</param>
+        /// <param name="randomseed">The base seed to use to create the random seed</param>
+        /// <param name="token">The cancellationtoken to stop the run early</param>
+        public AllocationSystem(int iteration, IterationInputs inputs, IPlacementModel model, int randomseed, CancellationToken token = default)
         {
             Index = iteration;
             Inputs = inputs;
             PlacementModel = model;
 
-            CancelToken = token;
+            // create random seed and new random
+            Random_Seed = randomseed + Index * 100;
+            Random = new Random(Random_Seed);
 
+            CancelToken = token;
         }
 
         /// <summary>
-        /// Creates the list of candidates and events if the data is valid
+        /// Creates the candidates and events for the allocationsystem
         /// </summary>
-        /// <returns>True and an empty list if the data is valid, false and a list of missing fields if it's not</returns>
-        public void CreateData(Dictionary<string, RequiredField> reqfields, DateTime? cutoff, int randomseed)
+        /// <param name="reqfields">The dictionary of requiredfields for the system</param>
+        /// <param name="cutoff">The nullable cutoff date to parse events by</param>
+        public void CreateData(Dictionary<string, RequiredField> reqfields, DateTime? cutoff)
         {
             var cand_tables = BuildTablesFromDirectory(Inputs.Candidate_Folder);
             var don_tables = BuildTablesFromDirectory(Inputs.Donor_Folder);
@@ -91,9 +103,6 @@ namespace SimulationEngine
                 Events = Events.Where(x => x.Event_datetime < cutoff).ToList();
             }
             Candidates = CreateCandidatesForSimulation(cand_tables, Events, reqfields);
-            // create random seed and new random
-            Random_Seed = randomseed + Index * 100;
-            Random = new Random(Random_Seed);
         }
 
         /// <summary>
@@ -148,7 +157,7 @@ namespace SimulationEngine
         /// <param name="candidates">The list of candidates to run</param>
         /// <param name="donor">The donor to run</param>
         /// <returns>The id of the candidate that was placed and a set of ids that could not be assigned</returns>
-        public (string cand_id, HashSet<string> null_cand_ids) Allocate(List<Candidate> candidates, Donor donor)
+        private (string cand_id, HashSet<string> null_cand_ids) Allocate(List<Candidate> candidates, Donor donor)
         {
             // clear the cache
             MRFunction.CandDonValues.Clear();

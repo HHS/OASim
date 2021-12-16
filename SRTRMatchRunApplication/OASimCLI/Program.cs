@@ -189,7 +189,7 @@ namespace OASimCLI
                         Console.WriteLine($"Creating candidates and events for iteration {0}", index + 1);
                         var iteration = system.Iterations[index];
                         // create data for the iteration
-                        iteration.CreateData(system.RequiredFields, system.CutoffDate, system.RandomSeed);
+                        iteration.CreateData(system.RequiredFields, system.CutoffDate);
                         // check if there are donor events
                         if (!iteration.Events.Any(x => x is Don_Event))
                         {
