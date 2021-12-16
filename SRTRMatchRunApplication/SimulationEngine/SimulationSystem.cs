@@ -116,7 +116,10 @@ namespace SimulationEngine
             PlacementModel.AddRequiredFields(RequiredFields);
         }
 
-
+        /// <summary>
+        /// Validates that each iteration contains all the fields the system requires
+        /// </summary>
+        /// <returns>The results of the validation for each iteration</returns>
         public List<(int iteration, bool valid, List<string> missingfields)> ValidateIterations()
         {
             var results = new List<(int, bool, List<string>)>();
@@ -133,7 +136,7 @@ namespace SimulationEngine
         }
 
         /// <summary>
-        /// Creates the list of iterations
+        /// Initializes and sets up each iteratation 
         /// </summary>
         public void SetUpSystem()
         {
