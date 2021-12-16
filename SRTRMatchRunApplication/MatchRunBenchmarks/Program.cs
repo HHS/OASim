@@ -159,7 +159,7 @@ namespace MatchRunBenchmarks
             system = new SimulationSystem(inputs, OutputType.standard);
             system.SetRequiredFields();
             system.SetUpSystem();
-            system.Iterations[0].CreateData(system.RequiredFields, system.CutoffDate, system.RandomSeed);
+            system.Iterations[0].CreateData(system.RequiredFields, system.CutoffDate);
             system.Iterations[0].RunSimulationAsync("test", null);
             system.WriteSimulationResults("test");
         }
