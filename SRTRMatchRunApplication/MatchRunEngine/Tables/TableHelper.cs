@@ -78,19 +78,11 @@ namespace MatchRunEngine
             return tables;
         }
 
-        public static List<string> GetHeaders(ITableDescriptor descriptor)
-        {
-            if (descriptor is FileTableDescriptor)
-            {
-                return ParseHeadersFromFile((descriptor as FileTableDescriptor).Path);
-            }
-            else
-            {
-                var table = BuildTableFromDescriptor(descriptor);
-                return GetHeaders(table);
-            }
-        }
-
+        /// <summary>
+        /// Gets the distinct headers from all the files in the given directory and its subdirectories 
+        /// </summary>
+        /// <param name="directory">The directory to parse</param>
+        /// <returns>The list of distinct headers found in the files</returns>
         public static List<string> GetHeaders(string directory)
         {
             var headers = new List<string>();
@@ -108,6 +100,11 @@ namespace MatchRunEngine
             return headers.Distinct().ToList();
         }
 
+        /// <summary>
+        /// Gets the headers from the given Table
+        /// </summary>
+        /// <param name="table">The table to check for the headers</param>
+        /// <returns>The list of headers</returns>
         public static List<string> GetHeaders(Table table)
         {
             var columns = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
@@ -129,6 +126,11 @@ namespace MatchRunEngine
             return columns.Distinct().ToList();
         }
 
+        /// <summary>
+        /// Parses the headers by getting the first non-comment (#) line and stripping the double quotes from it 
+        /// </summary>
+        /// <param name="filepath">The path of the file</param>
+        /// <returns>The list of headers</returns>
         private static List<string> ParseHeadersFromFile(string filepath)
         {
             var headers = File.ReadLines(filepath).First(x => !x.StartsWith("#")).Replace("\"", "");
