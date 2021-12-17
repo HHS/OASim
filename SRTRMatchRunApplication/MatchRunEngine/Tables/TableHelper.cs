@@ -186,14 +186,14 @@ namespace MatchRunEngine
                             List<string> column_names = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList();
 
                             // sets id columns to be strings
-                            if (column_names.Contains(DataClasses.candid))
+                            if (column_names.Contains(Candidate.candid))
                             {
-                                int column_index = table.Columns.IndexOf(DataClasses.candid);
+                                int column_index = table.Columns.IndexOf(Candidate.candid);
                                 table.Columns[column_index].DataType = typeof(string);
                             }
-                            if (column_names.Contains(DataClasses.donid))
+                            if (column_names.Contains(Donor.donid))
                             {
-                                int column_index = table.Columns.IndexOf(DataClasses.donid);
+                                int column_index = table.Columns.IndexOf(Donor.donid);
                                 table.Columns[column_index].DataType = typeof(string);
                             }
                         }
