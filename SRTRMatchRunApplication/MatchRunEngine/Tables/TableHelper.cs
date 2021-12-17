@@ -182,6 +182,20 @@ namespace MatchRunEngine
                                 ReadOnly = true
                             };
                             table.Columns.Add(column);
+
+                            List<string> column_names = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList();
+
+                            // sets id columns to be strings
+                            if (column_names.Contains(DataClasses.candid))
+                            {
+                                int column_index = table.Columns.IndexOf(DataClasses.candid);
+                                table.Columns[column_index].DataType = typeof(string);
+                            }
+                            if (column_names.Contains(DataClasses.donid))
+                            {
+                                int column_index = table.Columns.IndexOf(DataClasses.donid);
+                                table.Columns[column_index].DataType = typeof(string);
+                            }
                         }
 
                         FirstRow = false;
