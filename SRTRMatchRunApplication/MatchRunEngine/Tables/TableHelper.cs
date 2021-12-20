@@ -236,8 +236,6 @@ namespace MatchRunEngine
             }
             query_info.Add(ValueTuple.Create(Path.GetFileName(query_path), stopwatch.Elapsed.TotalSeconds, table.Rows.Count));
 
-            List<string> column_names = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList();
-
             // check if the cand_id and don_id columns, if present, are not already set to be a string
             // if so, clone the table to reset the whole column
             // (this happens when pulling the data directly from the database
