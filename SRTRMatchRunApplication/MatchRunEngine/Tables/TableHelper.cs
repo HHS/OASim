@@ -183,15 +183,16 @@ namespace MatchRunEngine
                             };
                             table.Columns.Add(column);
                         }
+
+                        // sets id columns to be strings
+                        int cand_col = table.Columns.IndexOf(Candidate.candid);
+                        int don_col = table.Columns.IndexOf(Donor.donid);
+
+                        if (cand_col != -1) table.Columns[cand_col].DataType = typeof(string);
+                        if (don_col != -1) table.Columns[don_col].DataType = typeof(string);
+
                         FirstRow = false;
                     }
-
-                    // sets id columns to be strings
-                    int cand_col = table.Columns.IndexOf(Candidate.candid);
-                    int don_col = table.Columns.IndexOf(Donor.donid);
-
-                    if (cand_col != -1) table.Columns[cand_col].DataType = typeof(string);
-                    if (don_col != -1) table.Columns[don_col].DataType = typeof(string);
 
                     row = table.NewRow();
                     foreach (string name in tempFileColumns)
