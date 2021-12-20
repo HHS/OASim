@@ -183,14 +183,6 @@ namespace MatchRunEngine
                             };
                             table.Columns.Add(column);
                         }
-
-                        // sets id columns to be strings
-                        int cand_col = table.Columns.IndexOf(Candidate.candid);
-                        int don_col = table.Columns.IndexOf(Donor.donid);
-
-                        if (cand_col != -1) table.Columns[cand_col].DataType = typeof(string);
-                        if (don_col != -1) table.Columns[don_col].DataType = typeof(string);
-
                         FirstRow = false;
                     }
 
@@ -243,6 +235,43 @@ namespace MatchRunEngine
                 table.PrimaryKey = keys;
             }
             query_info.Add(ValueTuple.Create(Path.GetFileName(query_path), stopwatch.Elapsed.TotalSeconds, table.Rows.Count));
+
+            List<string> column_names = table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList();
+
+            // check if the cand_id and don_id columns, if present, are not already set to be a string
+            // if so, clone the table to reset the whole column
+            // (this happens when pulling the data directly from the database
+            // when none of the ids contain letters or other non-numeric characters)
+            int cand_index = table.Columns.IndexOf(Candidate.candid);
+            int don_index = table.Columns.IndexOf(Donor.donid);
+
+            if (cand_index != -1)
+            {
+                if (table.Columns[cand_index].DataType != typeof(string))
+                {
+                    DataTable table_clone = table.Clone();
+                    table_clone.Columns[cand_index].DataType = typeof(string);
+                    foreach (DataRow row in table.Rows)
+                    {
+                        table_clone.ImportRow(row);
+                    }
+                    table = table_clone;
+                }
+            }
+
+            if (don_index != -1)
+            {
+                if (table.Columns[don_index].DataType != typeof(string))
+                {
+                    DataTable table_clone = table.Clone();
+                    table_clone.Columns[don_index].DataType = typeof(string);
+                    foreach (DataRow row in table.Rows)
+                    {
+                        table_clone.ImportRow(row);
+                    }
+                    table = table_clone;
+                }
+            }
 
             return table;
         }
