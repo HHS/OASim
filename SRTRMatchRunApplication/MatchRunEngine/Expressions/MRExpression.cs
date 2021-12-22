@@ -20,11 +20,11 @@ namespace MatchRunEngine
     {
         public enum NegationEnum { negated, not_negated }
         /// <summary>
-        /// <para> functional_relationship => there was a functional relationship in the expression (i.e. "num1 > num2") </para> 
-        /// <para> not_equals => there was a categorical inequality comparison (i.e. "param1 != 'A'") </para>
-        /// <para> nested_bool => there was a nested boolean expression (i.e. "not (bool1 || bool2)") </para>
-        /// <para> complicated_numeric_comparison => there was a complicated numeric comparison (i.e. "num1 + 3 > 10") </para>
-        /// <para> function => there was a function in the expression (i.e. "bool1 and if (bool2, bool3, bool4)") </para>
+        /// <para> functional_relationship => there was a functional relationship in the expression (e.g. "num1 > num2") </para> 
+        /// <para> not_equals => there was a categorical inequality comparison (e.g. "param1 != 'A'") </para>
+        /// <para> nested_bool => there was a nested boolean expression (e.g. "not (bool1 || bool2)") </para>
+        /// <para> complicated_numeric_comparison => there was a complicated numeric comparison (e.g. "num1 + 3 > 10") </para>
+        /// <para> function => there was a function in the expression (e.g. "bool1 and if (bool2, bool3, bool4)") </para>
         /// </summary>
         public enum ValidationError { functional_relationship, not_equals, nested_bool, complicated_numeric_comparison, function }
         /// <summary>
@@ -246,7 +246,7 @@ namespace MatchRunEngine
             ParserExpression = old_parser_expression;
 
             // this will catch type mismatches that shouldn't exist
-            // i.e. an MRBooleanExpression trying to return a 1/0 instead of true/false
+            // e.g. an MRBooleanExpression trying to return a 1/0 instead of true/false
             // or an MRCategoricalExpression trying to return a char instead of a string
             // or an MRNumericExpression trying to return an int instead of a double
             if (typeof(T) == typeof(bool) && !(result is bool))
@@ -998,7 +998,7 @@ namespace MatchRunEngine
                 }
 
                 // a complicated numeric comparison is anything that can't have an interval created to represent it
-                // i.e. "if (num1 > 5, num2, num3) + num4 > Asin(num5)"
+                // e.g. "if (num1 > 5, num2, num3) + num4 > Asin(num5)"
                 if (is_complicated_numeric_comparison)
                 {
                     ValidationFlag = (false, ValidationError.complicated_numeric_comparison);
@@ -1131,7 +1131,7 @@ namespace MatchRunEngine
                 if (endpoint_is_number) endpoint = endpoint_value;
 
                 // if the key is not on the left side, switch the operator so that it can be treated as if it is
-                // i.e. "1 < b" will actually be treated as "b > 1"
+                // e.g. "1 < b" will actually be treated as "b > 1"
                 if (!key_is_left_exp)
                 {
                     if (comparison_operator == "Greater") comparison_operator = "Lesser";
@@ -1215,7 +1215,7 @@ namespace MatchRunEngine
     }
 
     /// <summary>
-    /// stores an expression that will return a boolean (i.e. "param == 'A'")
+    /// stores an expression that will return a boolean (e.g. "param == 'A'")
     /// </summary>
     public class MRBooleanExpression : MRExpression, IEquatable<MRBooleanExpression>
     {
@@ -1460,7 +1460,7 @@ namespace MatchRunEngine
 
         /// <summary>
         /// Splits an expression on or's to create multiple expressions with no or's - 
-        /// i.e. "bool1 and (bool2 || bool3)" would be split into "bool1 and bool2" and "bool1 and bool3"
+        /// e.g. "bool1 and (bool2 || bool3)" would be split into "bool1 and bool2" and "bool1 and bool3"
         /// </summary>
         /// <param name="expression"></param>
         /// <param name="expressions"></param>
@@ -1554,7 +1554,7 @@ namespace MatchRunEngine
     }
 
     /// <summary>
-    /// stores an expression that will return a categorical (i.e. "if (bool1, "a", "b")"
+    /// stores an expression that will return a categorical (e.g. "if (bool1, "a", "b")"
     /// </summary>
     public class MRCategoricalExpression : MRExpression
     {
@@ -1588,7 +1588,7 @@ namespace MatchRunEngine
         }
     }
     /// <summary>
-    /// stores an expression that will return a number (i.e. "a + b")
+    /// stores an expression that will return a number (e.g. "a + b")
     /// </summary>
     public class MRNumericExpression : MRExpression
     {
@@ -1623,7 +1623,7 @@ namespace MatchRunEngine
     }
 
     /// <summary>
-    /// stores an expression that will return a datetime (i.e. "if (a, don_event_datetime, cand_event_datetime")
+    /// stores an expression that will return a datetime (e.g. "if (a, don_event_datetime, cand_event_datetime")
     /// </summary>
     public class MRDatetimeExpression : MRExpression
     {
@@ -1659,7 +1659,7 @@ namespace MatchRunEngine
 
 
     /// <summary>
-    /// stores an expression that will return a list (i.e. pulling a list of results that meet certain conditions from a table)
+    /// stores an expression that will return a list (e.g. pulling a list of results that meet certain conditions from a table)
     /// </summary>
     public class MRCollectionExpression : MRExpression
     {

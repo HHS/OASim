@@ -237,19 +237,19 @@ namespace MatchRunEngine
             switch (error_enum)
             {
                 case "functional_relationship":
-                    message_string += "There was a functional relationship in the expression(i.e. 'num1 > num2')";
+                    message_string += "There was a functional relationship in the expression(e.g. 'num1 > num2')";
                     break;
                 case "not_equals":
-                    message_string += "There was a categorical inequality comparison (i.e. param1 != 'A')";
+                    message_string += "There was a categorical inequality comparison (e.g. param1 != 'A')";
                     break;
                 case "nested_bool":
-                    message_string += "There was a nested boolean expression (i.e. 'not(bool1 || bool2)')";
+                    message_string += "There was a nested boolean expression (e.g. 'not(bool1 || bool2)')";
                     break;
                 case "complicated_numeric_comparison":
-                    message_string += "There was a complicated numeric comparison (i.e. 'num1 + 3 > 10')";
+                    message_string += "There was a complicated numeric comparison (e.g. 'num1 + 3 > 10')";
                     break;
                 case "function":
-                    message_string += "There was a function in the expression (i.e. 'bool1 and if (bool2, bool3, bool4)')";
+                    message_string += "There was a function in the expression (e.g. 'bool1 and if (bool2, bool3, bool4)')";
                     break;
             }
             return message_string; 

@@ -39,7 +39,7 @@ namespace MatchRunEngine
                 throw new ArgumentException("cannot make Minimum property greater than Maximum property");
             }
 
-            // if the interval is actually empty - i.e. (5, 5) - then set it to (0, 0)
+            // if the interval is actually empty - e.g. (5, 5) - then set it to (0, 0)
             if (IsEmpty())
             {
                 Minimum = 0;
@@ -315,7 +315,7 @@ namespace MatchRunEngine
         }
 
         // sort by LeftType, Minimum, Maximum, RightType
-        // when comparing letters to numbers, i.e. one interval's Minimum is "a" and the other's is 2,
+        // when comparing letters to numbers, e.g. one interval's Minimum is "a" and the other's is 2,
         // they will be sorted using the ToString() method, which will put numbers first, then lower-case letters, then upper-case letters
         public int CompareTo(Interval other)
         {
@@ -444,7 +444,7 @@ namespace MatchRunEngine
 
         // compares two intervals to find it one has one variable endpoint and the other has none
         // if that's the case, it checks if you can still tell whether or not the intervals are disjoint
-        // i.e. (x, 3) and (4, 5) are disjoint because all the numbers are to the right of the variable and there is no overlapping
+        // e.g. (x, 3) and (4, 5) are disjoint because all the numbers are to the right of the variable and there is no overlapping
         // but (x, 3] and [3, 5) are not disjoint because all the numbers are to the right BUT the inner endpoints overlap
         // also, (x, 4) and (3, 5) are not disjoint because they're clearly overlapping
         // NOTE: this assumes the intervals are non-empty
@@ -455,10 +455,10 @@ namespace MatchRunEngine
 
             if (num_variables_in_this == 1 ^ num_variables_in_interval == 1)
             {
-                // find if all the numbers are to the left or to the right of the variable, i.e. (x, 1) and (3, 5)
+                // find if all the numbers are to the left or to the right of the variable, e.g. (x, 1) and (3, 5)
                 // because we can know their relation even though there's a variable in one and not the other 
-                // but we can't tell their relation if they're not all to the right or left, i.e. (3, x) and (4, 5)
-                // ... if they're all to the left or right, we can then see if they overlap, i.e. (x, 1] and [1, 5)
+                // but we can't tell their relation if they're not all to the right or left, e.g. (3, x) and (4, 5)
+                // ... if they're all to the left or right, we can then see if they overlap, e.g. (x, 1] and [1, 5)
                 bool all_to_one_side = Minimum is string && !(Maximum is string) && !(interval.Minimum is string) && !(interval.Maximum is string) && Convert.ToDouble(Maximum) <= Convert.ToDouble(interval.Minimum);
                 if (all_to_one_side)
                 {
@@ -492,7 +492,7 @@ namespace MatchRunEngine
                 }
 
                 // we can also tell that they're not disjoint if the one with numbers as endpoints contains the one number that is an endpoint for the other
-                // i.e. (x, 3) and (1, 5) are not disjoint
+                // e.g. (x, 3) and (1, 5) are not disjoint
                 if (Minimum is string && !(Maximum is string) && interval.Contains(Convert.ToDouble(Maximum)))
                     return (true, false);
                 else if (Maximum is string && !(Minimum is string) && interval.Contains(Convert.ToDouble(Minimum)))
@@ -507,7 +507,7 @@ namespace MatchRunEngine
         }
 
         // compares two intervals to see if they each have one variable endpoint, and their variable endpoints do not equal each other
-        // i.e. (x, 3) and (y, 3) - or (x, 3) and (4, y) - or (x, 2) and (1, y) - or (x, 3) and (y, 4)
+        // e.g. (x, 3) and (y, 3) - or (x, 3) and (4, y) - or (x, 2) and (1, y) - or (x, 3) and (y, 4)
         // you can still tell that the first pair is not disjoint, you can tell the second is disjoint, but you can't tell anything about the last two pairs
         // NOTE: this assumes the intervals are non-empty
         private (bool sandwiched, bool overlaps) TwoUnequalVariablesButDeterminate(Interval interval)
@@ -564,7 +564,7 @@ namespace MatchRunEngine
                 return false; // they're not disjoint if they overlap
 
             if (all_on_one_side || sandwiched)
-                return true; // if they don't overlap but they're all on one side of the variable, then you can tell it's disjoint, i.e. (x, 3) (4, 5)
+                return true; // if they don't overlap but they're all on one side of the variable, then you can tell it's disjoint, e.g. (x, 3) (4, 5)
 
             if (!variables_in_this.SetEquals(variables_in_interval))
                 throw new Exception("cannot check disjointness of two intervals with variable endpoints that have no obvious relationship: " + ToString() + ", " + interval.ToString());
@@ -580,7 +580,7 @@ namespace MatchRunEngine
                     if ((endpoint == Minimum as string && endpoint == interval.Minimum as string) || (endpoint == Maximum as string && endpoint == interval.Maximum as string))
                     {
                         if ((ContainsOnlyOneNumber() && !interval.Contains(endpoint)) || (!Contains(endpoint) && interval.ContainsOnlyOneNumber()))
-                            return true; // one interval contains only the endpoint, i.e. [x, x) and the other doesn't contain the endpoint, i.e. (x, 1), so they're disjoint
+                            return true; // one interval contains only the endpoint, e.g. [x, x) and the other doesn't contain the endpoint, e.g. (x, 1), so they're disjoint
                         return false; // two intervals of the form (x, a) and (x, b) or (a, x) and (b, x) must not be disjoint, regardless of what a and b are
                     }
 
@@ -705,8 +705,8 @@ namespace MatchRunEngine
                     // ONLY IF there is one variable endpoint in one of the intervals and no variable endpoints in the other
                     (overlaps1, all_on_one_side) = first_interval.OneUnequalVariableButDeterminate(second_interval);
                     // and this will tell you, for two intervals with one variable endpoint each that differ from each other,
-                    // if the numeric endpoints are sandwiched between the variable endpoints, i.e. (x, 3) and (4, y)
-                    // and if they overlap, i.e. (x, 3] and [3, y) or (x, 3) and (y, 3)
+                    // if the numeric endpoints are sandwiched between the variable endpoints, e.g. (x, 3) and (4, y)
+                    // and if they overlap, e.g. (x, 3] and [3, y) or (x, 3) and (y, 3)
                     (sandwiched, overlaps2) = first_interval.TwoUnequalVariablesButDeterminate(second_interval);
 
                     if (!variables_from_first.SetEquals(variables_from_second) && !all_on_one_side && !sandwiched)
@@ -739,7 +739,7 @@ namespace MatchRunEngine
                 {
                     // if all_on_one_side, then that means one of the intervals has one variable endpoint and the 
                     // other has none, and all the numbers are to the right or left of the number on a number line
-                    // i.e. (x, 3) and (3, 5) - these two will be connected if they look like (x, 3] and (3, 5)
+                    // e.g. (x, 3) and (3, 5) - these two will be connected if they look like (x, 3] and (3, 5)
                     if (interval1.Minimum is string)
                         if (interval1.RightType == EndTypeEnum.closed || interval2.LeftType == EndTypeEnum.closed)
                             return true;
@@ -1021,7 +1021,7 @@ namespace MatchRunEngine
                     // ONLY IF there is one variable endpoint in one of the intervals and no variable endpoints in the other
                     all_on_one_side = first_interval.OneUnequalVariableButDeterminate(second_interval).all_on_one_side;
                     // and this will tell you, for two intervals with one variable endpoint each that differ from each other,
-                    // if the numeric endpoints are sandwiched between the variable endpoints, i.e. (x, 3) and (4, y)
+                    // if the numeric endpoints are sandwiched between the variable endpoints, e.g. (x, 3) and (4, y)
                     sandwiched = first_interval.TwoUnequalVariablesButDeterminate(second_interval).sandwiched;
 
                     if (!variables_from_first.SetEquals(variables_from_second) && !all_on_one_side && !sandwiched)
