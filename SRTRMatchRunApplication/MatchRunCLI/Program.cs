@@ -49,6 +49,9 @@ namespace MatchRunCLI
             public enum ReportType { matchrun, reqfields, validation};
             [Option("reportType", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. Matchrun is the default")]
             public ReportType reqfieldreport { get; set; }
+
+            [Option("ignore_validation", Required = false, HelpText = "Boolean true/false. true: automatically continue match run even if the policy is flagged as invalid.")]
+            public bool ignore_validation { get; set; }
         }
 
         static void Main(string[] args)
@@ -89,7 +92,7 @@ namespace MatchRunCLI
                 Console.WriteLine("Creating MatchRun System...");
                 var system = new MatchRunSystem(inputs, options.output_type);
                 // validate policy system
-                if (!ValidatePolicy(system, true)) return;
+                if (!options.ignore_validation && !ValidatePolicy(system, true)) return;
                 // Set the required fields
                 Console.WriteLine("Parsing tables and creating required fields and levels...");
                 system.SetRequiredFieldsAndParseTables();

@@ -49,8 +49,8 @@ namespace MatchRunTests
             var Tables = TableHelper.DeseralizeTableInput(tables_file);
             var CandData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("candidate", cand_data));
             var DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
-            var CandHeaders = TableHelper.ReturnTableColumns(CandData);
-            var DonHeaders = TableHelper.ReturnTableColumns(DonData);
+            var CandHeaders = TableHelper.GetHeaders(CandData);
+            var DonHeaders = TableHelper.GetHeaders(DonData);
             var FieldDescriptors = CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
             var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
             var FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);

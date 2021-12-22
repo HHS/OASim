@@ -79,11 +79,33 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Gets the columns from the given table
+        /// Gets the distinct headers from all the files in the given directory and its subdirectories 
         /// </summary>
-        /// <param name="table">The table to parse for columns</param>
-        /// <returns>The columns as a list of strings</returns>
-        public static List<string> ReturnTableColumns(Table table)
+        /// <param name="directory">The directory to parse</param>
+        /// <returns>The list of distinct headers found in the files</returns>
+        public static List<string> GetHeaders(string directory)
+        {
+            var headers = new List<string>();
+            foreach (var table in Directory.EnumerateFiles(directory))
+            {
+                headers.AddRange(ParseHeadersFromFile(table));
+            }
+            foreach (var folder in Directory.EnumerateDirectories(directory))
+            {
+                foreach (var table in Directory.EnumerateFiles(folder))
+                {
+                    headers.AddRange(ParseHeadersFromFile(table));
+                }
+            }
+            return headers.Distinct().ToList();
+        }
+
+        /// <summary>
+        /// Gets the headers from the given Table
+        /// </summary>
+        /// <param name="table">The table to check for the headers</param>
+        /// <returns>The list of headers</returns>
+        public static List<string> GetHeaders(Table table)
         {
             var columns = table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
             return columns;
@@ -94,14 +116,25 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="tables">The list of tables to parse for columns</param>
         /// <returns>The columns as a list of strings</returns>
-        public static List<string> ReturnTableColumns(List<Table> tables)
+        public static List<string> GetHeaders(List<Table> tables)
         {
             var columns = new List<string>();
             foreach (var table in tables)
             {
-                columns.AddRange(ReturnTableColumns(table));
+                columns.AddRange(GetHeaders(table));
             }
             return columns.Distinct().ToList();
+        }
+
+        /// <summary>
+        /// Parses the headers by getting the first non-comment (#) line and stripping the double quotes from it 
+        /// </summary>
+        /// <param name="filepath">The path of the file</param>
+        /// <returns>The list of headers</returns>
+        private static List<string> ParseHeadersFromFile(string filepath)
+        {
+            var headers = File.ReadLines(filepath).First(x => !x.StartsWith("#")).Replace("\"", "");
+            return headers.Split(",").ToList();
         }
 
         /// <summary>
@@ -150,7 +183,6 @@ namespace MatchRunEngine
                             };
                             table.Columns.Add(column);
                         }
-
                         FirstRow = false;
                     }
 
@@ -203,6 +235,41 @@ namespace MatchRunEngine
                 table.PrimaryKey = keys;
             }
             query_info.Add(ValueTuple.Create(Path.GetFileName(query_path), stopwatch.Elapsed.TotalSeconds, table.Rows.Count));
+
+            // check if the cand_id and don_id columns, if present, are not already set to be a string
+            // if so, clone the table to reset the whole column
+            // (this happens when pulling the data directly from the database
+            // when none of the ids contain letters or other non-numeric characters)
+            int cand_index = table.Columns.IndexOf(Candidate.candid);
+            int don_index = table.Columns.IndexOf(Donor.donid);
+
+            if (cand_index != -1)
+            {
+                if (table.Columns[cand_index].DataType != typeof(string))
+                {
+                    DataTable table_clone = table.Clone();
+                    table_clone.Columns[cand_index].DataType = typeof(string);
+                    foreach (DataRow row in table.Rows)
+                    {
+                        table_clone.ImportRow(row);
+                    }
+                    table = table_clone;
+                }
+            }
+
+            if (don_index != -1)
+            {
+                if (table.Columns[don_index].DataType != typeof(string))
+                {
+                    DataTable table_clone = table.Clone();
+                    table_clone.Columns[don_index].DataType = typeof(string);
+                    foreach (DataRow row in table.Rows)
+                    {
+                        table_clone.ImportRow(row);
+                    }
+                    table = table_clone;
+                }
+            }
 
             return table;
         }

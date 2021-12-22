@@ -72,7 +72,7 @@ namespace OASimCLI
             inputs.WithParsed(o => RunMatchRun(o));
         }
 
-        public static async Task RunMatchRun(Options options)
+        public static void RunMatchRun(Options options)
         {
             if (options.loglevel != null)
             {
@@ -153,9 +153,26 @@ namespace OASimCLI
                 if (!ValidatePolicy(system, options, true))
                     return;
                 // set the required fields
-                Console.WriteLine("Parsing and setting the required fields...");
+                Console.WriteLine("Setting the required fields...");
                 system.SetRequiredFields();
                 WriteTableCreateInfo();
+                // validate each iteration
+                Console.WriteLine("Validating that each iteration contains the required fields...");
+                var validation_results = system.ValidateIterations();
+                if (validation_results.Any(x => !x.valid))
+                {
+                    var missing_message = "Error: The following iterations are missing required fields: ";
+                    foreach (var (iteration, valid, missingfields) in validation_results.Where(x => !x.valid))
+                    {
+                       missing_message += Environment.NewLine + $"Iteration {iteration + 1} : ";
+                        foreach (var field in missingfields)
+                        {
+                            missing_message += Environment.NewLine + field;
+                        }
+                        missing_message += Environment.NewLine;
+                    }
+                    throw new Exception(missing_message);
+                }
                 // set up the iterations
                 Console.WriteLine("Setting up iterations...");
                 system.SetUpSystem();
@@ -171,17 +188,8 @@ namespace OASimCLI
                     {
                         Console.WriteLine($"Creating candidates and events for iteration {0}", index + 1);
                         var iteration = system.Iterations[index];
-                        // validate fields for this iteration
-                        var (valid, missingfields) = iteration.ValidateAndCreateData();
-                        if (!valid)
-                        {
-                            var missing_message = "Error: The following required fields are missing: ";
-                            foreach (var field in missingfields)
-                            {
-                                missing_message = missing_message + Environment.NewLine + field;
-                            }
-                            throw new Exception(missing_message);
-                        }
+                        // create data for the iteration
+                        iteration.CreateData(system.RequiredFields, system.CutoffDate);
                         // check if there are donor events
                         if (!iteration.Events.Any(x => x is Don_Event))
                         {
@@ -213,7 +221,7 @@ namespace OASimCLI
                             child.Tick();
                         }   
                         var progressIndicator = new Progress<int>(ReportProgress);
-                        var results = await iteration.RunSimulation(options.output_file, progressIndicator);
+                        var results = await iteration.RunSimulationAsync(options.output_file, progressIndicator);
                         pbar.Tick();
                     }));
                 }

@@ -33,9 +33,9 @@ namespace MatchRunEngine
         /// </summary>
         public List<IFieldDescriptor> FieldDescriptors { get; set; }
         /// <summary>
-        /// The list of Table Descriptors parsed from the given input file
+        /// The list of Lookup Table Descriptors parsed from the given input file
         /// </summary>
-        public List<ITableDescriptor> TableDescriptors { get; set; }
+        public List<ITableDescriptor> LookUpTableDescriptors { get; set; }
 
         /// <summary>
         /// The Dictionary of RequiredFields as deifned by the given policy and derived fields
@@ -159,10 +159,10 @@ namespace MatchRunEngine
         /// </summary>
         private void SetRequiredFields()
         {
-            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, ReturnTableColumns(CandidateTable), ReturnTableColumns(DonorTable));
-            TableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
+            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, GetHeaders(CandidateTable), GetHeaders(DonorTable));
+            LookUpTableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
                                       
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, TableDescriptors, OutputType, _cancellationToken);
+            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
         }
 
         /// <summary>
@@ -190,7 +190,7 @@ namespace MatchRunEngine
         /// </summary>
         private void SetFields()
         {
-            Fields = CreateFields(RequiredFields, FieldDescriptors, TableDescriptors);
+            Fields = CreateFields(RequiredFields, FieldDescriptors, LookUpTableDescriptors);
         }
     }
 }

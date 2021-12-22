@@ -47,8 +47,8 @@ namespace MatchRunBenchmarks
             var Tables = TableHelper.DeseralizeTableInput(tables_file);
             var CandData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("candidate", cand_data));
             var DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
-            var CandHeaders = TableHelper.ReturnTableColumns(CandData);
-            var DonHeaders = TableHelper.ReturnTableColumns(DonData);
+            var CandHeaders = TableHelper.GetHeaders(CandData);
+            var DonHeaders = TableHelper.GetHeaders(DonData);
             var FieldDescriptors = CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
             var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
             var FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);
@@ -90,8 +90,8 @@ namespace MatchRunBenchmarks
             PolicySystem = new PolicySystem(policy_file, screened_file);
             CandData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("candidate", cand_data));
             DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
-            CandHeaders = TableHelper.ReturnTableColumns(CandData);
-            DonHeaders = TableHelper.ReturnTableColumns(DonData);
+            CandHeaders = TableHelper.GetHeaders(CandData);
+            DonHeaders = TableHelper.GetHeaders(DonData);
             FieldDescriptors = FieldHelper.CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
             Tables = TableHelper.DeseralizeTableInput(tables_file);
             RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
@@ -159,8 +159,8 @@ namespace MatchRunBenchmarks
             system = new SimulationSystem(inputs, OutputType.standard);
             system.SetRequiredFields();
             system.SetUpSystem();
-            system.Iterations[0].ValidateAndCreateData();
-            system.Iterations[0].RunSimulation("test", null);
+            system.Iterations[0].CreateData(system.RequiredFields, system.CutoffDate);
+            system.Iterations[0].RunSimulationAsync("test", null);
             system.WriteSimulationResults("test");
         }
     }
