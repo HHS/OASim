@@ -5,6 +5,8 @@ using Xunit.Abstractions;
 using MatchRunEngine;
 using FluentAssertions;
 using static MatchRunEngine.MRExpression;
+using static MatchRunEngine.Candidate;
+using static MatchRunEngine.Donor;
 using System.Data;
 
 namespace MatchRunTests
@@ -47,10 +49,10 @@ namespace MatchRunTests
 
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "center", "1122" } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate1 = new DataClasses.Candidate("id1", organsNeeded, null, null, cand_cat_dictionary, null, null);
+            Candidate Candidate1 = new Candidate("id1", organsNeeded, new ValueDictionary(null, null, cand_cat_dictionary, null, null));
 
             cand_cat_dictionary = new Dictionary<string, string> { { "center", "2233" } };
-            DataClasses.Candidate Candidate2 = new DataClasses.Candidate("id2", organsNeeded, null, null, cand_cat_dictionary, null, null);
+            Candidate Candidate2 = new Candidate("id2", organsNeeded, new ValueDictionary(null, null, cand_cat_dictionary, null, null));
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
@@ -108,7 +110,7 @@ namespace MatchRunTests
 
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "center", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate1 = new DataClasses.Candidate("id1", organsNeeded, null, null, cand_cat_dictionary, null, null);
+            Candidate Candidate1 = new Candidate("id1", organsNeeded, new ValueDictionary(null, null, cand_cat_dictionary, null, null));
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
@@ -131,7 +133,7 @@ namespace MatchRunTests
 
             Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "field_name", new DateTime(2000, 12, 12) } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, cand_dt_dictionary, null, null, null);
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null, null));
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
@@ -177,7 +179,7 @@ namespace MatchRunTests
 
             Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "field_name", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, cand_dt_dictionary, null, null, null);
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null, null));
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
@@ -202,7 +204,7 @@ namespace MatchRunTests
 
             Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "field1", new DateTime(2002, 1, 1, 16, 10, 10) }, { "field2", new DateTime(2001, 1, 1, 10, 10, 10) } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, cand_dt_dictionary, null, null, null);
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null, null));
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
@@ -251,7 +253,7 @@ namespace MatchRunTests
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "field_name", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null, null);
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null, null));
 
             double result = expression.Evaluate(null, Candidate, null, Fields);
 

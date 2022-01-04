@@ -1267,7 +1267,7 @@ namespace MatchRunEngine
         }
 
             
-        static public Validation_Results_Output Validate_Policy_File(PolicyClass Entire_Policy
+        static public Validation_Results_Output Validate_Policy_File(Policy Entire_Policy
                                                                        , Dictionary<string, RequiredField> Required_Field_List
                                                                        , List<ExpressionFieldDescriptor> screening_expressions) 
         {   
@@ -1296,7 +1296,7 @@ namespace MatchRunEngine
                              ,Validate_Ruleset(donor_filters
                                                , Required_Field_List));
 
-            foreach (RuleClass rule_class in Entire_Policy.RuleList) {
+            foreach (Rule rule_class in Entire_Policy.RuleList) {
 
                 List<MRBooleanExpression> long_expression_list_OR = rule_class.TierList.Where(item => item.CandidateFilter.ValidationFlag.can_be_validated)
                                                                             .SelectMany(item => item.CandidateFilter

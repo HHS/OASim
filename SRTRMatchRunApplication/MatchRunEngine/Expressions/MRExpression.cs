@@ -8,6 +8,7 @@ using System.Data;
 using GenericParsing;
 using Serilog;
 
+
 namespace MatchRunEngine
 {
     /// <summary>
@@ -19,11 +20,11 @@ namespace MatchRunEngine
     {
         public enum NegationEnum { negated, not_negated }
         /// <summary>
-        /// <para> functional_relationship => there was a functional relationship in the expression (i.e. "num1 > num2") </para> 
-        /// <para> not_equals => there was a categorical inequality comparison (i.e. "param1 != 'A'") </para>
-        /// <para> nested_bool => there was a nested boolean expression (i.e. "not (bool1 || bool2)") </para>
-        /// <para> complicated_numeric_comparison => there was a complicated numeric comparison (i.e. "num1 + 3 > 10") </para>
-        /// <para> function => there was a function in the expression (i.e. "bool1 and if (bool2, bool3, bool4)") </para>
+        /// <para> functional_relationship => there was a functional relationship in the expression (e.g. "num1 > num2") </para> 
+        /// <para> not_equals => there was a categorical inequality comparison (e.g. "param1 != 'A'") </para>
+        /// <para> nested_bool => there was a nested boolean expression (e.g. "not (bool1 || bool2)") </para>
+        /// <para> complicated_numeric_comparison => there was a complicated numeric comparison (e.g. "num1 + 3 > 10") </para>
+        /// <para> function => there was a function in the expression (e.g. "bool1 and if (bool2, bool3, bool4)") </para>
         /// </summary>
         public enum ValidationError { functional_relationship, not_equals, nested_bool, complicated_numeric_comparison, function }
         /// <summary>
@@ -64,7 +65,7 @@ namespace MatchRunEngine
         /// a tuple that tells if the expression can be validated and if not, why
         /// </summary>
         public (bool can_be_validated, ValidationError? error_type) ValidationFlag { get; protected set; }
-        public MRFunction.FieldCache _cache { get; set; }
+        public FieldCache _cache { get; set; }
 
         protected MRExpression() { }
 
@@ -74,9 +75,9 @@ namespace MatchRunEngine
         }
 
         // used internally to improve ReturnType() method
-        protected object Evaluate(DataClasses.Donor Donor
-                                , DataClasses.Candidate CandidateToEvaluate
-                                , List<DataClasses.Candidate> Candidates
+        protected object Evaluate(Donor Donor
+                                , Candidate CandidateToEvaluate
+                                , List<Candidate> Candidates
                                 , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
@@ -107,9 +108,9 @@ namespace MatchRunEngine
         /// returns a string when called by an MRCategoricalExpression object, 
         /// returns a datetime when called by an MRDateTimeExpression object,
         /// and returns a double when called by an MRNumericExpression object </returns>
-        protected T evaluate<T>(DataClasses.Donor Donor
-                                , DataClasses.Candidate CandidateToEvaluate
-                                , List<DataClasses.Candidate> Candidates
+        protected T evaluate<T>(Donor Donor
+                                , Candidate CandidateToEvaluate
+                                , List<Candidate> Candidates
                                 , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
@@ -137,7 +138,7 @@ namespace MatchRunEngine
                 IField current_field = Fields[param];
                 Type fieldtype = current_field.GetType();
 
-                if (_cache != null && _cache.TryGetValue(current_field, CandidateToEvaluate?.id, Donor?.id, out object cache_result))
+                if (_cache != null && _cache.TryGetValue(current_field, CandidateToEvaluate?.Id, Donor?.Id, out object cache_result))
                 {
                     ParserExpression.Parameters[param] = cache_result;
                 }
@@ -176,11 +177,11 @@ namespace MatchRunEngine
 
                     if (_cache != null && !fieldtype.Equals(typeof(AggrField)))
                     {
-                        _cache.Add(current_field, CandidateToEvaluate?.id, Donor?.id, ParserExpression.Parameters[param]);
+                        _cache.Add(current_field, CandidateToEvaluate?.Id, Donor?.Id, ParserExpression.Parameters[param]);
                     }
                 }
                 // log the resuls of the evaluation
-                var evalresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, field = param, value = ParserExpression.Parameters[param] };
+                var evalresults = new { cand_id = CandidateToEvaluate?.Id, don_id = Donor?.Id, field = param, value = ParserExpression.Parameters[param] };
                 Log.Debug("Parameter evaluation results {@evalresults}", evalresults);
             }
 
@@ -213,7 +214,7 @@ namespace MatchRunEngine
                             }
                             if ((CandidateToEvaluate != null) && (Donor != null))
                             {
-                                CandidateToEvaluate.MatchRunResults[Donor.id] = new MRFunction.IMRResult.Null_Data();
+                                CandidateToEvaluate.MatchRunResults[Donor.Id] = new Null_Data();
                             }
                         }
 
@@ -245,7 +246,7 @@ namespace MatchRunEngine
             ParserExpression = old_parser_expression;
 
             // this will catch type mismatches that shouldn't exist
-            // i.e. an MRBooleanExpression trying to return a 1/0 instead of true/false
+            // e.g. an MRBooleanExpression trying to return a 1/0 instead of true/false
             // or an MRCategoricalExpression trying to return a char instead of a string
             // or an MRNumericExpression trying to return an int instead of a double
             if (typeof(T) == typeof(bool) && !(result is bool))
@@ -371,22 +372,22 @@ namespace MatchRunEngine
                     {
                         if (my_field.Type == DataType.boolean)
                         {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.BooleanValues[param];
+                            ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.BooleanValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.categorical)
                         {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.CategoricalValues[param];
+                            ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.CategoricalValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.datetime)
                         {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.DatetimeValues[param];
+                            ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.DatetimeValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.numeric)
                         {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.NumericValues[param];
+                            ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.NumericValues[param];
                             return;
                         }
                         else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
@@ -397,22 +398,22 @@ namespace MatchRunEngine
                     {
                         if (my_field.Type == DataType.boolean)
                         {
-                            ParserExpression.Parameters[param] = Donor.BooleanValues[param];
+                            ParserExpression.Parameters[param] = Donor.Dictionaries.BooleanValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.categorical)
                         {
-                            ParserExpression.Parameters[param] = Donor.CategoricalValues[param];
+                            ParserExpression.Parameters[param] = Donor.Dictionaries.CategoricalValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.datetime)
                         {
-                            ParserExpression.Parameters[param] = Donor.DatetimeValues[param];
+                            ParserExpression.Parameters[param] = Donor.Dictionaries.DatetimeValues[param];
                             return;
                         }
                         if (my_field.Type == DataType.numeric)
                         {
-                            ParserExpression.Parameters[param] = Donor.NumericValues[param];
+                            ParserExpression.Parameters[param] = Donor.Dictionaries.NumericValues[param];
                             return;
                         }
                         else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
@@ -422,11 +423,11 @@ namespace MatchRunEngine
                 {
                     if (my_field.Source == InputSource.candidate)
                     {
-                        throw new KeyNotFoundException(string.Format("Value for {0} not found for candidate {1}", param, CandidateToEvaluate.id));
+                        throw new KeyNotFoundException(string.Format("Value for {0} not found for candidate {1}", param, CandidateToEvaluate.Id));
                     }
                     else
                     {
-                        throw new KeyNotFoundException(string.Format("Value for {0} not found for donor {1}", param, Donor.id));
+                        throw new KeyNotFoundException(string.Format("Value for {0} not found for donor {1}", param, Donor.Id));
                     }
                 }
 
@@ -436,35 +437,35 @@ namespace MatchRunEngine
             // evaluate an HLACheck field
             void HLACheckFieldEval(string param, HLACheckField my_field)
             {
-                if (my_field.NumEquivalencies.ContainsKey((Donor?.id, CandidateToEvaluate?.id)))
-                    ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.id, CandidateToEvaluate?.id)];
-                else ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.id, "default")];
+                if (my_field.NumEquivalencies.ContainsKey((Donor?.Id, CandidateToEvaluate?.Id)))
+                    ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, CandidateToEvaluate?.Id)];
+                else ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, "default")];
             }
 
             // evaluate a field that requires aggregation for calculation
             void AggrFieldEval(string param, AggrField my_field)
             {
-                List<DataClasses.Candidate> internal_dataset = new List<DataClasses.Candidate>();
+                List<Candidate> internal_dataset = new List<Candidate>();
 
-                if (my_field.From == AggrFieldDescriptor.FromType.match_candidates)
-                    internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.id) && !(x.MatchRunResults[Donor.id] is MRFunction.IMRResult.Screened) && !x.transplanted).ToList();
-                else if (my_field.From == AggrFieldDescriptor.FromType.tier_candidates)
+                if (my_field.From == FromType.match_candidates)
+                    internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && !(x.MatchRunResults[Donor.Id] is Screened) && !x.Transplanted).ToList();
+                else if (my_field.From == FromType.tier_candidates)
                 {
-                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.id) && (CandidateToEvaluate.MatchRunResults[Donor.id] is MRFunction.IMRResult.Offered))
+                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.Id) && (CandidateToEvaluate.MatchRunResults[Donor.Id] is Offered))
                     {
-                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.id] as MRFunction.IMRResult.Offered).tier;
-                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.id) && (x.MatchRunResults[Donor.id] is MRFunction.IMRResult.Offered) && (x.MatchRunResults[Donor.id] as MRFunction.IMRResult.Offered).tier == tier_num).ToList();
+                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.Id] as Offered).Tier;
+                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && (x.MatchRunResults[Donor.Id] is Offered) && (x.MatchRunResults[Donor.Id] as Offered).Tier == tier_num).ToList();
                     }
                     else throw new ArgumentException("cannot use tier_candidates internal dataset outside of a SortNumber");
                 }
                 else // transplanted_candidates
-                    internal_dataset = Candidates.Where(x => x.transplanted).ToList();
+                    internal_dataset = Candidates.Where(x => x.Transplanted).ToList();
 
                 List<double> results = new List<double>();
 
-                foreach (DataClasses.Candidate cand in internal_dataset)
-                    if (my_field.Where.Evaluate(Donor, CandidateToEvaluate, new List<DataClasses.Candidate> { cand }, Fields, _cache))
-                        results.Add(my_field.Expression.Evaluate(Donor, CandidateToEvaluate, new List<DataClasses.Candidate> { cand }, Fields, _cache));
+                foreach (Candidate cand in internal_dataset)
+                    if (my_field.Where.Evaluate(Donor, CandidateToEvaluate, new List<Candidate> { cand }, Fields, _cache))
+                        results.Add(my_field.Expression.Evaluate(Donor, CandidateToEvaluate, new List<Candidate> { cand }, Fields, _cache));
 
                 results.Sort();
 
@@ -474,15 +475,15 @@ namespace MatchRunEngine
                     return;
                 }
 
-                if (my_field.Type == AggrFieldDescriptor.AggrType.max)
+                if (my_field.Type == AggrType.max)
                     ParserExpression.Parameters[param] = results.Max();
-                else if (my_field.Type == AggrFieldDescriptor.AggrType.mean)
+                else if (my_field.Type == AggrType.mean)
                     ParserExpression.Parameters[param] = results.Average();
-                else if (my_field.Type == AggrFieldDescriptor.AggrType.median)
+                else if (my_field.Type == AggrType.median)
                     ParserExpression.Parameters[param] = results[Convert.ToInt32(Math.Ceiling(Convert.ToDouble(results.Count / 2)))]; // median will be defined as the lower of the two midpoints in a list with an even number of entries
-                else if (my_field.Type == AggrFieldDescriptor.AggrType.min)
+                else if (my_field.Type == AggrType.min)
                     ParserExpression.Parameters[param] = results.Min();
-                else if (my_field.Type == AggrFieldDescriptor.AggrType.sum)
+                else if (my_field.Type == AggrType.sum)
                     ParserExpression.Parameters[param] = results.Sum();
                 else throw new Exception("aggregate type not defined: " + my_field.Type.ToString());
             }
@@ -997,7 +998,7 @@ namespace MatchRunEngine
                 }
 
                 // a complicated numeric comparison is anything that can't have an interval created to represent it
-                // i.e. "if (num1 > 5, num2, num3) + num4 > Asin(num5)"
+                // e.g. "if (num1 > 5, num2, num3) + num4 > Asin(num5)"
                 if (is_complicated_numeric_comparison)
                 {
                     ValidationFlag = (false, ValidationError.complicated_numeric_comparison);
@@ -1130,7 +1131,7 @@ namespace MatchRunEngine
                 if (endpoint_is_number) endpoint = endpoint_value;
 
                 // if the key is not on the left side, switch the operator so that it can be treated as if it is
-                // i.e. "1 < b" will actually be treated as "b > 1"
+                // e.g. "1 < b" will actually be treated as "b > 1"
                 if (!key_is_left_exp)
                 {
                     if (comparison_operator == "Greater") comparison_operator = "Lesser";
@@ -1214,7 +1215,7 @@ namespace MatchRunEngine
     }
 
     /// <summary>
-    /// stores an expression that will return a boolean (i.e. "param == 'A'")
+    /// stores an expression that will return a boolean (e.g. "param == 'A'")
     /// </summary>
     public class MRBooleanExpression : MRExpression, IEquatable<MRBooleanExpression>
     {
@@ -1244,17 +1245,17 @@ namespace MatchRunEngine
             NumericPairs = new Dictionary<string, Interval>(existing_Expression.NumericPairs);
         }
 
-        public bool Evaluate(DataClasses.Donor Donor
-                             , DataClasses.Candidate CandidateToEvaluate
-                             , List<DataClasses.Candidate> Candidates
+        public bool Evaluate(Donor Donor
+                             , Candidate CandidateToEvaluate
+                             , List<Candidate> Candidates
                              , Dictionary<string, IField> Fields
-                             , MRFunction.FieldCache cache = null)
+                             , FieldCache cache = null)
         {
             _cache = cache;
             var result = evaluate<bool>(Donor, CandidateToEvaluate, Candidates, Fields);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
-                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                var debugresults = new { cand_id = CandidateToEvaluate?.Id, don_id = Donor?.Id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;
@@ -1459,7 +1460,7 @@ namespace MatchRunEngine
 
         /// <summary>
         /// Splits an expression on or's to create multiple expressions with no or's - 
-        /// i.e. "bool1 and (bool2 || bool3)" would be split into "bool1 and bool2" and "bool1 and bool3"
+        /// e.g. "bool1 and (bool2 || bool3)" would be split into "bool1 and bool2" and "bool1 and bool3"
         /// </summary>
         /// <param name="expression"></param>
         /// <param name="expressions"></param>
@@ -1553,7 +1554,7 @@ namespace MatchRunEngine
     }
 
     /// <summary>
-    /// stores an expression that will return a categorical (i.e. "if (bool1, "a", "b")"
+    /// stores an expression that will return a categorical (e.g. "if (bool1, "a", "b")"
     /// </summary>
     public class MRCategoricalExpression : MRExpression
     {
@@ -1570,24 +1571,24 @@ namespace MatchRunEngine
             return new MRCategoricalExpression(ExpressionString);
         }
 
-        public string Evaluate(DataClasses.Donor Donor
-                               , DataClasses.Candidate CandidateToEvaluate
-                               , List<DataClasses.Candidate> Candidates
+        public string Evaluate(Donor Donor
+                               , Candidate CandidateToEvaluate
+                               , List<Candidate> Candidates
                                , Dictionary<string, IField> Fields
-                               , MRFunction.FieldCache cache = null)
+                               , FieldCache cache = null)
         {
             _cache = cache;
             var result = evaluate<string>(Donor, CandidateToEvaluate, Candidates, Fields);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
-                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                var debugresults = new { cand_id = CandidateToEvaluate?.Id, don_id = Donor?.Id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;
         }
     }
     /// <summary>
-    /// stores an expression that will return a number (i.e. "a + b")
+    /// stores an expression that will return a number (e.g. "a + b")
     /// </summary>
     public class MRNumericExpression : MRExpression
     {
@@ -1604,17 +1605,17 @@ namespace MatchRunEngine
             return new MRNumericExpression(ExpressionString);
         }
 
-        public double Evaluate(DataClasses.Donor Donor
-                               , DataClasses.Candidate CandidateToEvaluate
-                               , List<DataClasses.Candidate> Candidates
+        public double Evaluate(Donor Donor
+                               , Candidate CandidateToEvaluate
+                               , List<Candidate> Candidates
                                , Dictionary<string, IField> Fields
-                               , MRFunction.FieldCache cache = null)
+                               , FieldCache cache = null)
         {
             _cache = cache;
             var result = evaluate<double>(Donor, CandidateToEvaluate, Candidates, Fields);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
-                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                var debugresults = new { cand_id = CandidateToEvaluate?.Id, don_id = Donor?.Id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;
@@ -1622,7 +1623,7 @@ namespace MatchRunEngine
     }
 
     /// <summary>
-    /// stores an expression that will return a datetime (i.e. "if (a, don_event_datetime, cand_event_datetime")
+    /// stores an expression that will return a datetime (e.g. "if (a, don_event_datetime, cand_event_datetime")
     /// </summary>
     public class MRDatetimeExpression : MRExpression
     {
@@ -1639,17 +1640,17 @@ namespace MatchRunEngine
             return new MRDatetimeExpression(ExpressionString);
         }
 
-        public DateTime Evaluate(DataClasses.Donor Donor
-                               , DataClasses.Candidate CandidateToEvaluate
-                               , List<DataClasses.Candidate> Candidates
+        public DateTime Evaluate(Donor Donor
+                               , Candidate CandidateToEvaluate
+                               , List<Candidate> Candidates
                                , Dictionary<string, IField> Fields
-                               , MRFunction.FieldCache cache = null)
+                               , FieldCache cache = null)
         {
             _cache = cache;
             var result = evaluate<DateTime>(Donor, CandidateToEvaluate, Candidates, Fields);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
-                var debugresults = new { cand_id = CandidateToEvaluate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                var debugresults = new { cand_id = CandidateToEvaluate?.Id, don_id = Donor?.Id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;
@@ -1658,7 +1659,7 @@ namespace MatchRunEngine
 
 
     /// <summary>
-    /// stores an expression that will return a list (i.e. pulling a list of results that meet certain conditions from a table)
+    /// stores an expression that will return a list (e.g. pulling a list of results that meet certain conditions from a table)
     /// </summary>
     public class MRCollectionExpression : MRExpression
     {
@@ -1675,17 +1676,17 @@ namespace MatchRunEngine
             return new MRCollectionExpression(ExpressionString);
         }
 
-        public List<string> Evaluate(DataClasses.Donor Donor
-                               , DataClasses.Candidate Candidate
+        public List<string> Evaluate(Donor Donor
+                               , Candidate Candidate
                                , Dictionary<string, IField> Fields
-                               , List<DataClasses.Candidate> GroupForSorting
-                               , MRFunction.FieldCache cache = null)
+                               , List<Candidate> GroupForSorting
+                               , FieldCache cache = null)
         {
             _cache = cache;
             var result = evaluate<List<string>>(Donor, Candidate, GroupForSorting, Fields);
             if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
             {
-                var debugresults = new { cand_id = Candidate?.id, don_id = Donor?.id, expression = ParserExpression.ParsedExpression.ToString(), result };
+                var debugresults = new { cand_id = Candidate?.Id, don_id = Donor?.Id, expression = ParserExpression.ParsedExpression.ToString(), result };
                 Log.Debug("Evaluate expression results {@debugresults}", debugresults);
             }
             return result;

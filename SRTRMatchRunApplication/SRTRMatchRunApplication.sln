@@ -12,7 +12,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MRCalc", "MRCalc\MRCalc.csp
 		{EC422C6C-C070-42E9-B583-2DE8C2B5BCB3} = {EC422C6C-C070-42E9-B583-2DE8C2B5BCB3}
 	EndProjectSection
 EndProject
-Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "MatchRunInstaller", "MatchRunInstaller\MatchRunInstaller.vdproj", "{A709FCF4-52D4-4A25-91E8-F6C6013A0593}"
+Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "OASimInstaller", "MatchRunInstaller\MatchRunInstaller.vdproj", "{A709FCF4-52D4-4A25-91E8-F6C6013A0593}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunProfileUpdater", "MatchRunProfileUpdater\MatchRunProfileUpdater.csproj", "{98484D99-EA51-44CF-8614-EBDC30767719}"
 EndProject

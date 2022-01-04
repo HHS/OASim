@@ -1,85 +1,174 @@
 ﻿using MatchRunEngine;
 using System;
-using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
-using static MatchRunEngine.MRFunction;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+using static MatchRunEngine.TableHelper;
+using static MatchRunEngine.DataHelper;
+using static MatchRunEngine.Candidate;
 
 namespace SimulationEngine
 {
+    /// <summary>
+    /// The AllocationSystem allocates organs by running through the events 
+    /// </summary>
     public class AllocationSystem
     {
         /// <summary>
-        /// The policy system used by this allocation system.
+        /// The PolicySystem created per iteration
         /// </summary>
-        public PolicySystem policySystem { get; set; }
+        public PolicySystem PolicySystem { get; set; }
+        /// <summary>
+        /// The Dictionary of Fields to use to run the allocation
+        /// </summary>
+        public Dictionary<string, IField> Fields { get; set; }
+        /// <summary>
+        /// The CancellationToken to use to stop the run early
+        /// </summary>
+        private CancellationToken CancelToken { get; set; }
+        /// <summary>
+        /// The PlacementModel to use to allocate the organ
+        /// </summary>
+        public IPlacementModel PlacementModel { get; set; }
+        /// <summary>
+        /// The candidate and donor folders to parse
+        /// </summary>
+        public IterationInputs Inputs { get; set; }
+        /// <summary>
+        /// The Dictionary of Candidates at however many events have been parsed
+        /// </summary>
+        public Dictionary<string, Candidate> Candidates { get; set; }
+        /// <summary>
+        /// The List of Events to parse to update/create candidates or allocate organs
+        /// </summary>
+        public List<IEvent> Events { get; set; }
+        /// <summary>
+        /// The order of this iteration used for random numbers and output
+        /// </summary>
+        public int Index { get; set; }
+        /// <summary>
+        /// The random seed that was used to create Random
+        /// </summary>
+        public int Random_Seed { get; set; }
+        /// <summary>
+        /// The random number generator created from the Random_Seed
+        /// </summary>
+        public Random Random { get; set; }
+        /// <summary>
+        /// The Matchrun function to use for running the matchrun
+        /// </summary>
+        public MRFunction MRFunction { get; set; } = new MRFunction();
+        /// <summary>
+        /// The results of the allocation saved as the date, iteration index, don_id and cand_id 
+        /// </summary>
+        public List<(DateTime, string, string, string)> results = new List<(DateTime, string, string, string)>();
 
         /// <summary>
-        /// The placement model used by this allocation system.
+        /// The constructor for the allocation system
         /// </summary>
-        public IPlacementModel placementModel { get; set; }
-
-        /// <summary>
-        /// The fields required by this allocation system. This includes the
-        /// required fields from the policy system, plus any additional
-        /// requirements from the placement model.
-        /// </summary>
-        public Dictionary<string, RequiredField> requiredFields { get; set; }
-
-        public AllocationSystem(PolicySystem policysystem, string placement_file, IPlacementModel.model_type placement_type)
+        /// <param name="iteration">The order of this allocationsystem</param>
+        /// <param name="inputs">The candidate and donor folders</param>
+        /// <param name="model">The placement model to use to allocate</param>
+        /// <param name="randomseed">The base seed to use to create the random seed</param>
+        /// <param name="token">The cancellationtoken to stop the run early</param>
+        public AllocationSystem(int iteration, IterationInputs inputs, IPlacementModel model, int randomseed, CancellationToken token = default)
         {
-            policySystem = policysystem;
+            Index = iteration;
+            Inputs = inputs;
+            PlacementModel = model;
 
-            IPlacementModel placement_model = placement_type switch
+            // create random seed and new random
+            Random_Seed = randomseed + Index * 100;
+            Random = new Random(Random_Seed);
+
+            CancelToken = token;
+        }
+
+        /// <summary>
+        /// Creates the candidates and events for the allocationsystem
+        /// </summary>
+        /// <param name="reqfields">The dictionary of requiredfields for the system</param>
+        /// <param name="cutoff">The nullable cutoff date to parse events by</param>
+        public void CreateData(Dictionary<string, RequiredField> reqfields, DateTime? cutoff)
+        {
+            var cand_tables = BuildTablesFromDirectory(Inputs.Candidate_Folder);
+            var don_tables = BuildTablesFromDirectory(Inputs.Donor_Folder);
+
+            Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), reqfields);
+            // select events before cutoff if one is used
+            if (cutoff != null)
             {
-                IPlacementModel.model_type.fixed_offer => new FixedOfferModel(placement_file),
-                IPlacementModel.model_type.offer_acceptance => new OfferAcceptanceModel(placement_file),
-                IPlacementModel.model_type.offer_only => new OfferOnlyModel(placement_file),
-                _ => throw new NotImplementedException(),
-            };
-            placementModel = placement_model;
+                Events = Events.Where(x => x.Event_datetime < cutoff).ToList();
+            }
+            Candidates = CreateCandidatesForSimulation(cand_tables, Events, reqfields);
         }
 
         /// <summary>
-        /// Determine the required fields for the allocation system and store
-        /// them in the <c>requiredFields</c> property.
+        /// Runs the simulation by going through all the events
         /// </summary>
-        /// <param name="derivedfile_list">List of descriptors from the derived fields file.</param>
-        /// <param name="tablesfile_list">List of descriptors from the tables file.</param>
-        /// <param name="output_type">Selected output type for the run.</param>
-        /// <param name="token">Cancellation token from the calling environment.</param>
-        public void SetRequiredFields(List<IDerivedFieldDescriptor> derivedfile_list, List<ITableDescriptor> tablesfile_list, OutputType output_type, CancellationToken token = default)
+        /// <param name="output_file">The output file to use for writing the null results</param>
+        /// <param name="progress">The progress indicator to use</param>
+        /// <returns>The task with the number of events parsed</returns>
+        public async Task<int> RunSimulationAsync(string output_file, IProgress<int> progress)
         {
-            policySystem.SetRequiredFields(derivedfile_list, tablesfile_list, output_type);
-            // this is a bit of a hack - it points the allocation system requiredFields and policy system requiredfields references at the same object
-            // the fields added to the allocation system's requiredFields will also be added to the policy system's requiredfields
-            // this should be OK as long as we are not actually using the policy system required fields for anything
-            // we could replace it with a deep clone if we needed to keep the two dictionaries separate in the future,
-            // or create a separate dictionary and merge them together
-            requiredFields = policySystem.requiredfields;
-            placementModel.AddRequiredFields(requiredFields);
+            int processCount = await Task.Run(() =>
+            {
+                for (int i = 0; i < Events.Count; i++)
+                {
+                    var update = Events[i];
+                    if (update is Don_Event)
+                    {
+                        var donor = (update as Don_Event).CreateDonor();
+                        var (cand_id, null_cand_ids) = Allocate(ReturnEligibleCandidates(Candidates, update.Event_datetime), donor);
+                        // add to output
+                        results.Add((update.Event_datetime, (Index + 1).ToString(), donor.Id, cand_id));
+                        // if any candidates couldn't be matched because of null values, output them to file
+                        if (null_cand_ids.Count > 0)
+                        {
+                            var filename = Index + "_" + i + "_" + "null_candidates.csv";
+                            var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), filename);
+                            MRFunction.WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                        }
+                        // if organ was placed, set the candidate as transplanted
+                        if (cand_id != null)
+                        {
+                            Candidates[cand_id].Transplanted = true;
+                        }
+                    }
+                    else if (update is Cand_Event && !(Candidates[update.Id].Transplanted))
+                    {
+                        (update as Cand_Event).UpdateCand(Candidates[update.Id]);
+                    }
+                    if (progress != null)
+                    {
+                        progress.Report((i+1));
+                    }
+                }
+                return Events.Count;
+            });
+            return processCount;
         }
 
         /// <summary>
-        /// Allocate an organ using this allocation system.
+        /// Runs the matchrun and placement model to allocate the organ
         /// </summary>
-        /// <param name="candidates">A list of candidates eligible to be included in the match run.</param>
-        /// <param name="donor">The donor to allocate from.</param>
-        /// <param name="Fields">The current candidate and donor field values.</param>
-        /// <param name="token">A cancellation token from the calling environment.</param>
-        /// <returns>The recipient's id (or null if the organ should be discarded) and a hash set of candidates with null values in critical fields.</returns>
-        public (string cand_id, HashSet<string> null_cand_ids) Allocate(List<DataClasses.Candidate> candidates, DataClasses.Donor donor, Dictionary<string, IField> Fields, Random random, CancellationToken token = default)
+        /// <param name="candidates">The list of candidates to run</param>
+        /// <param name="donor">The donor to run</param>
+        /// <returns>The id of the candidate that was placed and a set of ids that could not be assigned</returns>
+        private (string cand_id, HashSet<string> null_cand_ids) Allocate(List<Candidate> candidates, Donor donor)
         {
             // clear the cache
-            policySystem.mrFunction.CandDonValues.Clear();
+            MRFunction.CandDonValues.Clear();
             // run the match run
-            candidates = policySystem.RunMatchRun(candidates, donor, Fields, token);
+            candidates = MRFunction.RunMRFunction(PolicySystem, candidates, donor, Fields, CancelToken);
             // filter down to potential recipients (offered result)
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
-            var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.id] is IMRResult.Offered).ToList();
-            var null_cand_ids = candidates.Where(x => x.MatchRunResults[donor.id] is IMRResult.Null_Data).Select(x => x.id).ToHashSet();
+            var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.Id] is Offered).ToList();
+            var null_cand_ids = candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
             // place the organ
-            var selected_cand = placementModel.PlaceOrgan(donor, potential_recipients, Fields, random);
+            var selected_cand = PlacementModel.PlaceOrgan(donor, potential_recipients, Fields, Random);
             return ValueTuple.Create(selected_cand, null_cand_ids);
         }
     }

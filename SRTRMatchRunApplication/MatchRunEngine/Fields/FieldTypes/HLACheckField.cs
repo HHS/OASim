@@ -2,109 +2,74 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using static MatchRunEngine.AggrFieldDescriptor;
-using static MatchRunEngine.HLACheckFieldDescriptor;
+using static MatchRunEngine.Candidate;
+using static MatchRunEngine.Donor;
 
 namespace MatchRunEngine
 {
-    public enum InputSource { candidate, donor };
-    public enum DataType { categorical, numeric, boolean, datetime, collection};
-    
-    public interface IField
-    {
-        string Name { get; }
-    }
+    /// <summary>
+    /// Defines the type of HLA to calculate
+    /// </summary>
+    public enum HLAType { mismatch, screening };
 
-    public class InputField : IField
+    /// <summary>
+    /// The descriptor for the HLA Check Field which is used to deserialize from yaml
+    /// </summary>
+    public class HLACheckFieldDescriptor : IFieldDescriptor
     {
-        public InputSource Source { get; set; }
-        public DataType Type { get; set; }
+        /// <summary>
+        /// The name of the field as defined in the input
+        /// </summary>
         public string Name { get; set; }
-        public InputField(string name, InputSource source, DataType type)
-        {
-            Name = name;
-            Source = source;
-            Type = type;
-        }
+        /// <summary>
+        /// The type of HLA to calculate
+        /// </summary>
+        public HLAType? Type { get; set; }
+        /// <summary>
+        /// The first table
+        /// </summary>
+        public string Table1 { get; set; }
+        /// <summary>
+        /// The second table
+        /// </summary>
+        public string Table2 { get; set; }
+        /// <summary>
+        /// The third table
+        /// </summary>
+        public string Table3 { get; set; }
+        /// <summary>
+        /// The descriptor information converted to a string
+        /// </summary>
+        /// <returns>string representation of the descriptor</returns>
+        public override string ToString() => $"name={Name}, type={Type}";
     }
 
-    public class ExpressionField : IField
-    {
-        public string Name { get; set; }
-        public MRExpression Expression { get; set; }
-        public string ExpressionText { get; set; }
-        public ExpressionField(string name, string expression, DataType datatype)
-        {
-            Name = name;
-            if (datatype == DataType.boolean) Expression = new MRBooleanExpression(expression);
-            else if (datatype == DataType.categorical) Expression = new MRCategoricalExpression(expression);
-            else if (datatype == DataType.numeric) Expression = new MRNumericExpression(expression);
-            else Expression = new MRDatetimeExpression(expression);
-            ExpressionText = expression;
-        }
-    }
-
-    public class LookupField : IField
-    {
-        public string Name { get; set; }
-        public string Column { get; set; }
-        public Table Table { get; set; }
-        public LookupField(string name, string column, Table table)
-        {
-            Name = name;
-            Column = column;
-            Table = table;
-        }
-    }
-
-    public class LookupMultipleField : IField
-    {
-        public string Name { get; set; }
-        public string Column { get; set; }
-        public Table Table { get; set; }
-        public MRBooleanExpression Condition { get; set; }
-        public LookupMultipleField(string name, string column, Table table, string condition)
-        {
-            Name = name;
-            Column = column;
-            Table = table;
-            Condition = new MRBooleanExpression(condition);
-        }
-    }
-
-    public class AggrField: IField
-    {
-        public string Name { get; set; }
-        public AggrType? Type { get; set; }
-        public FromType? From { get; set; }
-        public MRBooleanExpression Where { get; set; }
-        public MRNumericExpression Expression { get; set; }
-        public string ExpressionText { get; set; }
-
-        public string WhereText { get; set; }
-        public AggrField(string name, AggrType? type, FromType? from, string where, string expression)
-        {
-            Name = name;
-            Type = type ?? throw new ArgumentException("!aggr fields require a Type parameter of max, min, median, mean, or sum"); // throw an exception if type is null
-            From = from ?? throw new ArgumentException("!aggr fields require a From parameter of transplanted_candidates, match_candidates or tier_candidates"); // throw an exception if from is null
-            Where = new MRBooleanExpression(where);
-            WhereText = where;
-            Expression = new MRNumericExpression(expression);
-            ExpressionText = expression;
-        }
-    }
-
+    /// <summary>
+    /// The HLA Check field used to evaluate the given tables
+    /// </summary>
     public class HLACheckField : IField
     {
+        /// <summary>
+        /// The name of the field as defined in the data
+        /// </summary>
         public string Name { get; set; }
+        /// <summary>
+        /// The type of HLA this field is evaluating
+        /// </summary>
         public HLAType? Type { get; set; }
+        /// <summary>
+        /// The dictionary of equivalencies for each donor and candidate pairing
+        /// </summary>
         public Dictionary<(string don_id, string cand_id), int> NumEquivalencies { get; set; }
-        
-        public HLACheckField(string name
-                             , HLAType? type
-                             , DataTable datatable1
-                             , DataTable datatable2
-                             , DataTable datatable3)
+        /// <summary>
+        /// The constructor for the HLA Check field that evaluates the tables and fills in the NumEquivalencies dictionary
+        /// </summary>
+        /// <param name="name">The name of the field</param>
+        /// <param name="type">The type of the field</param>
+        /// <param name="datatable1">The first table</param>
+        /// <param name="datatable2">The second table</param>
+        /// <param name="datatable3">The third table</param>
+        public HLACheckField(string name, HLAType? type, DataTable datatable1, DataTable datatable2, DataTable datatable3)
         {
             Name = name;
             Type = type;
@@ -127,7 +92,7 @@ namespace MatchRunEngine
             // find and assign the cand table
             foreach (DataTable table in datatables)
             {
-                if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains(DataClasses.candid))
+                if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains(candid))
                 {
                     cand_table = table;
                     datatables.Remove(table);
@@ -138,7 +103,7 @@ namespace MatchRunEngine
             // find and assign the donor table
             foreach (DataTable table in datatables)
             {
-                if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains(DataClasses.donid))
+                if (table.Columns.Cast<DataColumn>().Select(x => x.ColumnName.Trim()).ToList().Contains(donid))
                 {
                     don_table = table;
                     datatables.Remove(table);
@@ -148,7 +113,7 @@ namespace MatchRunEngine
 
             if (cand_table == null || don_table == null)
                 throw new Exception(string.Format("candidate id must be specified in the HLA tables as {0} and donor id must be specified in the HLA tables as {1}"
-                    , DataClasses.candid, DataClasses.donid));
+                    , candid, donid));
 
             // the equivalency table is whatever table is left over
             equiv_table = datatables[0];
@@ -198,14 +163,14 @@ namespace MatchRunEngine
 
             // create hashsets of all don_ids and cand_ids
             HashSet<string> don_ids = new HashSet<string>(query.Keys);
-            HashSet<string> cand_ids = new HashSet<string>(cand_table.AsEnumerable().Select(x => x.Field<string>(DataClasses.candid)));
+            HashSet<string> cand_ids = new HashSet<string>(cand_table.AsEnumerable().Select(x => x.Field<string>(candid)));
 
             // fill num_mismatches with the number of unique hla values as the default value
             // since that's the max number of mismatches possible 
             foreach (string don_id in don_ids)
                 foreach (string cand_id in cand_ids)
                     num_mismatches.Add((don_id, cand_id), counts_per_donor[don_id]);
-            
+
             HashSet<(string, string, string, string)> results1 = new HashSet<(string, string, string, string)>();
             HashSet<(string, string, string, string)> results2 = new HashSet<(string, string, string, string)>();
 
@@ -250,8 +215,8 @@ namespace MatchRunEngine
                                                                          A = d_table[common_between_equiv_and_don[0]].ToString().Trim(),
                                                                          B = d_table[common_between_equiv_and_don[1]].ToString().Trim()
                                                                      }
-                                                                     select (c_table[DataClasses.candid].ToString().Trim()
-                                                                     , d_table[DataClasses.donid].ToString().Trim()
+                                                                     select (c_table[candid].ToString().Trim()
+                                                                     , d_table[donid].ToString().Trim()
                                                                      , e_table[equiv_columns[0]].ToString().Trim()
                                                                      , e_table[equiv_columns[2]].ToString().Trim()));
 
@@ -297,12 +262,12 @@ namespace MatchRunEngine
                                                                              A = d_table[common_between_equiv_and_don[0]].ToString().Trim(),
                                                                              B = d_table[common_between_equiv_and_don[1]].ToString().Trim()
                                                                          }
-                                                                         select (c_table[DataClasses.candid].ToString().Trim()
-                                                                         , d_table[DataClasses.donid].ToString().Trim()
+                                                                         select (c_table[candid].ToString().Trim()
+                                                                         , d_table[donid].ToString().Trim()
                                                                          , e_table[equiv_columns[0]].ToString().Trim()
                                                                          , e_table[equiv_columns[2]].ToString().Trim()));
             }
-            
+
             List<(string, string, string, string)> results = new List<(string, string, string, string)>();
             results.AddRange(results1);
             results.AddRange(results2);
@@ -344,7 +309,7 @@ namespace MatchRunEngine
                     break;
                 default:
                     throw new ArgumentException("!hlacheck fields require a Type parameter of mismatch or screening");
-            }        
+            }
         }
-    }    
+    }
 }

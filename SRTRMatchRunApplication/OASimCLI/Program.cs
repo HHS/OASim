@@ -1,23 +1,17 @@
 ﻿using CommandLine;
 using Microsoft.Extensions.Configuration;
 using Serilog;
-using Serilog.Core;
 using Serilog.Events;
 using System;
 using System.Collections.Generic;
-using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.DescriptorClass;
-using static MatchRunEngine.Table;
-using static MatchRunEngine.FieldReader;
-using static MatchRunEngine.DataClasses;
-using static MatchRunEngine.EventHelper;
-using MatchRunEngine;
 using System.IO;
 using System.Linq;
 using SimulationEngine;
 using ShellProgressBar;
 using System.Collections.Concurrent;
 using System.Threading.Tasks;
+using MatchRunEngine;
+using static MatchRunEngine.TableHelper;
 
 namespace OASimCLI
 {
@@ -38,7 +32,7 @@ namespace OASimCLI
             public string tables_file { get; set; }
 
             [Option("model_type", Required = true, HelpText = "This is the type of model being used (fixed_offer, poisson, or logistic_regression")]
-            public IPlacementModel.model_type model_type { get; set; }
+            public Model_Type model_type { get; set; }
 
             [Option("model", Required = true, HelpText = "This is the placement model file in yaml format.")]
             public string model_file { get; set; }
@@ -69,6 +63,8 @@ namespace OASimCLI
             [Option("cutoff", Required = false, HelpText = "This is an optional datetime to stop the simulation early.")]
             public string cutoff { get; set; }
         }
+
+        public static SimulationSystem system { get; set; }
 
         static void Main(string[] args)
         {
@@ -104,40 +100,25 @@ namespace OASimCLI
             Console.WriteLine("Simulation started on " + DateTime.Now.ToString());
             try
             {
-                // Deserealize the inputs
-                var derivedfile_list = new List<IDerivedFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.derived_file))
-                {
-                    Console.WriteLine("Reading derived fields file...");
-                    derivedfile_list = DeseralizeDerivedInput(options.derived_file);
-                }
-                var tablesfile_list = new List<ITableDescriptor>();
-                if (!string.IsNullOrWhiteSpace(options.tables_file))
-                {
-                    Console.WriteLine("Reading tables file...");
-                    tablesfile_list = DeseralizeTableInput(options.tables_file);
-                }
-                // TODO make the default case more informative to the user
-                // Create the allocation system and validate it
-                if (!string.IsNullOrEmpty(options.screened_file))
-                    Console.WriteLine("Creating policy system from policy file and screened fields file...");
-                else
-                    Console.WriteLine("Creating policy system from policy file...");
-                Console.WriteLine("Creating allocation system...");
-                var mainallocationSystem = new AllocationSystem(new PolicySystem(options.policy_file, options.screened_file), options.model_file, options.model_type);
-                if (!ValidatePolicy(mainallocationSystem.policySystem, options, true))
-                    return;
-                Console.WriteLine("Creating list of required fields and levels...");
-                mainallocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
-                WriteTableCreateInfo();
                 // check that candidate and donor folder lists have the same length
-                if ((options.candidate_folders.Count() != options.donor_folders.Count()) &&
-                    (options.candidate_folders.Count() != 1) &&
-                    (options.donor_folders.Count() != 1))
+                var cand_folders_count = options.candidate_folders.Count();
+                var don_folders_count = options.donor_folders.Count();
+                if ((cand_folders_count != don_folders_count) && (cand_folders_count != 1) && (don_folders_count != 1))
                     throw new Exception("Candidate and donor folder lists must have the same length, or one must be length 1");
-                var n_iter = Math.Max(options.candidate_folders.Count(), options.donor_folders.Count());
-                // if random_seed was not set in options, then use a random one
-                var starting_seed = (options.random_seed is null) ? Environment.TickCount : (int)options.random_seed;
+                var n_iter = Math.Max(cand_folders_count, don_folders_count);
+                // create set of iterationinputs
+                var iteration_inputs = new List<IterationInputs>();
+                for (int i = 0; i < n_iter; i++)
+                {
+                    var cand_ind = cand_folders_count > 1 ? i : 0;
+                    var don_ind = don_folders_count > 1 ? i : 0;
+                    var iteration = new IterationInputs
+                    {
+                        Candidate_Folder = options.candidate_folders.ElementAt(cand_ind),
+                        Donor_Folder = options.donor_folders.ElementAt(don_ind)
+                    };
+                    iteration_inputs.Add(iteration);
+                }
                 // if cutoff date is used, check if its valid and then set it
                 DateTime? cutoff_date = null;
                 if (options.cutoff != null)
@@ -152,7 +133,49 @@ namespace OASimCLI
                         Console.WriteLine($"Using cutoff date of {cutoff_date}");
                     }
                 }
+                // create simulationinputs
+                var inputs = new SimulationInputs
+                {
+                    Policy_File = options.policy_file,
+                    Derived_File = options.derived_file,
+                    Screened_File = options.screened_file,
+                    Tables_File = options.tables_file,
+                    Model_Type = options.model_type,
+                    Model_File = options.model_file,
+                    Random_Seed = options.random_seed,
+                    Cutoff_Date = cutoff_date,
+                    Iterations = iteration_inputs
+                };
+                // create simulationsystem
+                Console.WriteLine("Creating Simulation System...");
+                system = new SimulationSystem(inputs, options.output_type);
+                // validate the policy
+                if (!ValidatePolicy(system, options, true))
+                    return;
+                // set the required fields
+                Console.WriteLine("Setting the required fields...");
+                system.SetRequiredFields();
+                WriteTableCreateInfo();
+                // validate each iteration
+                Console.WriteLine("Validating that each iteration contains the required fields...");
+                var validation_results = system.ValidateIterations();
+                if (validation_results.Any(x => !x.valid))
+                {
+                    var missing_message = "Error: The following iterations are missing required fields: ";
+                    foreach (var (iteration, valid, missingfields) in validation_results.Where(x => !x.valid))
+                    {
+                       missing_message += Environment.NewLine + $"Iteration {iteration + 1} : ";
+                        foreach (var field in missingfields)
+                        {
+                            missing_message += Environment.NewLine + field;
+                        }
+                        missing_message += Environment.NewLine;
+                    }
+                    throw new Exception(missing_message);
+                }
                 // set up the iterations
+                Console.WriteLine("Setting up iterations...");
+                system.SetUpSystem();
                 Console.WriteLine();
                 Console.WriteLine();
                 var tasks = new List<Task>();
@@ -161,37 +184,14 @@ namespace OASimCLI
                 {
                     var index = i;
                     pbar.Message = $"Running {n_iter} simulation iterations";
-                    tasks.Add(Task.Run(() =>
+                    tasks.Add(Task.Run(async () =>
                     {
-                        // set up alloc system for each iteration
-                        var allocationSystem = new AllocationSystem(new PolicySystem(options.policy_file, options.screened_file), options.model_file, options.model_type);
-                        allocationSystem.SetRequiredFields(derivedfile_list, tablesfile_list, options.output_type);
-                        // read the candidate and donor file headers to check if they have all the required fields
-                        var cand_ind = options.candidate_folders.Count() > 1 ? index : 0;
-                        var cand_tables = BuildTablesFromDirectory(options.candidate_folders.ElementAt(cand_ind));
-                        var don_ind = options.donor_folders.Count() > 1 ? index : 0;
-                        var don_tables = BuildTablesFromDirectory(options.donor_folders.ElementAt(don_ind));
-                        var cand_headers = ReturnTableColumns(cand_tables);
-                        var don_headers = ReturnTableColumns(don_tables);
-                        var validate_result = ValidateFields(cand_headers, don_headers, allocationSystem.requiredFields, derivedfile_list);
-                        if (!validate_result.valid)
-                        {
-                            var missing_message = "Error: The following required fields are missing: ";
-                            foreach (var field in validate_result.missingfields)
-                            {
-                                missing_message = missing_message + Environment.NewLine + field;
-                            }
-                            throw new Exception(missing_message);
-                        }
-                        var all_events = ParseEvents(cand_tables.Concat(don_tables).ToList(), allocationSystem.requiredFields);
-                        // select events before cutoff if one is used
-                        if (cutoff_date != null)
-                        {
-                            all_events = all_events.Where(x => x.Event_datetime < cutoff_date).ToList();
-                        }
-                        var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, allocationSystem.requiredFields);
+                        Console.WriteLine($"Creating candidates and events for iteration {0}", index + 1);
+                        var iteration = system.Iterations[index];
+                        // create data for the iteration
+                        iteration.CreateData(system.RequiredFields, system.CutoffDate);
                         // check if there are donor events
-                        if (!all_events.Any(x => x is Don_Event))
+                        if (!iteration.Events.Any(x => x is Don_Event))
                         {
                             bool waitforresponse = true;
                             Console.WriteLine("No donor events found");
@@ -211,52 +211,24 @@ namespace OASimCLI
                                 }
                             }
                         }
-                        // clear tables
-                        cand_tables.Clear();
-                        don_tables.Clear();
-                        // create fields
-                        var Fields = CreateFields(allocationSystem.requiredFields, cand_headers, don_headers, derivedfile_list, tablesfile_list);
-                        // to get reproducibility with parallel execution, give each iteration its own Random instance
-                        var random_seed = starting_seed + index * 100;
-                        Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, random_seed);
-                        Random random = new Random(random_seed);
-                        // run through events
-                        var n_events = all_events.Count;
-                        var cur_event = 1;
-                        using var child = pbar.Spawn(n_events, $"Iteration {index + 1}", childOptions);
-                        foreach (var update in all_events)
+                        Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, iteration.Random_Seed);
+                        Console.WriteLine($"Running simulation for iteration {0}", index + 1);
+
+                        using var child = pbar.Spawn(iteration.Events.Count, $"Iteration {index + 1}", childOptions);
+                        void ReportProgress(int value)
                         {
-                            child.Message = $"Iteration {index + 1}, seed {random_seed} (event {cur_event++}/{n_events})";
-                            if (update is Don_Event)
-                            {
-                                var donor = (update as Don_Event).GetDonor();
-                                var (cand_id, null_cand_ids) = allocationSystem.Allocate(ReturnEligibleCandidates(candinfo, update.Event_datetime), donor, Fields, random);
-                                // add to output
-                                allocation_results.Add((update.Event_datetime, (index + 1).ToString(), donor.id, cand_id));
-                                // if any candidates couldn't be matched because of null values, output them to file
-                                if (null_cand_ids.Count > 0)
-                                {
-                                    var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
-                                    WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
-                                }
-                                // if organ was placed, set the candidate as transplanted
-                                if (cand_id != null)
-                                {
-                                    candinfo[cand_id].transplanted = true;
-                                }
-                            }
-                            else if (update is Cand_Event && !(candinfo[update.Id].transplanted))
-                            {
-                                (update as Cand_Event).UpdateCand(candinfo[update.Id]);
-                            }
+                            child.Message = $"Iteration {index + 1}, seed {iteration.Random_Seed} (event {value++}/{iteration.Events.Count})";
                             child.Tick();
-                        }
+                        }   
+                        var progressIndicator = new Progress<int>(ReportProgress);
+                        var results = await iteration.RunSimulationAsync(options.output_file, progressIndicator);
                         pbar.Tick();
                     }));
                 }
                 // run the iterations
                 Task t = Task.WhenAll(tasks.ToArray());
                 t.Wait();
+
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
@@ -270,24 +242,21 @@ namespace OASimCLI
                 return;
             }
             // write out output from all the iterations
-            new FileInfo(options.output_file).Directory.Create();
-            var sorted_results = allocation_results.OrderBy(x => int.Parse(x.Item2)).ThenBy(x => x.Item1);
-            var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4)).Prepend("iteration,don_id,cand_id");
-            File.WriteAllLines(options.output_file, alloc_strings);
+            system.WriteSimulationResults(options.output_file);
             var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
         }
 
-        public static bool ValidatePolicy(PolicySystem policySystem, Options options, bool matchrun)
+        public static bool ValidatePolicy(SimulationSystem system, Options options, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
-            policySystem.ValidatePolicy(options.screened_file);
-            if (!policySystem.validation_results.All_Rules_Valid)
+            var results = system.ValidatePolicy();
+            if (!results.All_Rules_Valid)
             {
                 var directory = Path.Combine(new FileInfo(options.policy_file).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, policySystem.validation_results.Messages);
+                File.WriteAllLines(policydoc, results.Messages);
 
                 Console.WriteLine(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
 

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 using Xunit.Abstractions;
+using static MatchRunEngine.Candidate;
 
 namespace MatchRunTests
 {
@@ -33,9 +34,9 @@ namespace MatchRunTests
         [Fact]
         public void EligiblityTest()
         {
-            var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
-            var all_events = EventHelper.ParseEvents(cand_tables, requiredfields);
-            var candinfo = DataClasses.CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
+            var cand_tables = TableHelper.BuildTablesFromDirectory(cand_folder);
+            var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
+            var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
 
             candinfo["1"].Eligibility_date.Should().Be(DateTime.Parse("2019-12-29"));
             candinfo["5"].Eligibility_date.Should().Be(DateTime.Parse("2019-12-31"));
@@ -45,12 +46,12 @@ namespace MatchRunTests
         [Fact]
         public void StaticEligibiltyTest()
         {
-            var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
+            var cand_tables = TableHelper.BuildTablesFromDirectory(cand_folder);
             var don_event_only = new List<IEvent>
             {
-                new Don_Event("1", DateTime.Parse("2019-07-07"), null, null, null, null, null)
+                new Don_Event("1", DateTime.Parse("2019-07-07"), new ValueDictionary())
             };
-            var candinfo = DataClasses.CreateCandidatesForSimulation(cand_tables, don_event_only, requiredfields);
+            var candinfo = CreateCandidatesForSimulation(cand_tables, don_event_only, requiredfields);
 
             candinfo["1"].Eligibility_date.Should().Be(DateTime.Parse("2019-07-07"));
             candinfo["5"].Eligibility_date.Should().Be(DateTime.Parse("2019-07-07"));
@@ -60,10 +61,10 @@ namespace MatchRunTests
         [Fact]
         public void TimeVaryingEligibiltyTest()
         {
-            var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
-            cand_tables = cand_tables.Where(x => x.Type is tabletype.timevarying).ToList();
-            var all_events = EventHelper.ParseEvents(cand_tables, requiredfields);
-            var candinfo = DataClasses.CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
+            var cand_tables = TableHelper.BuildTablesFromDirectory(cand_folder);
+            cand_tables = cand_tables.Where(x => x.Type is TableType.timevarying).ToList();
+            var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
+            var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
 
             candinfo["1"].Eligibility_date.Should().Be(DateTime.Parse("2019-12-29"));
             candinfo["13"].Eligibility_date.Should().Be(DateTime.Parse("2019-12-31"));
@@ -73,13 +74,13 @@ namespace MatchRunTests
         [Fact]
         public void DuplicateEventTest()
         {
-            var cand_tables = Table.BuildTablesFromDirectory(cand_folder);
-            cand_tables = cand_tables.Where(x => x.Type is tabletype.timevarying).ToList();
-            var all_events = EventHelper.ParseEvents(cand_tables, requiredfields);
+            var cand_tables = TableHelper.BuildTablesFromDirectory(cand_folder);
+            cand_tables = cand_tables.Where(x => x.Type is TableType.timevarying).ToList();
+            var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var repeatevent = all_events[0];
             all_events.Add(repeatevent);
 
-            var ex = Assert.Throws<Exception>(() => DataClasses.CreateCandidatesForSimulation(cand_tables, all_events, requiredfields));
+            var ex = Assert.Throws<Exception>(() => CreateCandidatesForSimulation(cand_tables, all_events, requiredfields));
             Assert.Contains("duplicate field values with the same event_datetime 12/29/2019 12:00:00 AM", ex.Message);
         }
 
