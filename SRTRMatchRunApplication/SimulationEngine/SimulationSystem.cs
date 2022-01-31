@@ -7,6 +7,8 @@ using System.Threading;
 using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableHelper;
+using static MatchRunEngine.RequiredFieldHelper;
+
 
 namespace SimulationEngine
 {
@@ -155,6 +157,16 @@ namespace SimulationEngine
                 };
                 Iterations.Add(allocsystem);
             }
+        }
+
+        /// <summary>
+        /// Writes the report of required fields and their levels to the given file location
+        /// </summary>
+        /// <param name="outputLocation">The location of the file to write to</param>
+        public void WriteReqFieldReport(string outputLocation)
+        {
+            var fieldsources = GetFieldSources(RequiredFields, FieldDescriptors);
+            WriteRequiredFields(RequiredFields, fieldsources, outputLocation);
         }
 
         /// <summary>
