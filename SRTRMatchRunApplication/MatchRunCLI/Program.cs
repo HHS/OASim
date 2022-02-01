@@ -220,8 +220,11 @@ namespace MatchRunCLI
 
                 var system = new MatchRunSystem
                 {
-                    PolicySystem = new PolicySystem(options.policy_file, options.screened_file)
+                    PolicySystem = new PolicySystem(options.policy_file, options.screened_file),
+                    Inputs = new MatchRunInputs()
                 };
+                system.Inputs.Screened_File = options.screened_file;
+                system.Inputs.Policy_File = options.policy_file;
                 ValidatePolicy(system, false);
             }
             catch (Exception ex)

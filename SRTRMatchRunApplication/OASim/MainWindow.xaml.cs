@@ -18,7 +18,6 @@ using Avalonia.Threading;
 using MatchRunEngine;
 using SimulationEngine;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;
 
 namespace OASim
@@ -316,22 +315,17 @@ namespace OASim
 
             try
             {
-                // create simulationinputs
-                var inputs = new SimulationInputs
-                {
-                    Policy_File = inputpanel.policy_file.value,
-                    Derived_File = inputpanel.derived_file.value,
-                    Screened_File = inputpanel.screened_file.value,
-                    Tables_File = inputpanel.tables_file.value,
-                    Model_Type = inputpanel.model_type,
-                    Model_File = inputpanel.placement_file.value,
-                    Random_Seed = int.Parse(inputpanel.random_seed.value),
-                };
                 // create simulationsystem
                 WriteToInfoBox("Creating Simulation System...");
-                system = await Task.Run(() => new SimulationSystem(inputs, inputpanel.output_type));
+                var system = new SimulationSystem
+                {
+                    PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value),
+                    Inputs = new SimulationInputs()
+                };
+                system.Inputs.Screened_File = inputpanel.screened_file.value;
+                system.Inputs.Policy_File = inputpanel.policy_file.value;
                 // validate the policy
-                await ValidatePolicyAsync(system, true);
+                await ValidatePolicyAsync(system, false);
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -402,6 +396,7 @@ namespace OASim
                 // set the required fields
                 WriteToInfoBox("Setting the required fields...");
                 await Task.Run(() => system.SetRequiredFields());
+                CancelOrWriteTableInfo();
                 // write report
                 await Task.Run(() => system.WriteReqFieldReport(filepath));
 

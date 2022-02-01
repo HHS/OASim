@@ -158,7 +158,7 @@ namespace OASimCLI
                 Console.WriteLine("Creating Simulation System...");
                 system = new SimulationSystem(inputs, options.output_type);
                 // validate the policy
-                if (!ValidatePolicy(system, options, true))
+                if (!ValidatePolicy(system, true))
                     return;
                 // set the required fields
                 Console.WriteLine("Setting the required fields...");
@@ -255,13 +255,13 @@ namespace OASimCLI
             Console.WriteLine(message);
         }
 
-        public static bool ValidatePolicy(SimulationSystem system, Options options, bool matchrun)
+        public static bool ValidatePolicy(SimulationSystem system, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
             var results = system.ValidatePolicy();
             if (!results.All_Rules_Valid)
             {
-                var directory = Path.Combine(new FileInfo(options.policy_file).Directory.ToString(), "policy_validation");
+                var directory = Path.Combine(new FileInfo(system.Inputs.Policy_File).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
                 File.WriteAllLines(policydoc, results.Messages);
@@ -373,9 +373,12 @@ namespace OASimCLI
 
                 var system = new SimulationSystem
                 {
-                    PolicySystem = new PolicySystem(options.policy_file, options.screened_file)
+                    PolicySystem = new PolicySystem(options.policy_file, options.screened_file),
+                    Inputs = new SimulationInputs()
                 };
-                ValidatePolicy(system, options, false);
+                system.Inputs.Screened_File = options.screened_file;
+                system.Inputs.Policy_File = options.policy_file;
+                ValidatePolicy(system, false);
             }
             catch (Exception ex)
             {

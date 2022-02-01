@@ -184,8 +184,11 @@ namespace MRCalc
                 // Validate the Policy
                 var system = new MatchRunSystem
                 {
-                    PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value)
+                    PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value),
+                    Inputs = new MatchRunInputs()
                 };
+                system.Inputs.Screened_File = inputpanel.screened_file.value;
+                system.Inputs.Policy_File = inputpanel.policy_file.value;
                 await ValidatePolicyAsync(system, false);
             }
             // yaml exceptions
