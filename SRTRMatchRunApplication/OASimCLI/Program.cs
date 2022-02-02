@@ -54,7 +54,7 @@ namespace OASimCLI
             public string loglevel { get; set; }
 
             public enum ReportType { matchrun, reqfields, validation };
-            [Option("reportType", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. matchrun is the default.")]
+            [Option("report_type", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. matchrun is the default.")]
             public ReportType reqfieldreport { get; set; }
 
             [Option("random_seed", Required = false, HelpText = "This is an optional seed for the random number generator.")]
