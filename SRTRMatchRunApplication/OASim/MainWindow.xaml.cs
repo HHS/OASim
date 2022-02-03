@@ -18,7 +18,6 @@ using Avalonia.Threading;
 using MatchRunEngine;
 using SimulationEngine;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;
 
 namespace OASim
@@ -316,22 +315,21 @@ namespace OASim
 
             try
             {
-                // create simulationinputs
-                var inputs = new SimulationInputs
-                {
-                    Policy_File = inputpanel.policy_file.value,
-                    Derived_File = inputpanel.derived_file.value,
-                    Screened_File = inputpanel.screened_file.value,
-                    Tables_File = inputpanel.tables_file.value,
-                    Model_Type = inputpanel.model_type,
-                    Model_File = inputpanel.placement_file.value,
-                    Random_Seed = int.Parse(inputpanel.random_seed.value),
-                };
                 // create simulationsystem
                 WriteToInfoBox("Creating Simulation System...");
-                system = await Task.Run(() => new SimulationSystem(inputs, inputpanel.output_type));
+                var system = new SimulationSystem
+                {
+                    PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value),
+                    Inputs = new SimulationInputs()
+                };
+                system.Inputs.Screened_File = inputpanel.screened_file.value;
+                system.Inputs.Policy_File = inputpanel.policy_file.value;
                 // validate the policy
-                await ValidatePolicyAsync(system, true);
+                var result = await ValidatePolicyAsync(system, false);
+                if (result)
+                {
+                    WriteToInfoBox("Policy is valid");
+                }
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -369,37 +367,42 @@ namespace OASim
             var filepath = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "requiredfields.csv");
             try
             {
-                // Read in policy and field information and create a list of Required Fields and levels
-                WriteToInfoBox("Reading allocation file...");
-                var PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value);
-                var derivedfile_list = new List<IFieldDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.derived_file.value))
+                // create iterations
+                var cand_iterations = inputpanel.candidate_folder.value.Split(",");
+                var don_iterations = inputpanel.donor_folder.value.Split(",");
+                n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
+                var iteration_inputs = new List<IterationInputs>();
+                for (int i = 0; i < n_iter; i++)
                 {
-                    await CancelOrWriteNextStepAsync("Reading derived fields file...");
-                    derivedfile_list = await Task.Run(() => DeseralizeDerivedInput(inputpanel.derived_file.value));
-                }
-                var tablesfile_list = new List<ITableDescriptor>();
-                if (!string.IsNullOrWhiteSpace(inputpanel.tables_file.value))
+                    var cand_ind = cand_iterations.Length > 1 ? i : 0;
+                    var don_ind = don_iterations.Length > 1 ? i : 0;
+                    var iteration = new IterationInputs
+                    {
+                        Candidate_Folder = cand_iterations[cand_ind],
+                        Donor_Folder = don_iterations[don_ind]
+                    };
+                    iteration_inputs.Add(iteration);
+                }             
+                // create simulationinputs
+                var inputs = new SimulationInputs
                 {
-                    await CancelOrWriteNextStepAsync("Reading tables file...");
-                    tablesfile_list = await Task.Run(() => DeseralizeTableInput(inputpanel.tables_file.value));
-                }
-                await CancelOrWriteNextStepAsync("Creating list of required fields and levels...");
-                var RequiredFields = await Task.Run(() => new RequiredFieldHelper().GetRequiredFields(PolicySystem, derivedfile_list, tablesfile_list, OutputType.reqfields, cancelToken.Token));
+                    Policy_File = inputpanel.policy_file.value,
+                    Derived_File = inputpanel.derived_file.value,
+                    Screened_File = inputpanel.screened_file.value,
+                    Tables_File = inputpanel.tables_file.value,
+                    Model_Type = inputpanel.model_type,
+                    Model_File = inputpanel.placement_file.value,
+                    Iterations = iteration_inputs
+                };
+                // create simulationsystem
+                WriteToInfoBox("Creating Simulation System...");
+                system = await Task.Run(() => new SimulationSystem(inputs, inputpanel.output_type));
+                // set the required fields
+                WriteToInfoBox("Setting the required fields...");
+                await Task.Run(() => system.SetRequiredFields());
                 CancelOrWriteTableInfo();
-                // Create candidate and donor tables and validate that all the required fields are present
-                await CancelOrWriteNextStepAsync("Creating candidate table...");
-                var cand_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.candidate_folder.value.Split(",").First()));
-                CancelOrWriteTableInfo();
-                await CancelOrWriteNextStepAsync("Creating donor table...");
-                var don_table = await Task.Run(() => BuildTablesFromDirectory(inputpanel.donor_folder.value.Split(",").First()));
-                CancelOrWriteTableInfo();
-                var cand_headers = await Task.Run(() => GetHeaders(cand_table));
-                var don_headers = await Task.Run(() => GetHeaders(don_table));
-                // Get field sources for the report
-                var field_descriptors = await Task.Run(() => CreateFieldDescriptors(inputpanel.derived_file.value, cand_headers, don_headers));
-                var FieldList = await Task.Run(() => GetFieldSources(RequiredFields, field_descriptors));
-                WriteRequiredFields(RequiredFields, FieldList, filepath);
+                // write report
+                await Task.Run(() => system.WriteReqFieldReport(filepath));
 
                 WriteToInfoBox("Required fields report written to " + filepath);
 
@@ -527,7 +530,7 @@ namespace OASim
         /// <summary>
         /// Runs validation on policy, prints out any errors found and asks if the user wants to continue
         /// </summary>
-        private async Task ValidatePolicyAsync(SimulationSystem system, bool matchrun)
+        private async Task<bool> ValidatePolicyAsync(SimulationSystem system, bool matchrun)
         {
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
@@ -557,7 +560,9 @@ namespace OASim
                         cancelToken.Cancel();
                     }
                 }
+                return false;
             }
+            return true;
         }
 
         private async Task SetupRunAsync(string loglevel, string message)

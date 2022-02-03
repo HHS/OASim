@@ -31,36 +31,36 @@ namespace OASimCLI
             [Option("tables", Required = false, HelpText = "This is the tables file in yaml format.")]
             public string tables_file { get; set; }
 
-            [Option("model_type", Required = true, HelpText = "This is the type of model being used (fixed_offer, poisson, or logistic_regression")]
+            [Option("model_type", Required = true, HelpText = "This is the type of model being used (fixed_offer, poisson, or logistic_regression).")]
             public Model_Type model_type { get; set; }
 
             [Option("model", Required = true, HelpText = "This is the placement model file in yaml format.")]
             public string model_file { get; set; }
 
-            [Option("candidate_folders", Required = true, Separator = ',', HelpText = "This is the list of candidate folders separated by ','. Each folder corresponds to a simulation iteration; all the files inside will be parsed to build data")]
+            [Option("candidate_folders", Required = true, Separator = ',', HelpText = "This is the list of candidate folders separated by ','. Each folder corresponds to a simulation iteration; all the files inside will be parsed to build data.")]
             public IEnumerable<string> candidate_folders { get; set; }
 
-            [Option("donor_folders", Required = true, Separator = ',', HelpText = "This is the list of donor folders separated by ','. Each folder corresponds to a simulation iteration; all the files inside will be parsed to build data")]
+            [Option("donor_folders", Required = true, Separator = ',', HelpText = "This is the list of donor folders separated by ','. Each folder corresponds to a simulation iteration; all the files inside will be parsed to build data.")]
             public IEnumerable<string> donor_folders { get; set; }
 
             [Option("output", Required = true, HelpText = "This is the output file in a text format.")]
             public string output_file { get; set; }
 
-            [Option("output_type", Required = false, HelpText = "This is the output type. Standard is the default, 'reqfields' will print all required fields" +
-                "'derivedfields' will print all the fields in the derived file, 'allfields' will print everything including all cand/don fields")]
+            [Option("output_type", Required = false, HelpText = "This is the output type. Standard is the default, 'reqfields' will print all required fields, " +
+                "'derivedfields' will print all the fields in the derived file, 'allfields' will print everything including all cand/don fields.")]
             public OutputType output_type { get; set; } = OutputType.standard;
 
-            [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2")]
+            [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2.")]
             public string loglevel { get; set; }
 
             public enum ReportType { matchrun, reqfields, validation };
-            [Option("reportType", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. Matchrun is the default")]
+            [Option("report_type", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. matchrun is the default.")]
             public ReportType reqfieldreport { get; set; }
 
             [Option("random_seed", Required = false, HelpText = "This is an optional seed for the random number generator.")]
             public int? random_seed { get; set; }
 
-            [Option("cutoff", Required = false, HelpText = "This is an optional datetime to stop the simulation early.")]
+            [Option("cutoff", Required = false, HelpText = "This is an optional datetime at which to stop the simulation early.")]
             public string cutoff { get; set; }
         }
 
@@ -69,7 +69,15 @@ namespace OASimCLI
         static void Main(string[] args)
         {
             var inputs = Parser.Default.ParseArguments<Options>(args);
-            inputs.WithParsed(o => RunMatchRun(o));
+            inputs.WithParsed(o =>
+            {
+                if (o.reqfieldreport == Options.ReportType.reqfields)
+                    GenerateReqFieldReport(o);
+                else if (o.reqfieldreport == Options.ReportType.validation)
+                    ValidatePolicyReport(o);
+                else
+                    RunMatchRun(o);
+            });
         }
 
         public static void RunMatchRun(Options options)
@@ -150,7 +158,7 @@ namespace OASimCLI
                 Console.WriteLine("Creating Simulation System...");
                 system = new SimulationSystem(inputs, options.output_type);
                 // validate the policy
-                if (!ValidatePolicy(system, options, true))
+                if (!ValidatePolicy(system, true))
                     return;
                 // set the required fields
                 Console.WriteLine("Setting the required fields...");
@@ -247,13 +255,13 @@ namespace OASimCLI
             Console.WriteLine(message);
         }
 
-        public static bool ValidatePolicy(SimulationSystem system, Options options, bool matchrun)
+        public static bool ValidatePolicy(SimulationSystem system, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
             var results = system.ValidatePolicy();
             if (!results.All_Rules_Valid)
             {
-                var directory = Path.Combine(new FileInfo(options.policy_file).Directory.ToString(), "policy_validation");
+                var directory = Path.Combine(new FileInfo(system.Inputs.Policy_File).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
                 File.WriteAllLines(policydoc, results.Messages);
@@ -281,6 +289,102 @@ namespace OASimCLI
                 }
             }
             return true;
+        }
+
+        public static void GenerateReqFieldReport(Options options)
+        {
+            Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
+            var filepath = Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv");
+            try
+            {
+                // check that candidate and donor folder lists have the same length
+                var cand_folders_count = options.candidate_folders.Count();
+                var don_folders_count = options.donor_folders.Count();
+                if ((cand_folders_count != don_folders_count) && (cand_folders_count != 1) && (don_folders_count != 1))
+                    throw new Exception("Candidate and donor folder lists must have the same length, or one must be length 1");
+                var n_iter = Math.Max(cand_folders_count, don_folders_count);
+                // create set of iterationinputs
+                var iteration_inputs = new List<IterationInputs>();
+                for (int i = 0; i < n_iter; i++)
+                {
+                    var cand_ind = cand_folders_count > 1 ? i : 0;
+                    var don_ind = don_folders_count > 1 ? i : 0;
+                    var iteration = new IterationInputs
+                    {
+                        Candidate_Folder = options.candidate_folders.ElementAt(cand_ind),
+                        Donor_Folder = options.donor_folders.ElementAt(don_ind)
+                    };
+                    iteration_inputs.Add(iteration);
+                }
+                // if cutoff date is used, check if its valid and then set it
+                DateTime? cutoff_date = null;
+                if (options.cutoff != null)
+                {
+                    if (!DateTime.TryParse(options.cutoff, out var checkdate))
+                    {
+                        throw new Exception($"Cutoff of {options.cutoff} is an invalid DateTime");
+                    }
+                    else
+                    {
+                        cutoff_date = checkdate;
+                        Console.WriteLine($"Using cutoff date of {cutoff_date}");
+                    }
+                }
+                // create simulationinputs
+                var inputs = new SimulationInputs
+                {
+                    Policy_File = options.policy_file,
+                    Derived_File = options.derived_file,
+                    Screened_File = options.screened_file,
+                    Tables_File = options.tables_file,
+                    Model_Type = options.model_type,
+                    Model_File = options.model_file,
+                    Random_Seed = options.random_seed,
+                    Cutoff_Date = cutoff_date,
+                    Iterations = iteration_inputs
+                };
+                // Create new MatchRun System.
+                Console.WriteLine("Creating MatchRun System...");
+                var system = new SimulationSystem(inputs, options.output_type);
+                // set the required fields
+                Console.WriteLine("Setting the required fields...");
+                system.SetRequiredFields();
+                WriteTableCreateInfo();
+                // generate the report
+                Console.WriteLine("Preparing report...");
+                system.WriteReqFieldReport(filepath);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return;
+            }
+            var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
+            Console.WriteLine(message);
+        }
+
+        private static void ValidatePolicyReport(Options options)
+        {
+            Console.WriteLine("Policy validation started on " + DateTime.Now.ToString());
+            try
+            {
+                // create the Policy object from the policy_file
+                Console.WriteLine("Reading allocation file...");
+
+                var system = new SimulationSystem
+                {
+                    PolicySystem = new PolicySystem(options.policy_file, options.screened_file),
+                    Inputs = new SimulationInputs()
+                };
+                system.Inputs.Screened_File = options.screened_file;
+                system.Inputs.Policy_File = options.policy_file;
+                ValidatePolicy(system, false);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return;
+            }
         }
 
         private static void WriteTableCreateInfo(bool toConsole = true)

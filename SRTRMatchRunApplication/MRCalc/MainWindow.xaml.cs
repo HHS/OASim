@@ -184,9 +184,16 @@ namespace MRCalc
                 // Validate the Policy
                 var system = new MatchRunSystem
                 {
-                    PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value)
+                    PolicySystem = new PolicySystem(inputpanel.policy_file.value, inputpanel.screened_file.value),
+                    Inputs = new MatchRunInputs()
                 };
-                await ValidatePolicyAsync(system, false);
+                system.Inputs.Screened_File = inputpanel.screened_file.value;
+                system.Inputs.Policy_File = inputpanel.policy_file.value;
+                var result = await ValidatePolicyAsync(system, false);
+                if (result)
+                {
+                    WriteToInfoBox("Policy is valid");
+                }
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -408,7 +415,7 @@ namespace MRCalc
         /// <summary>
         /// Runs validation on policy, prints out any errors found and asks if the user wants to continue
         /// </summary>
-        private async Task ValidatePolicyAsync(MatchRunSystem system, bool matchrun)
+        private async Task<bool> ValidatePolicyAsync(MatchRunSystem system, bool matchrun)
         {
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
             var result = system.ValidatePolicy();
@@ -437,7 +444,9 @@ namespace MRCalc
                         cancelToken.Cancel();
                     }
                 }
+                return false;
             }
+            return true;
         }
 
         private async Task SetupRun(string loglevel, string message)
