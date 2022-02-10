@@ -96,14 +96,14 @@ namespace MatchRunCLI
                 Console.WriteLine(ex.Message);
                 return;
             }
-            var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
+            var message = "The matchrun has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + Path.GetFullPath(options.output_file);
             Console.WriteLine(message);
         }
 
         public static void GenerateReqFieldReport(Options options)
         {
             Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
-            var filepath = Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv");
+            var filepath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv"));
             try
             {
                 // Create new MatchRun System.
