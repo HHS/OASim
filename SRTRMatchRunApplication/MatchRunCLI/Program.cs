@@ -12,11 +12,25 @@ namespace MatchRunCLI
 {
     public class Program
     {        
+        public static MatchRunInputs systeminputs { get; set; }
+
         static void Main(string[] args)
         {
             var inputs = Parser.Default.ParseArguments<Options>(args);
+
             inputs.WithParsed(o =>
             {
+                // Create inputs for MatchRun System.
+                systeminputs = new MatchRunInputs
+                {
+                    Policy_File = o.policy_file,
+                    Derived_File = o.derived_file,
+                    Screened_File = o.screened_file,
+                    Tables_File = o.tables_file,
+                    CandidateDescriptor = CreateDescriptorFromArgs("candidate", o.candidate.ToArray()),
+                    DonorDescriptor = CreateDescriptorFromArgs("donor", o.donor.ToArray())
+                };
+                // run the specified report
                 if (o.reqfieldreport == Options.ReportType.reqfields)
                     GenerateReqFieldReport(o);
                 else if (o.reqfieldreport == Options.ReportType.validation)
@@ -36,19 +50,9 @@ namespace MatchRunCLI
             Console.WriteLine("Matchrun started on " + DateTime.Now.ToString());
             try
             {
-                // Create inputs for MatchRun System.
-                var inputs = new MatchRunInputs
-                {
-                    Policy_File = options.policy_file,
-                    Derived_File = options.derived_file,
-                    Screened_File = options.screened_file,
-                    Tables_File = options.tables_file,
-                    CandidateDescriptor = CreateDescriptorFromArgs("candidate", options.candidate.ToArray()),
-                    DonorDescriptor = CreateDescriptorFromArgs("donor", options.donor.ToArray())
-                };
                 // Create new MatchRun System.
                 Console.WriteLine("Creating MatchRun System...");
-                var system = new MatchRunSystem(inputs, options.output_type);
+                var system = new MatchRunSystem(systeminputs, options.output_type);
                 // validate policy system
                 if (!options.ignore_validation && !ValidatePolicy(system, true)) return;
                 // Set the required fields
@@ -96,13 +100,55 @@ namespace MatchRunCLI
             Console.WriteLine(message);
         }
 
+        public static void GenerateReqFieldReport(Options options)
+        {
+            Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
+            var filepath = Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv");
+            try
+            {
+                // Create new MatchRun System.
+                Console.WriteLine("Creating MatchRun System...");
+                var system = new MatchRunSystem(systeminputs, options.output_type);
+                // Set the required fields
+                Console.WriteLine("Parsing tables and creating list of required fields and levels...");
+                system.SetRequiredFieldsAndParseTables();
+                WriteTableCreateInfo();
+                // generate the report
+                Console.WriteLine("Preparing report...");
+                system.WriteReqFieldReport(filepath);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return;
+            }
+            var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
+            Console.WriteLine(message);
+        }
+
+        private static void ValidatePolicyReport(Options options)
+        {
+            Console.WriteLine("Policy validation started on " + DateTime.Now.ToString());
+            try
+            {
+                // create the Policy object from the policy_file
+                Console.WriteLine("Creating MatchRun System...");
+                var system = new MatchRunSystem(systeminputs, options.output_type);
+                ValidatePolicy(system, false);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return;
+            }
+        }
 
         public static bool ValidatePolicy(MatchRunSystem system, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
             var results = system.ValidatePolicy();
             if (!results.All_Rules_Valid)
-            { 
+            {
                 var directory = Path.Combine(new FileInfo(system.Inputs.Policy_File).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
@@ -131,66 +177,6 @@ namespace MatchRunCLI
                 }
             }
             return true;
-        }
-
-        public static void GenerateReqFieldReport(Options options)
-        {
-            Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
-            var filepath = Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv");
-            try
-            {
-                // Create inputs for MatchRun System.
-                var inputs = new MatchRunInputs
-                {
-                    Policy_File = options.policy_file,
-                    Derived_File = options.derived_file,
-                    Screened_File = options.screened_file,
-                    Tables_File = options.tables_file,
-                    CandidateDescriptor = CreateDescriptorFromArgs("candidate", options.candidate.ToArray()),
-                    DonorDescriptor = CreateDescriptorFromArgs("donor", options.donor.ToArray())
-                };
-                // Create new MatchRun System.
-                Console.WriteLine("Creating MatchRun System...");
-                var system = new MatchRunSystem(inputs, options.output_type);
-                // Set the required fields
-                Console.WriteLine("Parsing tables and creating list of required fields and levels...");
-                system.SetRequiredFieldsAndParseTables();
-                WriteTableCreateInfo();
-                // generate the report
-                Console.WriteLine("Preparing report...");
-                system.WriteReqFieldReport(filepath);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-                return;
-            }
-            var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
-            Console.WriteLine(message);
-        }
-
-        private static void ValidatePolicyReport(Options options)
-        {
-            Console.WriteLine("Policy validation started on " + DateTime.Now.ToString());
-            try
-            {
-                // create the Policy object from the policy_file
-                Console.WriteLine("Reading allocation file...");
-
-                var system = new MatchRunSystem
-                {
-                    PolicySystem = new PolicySystem(options.policy_file, options.screened_file),
-                    Inputs = new MatchRunInputs()
-                };
-                system.Inputs.Screened_File = options.screened_file;
-                system.Inputs.Policy_File = options.policy_file;
-                ValidatePolicy(system, false);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-                return;
-            }
         }
 
         private static void WriteTableCreateInfo()

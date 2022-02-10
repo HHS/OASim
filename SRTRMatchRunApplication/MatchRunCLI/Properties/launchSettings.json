@@ -13,7 +13,7 @@
     },
     "Required Fields Report": {
       "commandName": "Project",
-      "commandLineArgs": "--allocation \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungAllocationPolicy.yml\" --derived \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDerivedFields.yml\" --tables \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungTables.yml\" --screened \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungScreenedFields.yml\" --candidate \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungCandData.csv\" --donor \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDonData.csv\" --output ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\output\\\\LungMatchrun.csv --reqfieldreport"
+      "commandLineArgs": "--allocation \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungAllocationPolicy.yml\" --derived \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDerivedFields.yml\" --tables \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungTables.yml\" --screened \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungScreenedFields.yml\" --candidate \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungCandData.csv\" --donor \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDonData.csv\" --output ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\output\\\\LungMatchrun.csv --report_type reqfields"
     }
   }
 }
