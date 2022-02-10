@@ -1,59 +1,17 @@
 ﻿using System;
-using System.Collections.Generic;
-using CommandLine;
-using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.TableHelper;
 using System.IO;
 using System.Linq;
+using CommandLine;
 using MatchRunEngine;
-using Serilog;
-using Serilog.Events;
-using Microsoft.Extensions.Configuration;
+using static MatchRunCLI.Logging;
+using static MatchRunEngine.MRFunction;
+using static MatchRunEngine.TableHelper;
+
 
 namespace MatchRunCLI
 {
     public class Program
-    {
-        public class Options
-        {
-            [Option("allocation", Required = true, HelpText = "This is the allocation file in yaml format.")]
-            public string policy_file { get; set; }
-
-            [Option("derived", Required = false, HelpText = "This is the derived fields file in yaml format.")]
-            public string derived_file { get; set; }
-
-            [Option("screened", Required = false, HelpText = "This is the screened fields file in yaml format.")]
-            public string screened_file { get; set; }
-
-            [Option("tables", Required = false, HelpText = "This is the tables file in yaml format.")]
-            public string tables_file { get; set; }
-
-            [Option("candidate", Required = true, HelpText = "This is the candidate table. If one file is provided, it is treated as a flat file. " +
-                                                             "If two files are provided, they are treated as a SQL Query and DSN connection.")]
-            public IEnumerable<string> candidate { get; set; }
-
-            [Option("donor", Required = true, HelpText = "This is the donor table. If one file is provided, it is treated as a flat file. " +
-                                                             "If two files are provided, they are treated as a SQL Query and DSN connection.")]
-            public IEnumerable<string> donor { get; set; }
-
-            [Option("output", Required = true, HelpText = "This is the output file in a text format.")]
-            public string output_file { get; set; }
-
-            [Option("output_type", Required = false, HelpText = "This is the output type. Standard is the default, 'reqfields' will print all required fields" +
-                "'derivedfields' will print all the fields in the derived file, 'allfields' will print everything including all cand/don fields.")]
-            public OutputType output_type { get; set; } = OutputType.standard;
-
-            [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2.")]
-            public string loglevel { get; set; }
-
-            public enum ReportType { matchrun, reqfields, validation};
-            [Option("report_type", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. Matchrun is the default.")]
-            public ReportType reqfieldreport { get; set; }
-
-            [Option("ignore_validation", Required = false, HelpText = "Boolean true/false. true: automatically continue match run even if the policy is flagged as invalid.")]
-            public bool ignore_validation { get; set; }
-        }
-
+    {        
         static void Main(string[] args)
         {
             var inputs = Parser.Default.ParseArguments<Options>(args);
@@ -174,6 +132,7 @@ namespace MatchRunCLI
             }
             return true;
         }
+
         public static void GenerateReqFieldReport(Options options)
         {
             Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
@@ -265,67 +224,6 @@ namespace MatchRunCLI
             {
                 throw new Exception("Please provide either one flat file or a query file and dsn file for " + type);
             }
-        }
-
-        /// <summary>
-        /// Turns on and sets up the logger (Serilog)
-        /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
-        /// </summary>
-        private static bool SetUpLogger(Options options)
-        {
-            if (options.loglevel == "0")
-            {
-                Log.Logger = new LoggerConfiguration().CreateLogger();
-                return true;
-            }
-
-            try
-            {
-                var config = new ConfigurationBuilder()
-                                .AddJsonFile("appsettings.json")
-                                .Build();
-
-                var infologpath = Path.Combine(Path.GetDirectoryName(options.output_file), "log", "infolog.txt");
-                var fulllogpath = Path.Combine(Path.GetDirectoryName(options.output_file), "log", "fulllog.txt");
-
-                var loggerconfig = new LoggerConfiguration()
-                .ReadFrom.Configuration(config)
-                .MinimumLevel.Information()
-                .WriteTo.File(infologpath, restrictedToMinimumLevel: LogEventLevel.Information, rollingInterval: RollingInterval.Minute);
-
-                if (options.loglevel == "2")
-                {
-                    loggerconfig = loggerconfig.MinimumLevel.Debug();
-                    loggerconfig = loggerconfig.WriteTo.File(fulllogpath, restrictedToMinimumLevel: LogEventLevel.Debug, rollingInterval: RollingInterval.Minute);
-                }
-
-                Log.Logger = loggerconfig.CreateLogger();
-
-                Log.Information("Logging turned on with level {level} on " + DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"), options.loglevel);
-
-                return true;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("Error reading log settings file" + Environment.NewLine + e.Message);
-                bool waitforresponse = true;
-                Console.WriteLine("Continue? Y/N");
-                while (waitforresponse)
-                {
-                    var answer = Console.ReadLine().ToUpper();
-                    if (answer == "N")
-                        return false;
-                    else if (answer == "Y")
-                    {
-                        waitforresponse = false;
-                    }
-                    else
-                    {
-                        Console.WriteLine("Continue? Y/N");
-                    }
-                }
-                return true;
-            }
-        }
+        } 
     }
 }
