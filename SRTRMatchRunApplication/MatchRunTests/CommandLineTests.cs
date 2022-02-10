@@ -5,6 +5,7 @@ using CommandLine;
 using static MatchRunCLI.Program;
 using FluentAssertions;
 using System.Linq;
+using MatchRunCLI;
 
 namespace MatchRunTests
 {
