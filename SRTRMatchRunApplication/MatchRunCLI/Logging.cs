@@ -12,6 +12,8 @@ namespace MatchRunCLI
         /// Turns on and sets up the logger (Serilog)
         /// level 0 = off (default), 1 = screening/tier matching, 2 = 1 and evaluate resuts 
         /// </summary>
+        /// <param name="options">CLI input used for log level and directory</param>
+        /// <returns></returns>
         public static bool SetUpLogger(Options options)
         {
             if (options.loglevel == "0")

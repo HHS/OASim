@@ -4,6 +4,9 @@ using System.Collections.Generic;
 
 namespace MatchRunCLI
 {
+    /// <summary>
+    /// Options provided to the CLI for setting up the MatchRun System
+    /// </summary>
     public class Options
     {
         [Option("allocation", Required = true, HelpText = "This is the allocation file in yaml format.")]

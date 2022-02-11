@@ -11,7 +11,10 @@ using static MatchRunEngine.TableHelper;
 namespace MatchRunCLI
 {
     public class Program
-    {        
+    {   
+        /// <summary>
+        /// Inputs to the MatchRun System created from the given Options
+        /// </summary>
         public static MatchRunInputs systeminputs { get; set; }
 
         static void Main(string[] args)
@@ -40,6 +43,10 @@ namespace MatchRunCLI
             });
         }
 
+        /// <summary>
+        /// Runs the matchrun and writes out the results
+        /// </summary>
+        /// <param name="options">input to the CLI</param>
         public static void RunMatchRun(Options options)
         {
             if (options.loglevel != null)
@@ -100,6 +107,10 @@ namespace MatchRunCLI
             Console.WriteLine(message);
         }
 
+        /// <summary>
+        /// Creates the Required Fields Report and writes it to file
+        /// </summary>
+        /// <param name="options">input to the CLI</param>
         public static void GenerateReqFieldReport(Options options)
         {
             Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
@@ -126,7 +137,11 @@ namespace MatchRunCLI
             Console.WriteLine(message);
         }
 
-        private static void ValidatePolicyReport(Options options)
+        /// <summary>
+        /// Validates the Policy and writes out the report if it's invalid
+        /// </summary>
+        /// <param name="options">input to the CLI</param>
+        public static void ValidatePolicyReport(Options options)
         {
             Console.WriteLine("Policy validation started on " + DateTime.Now.ToString());
             try
@@ -143,7 +158,7 @@ namespace MatchRunCLI
             }
         }
 
-        public static bool ValidatePolicy(MatchRunSystem system, bool matchrun)
+        private static bool ValidatePolicy(MatchRunSystem system, bool matchrun)
         {
             Console.WriteLine("Validating that the policy is complete and disjoint...");
             var results = system.ValidatePolicy();
