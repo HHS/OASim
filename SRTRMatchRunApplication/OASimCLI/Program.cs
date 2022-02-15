@@ -15,15 +15,68 @@ using static OASimCLI.Logging;
 
 namespace OASimCLI
 {
+
     public class Program
     {
-        public static SimulationSystem system { get; set; }
+        /// <summary>
+        /// Inputs to the Simulation System created from the given Options
+        /// </summary>
+        public static SimulationInputs systeminputs { get; set; }
+
+        public static int n_iter { get; set; }
 
         static void Main(string[] args)
         {
             var inputs = Parser.Default.ParseArguments<Options>(args);
             inputs.WithParsed(o =>
             {
+                // check that candidate and donor folder lists have the same length
+                var cand_folders_count = o.candidate_folders.Count();
+                var don_folders_count = o.donor_folders.Count();
+                if ((cand_folders_count != don_folders_count) && (cand_folders_count != 1) && (don_folders_count != 1))
+                    throw new Exception("Candidate and donor folder lists must have the same length, or one must be length 1");
+                n_iter = Math.Max(cand_folders_count, don_folders_count);
+                // create set of iterationinputs
+                var iteration_inputs = new List<IterationInputs>();
+                for (int i = 0; i < n_iter; i++)
+                {
+                    var cand_ind = cand_folders_count > 1 ? i : 0;
+                    var don_ind = don_folders_count > 1 ? i : 0;
+                    var iteration = new IterationInputs
+                    {
+                        Candidate_Folder = o.candidate_folders.ElementAt(cand_ind),
+                        Donor_Folder = o.donor_folders.ElementAt(don_ind)
+                    };
+                    iteration_inputs.Add(iteration);
+                }
+                // if cutoff date is used, check if its valid and then set it
+                DateTime? cutoff_date = null;
+                if (o.cutoff != null)
+                {
+                    if (!DateTime.TryParse(o.cutoff, out var checkdate))
+                    {
+                        throw new Exception($"Cutoff of {o.cutoff} is an invalid DateTime");
+                    }
+                    else
+                    {
+                        cutoff_date = checkdate;
+                        Console.WriteLine($"Using cutoff date of {cutoff_date}");
+                    }
+                }
+                // create simulationinputs
+                var inputs = new SimulationInputs
+                {
+                    Policy_File = o.policy_file,
+                    Derived_File = o.derived_file,
+                    Screened_File = o.screened_file,
+                    Tables_File = o.tables_file,
+                    Model_Type = o.model_type,
+                    Model_File = o.model_file,
+                    Random_Seed = o.random_seed,
+                    Cutoff_Date = cutoff_date,
+                    Iterations = iteration_inputs
+                };
+
                 if (o.reqfieldreport == Options.ReportType.reqfields)
                     GenerateReqFieldReport(o);
                 else if (o.reqfieldreport == Options.ReportType.validation)
@@ -41,6 +94,7 @@ namespace OASimCLI
                     return;
             }
             var allocation_results = new ConcurrentBag<(DateTime, string, string, string)>();
+            SimulationSystem system = null;
             // configure progress bar look and feel
             var pboptions = new ProgressBarOptions
             {
@@ -61,55 +115,9 @@ namespace OASimCLI
             Console.WriteLine("Simulation started on " + DateTime.Now.ToString());
             try
             {
-                // check that candidate and donor folder lists have the same length
-                var cand_folders_count = options.candidate_folders.Count();
-                var don_folders_count = options.donor_folders.Count();
-                if ((cand_folders_count != don_folders_count) && (cand_folders_count != 1) && (don_folders_count != 1))
-                    throw new Exception("Candidate and donor folder lists must have the same length, or one must be length 1");
-                var n_iter = Math.Max(cand_folders_count, don_folders_count);
-                // create set of iterationinputs
-                var iteration_inputs = new List<IterationInputs>();
-                for (int i = 0; i < n_iter; i++)
-                {
-                    var cand_ind = cand_folders_count > 1 ? i : 0;
-                    var don_ind = don_folders_count > 1 ? i : 0;
-                    var iteration = new IterationInputs
-                    {
-                        Candidate_Folder = options.candidate_folders.ElementAt(cand_ind),
-                        Donor_Folder = options.donor_folders.ElementAt(don_ind)
-                    };
-                    iteration_inputs.Add(iteration);
-                }
-                // if cutoff date is used, check if its valid and then set it
-                DateTime? cutoff_date = null;
-                if (options.cutoff != null)
-                {
-                    if (!DateTime.TryParse(options.cutoff, out var checkdate))
-                    {
-                        throw new Exception($"Cutoff of {options.cutoff} is an invalid DateTime");
-                    }
-                    else
-                    {
-                        cutoff_date = checkdate;
-                        Console.WriteLine($"Using cutoff date of {cutoff_date}");
-                    }
-                }
-                // create simulationinputs
-                var inputs = new SimulationInputs
-                {
-                    Policy_File = options.policy_file,
-                    Derived_File = options.derived_file,
-                    Screened_File = options.screened_file,
-                    Tables_File = options.tables_file,
-                    Model_Type = options.model_type,
-                    Model_File = options.model_file,
-                    Random_Seed = options.random_seed,
-                    Cutoff_Date = cutoff_date,
-                    Iterations = iteration_inputs
-                };
                 // create simulationsystem
                 Console.WriteLine("Creating Simulation System...");
-                system = new SimulationSystem(inputs, options.output_type);
+                system = new SimulationSystem(systeminputs, options.output_type);
                 // validate the policy
                 if (!ValidatePolicy(system, true))
                     return;
@@ -249,56 +257,10 @@ namespace OASimCLI
             Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
             var filepath = Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv");
             try
-            {
-                // check that candidate and donor folder lists have the same length
-                var cand_folders_count = options.candidate_folders.Count();
-                var don_folders_count = options.donor_folders.Count();
-                if ((cand_folders_count != don_folders_count) && (cand_folders_count != 1) && (don_folders_count != 1))
-                    throw new Exception("Candidate and donor folder lists must have the same length, or one must be length 1");
-                var n_iter = Math.Max(cand_folders_count, don_folders_count);
-                // create set of iterationinputs
-                var iteration_inputs = new List<IterationInputs>();
-                for (int i = 0; i < n_iter; i++)
-                {
-                    var cand_ind = cand_folders_count > 1 ? i : 0;
-                    var don_ind = don_folders_count > 1 ? i : 0;
-                    var iteration = new IterationInputs
-                    {
-                        Candidate_Folder = options.candidate_folders.ElementAt(cand_ind),
-                        Donor_Folder = options.donor_folders.ElementAt(don_ind)
-                    };
-                    iteration_inputs.Add(iteration);
-                }
-                // if cutoff date is used, check if its valid and then set it
-                DateTime? cutoff_date = null;
-                if (options.cutoff != null)
-                {
-                    if (!DateTime.TryParse(options.cutoff, out var checkdate))
-                    {
-                        throw new Exception($"Cutoff of {options.cutoff} is an invalid DateTime");
-                    }
-                    else
-                    {
-                        cutoff_date = checkdate;
-                        Console.WriteLine($"Using cutoff date of {cutoff_date}");
-                    }
-                }
-                // create simulationinputs
-                var inputs = new SimulationInputs
-                {
-                    Policy_File = options.policy_file,
-                    Derived_File = options.derived_file,
-                    Screened_File = options.screened_file,
-                    Tables_File = options.tables_file,
-                    Model_Type = options.model_type,
-                    Model_File = options.model_file,
-                    Random_Seed = options.random_seed,
-                    Cutoff_Date = cutoff_date,
-                    Iterations = iteration_inputs
-                };
+            {             
                 // Create new MatchRun System.
                 Console.WriteLine("Creating MatchRun System...");
-                var system = new SimulationSystem(inputs, options.output_type);
+                var system = new SimulationSystem(systeminputs, options.output_type);
                 // set the required fields
                 Console.WriteLine("Setting the required fields...");
                 system.SetRequiredFields();
@@ -323,14 +285,7 @@ namespace OASimCLI
             {
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
-
-                var system = new SimulationSystem
-                {
-                    PolicySystem = new PolicySystem(options.policy_file, options.screened_file),
-                    Inputs = new SimulationInputs()
-                };
-                system.Inputs.Screened_File = options.screened_file;
-                system.Inputs.Policy_File = options.policy_file;
+                var system = new SimulationSystem(systeminputs, options.output_type);
                 ValidatePolicy(system, false);
             }
             catch (Exception ex)
