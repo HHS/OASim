@@ -15,23 +15,13 @@ using static OASimCLI.Logging;
 
 namespace OASimCLI
 {
-
     public class Program
     {
-        /// <summary>
-        /// Inputs to the Simulation System created from the given Options
-        /// </summary>
-        public static SimulationInputs systeminputs { get; set; }
-
-        public static int n_iter { get; set; }
-
         static void Main(string[] args)
         {
             var inputs = Parser.Default.ParseArguments<Options>(args);
             inputs.WithParsed(o =>
             {
-                systeminputs = CreateSimulationInputs(o);
-
                 if (o.reqfieldreport == Options.ReportType.reqfields)
                     GenerateReqFieldReport(o);
                 else if (o.reqfieldreport == Options.ReportType.validation)
@@ -72,7 +62,7 @@ namespace OASimCLI
             {
                 // create simulationsystem
                 Console.WriteLine("Creating Simulation System...");
-                system = new SimulationSystem(systeminputs, options.output_type);
+                system = new SimulationSystem(CreateSimulationInputs(options), options.output_type);
                 // validate the policy
                 if (!ValidatePolicy(system, true))
                     return;
@@ -103,11 +93,12 @@ namespace OASimCLI
                 Console.WriteLine();
                 Console.WriteLine();
                 var tasks = new List<Task>();
-                using var pbar = new ProgressBar(n_iter, $"Running simulation iteration 1/{n_iter}", pboptions);
-                for (int i = 0; i < n_iter; i++)
+                var iterations = system.Inputs.Iterations.Count;
+                using var pbar = new ProgressBar(iterations, $"Running simulation iteration 1/{iterations}", pboptions);
+                for (int i = 0; i < iterations; i++)
                 {
                     var index = i;
-                    pbar.Message = $"Running {n_iter} simulation iterations";
+                    pbar.Message = $"Running {iterations} simulation iterations";
                     tasks.Add(Task.Run(async () =>
                     {
                         Console.WriteLine($"Creating candidates and events for iteration {0}", index + 1);
@@ -179,7 +170,7 @@ namespace OASimCLI
             {             
                 // Create new MatchRun System.
                 Console.WriteLine("Creating MatchRun System...");
-                var system = new SimulationSystem(systeminputs, options.output_type);
+                var system = new SimulationSystem(CreateSimulationInputs(options), options.output_type);
                 // set the required fields
                 Console.WriteLine("Setting the required fields...");
                 system.SetRequiredFields();
@@ -204,7 +195,7 @@ namespace OASimCLI
             {
                 // create the Policy object from the policy_file
                 Console.WriteLine("Reading allocation file...");
-                var system = new SimulationSystem(systeminputs, options.output_type);
+                var system = new SimulationSystem(CreateSimulationInputs(options), options.output_type);
                 ValidatePolicy(system, false);
             }
             catch (Exception ex)
@@ -273,7 +264,7 @@ namespace OASimCLI
             var don_folders_count = o.donor_folders.Count();
             if ((cand_folders_count != don_folders_count) && (cand_folders_count != 1) && (don_folders_count != 1))
                 throw new Exception("Candidate and donor folder lists must have the same length, or one must be length 1");
-            n_iter = Math.Max(cand_folders_count, don_folders_count);
+            var n_iter = Math.Max(cand_folders_count, don_folders_count);
             // create set of iterationinputs
             var iteration_inputs = new List<IterationInputs>();
             for (int i = 0; i < n_iter; i++)
