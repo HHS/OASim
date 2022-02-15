@@ -158,18 +158,18 @@ namespace OASimCLI
             }
             // write out output from all the iterations
             system.WriteSimulationResults(options.output_file);
-            var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
+            var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + Path.GetFullPath(options.output_file);
             Console.WriteLine(message);
         }
 
         public static void GenerateReqFieldReport(Options options)
         {
             Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
-            var filepath = Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv");
+            var filepath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv"));
             try
             {             
-                // Create new MatchRun System.
-                Console.WriteLine("Creating MatchRun System...");
+                // Create new Simulation System.
+                Console.WriteLine("Creating Simulation System...");
                 var system = new SimulationSystem(CreateSimulationInputs(options), options.output_type);
                 // set the required fields
                 Console.WriteLine("Setting the required fields...");
@@ -193,8 +193,8 @@ namespace OASimCLI
             Console.WriteLine("Policy validation started on " + DateTime.Now.ToString());
             try
             {
-                // create the Policy object from the policy_file
-                Console.WriteLine("Reading allocation file...");
+                // Create new Simulation System.
+                Console.WriteLine("Creating Simulation System...");
                 var system = new SimulationSystem(CreateSimulationInputs(options), options.output_type);
                 ValidatePolicy(system, false);
             }
