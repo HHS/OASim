@@ -31,6 +31,10 @@ namespace OASimCLI
             });
         }
 
+        /// <summary>
+        /// Runs the simulation and writes out the result
+        /// </summary>
+        /// <param name="options">input to the CLI</param>
         public static void RunSimulation(Options options)
         {
             if (options.loglevel != null)
@@ -144,12 +148,10 @@ namespace OASimCLI
                 Task t = Task.WhenAll(tasks.ToArray());
                 t.Wait();
 
-
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
                     Console.WriteLine("Log file written with level " + options.loglevel);
                 }
-
             }
             catch (Exception ex)
             {
@@ -162,6 +164,10 @@ namespace OASimCLI
             Console.WriteLine(message);
         }
 
+        /// <summary>
+        /// Generates the Required Fields Report
+        /// </summary>
+        /// <param name="options">input to the CLI</param>
         public static void GenerateReqFieldReport(Options options)
         {
             Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
@@ -188,6 +194,10 @@ namespace OASimCLI
             Console.WriteLine(message);
         }
 
+        /// <summary>
+        /// Validates the Policy and writes out the report if it's invalid
+        /// </summary>
+        /// <param name="options">input to the CLI</param>
         public static void ValidatePolicyReport(Options options)
         {
             Console.WriteLine("Policy validation started on " + DateTime.Now.ToString());
