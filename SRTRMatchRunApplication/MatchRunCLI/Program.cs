@@ -169,7 +169,7 @@ namespace MatchRunCLI
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
                 File.WriteAllLines(policydoc, results.Messages);
 
-                Console.WriteLine(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
+                Console.WriteLine($"Policy is invalid. The full report has been written to {policydoc}");
 
                 if (matchrun)
                 {
@@ -203,8 +203,7 @@ namespace MatchRunCLI
                 if (!msg.name.Contains(".sql"))
                     tabletype = "File";
 
-                var message = string.Format("   {0} {1} executed in {2} seconds, {3} rows read in", tabletype, msg.name, runtime, msg.rowcount);
-                Console.WriteLine(message);
+                Console.WriteLine($"   {tabletype} {msg.name} executed in {runtime} seconds, {msg.rowcount} rows read in");
             }
             query_info.Clear();
         }
