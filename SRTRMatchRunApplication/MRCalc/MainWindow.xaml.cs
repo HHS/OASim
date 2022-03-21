@@ -545,7 +545,17 @@ namespace MRCalc
             var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
             if (file_selected != null)
             {
-                profilespanel.ImportNewProfiles(file_selected);
+                try
+                {
+                    profilespanel.ImportNewProfiles(file_selected);
+                }
+                catch (Exception e)
+                {
+                    var message = "Error importing profile:" + Environment.NewLine + Environment.NewLine + e?.Message;
+                    WriteToInfoBox(message);
+                    Log.Error(message);
+                    await MessageBox.Show(this, message, "Error:", MessageBox.MessageType.Error, 500, 350);
+                }
             }
         }
     }
