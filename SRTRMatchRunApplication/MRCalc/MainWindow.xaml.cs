@@ -72,7 +72,9 @@ namespace MRCalc
             {
                 Profiles.BackupProfile();
                 profilespanel.SetUpProfiles();
-                WriteToInfoBox("Error reading profiles.json file. It has been backed up the AppData directory");
+                var message = "Error reading profiles.json file. It has been backed up in the AppData directory.";
+                WriteToInfoBox(message);
+                MessageBox.Show(this, message, "Error:", MessageBox.MessageType.Error, 500, 350);
             }
             inputpanel.CheckMRStatus(runmr_button, reqfields_option, validation_option);
         }
@@ -553,7 +555,6 @@ namespace MRCalc
                 {
                     var message = "Error importing profile:" + Environment.NewLine + Environment.NewLine + e?.Message;
                     WriteToInfoBox(message);
-                    Log.Error(message);
                     await MessageBox.Show(this, message, "Error:", MessageBox.MessageType.Error, 500, 350);
                 }
             }
