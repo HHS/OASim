@@ -92,10 +92,19 @@ namespace OASim
 
             var tcs = new TaskCompletionSource<MessageBoxResult>();
             msgbox.Closed += delegate { tcs.TrySetResult(res); };
-            msgbox.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            if (parent != null)
+
+            if (parent != null && parent.IsVisible)
+            {
+                msgbox.WindowStartupLocation = WindowStartupLocation.CenterOwner;
                 msgbox.ShowDialog(parent);
-            else msgbox.Show();
+            }
+            else
+            {
+                msgbox.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                msgbox.Topmost = true;
+                msgbox.Show();
+            }
+
             return tcs.Task;
         }
 
