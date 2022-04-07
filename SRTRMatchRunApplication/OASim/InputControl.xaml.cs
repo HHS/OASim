@@ -8,11 +8,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Reactive.Linq;
 using System.IO;
-using static MatchRunEngine.DescriptorClass;
 using static OASim.InputModel;
-using static MatchRunEngine.MRFunction;
-using System.Collections.Generic;
 using SimulationEngine;
+using MatchRunEngine;
 
 namespace OASim
 {
@@ -35,10 +33,18 @@ namespace OASim
 
             private void SetTooltip(object sender, RoutedEventArgs e)
             {
-                if (value == "")
+                if (string.IsNullOrEmpty(value))
                     textbox.SetValue(ToolTip.TipProperty, null);
                 else
-                    textbox.SetValue(ToolTip.TipProperty, value);
+                {
+                    var text = value.Replace(",", Environment.NewLine);
+                    var numofiterations = value.Split(",").Length;
+                    if (numofiterations > 1)
+                    {
+                        text = string.Format("iterations: {0}" + Environment.NewLine, numofiterations) + text;
+                    }
+                    textbox.SetValue(ToolTip.TipProperty, text);
+                }
             }
 
             private void UpdateValue(string input)
@@ -57,11 +63,16 @@ namespace OASim
         public InputFile candidate_folder { get; set; }
         public InputFile donor_folder{ get; set; }
         public InputFile output_file { get; set; }
+        public InputFile random_seed { get; set; }
+        public InputFile cutoff_date { get; set; }
+        public ComboBox model_select { get; set; }
 
         public string log_level = "0";
 
         public OutputType output_type = OutputType.standard;
-        public IPlacementModel.model_type model_type = IPlacementModel.model_type.fixed_offer;
+        public Model_Type model_type = 0;
+
+
 
         public InputControl()
         {
@@ -90,9 +101,16 @@ namespace OASim
             else if (string.IsNullOrEmpty(output_file.value))
                 reports = false;
 
+            var cand_iterations = candidate_folder.value.Split(",");
+            var don_iterations = donor_folder.value.Split(",");
+            if ((cand_iterations.Length != don_iterations.Length) && (cand_iterations.Length != 1) && (don_iterations.Length != 1))
+            {
+                reports = false;
+            }
+
             run_button.IsEnabled = reports;
-            req_option.Enabled = reports;
-            validation_option.Enabled = validation;
+            req_option.IsEnabled = reports;
+            validation_option.IsEnabled = validation;
         }
 
         public void SetUpInput(Input profile)
@@ -108,12 +126,9 @@ namespace OASim
                 donor_folder.textbox.Text = profile.donor_folder;
                 output_file.textbox.Text = profile.output_file;
                 model_type = profile.model_type;
-                if (model_type == IPlacementModel.model_type.fixed_offer) 
-                    this.FindControl<RadioButton>("fixedoffer").IsChecked = true;
-                else if (model_type == IPlacementModel.model_type.offer_only)
-                    this.FindControl<RadioButton>("offer_only").IsChecked = true;
-                else
-                    this.FindControl<RadioButton>("offer_acceptance").IsChecked = true;
+                model_select.SelectedItem = model_type.ToString();
+                random_seed.textbox.Text = profile.random_seed;
+                cutoff_date.textbox.Text = profile.cutoff_date;
             }
             catch (Exception e)
             {
@@ -131,6 +146,12 @@ namespace OASim
             candidate_folder = new InputFile(this.FindControl<TextBox>("candidate_text"), "");
             donor_folder = new InputFile(this.FindControl<TextBox>("donor_text"), "");
             output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
+            random_seed = new InputFile(this.FindControl<TextBox>("seed_text"), "");
+            cutoff_date = new InputFile(this.FindControl<TextBox>("cutoff_text"), "");
+            model_select = this.FindControl<ComboBox>("model_select");
+            model_select.Items = Enum.GetNames(typeof(Model_Type));
+            model_select.SelectedIndex = 0;
+            model_select.SelectionChanged += SetModelSelect;
         }
 
         public void ClearForm()
@@ -143,13 +164,15 @@ namespace OASim
             candidate_folder.textbox.Text = "";
             donor_folder.textbox.Text = "";
             output_file.textbox.Text = "";
+            random_seed.textbox.Text = "";
+            cutoff_date.textbox.Text = "";
+
+            model_select.SelectedIndex = 0;
 
             this.FindControl<RadioButton>("0").IsChecked = true;
             SetLogInfo("log_info", "0");
 
             this.FindControl<RadioButton>("standard").IsChecked = true;
-
-            this.FindControl<RadioButton>("fixedoffer").IsChecked = true;
         }
 
         public async void OnButtonClick(object sender, RoutedEventArgs e)
@@ -164,6 +187,13 @@ namespace OASim
             await GetDirectory(textbox);
         }
 
+        public void RemoveLast(object sender, RoutedEventArgs e)
+        {
+            var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("remove_button", "text"));
+            var newfolders = string.Join(",", textbox.Text.Split(",").SkipLast(1));
+            textbox.Text = newfolders;
+        }
+       
         public void ShowLogInfo(object sender, RoutedEventArgs e)
         {
             var selectedlevel = (sender as RadioButton).Name;
@@ -178,15 +208,19 @@ namespace OASim
             SetOutputInfo("output_info", output_type);
         }
 
-        public void SelectModelType(object sender, RoutedEventArgs e)
+        private void SetModelSelect(object sender, SelectionChangedEventArgs e)
         {
-            var selectedype = (sender as RadioButton).Name;
-            Enum.TryParse(selectedype, out IPlacementModel.model_type result);
-            if (model_type != result)
+            Model_Type type;
+            if (model_select.SelectedIndex != -1)
+                type = (Model_Type)model_select.SelectedIndex;
+            else
+                type = 0;
+
+            if (model_type != type)
             {
                 Profiles.DisplayUnsavedChanges();
             }
-            model_type = result;
+            model_type = type;
         }
 
         private void SetOutputInfo(string outputinfo, OutputType type)
@@ -262,7 +296,14 @@ namespace OASim
             }
             else
             {
-                textbox.Text = folder_selected;
+                if (string.IsNullOrWhiteSpace(textbox.Text))
+                {
+                    textbox.Text = folder_selected;
+                }
+                else if (!string.IsNullOrWhiteSpace(folder_selected))
+                {
+                    textbox.Text = textbox.Text + "," + folder_selected;
+                }
             }
             return textbox.Text;
         }

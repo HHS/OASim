@@ -6,13 +6,10 @@ using System.IO;
 using System.Linq;
 using static OASim.MainWindow;
 using static OASim.InputModel;
-using static MatchRunEngine.DescriptorClass;
 using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using System.Text.Json;
-using MatchRunEngine;
-using YamlDotNet.Serialization;
 
 namespace OASim
 {
@@ -103,6 +100,8 @@ namespace OASim
             profile.tables = inputpanel.tables_file.textbox.Text;
             profile.placementmodel = inputpanel.placement_file.textbox.Text;
             profile.model_type = inputpanel.model_type;
+            profile.random_seed = inputpanel.random_seed.textbox.Text;
+            profile.cutoff_date = inputpanel.cutoff_date.textbox.Text;
             profile.candidate_folder = inputpanel.candidate_folder.textbox.Text;
             profile.donor_folder = inputpanel.donor_folder.textbox.Text;
             profile.output_file = inputpanel.output_file.textbox.Text;
@@ -111,7 +110,7 @@ namespace OASim
         private void ProfileChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateProfiles(defaultprofile);
-            var name = profileSelector.SelectedItem.ToString();
+            var name = profileSelector.SelectedItem == null ? defaultprofile : profileSelector.SelectedItem.ToString();
             var profile = profiles.Single(x => x.name == name);
             inputpanel.SetUpInput(profile);
 
@@ -131,11 +130,8 @@ namespace OASim
 
             unsavedprofile.IsVisible = false;
 
-            // SelectionChanged fires twice so avoid writing message twice
             var message = string.Format("Profile {0} selected", name);
-            var lastupdate = infobox.Text.Split(Environment.NewLine).SkipLast(1).LastOrDefault();
-            if (message != lastupdate)
-                WriteToInfoBox(message);
+            WriteToInfoBox(message);
         }
 
         public static void DisplayUnsavedChanges()

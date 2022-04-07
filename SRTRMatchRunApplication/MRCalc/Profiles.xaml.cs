@@ -6,7 +6,7 @@ using System.IO;
 using System.Linq;
 using static MRCalc.MainWindow;
 using static MRCalc.InputModel;
-using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.TableHelper;
 using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -123,8 +123,8 @@ namespace MRCalc
         private void ProfileChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateProfiles(defaultprofile);
-            var name = profileSelector.SelectedItem.ToString();
-            var profile = profiles.Single(x => x.name == name);
+            var name = profileSelector.SelectedItem == null? defaultprofile : profileSelector.SelectedItem.ToString();
+            var profile = profiles.Where(x => x.name == name).First();
             inputpanel.SetUpInput(profile);
 
             if (profile.name == defaultprofile)
@@ -143,11 +143,8 @@ namespace MRCalc
 
             unsavedprofile.IsVisible = false;
 
-            // SelectionChanged fires twice so avoid writing message twice
             var message = string.Format("Profile {0} selected", name);
-            var lastupdate = infobox.Text.Split(Environment.NewLine).SkipLast(1).LastOrDefault();
-            if (message != lastupdate)
-                WriteToInfoBox(message);
+            WriteToInfoBox(message);
         }
 
         public static void DisplayUnsavedChanges()

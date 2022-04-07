@@ -1,32 +1,35 @@
 ﻿using System.Collections.Generic;
-using static MatchRunEngine.DataClasses;
 using System.IO;
 using YamlDotNet.Serialization;
 using MatchRunEngine;
-using System.Diagnostics.CodeAnalysis;
 using System;
 using Serilog;
-using System.Linq.Expressions;
 
 namespace SimulationEngine
 {
+    /// <summary>
+    /// The types of placement models allowed
+    /// </summary>
+    public enum Model_Type { fixed_offer, offer_only, offer_acceptance }
+
     /// <summary>
     /// interface for all placement models
     /// </summary>
     public interface IPlacementModel
     {
-        public enum model_type { fixed_offer, offer_only, offer_acceptance }
         /// <summary>
         /// Name of the model, found in the yaml config file
         /// </summary>
         public string Name { get; set; }
+
         /// <summary>
-        /// returns the id of the candidate who received the organ
-        /// and returns null if the organ was discarded
+        /// Returns the id of the candidate who received the organ and returns null if the organ was discarded
         /// </summary>
-        /// <param name="donor"></param>
-        /// <param name="candidates"></param>
-        /// <returns></returns>
+        /// <param name="donor">the donor to place</param>
+        /// <param name="candidates">the candidates to recieve the organ</param>
+        /// <param name="fields">the dictionary of fields</param>
+        /// <param name="random">the random number generator</param>
+        /// <returns>The ID of the candidate that recieved the organ</returns>
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random);
 
         /// <summary>
@@ -37,8 +40,14 @@ namespace SimulationEngine
         public void AddRequiredFields(Dictionary<string, RequiredField> required_fields);
     }
 
+    /// <summary>
+    /// The Fixed Offer placement model which gives the offer to a specific index 
+    /// </summary>
     public class FixedOfferModel : IPlacementModel
     {
+        /// <summary>
+        /// The name of the model
+        /// </summary>
         public string Name { get; set; }
         /// <summary>
         /// Index of the candidate in the sorted candidate list who will receive the organ
@@ -53,7 +62,7 @@ namespace SimulationEngine
         /// <summary>
         /// deserializes the placement model config file and creates a fixed offer model
         /// </summary>
-        /// <param name="file_path"></param>
+        /// <param name="file_path">The path of the file to deserialize</param>
         public FixedOfferModel(string file_path)
         {
             FixedOfferModel model = DeserializeFile(file_path);
@@ -61,10 +70,18 @@ namespace SimulationEngine
             Index = model.Index;
         }
 
+        /// <summary>
+        /// Function to place the organ by using the Index
+        /// </summary>
+        /// <param name="donor">the donor to place</param>
+        /// <param name="candidates">the candidates to recieve the organ</param>
+        /// <param name="fields">the dictionary of fields</param>
+        /// <param name="random">the random number generator</param>
+        /// <returns>The ID of the candidate that recieved the organ</returns>
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
         {
             if (Index == null || Index >= candidates.Count) return null;
-            return candidates[Index.GetValueOrDefault()].id;
+            return candidates[Index.GetValueOrDefault()].Id;
         }
 
         /// <summary>
@@ -78,7 +95,7 @@ namespace SimulationEngine
         /// deserializes yaml config file
         /// </summary>
         /// <param name="file_path"></param>
-        /// <returns></returns>
+        /// <returns>The created Fixed Offer model</returns>
         protected FixedOfferModel DeserializeFile(string file_path)
         {
             var input = new StreamReader(file_path);
@@ -89,8 +106,15 @@ namespace SimulationEngine
             return model;
         }
     }
+
+    /// <summary>
+    /// The Offer Acceptance placement model uses a cutoff and acceptance probabilty
+    /// </summary>
     public class OfferAcceptanceModel : IPlacementModel
     {
+        /// <summary>
+        /// The name of the model
+        /// </summary>
         public string Name { get; set; }
 
         /// <summary>
@@ -111,7 +135,7 @@ namespace SimulationEngine
         /// <summary>
         /// deserializes the placement model config file and creates an offer acceptance model
         /// </summary>
-        /// <param name="file_path"></param>
+        /// <param name="file_path">The path of the file to deserialize</param>
         public OfferAcceptanceModel(string file_path)
         {
             OfferAcceptanceModel model = DeserializeFile(file_path);
@@ -123,13 +147,14 @@ namespace SimulationEngine
         /// <summary>
         /// Place the given organ using this offer acceptance model.
         /// </summary>
-        /// <param name="donor"></param>
-        /// <param name="candidates"></param>
-        /// <param name="fields"></param>
-        /// <returns></returns>
+        /// <param name="donor">the donor to place</param>
+        /// <param name="candidates">the candidates to recieve the organ</param>
+        /// <param name="fields">the dictionary of fields</param>
+        /// <param name="random">the random number generator</param>
+        /// <returns>The ID of the candidate that recieved the organ</returns>
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
         {
-            Log.Information("Placing donor {@donor} using model {@Name}",donor.id,Name);
+            Log.Information("Placing donor {@donor} using model {@Name}",donor.Id,Name);
             string selected_id = null;
             for (int i = 0; i < candidates.Count; i++)
             {
@@ -138,40 +163,40 @@ namespace SimulationEngine
                     Log.Information("Reached offer cutoff of {@Cutoff}",Cutoff);
                     break;
                 }
-                HashSet<string> CandsWithNulls = new HashSet<string>();
-                var result = Terms.Evaluate(donor, candidates[i], fields, null, ref CandsWithNulls);
+                var result = Terms.Evaluate(donor, candidates[i], candidates, fields);
                 var acceptance_probability = Math.Exp(result) / (1 + Math.Exp(result));
                 var draw = random.NextDouble();
                 if (draw <= acceptance_probability)
                 {
-                    Log.Information("Offer {@i} accepted by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].id,acceptance_probability,draw);
-                    selected_id = candidates[i].id;
+                    Log.Information("Offer {@i} accepted by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].Id,acceptance_probability,draw);
+                    selected_id = candidates[i].Id;
                     break;
                 }
                 else
                 {
-                    Log.Debug("Offer {@i} rejected by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].id,acceptance_probability,draw);
+                    Log.Debug("Offer {@i} rejected by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].Id,acceptance_probability,draw);
                 }
             }
-            if (selected_id is null) Log.Debug("Discarding organ from {@donor}",donor.id);
+            if (selected_id is null) Log.Debug("Discarding organ from {@donor}",donor.Id);
             return selected_id;
         }
 
         /// <summary>
         /// Adds the fields required by the <c>Terms</c> expression to the given set.
         /// </summary>
-        /// <param name="required_fields"></param>
+        /// <param name="required_fields">The dictionary of required fields to add to</param>
         public void AddRequiredFields(Dictionary<string, RequiredField> required_fields)
         {
-            RequiredField.AddExpressionFields(Terms,required_fields);
+            var helper = new RequiredFieldHelper(required_fields);
+            helper.AddExpressionFields(Terms);
         }
 
         /// <summary>
         /// deserializes yaml config file
         /// </summary>
         /// <param name="file_path"></param>
-        /// <returns></returns>
-        protected  OfferAcceptanceModel DeserializeFile(string file_path)
+        /// <returns>The created Offer Acceptance model</returns>
+        protected OfferAcceptanceModel DeserializeFile(string file_path)
         {
             var input = new StreamReader(file_path);
             var deserializer = new Deserializer();
@@ -187,7 +212,13 @@ namespace SimulationEngine
     /// </summary>
     public class OfferOnlyModel : IPlacementModel
     {
+        /// <summary>
+        /// The name of the model
+        /// </summary>
         public string Name { get; set; }
+        /// <summary>
+        /// The field used for the offer
+        /// </summary>
         public string OfferField { get; set; }
 
         /// <summary>
@@ -198,7 +229,7 @@ namespace SimulationEngine
         /// <summary>
         /// deserializes the placement model config file and creates an offer acceptance model
         /// </summary>
-        /// <param name="file_path"></param>
+        /// <param name="file_path">The path of the file to deserialize</param>
         public OfferOnlyModel(string file_path)
         {
             OfferOnlyModel model = DeserializeFile(file_path);
@@ -207,16 +238,17 @@ namespace SimulationEngine
         }
 
         /// <summary>
-        /// Place the given organ using this offer acceptance model.
+        /// Place the organ using this acceptance model
         /// </summary>
-        /// <param name="donor"></param>
-        /// <param name="candidates"></param>
-        /// <param name="fields"></param>
-        /// <returns></returns>
+        /// <param name="donor">the donor to place</param>
+        /// <param name="candidates">the candidates to recieve the organ</param>
+        /// <param name="fields">the dictionary of fields</param>
+        /// <param name="random">the random number generator</param>
+        /// <returns>The ID of the candidate that recieved the organ</returns>
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
         {
-            Log.Information("Placing donor {@donor} using model {@Name}",donor.id,Name);
-            int historical_offer_number = (int)donor.NumericValues[OfferField];
+            Log.Information("Placing donor {@donor} using model {@Name}",donor.Id,Name);
+            int historical_offer_number = (int)donor.Dictionaries.NumericValues[OfferField];
             // rpois(1,X-1) + 1 (where X is the historical offer number at acceptance)
             // the Math.Net Poisson implementation requires lambda > 0
             int new_offer_number = 
@@ -225,9 +257,9 @@ namespace SimulationEngine
                 MathNet.Numerics.Distributions.Poisson.Sample(random, historical_offer_number - 1) + 1;
             Log.Debug("Selected offer number {@offer_number}", new_offer_number);
             // if selected offer number is past the end of the current match run, discard the organ; otherwise, place it
-            string selected_id = (new_offer_number <= candidates.Count) ? candidates[new_offer_number-1].id : null;
+            string selected_id = (new_offer_number <= candidates.Count) ? candidates[new_offer_number-1].Id : null;
             if (selected_id is null)
-                Log.Debug("Discarding organ from {@donor}", donor.id);
+                Log.Debug("Discarding organ from {@donor}", donor.Id);
             else
                 Log.Debug("Allocating to candidate {@cand_id}",selected_id);
             return selected_id;
@@ -236,18 +268,19 @@ namespace SimulationEngine
         /// <summary>
         /// Adds the historical offer number field to the given set.
         /// </summary>
-        /// <param name="required_fields"></param>
+        /// <param name="required_fields">The dictionary of required fields to add to</param>
         public void AddRequiredFields(Dictionary<string, RequiredField> required_fields)
         {
-            RequiredField.AddRequiredFields(required_fields, OfferField, DataType.numeric, (false,null));
+            var helper = new RequiredFieldHelper(required_fields);
+            helper.AddRequiredFields(OfferField, DataType.numeric, (false,null));
         }
 
         /// <summary>
         /// deserializes yaml config file
         /// </summary>
-        /// <param name="file_path"></param>
-        /// <returns></returns>
-        protected  OfferOnlyModel DeserializeFile(string file_path)
+        /// <param name="file_path">The path of the file to deserialize</param>
+        /// <returns>The created Offer Only model</returns>
+        protected OfferOnlyModel DeserializeFile(string file_path)
         {
             var input = new StreamReader(file_path);
             var deserializer = new Deserializer();

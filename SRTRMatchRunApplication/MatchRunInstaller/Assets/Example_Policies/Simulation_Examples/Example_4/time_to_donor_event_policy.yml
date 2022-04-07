@@ -1,0 +1,39 @@
+Name: Including Height Ratio Calculation
+RuleList: 
+  - Name: Older Donors
+    DonorFilter: don_age >= 18
+    TierList:
+      - CandidateFilter: Disease_Classification == 'Status 1' && Age_At_Listing < 18
+        SortFields: 
+          - SortNumber: Waiting_Time_To_Donor_Event
+      - CandidateFilter: Disease_Classification == 'Status 1' && Age_At_Listing >= 18
+        SortFields: 
+          - SortNumber: Waiting_Time_To_Donor_Event
+      - CandidateFilter: Disease_Classification == 'Status 2' && height_ratio <   1
+        SortFields: 
+          - SortNumber: Waiting_Time_To_Donor_Event
+      - CandidateFilter: Disease_Classification == 'Status 2' && height_ratio >=  1 && height_ratio < 1.25
+        SortFields: 
+          - SortNumber: Waiting_Time_To_Donor_Event
+      - CandidateFilter: Disease_Classification == 'Status 2' && height_ratio >=  1.25
+        SortFields: 
+          - SortNumber: Waiting_Time_To_Donor_Event
+      - CandidateFilter: Disease_Classification == 'Status 3' && Age_At_Listing < 18
+        SortFields: 
+          - SortNumber: Waiting_Time_To_Donor_Event
+      - CandidateFilter: Disease_Classification == 'Status 3' && Age_At_Listing >= 18
+        SortFields: 
+          - SortNumber: Waiting_Time_To_Donor_Event
+
+  - Name: Younger Donors
+    DonorFilter: don_age < 18
+    TierList:
+      - CandidateFilter: Disease_Classification == 'Status 3'
+        SortFields: 
+          - SortNumber: Waiting_Time_To_Donor_Event
+      - CandidateFilter: Disease_Classification == 'Status 2'
+        SortFields: 
+          - SortNumber: Waiting_Time_To_Donor_Event
+      - CandidateFilter: Disease_Classification == 'Status 1'
+        SortFields: 
+          - SortNumber: Waiting_Time_To_Donor_Event

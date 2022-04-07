@@ -1,0 +1,194 @@
+﻿using MatchRunEngine;
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading;
+using static MatchRunEngine.ValidationFunctions;
+using static MatchRunEngine.FieldHelper;
+using static MatchRunEngine.TableHelper;
+using static MatchRunEngine.RequiredFieldHelper;
+
+
+namespace SimulationEngine
+{
+    /// <summary>
+    /// The system that sets up the simulation and creates iterations
+    /// </summary>
+    public class SimulationSystem
+    {
+        /// <summary>
+        /// The inputs used for setting up and running the simulation
+        /// </summary>
+        public SimulationInputs Inputs { get; set; }
+        /// <summary>
+        /// The type of output requested which determines the fields that get added and written out
+        /// </summary>
+        public OutputType OutputType { get; set; }
+        /// <summary>
+        /// The token used to cancel the simulation early
+        /// </summary>
+        public readonly CancellationToken _cancellationToken;
+        /// <summary>
+        /// The starting random seed, if input is not provided it is generated from the tick count
+        /// </summary>
+        public int RandomSeed { get; set; }
+        /// <summary>
+        /// The date to parse the events by 
+        /// </summary>
+        public DateTime? CutoffDate { get; set; }
+        /// <summary>
+        /// The list of field descriptors created from the input
+        /// </summary>
+        public List<IFieldDescriptor> FieldDescriptors { get; set; }
+        /// <summary>
+        /// The list of lookup table descriptors created from the input
+        /// </summary>
+        public List<ITableDescriptor> LookUpTableDescriptors { get; set; }
+        /// <summary>
+        /// The dictionary of RequiredFields for the given Policy and Placement Model
+        /// </summary>
+        public Dictionary<string, RequiredField> RequiredFields { get; set; }
+        /// <summary>
+        /// The Policy System used to validate the policy and create required fields
+        /// </summary>
+        public PolicySystem PolicySystem { get; set; }
+        /// <summary>
+        /// The placement model to use to place the allocated organs
+        /// </summary>
+        public IPlacementModel PlacementModel { get; set; }
+        /// <summary>
+        /// The list of iterations created from the IterationInputs in SimulationInputs
+        /// </summary>
+        public List<AllocationSystem> Iterations { get; set; } = new List<AllocationSystem>();
+
+        /// <summary>
+        /// Empty constructor for the SimulationSystem
+        /// </summary>
+        public SimulationSystem()
+        {
+
+        }
+
+        /// <summary>
+        /// The constructor for the SimulationSystem that takes in inputs
+        /// </summary>
+        /// <param name="inputs">The inputs to use for creating the system</param>
+        /// <param name="outputType">The type of output requested</param>
+        /// <param name="token">The cancellation token used to stop the run early</param>
+        public SimulationSystem(SimulationInputs inputs, OutputType outputType, CancellationToken token = default)
+        {
+            Inputs = inputs;
+            OutputType = outputType;
+            RandomSeed = inputs.Random_Seed is null ? Environment.TickCount : (int)inputs.Random_Seed;
+            CutoffDate = inputs.Cutoff_Date is null ? null : inputs.Cutoff_Date;
+            _cancellationToken = token;
+
+            PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File);
+
+            IPlacementModel placement_model = Inputs.Model_Type switch
+            {
+                Model_Type.fixed_offer => new FixedOfferModel(Inputs.Model_File),
+                Model_Type.offer_acceptance => new OfferAcceptanceModel(Inputs.Model_File),
+                Model_Type.offer_only => new OfferOnlyModel(Inputs.Model_File),
+                _ => throw new NotImplementedException(),
+            };
+            PlacementModel = placement_model;
+        }
+
+        /// <summary>
+        /// Validate the Policy System
+        /// </summary>
+        /// <returns>The validation results</returns>
+        public Validation_Results_Output ValidatePolicy()
+        {
+            PolicySystem.ValidatePolicy(Inputs.Screened_File);
+            return PolicySystem.Validation_results;
+        }
+
+        /// <summary>
+        /// Parses the inputs to set the required fields for this system
+        /// </summary>
+        public void SetRequiredFields()
+        {
+            var derived_descriptors = !string.IsNullOrWhiteSpace(Inputs.Derived_File) ? DeseralizeDerivedInput(Inputs.Derived_File) : new List<IFieldDescriptor>();
+            LookUpTableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
+
+            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_descriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
+            PlacementModel.AddRequiredFields(RequiredFields);
+        }
+
+        /// <summary>
+        /// Validates that each iteration contains all the fields the system requires
+        /// </summary>
+        /// <returns>The results of the validation for each iteration</returns>
+        public List<(int iteration, bool valid, List<string> missingfields)> ValidateIterations()
+        {
+            var results = new List<(int, bool, List<string>)>();
+            for (int i = 0; i < Inputs.Iterations.Count; i++)
+            {
+                var cand_headers = GetHeaders(Inputs.Iterations[i].Candidate_Folder);
+                var don_headers = GetHeaders(Inputs.Iterations[i].Donor_Folder);
+                var iter_descriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+
+                var (valid, missingfields) = ValidateFields(RequiredFields, iter_descriptors);
+                results.Add((i, valid, missingfields));
+            }
+            return results;
+        }
+
+        /// <summary>
+        /// Initializes and sets up each iteratation 
+        /// </summary>
+        public void SetUpSystem()
+        {
+            // set FieldDescriptors using the first iterations headers
+            var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
+            var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
+            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+
+            for (int i = 0; i < Inputs.Iterations.Count; i++)
+            {
+                var allocsystem = new AllocationSystem(i, Inputs.Iterations[i], PlacementModel, RandomSeed, _cancellationToken)
+                {
+                    // create policy system and fields for each iteraton to avoid concurrency errors with expressions
+                    PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File),
+                    Fields = CreateFields(RequiredFields, FieldDescriptors, LookUpTableDescriptors)
+                };
+                Iterations.Add(allocsystem);
+            }
+        }
+
+        /// <summary>
+        /// Writes the report of required fields and their levels to the given file location
+        /// </summary>
+        /// <param name="outputLocation">The location of the file to write to</param>
+        public void WriteReqFieldReport(string outputLocation)
+        {
+            // set FieldDescriptors using the first iterations headers
+            var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
+            var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
+            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+
+            var fieldsources = GetFieldSources(RequiredFields, FieldDescriptors);
+            WriteRequiredFields(RequiredFields, fieldsources, outputLocation);
+        }
+
+        /// <summary>
+        /// Writes the results of the simulation by combining all the iteration results
+        /// </summary>
+        /// <param name="output_file">The path of the output file</param>
+        public void WriteSimulationResults(string output_file)
+        {
+            new FileInfo(output_file).Directory.Create();
+            var allocation_results = new List<(DateTime, string, string, string)>();
+            foreach (var iteration in Iterations)
+            {
+                allocation_results.AddRange(iteration.results);
+            }
+            var sorted_results = allocation_results.OrderBy(x => int.Parse(x.Item2)).ThenBy(x => x.Item1);
+            var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4)).Prepend("iteration,don_id,cand_id");
+            File.WriteAllLines(output_file, alloc_strings);
+        }
+    }
+}

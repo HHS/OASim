@@ -1,5 +1,4 @@
 ﻿using Avalonia;
-using Avalonia.Logging.Serilog;
 
 namespace OASim
 {
@@ -15,6 +14,6 @@ namespace OASim
 
         // This method is needed for IDE previewer infrastructure
         public static AppBuilder BuildAvaloniaApp()
-          => AppBuilder.Configure<App>().LogToDebug().UsePlatformDetect();
+          => AppBuilder.Configure<App>().LogToTrace().UsePlatformDetect();
     }
 }

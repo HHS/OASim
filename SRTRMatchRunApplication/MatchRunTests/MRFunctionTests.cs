@@ -7,11 +7,11 @@ using System.Text;
 using Xunit;
 using Xunit.Abstractions;
 using static MatchRunEngine.MRFunction;
-using static MatchRunEngine.FieldReader;
-using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.FieldHelper;
+using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.RequiredField;
 using static MatchRunEngine.Table;
-using static MatchRunEngine.PolicyClass;
+using static MatchRunEngine.Policy;
 
 namespace MatchRunTests
 {

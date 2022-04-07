@@ -5,6 +5,9 @@ using Xunit.Abstractions;
 using MatchRunEngine;
 using FluentAssertions;
 using static MatchRunEngine.MRExpression;
+using static MatchRunEngine.Candidate;
+using static MatchRunEngine.Donor;
+using System.Data;
 
 namespace MatchRunTests
 {
@@ -15,6 +18,105 @@ namespace MatchRunTests
         public NCalcFunctionsTests(ITestOutputHelper output)
         {
             this.output = output;
+        }
+
+        [Fact]
+        public void inlistBasicTest()
+        {
+            MRBooleanExpression exp1 = new MRBooleanExpression("inlist(center, center_codes)");
+            MRBooleanExpression exp2 = new MRBooleanExpression("inlist(center, center_codes)");
+            MRBooleanExpression exp3 = new MRBooleanExpression("inlist('1122', center_codes)");
+
+            DataTable datatable = new DataTable();
+            datatable.Columns.Add("code");
+            datatable.Columns.Add("region");
+            DataRow row = datatable.NewRow();
+            row["code"] = "1122";
+            row["region"] = "A";
+            datatable.Rows.Add(row);
+            row = datatable.NewRow();
+            row["code"] = "2233";
+            row["region"] = "B";
+            datatable.Rows.Add(row);
+
+            Table table = new Table("table", datatable);
+
+            Dictionary<string, IField> Fields = new Dictionary<string, IField>
+            {
+                { "center", new InputField("center", InputSource.candidate, DataType.categorical) }
+                , { "center_codes", new LookupMultipleField("center_codes", "code", table, "region == 'A'") }
+            };
+
+            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "center", "1122" } };
+            string[] organsNeeded = new[] { "organ1", "organ2" };
+            Candidate Candidate1 = new Candidate("id1", organsNeeded, new ValueDictionary(null, null, cand_cat_dictionary, null, null));
+
+            cand_cat_dictionary = new Dictionary<string, string> { { "center", "2233" } };
+            Candidate Candidate2 = new Candidate("id2", organsNeeded, new ValueDictionary(null, null, cand_cat_dictionary, null, null));
+
+            HashSet<string> cands_with_nulls = new HashSet<string>();
+
+            bool bool1 = exp1.Evaluate(null, Candidate1, null, Fields, null);
+            bool bool2 = exp2.Evaluate(null, Candidate2, null, Fields, null);
+            bool bool3 = exp3.Evaluate(null, null, null, Fields, null);
+
+            Assert.True(bool1 && !bool2);
+        }
+
+        [Fact]
+        public void inlistIncorrectArgumentNumberTest()
+        {
+            Action initializing = () => new MRBooleanExpression("inlist(center, center_codes, center_locations)");
+
+            Exception ex = Record.Exception(initializing);
+
+            Assert.NotNull(ex);
+        }
+
+        [Fact]
+        public void inlistIncorrectArgumentTypeTest()
+        {
+            Action initializing = () => new MRBooleanExpression("inlist(field1, 'a')");
+
+            Exception ex = Record.Exception(initializing);
+
+            Assert.NotNull(ex);
+        }
+
+        [Fact]
+        public void inlistNullTest()
+        {
+            MRBooleanExpression expression = new MRBooleanExpression("inlist(center, center_codes)");
+
+            DataTable datatable = new DataTable();
+            datatable.Columns.Add("code");
+            datatable.Columns.Add("region");
+            DataRow row = datatable.NewRow();
+            row["code"] = "1122";
+            row["region"] = "A";
+            datatable.Rows.Add(row);
+            row = datatable.NewRow();
+            row["code"] = "2233";
+            row["region"] = "B";
+            datatable.Rows.Add(row);
+
+            Table table = new Table("table", datatable);
+
+            Dictionary<string, IField> Fields = new Dictionary<string, IField>
+            {
+                { "center", new InputField("center", InputSource.candidate, DataType.categorical) }
+                , { "center_codes", new LookupMultipleField("center_codes", "code", table, "region == 'A'") }
+            };
+
+            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "center", null } };
+            string[] organsNeeded = new[] { "organ1", "organ2" };
+            Candidate Candidate1 = new Candidate("id1", organsNeeded, new ValueDictionary(null, null, cand_cat_dictionary, null, null));
+
+            HashSet<string> cands_with_nulls = new HashSet<string>();
+
+            bool bool1 = expression.Evaluate(null, Candidate1, null, Fields, null);
+
+            Assert.True(!bool1);
         }
 
         [Fact]
@@ -31,13 +133,13 @@ namespace MatchRunTests
 
             Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "field_name", new DateTime(2000, 12, 12) } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, cand_dt_dictionary, null, null, null);
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null, null));
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
-            bool bool1 = exp1.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls) == new DateTime(2000, 12, 12);
-            bool bool2 = exp2.Evaluate(null, null, null, null, ref cands_with_nulls) == new DateTime(2001, 1, 1);
-            bool bool3 = exp3.Evaluate(null, null, null, null, ref cands_with_nulls) == new DateTime(2002, 2, 2, 2, 2, 2);
+            bool bool1 = exp1.Evaluate(null, Candidate, null, Fields) == new DateTime(2000, 12, 12);
+            bool bool2 = exp2.Evaluate(null, null, null, null) == new DateTime(2001, 1, 1);
+            bool bool3 = exp3.Evaluate(null, null, null, null) == new DateTime(2002, 2, 2, 2, 2, 2);
 
             Assert.True(bool1 && bool2 && bool3);
         }
@@ -59,7 +161,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            Action evaluating = () => expression.Evaluate(null, null, null, null, ref hashset);
+            Action evaluating = () => expression.Evaluate(null, null, null, null);
             Exception ex = Record.Exception(evaluating);
 
             Assert.NotNull(ex);
@@ -77,11 +179,11 @@ namespace MatchRunTests
 
             Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "field_name", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, cand_dt_dictionary, null, null, null);
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null, null));
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
-            bool bool1 = exp1.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls) == new DateTime();
+            bool bool1 = exp1.Evaluate(null, Candidate, null, Fields) == new DateTime();
 
             Assert.True(bool1);
         }
@@ -102,14 +204,14 @@ namespace MatchRunTests
 
             Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "field1", new DateTime(2002, 1, 1, 16, 10, 10) }, { "field2", new DateTime(2001, 1, 1, 10, 10, 10) } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, null, cand_dt_dictionary, null, null, null);
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null, null));
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
-            double double1 = exp1.Evaluate(null, null, null, null, ref cands_with_nulls);
-            double double2 = exp2.Evaluate(null, null, null, null, ref cands_with_nulls);
-            double double3 = exp3.Evaluate(null, null, null, null, ref cands_with_nulls);
-            double double4 = exp4.Evaluate(null, Candidate, Fields, null, ref cands_with_nulls);
+            double double1 = exp1.Evaluate(null, null, null, null);
+            double double2 = exp2.Evaluate(null, null, null, null);
+            double double3 = exp3.Evaluate(null, null, null, null);
+            double double4 = exp4.Evaluate(null, Candidate, null, Fields);
 
             Assert.True(double1 == 11.5 && double2 == 365.25 && double2 == double3 && double3 == double4);
         }
@@ -131,7 +233,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            Action evaluating = () => expression.Evaluate(null, null, null, null, ref hashset);
+            Action evaluating = () => expression.Evaluate(null, null, null, null);
             Exception ex = Record.Exception(evaluating);
 
             Assert.NotNull(ex);
@@ -151,9 +253,9 @@ namespace MatchRunTests
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "field_name", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            DataClasses.Candidate Candidate = new DataClasses.Candidate("id", organsNeeded, cand_num_dictionary, null, null, null, null);
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null, null));
 
-            double result = expression.Evaluate(null, Candidate, Fields, null, ref hashset);
+            double result = expression.Evaluate(null, Candidate, null, Fields);
 
             Assert.True(double.IsNaN(result));
         }
@@ -165,7 +267,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            DateTime result = expression.Evaluate(null, null, null, null, ref hashset);
+            DateTime result = expression.Evaluate(null, null, null, null);
 
             Assert.True(result == new DateTime(2001, 1, 2, 12, 0, 0));
         }
@@ -187,7 +289,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            Action evaluating = () => expression.Evaluate(null, null, null, null, ref hashset);
+            Action evaluating = () => expression.Evaluate(null, null, null, null);
             Exception ex = Record.Exception(evaluating);
 
             Assert.NotNull(ex);
@@ -200,7 +302,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            DateTime result = expression.Evaluate(null, null, null, null, ref hashset);
+            DateTime result = expression.Evaluate(null, null, null, null);
 
             Assert.True(result == new DateTime(1996, 11, 4, 18, 0, 0));
         }
@@ -222,7 +324,7 @@ namespace MatchRunTests
 
             HashSet<string> hashset = new HashSet<string>();
 
-            Action evaluating = () => expression.Evaluate(null, null, null, null, ref hashset);
+            Action evaluating = () => expression.Evaluate(null, null, null, null);
             Exception ex = Record.Exception(evaluating);
 
             Assert.NotNull(ex);

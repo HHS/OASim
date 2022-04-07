@@ -4,12 +4,13 @@ using Xunit.Abstractions;
 using MatchRunEngine;
 using System.IO;
 using FluentAssertions;
-using static MatchRunEngine.FieldReader;
-using static MatchRunEngine.DescriptorClass;
+using static MatchRunEngine.FieldHelper;
+using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.Table;
-using static MatchRunEngine.PolicyClass;
-using static MatchRunEngine.RequiredField;
-using static MatchRunEngine.DataClasses;
+using static MatchRunEngine.Policy;
+using static MatchRunEngine.RequiredFieldHelper;
+using static MatchRunEngine.Candidate;
+using static MatchRunEngine.Donor;
 
 namespace MatchRunTests
 {
@@ -43,7 +44,7 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                PolicyClass Policy = DeseralizePolicy(policy_file);
+                Policy Policy = DeseralizePolicy(policy_file);
                 Policy.RuleList.Count.Should().Be(2);
                 Policy.RuleList[0].TierList.Count.Should().Be(36);
             }
@@ -55,31 +56,9 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
-                var screened_list = DeseralizeScreenedInput(screened_file);
-                var PolicySystem = new PolicySystem(Policy, screened_list);
+                var PolicySystem = new PolicySystem(policy_file, screened_file);
                 PolicySystem.Policy.RuleList.Count.Should().Be(2);
                 PolicySystem.Screens.Count.Should().Be(4);
-            }
-        }
-
-        [Fact]
-        public void ValidatePolicySystemRequiredFields()
-        {
-            using (StringWriter sw = new StringWriter())
-            {
-                Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
-                var screened_list = DeseralizeScreenedInput(screened_file);
-                var derived_list = DeseralizeDerivedInput(derived_file);
-                var tables_list = DeseralizeTableInput(tables_file);
-                var PolicySystem = new PolicySystem(Policy, screened_list);
-                PolicySystem.SetRequiredFields(derived_list, tables_list, MRFunction.OutputType.reqfields);
-                PolicySystem.Policy.RuleList.Count.Should().Be(2);
-                PolicySystem.Screens.Count.Should().Be(4);
-                PolicySystem.requiredfields.Count.Should().Be(30);
-                var levels = PolicySystem.requiredfields["abo_compat"];
-                levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
             }
         }
 
@@ -105,11 +84,10 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
+                var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
-                var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, CreateScreenedFields(screened_list), tables_list, MRFunction.OutputType.reqfields);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list, OutputType.reqfields);
                 RequiredFieldsList.Count.Should().Be(30);
                 var levels = RequiredFieldsList["abo_compat"];
                 levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
@@ -122,23 +100,23 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
-                var derived_list = DeseralizeDerivedInput(derived_file);
-                var screened_list = DeseralizeScreenedInput(screened_file);
+                var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, CreateScreenedFields(screened_list), tables_list, MRFunction.OutputType.reqfields);
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
-                var cand_headers = ReturnTableColumns(cand_table);
-                var don_headers = ReturnTableColumns(don_table);
-                var valid_field_check = ValidateFields(cand_headers, don_headers, RequiredFieldsList, derived_list);
+                var cand_headers = GetHeaders(cand_table);
+                var don_headers = GetHeaders(don_table);
+                var FieldDescriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, tables_list, OutputType.reqfields);
+                var valid_field_check = ValidateFields(RequiredFieldsList, FieldDescriptors);
 
                 valid_field_check.valid.Should().Be(true);
                 valid_field_check.missingfields.Count.Should().Be(0);
 
                 var bad_candtable = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", bad_cand_file));
-                var bad_candheader = ReturnTableColumns(bad_candtable);
-                var bad_field_check = ValidateFields(bad_candheader, don_headers, RequiredFieldsList, derived_list);
+                var bad_candheader = GetHeaders(bad_candtable);
+                var bad_descriptors = CreateFieldDescriptors(derived_file, bad_candheader, don_headers);
+                var bad_field_check = ValidateFields(RequiredFieldsList, bad_descriptors);
 
                 bad_field_check.valid.Should().Be(false);
                 bad_field_check.missingfields.Count.Should().Be(13);
@@ -152,16 +130,15 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
-                var derived_list = DeseralizeDerivedInput(derived_file);
-                var screened_list = DeseralizeScreenedInput(screened_file);
+                var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, CreateScreenedFields(screened_list), tables_list, MRFunction.OutputType.reqfields);
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
-                var cand_headers = ReturnTableColumns(cand_table);
-                var don_headers = ReturnTableColumns(don_table);
-                var FieldList = CreateFields(RequiredFieldsList, cand_headers, don_headers, derived_list, tables_list);
+                var cand_headers = GetHeaders(cand_table);
+                var don_headers = GetHeaders(don_table);
+                var field_descriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, field_descriptors, tables_list, OutputType.reqfields);
+                var FieldList = CreateFields(RequiredFieldsList, field_descriptors, tables_list);
 
                 FieldList.Count.Should().Be(30);
                 FieldList.Should().ContainKey("cand_age");
@@ -174,11 +151,10 @@ namespace MatchRunTests
             using (StringWriter sw = new StringWriter())
             {
                 Console.SetOut(sw);
-                var Policy = DeseralizePolicy(policy_file);
+                var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
-                var screened_list = DeseralizeScreenedInput(screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = GetRequiredFields(Policy, derived_list, CreateScreenedFields(screened_list), tables_list, MRFunction.OutputType.reqfields);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list, OutputType.reqfields);
 
                 var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
                 var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
@@ -186,11 +162,11 @@ namespace MatchRunTests
                 var donors = ParseDonorTable(don_table, RequiredFieldsList);
 
                 candidates.Count.Should().Be(1498);
-                candidates[456].CategoricalValues.Count.Should().Be(3);
-                candidates[762].NumericValues.Count.Should().Be(7);
+                candidates[456].Dictionaries.CategoricalValues.Count.Should().Be(3);
+                candidates[762].Dictionaries.NumericValues.Count.Should().Be(7);
                 donors.Count.Should().Be(265);
-                donors[102].CategoricalValues.Count.Should().Be(2);
-                donors[30].NumericValues.Count.Should().Be(3);
+                donors[102].Dictionaries.CategoricalValues.Count.Should().Be(2);
+                donors[30].Dictionaries.NumericValues.Count.Should().Be(3);
             }
         }
     }

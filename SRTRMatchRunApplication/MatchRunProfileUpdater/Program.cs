@@ -54,9 +54,9 @@ namespace MatchRunProfileUpdater
         static void Main(string[] args)
         {
             if (args.Length < 2) Environment.Exit(0);
-            Console.WriteLine("Updating profile file...");
+            Console.WriteLine("Updating MRCalc profile file...");
             var profile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SRTR", "MRCalc", "profiles.json"));
-            var docpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Allocation Policies");
+            var docpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Organ Allocation Policy Files");
 
             if (profile.Exists && Directory.Exists(docpath))
             {
@@ -65,15 +65,32 @@ namespace MatchRunProfileUpdater
                 var profiletext = File.ReadAllText(profile.FullName);
                 var newprofile = profiletext.Replace(args[0], docpath);
                 File.WriteAllText(profile.FullName, newprofile);
+                Console.WriteLine("MRCalc profile file updated to point to {0}", docpath);
             }
-            Console.WriteLine("Profile file updated to point to {0}", docpath);
+            else
+            {
+                Console.WriteLine("Failed to update MRCalc profile");
+            }
 
-            var mrgui = ";" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "MRCalc");
+            Console.WriteLine("Updating OASim profile file...");
+            profile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SRTR", "OASim", "profiles.json"));
+            if (profile.Exists && Directory.Exists(docpath))
+            {
+                var profiletext = File.ReadAllText(profile.FullName);
+                var newprofile = profiletext.Replace(args[0], docpath);
+                File.WriteAllText(profile.FullName, newprofile);
+                Console.WriteLine("OASim profile file updated to point to {0}", docpath);
+            }
+            else
+            {
+                Console.WriteLine("Failed to update OASim profile");
+            }
+
+            var mrgui = ";" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "OASim");
             var env = Registry.CurrentUser.OpenSubKey(@"Environment", true);
             var currentpath = env.GetValue("Path").ToString();
-            string newpath = "";
-
-            if ((args[1] == "add") && !currentpath.Contains("MRCalc"))
+            string newpath;
+            if ((args[1] == "add") && !currentpath.Contains("OASim"))
             {
                 newpath = Path.Combine(currentpath, mrgui);
                 env.SetValue("Path", newpath);
