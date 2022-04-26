@@ -13,6 +13,9 @@ using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
 using static MatchRunEngine.TableHelper;
+using static MatchRunEngine.TableDescriptor;
+using static MatchRunEngine.TableCache;
+
 
 [assembly: CollectionBehavior(CollectionBehavior.CollectionPerAssembly)]
 
@@ -46,11 +49,11 @@ namespace MatchRunTests
             List<Candidate> SortedCands;
 
             var PolicySystem = new PolicySystem(policy_file, screened_file);
-            var Tables = TableHelper.DeseralizeTableInput(tables_file);
-            var CandData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("candidate", cand_data));
-            var DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
-            var CandHeaders = TableHelper.GetHeaders(CandData);
-            var DonHeaders = TableHelper.GetHeaders(DonData);
+            var Tables = DeseralizeTableInput(tables_file);
+            var CandData = new DataSourceTable("cand", BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data)));
+            var DonData = new DataSourceTable("don", BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data)));
+            var CandHeaders = DataSourceTable.GetHeaders(CandData);
+            var DonHeaders = DataSourceTable.GetHeaders(DonData);
             var FieldDescriptors = CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
             var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
             var FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Data;
 using System.IO;
 using YamlDotNet.Serialization;
-using static MatchRunEngine.RequiredFieldHelper;
+using static MatchRunEngine.TableCache;
 
 namespace MatchRunEngine
 {
@@ -101,15 +101,17 @@ namespace MatchRunEngine
                     {
                         var fieldoftype = (field as LookupFieldDescriptor);
                         var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table);
-                        loaded_tables.TryGetValue(tabledesc.Name, out Table saved_table);
-                        Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, saved_table));
+                        loaded_tables.TryGetValue(tabledesc.Name, out DataTable saved_table);
+                        var lookuptable = new LookupTable(tabledesc.Name, saved_table, false, fieldoftype.Column);
+                        Fields.Add(field.Name, new LookupField(fieldoftype.Name, fieldoftype.Column, lookuptable));
                     }
                     else if (field is LookupMultipleFieldDescriptor)
                     {
                         var fieldoftype = (field as LookupMultipleFieldDescriptor);
                         var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table);
-                        loaded_tables.TryGetValue(tabledesc.Name, out Table saved_table);
-                        Fields.Add(field.Name, new LookupMultipleField(fieldoftype.Name, fieldoftype.Column, saved_table, fieldoftype.Where));
+                        loaded_tables.TryGetValue(tabledesc.Name, out DataTable saved_table);
+                        var lookuptable = new LookupTable(tabledesc.Name, saved_table, true, null);
+                        Fields.Add(field.Name, new LookupMultipleField(fieldoftype.Name, fieldoftype.Column, lookuptable, fieldoftype.Where));
                     }
                     else if (field is AggrFieldDescriptor)
                     {
@@ -124,20 +126,20 @@ namespace MatchRunEngine
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table1);
                         }
-                        loaded_tables.TryGetValue(tabledesc1.Name, out Table table1);
+                        loaded_tables.TryGetValue(tabledesc1.Name, out DataTable table1);
                         var tabledesc2 = table_list.Find(x => x.Name == fieldoftype.Table2);
                         if (tabledesc2 == null)
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table2);
                         }
-                        loaded_tables.TryGetValue(tabledesc2.Name, out Table table2);
+                        loaded_tables.TryGetValue(tabledesc2.Name, out DataTable table2);
                         var tabledesc3 = table_list.Find(x => x.Name == fieldoftype.Table3);
                         if (tabledesc3 == null)
                         {
                             throw new Exception("table not defined: " + fieldoftype.Table3);
                         }
-                        loaded_tables.TryGetValue(tabledesc3.Name, out Table table3);
-                        Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, fieldoftype.Type, table1.Values, table2.Values, table3.Values));
+                        loaded_tables.TryGetValue(tabledesc3.Name, out DataTable table3);
+                        Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, fieldoftype.Type, table1, table2, table3));
                     }
                 }          
             }

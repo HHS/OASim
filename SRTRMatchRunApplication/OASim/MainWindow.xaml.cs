@@ -18,7 +18,7 @@ using Avalonia.Threading;
 using MatchRunEngine;
 using SimulationEngine;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.RequiredFieldHelper;
+using static MatchRunEngine.TableCache;
 
 namespace OASim
 {

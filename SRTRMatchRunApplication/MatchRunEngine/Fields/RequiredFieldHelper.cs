@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableHelper;
+using static MatchRunEngine.TableCache;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
 
@@ -20,10 +21,6 @@ namespace MatchRunEngine
         /// A cancellation token used to stop upon user request
         /// </summary>
         private static CancellationToken _cancelToken;
-        /// <summary>
-        /// The dictionary of tables that have been parsed and saved to avoid doing it more than once
-        /// </summary>
-        public static readonly Dictionary<string, Table> loaded_tables = new Dictionary<string, Table>();
         /// <summary>
         /// The dictionary of required fields to return, used internally to update it
         /// </summary>
@@ -176,14 +173,16 @@ namespace MatchRunEngine
                     // Column field
                     else if (field is LookupFieldDescriptor)
                     {
-                        var tabledesc = tables_list.Find(x => x.Name == (field as LookupFieldDescriptor).Table);
+                        var tabledesc = tables_list.Find(x => x.Name == (field as LookupFieldDescriptor).Table) 
+                            ?? throw new Exception($"Table {(field as LookupFieldDescriptor).Table} not found in the list of table descriptors");
                         var columnname = (field as LookupFieldDescriptor).Column;
                         FieldNames = FieldNames.Concat(AddTableFields(tabledesc, false, columnname)).ToHashSet();
                     }
                     // List field
                     else if (field is LookupMultipleFieldDescriptor)
                     {
-                        var tabledesc = tables_list.Find(x => x.Name == (field as LookupMultipleFieldDescriptor).Table);
+                        var tabledesc = tables_list.Find(x => x.Name == (field as LookupMultipleFieldDescriptor).Table)
+                             ?? throw new Exception($"Table {(field as LookupFieldDescriptor).Table} not found in the list of table descriptors");
                         var columnname = (field as LookupMultipleFieldDescriptor).Column;
                         FieldNames = FieldNames.Concat(AddTableFields(tabledesc, true, columnname)).ToHashSet();
                     }
@@ -214,8 +213,8 @@ namespace MatchRunEngine
                 type = _requiredfields[field.Name].Type;
             else
             {
-                if (MRExpression.ReturnType(expression) == null)
-                    throw new Exception(string.Format($"Field {0} could not be determined the type for expression {1}", field.Name, expression));
+                if (MRExpression.ReturnType(expression) == null) 
+                    throw new Exception($"Field {field.Name} could not be determined the type for expression {expression}");
                 type = MRExpression.ReturnType(expression).GetValueOrDefault();
                 _requiredfields.Add(field.Name, new RequiredField(field.Name, type, new HashSet<string>()));
             }
@@ -232,7 +231,7 @@ namespace MatchRunEngine
                 MRExpr = new MRBooleanExpression(expression);
 
             if (MRExpr.FieldRefs.Keys.Contains(field.Name))
-                throw new Exception(string.Format($"Field {0} cannot reference itself in {1}", field.Name, expression));
+                throw new Exception($"Field {field.Name} cannot reference itself in {expression}");
 
             AddExpressionFields(MRExpr);
 
@@ -256,9 +255,9 @@ namespace MatchRunEngine
                 _requiredfields.Add(field.Name, new RequiredField(field.Name, DataType.numeric, new HashSet<string>()));
 
             if (MRExpr.FieldRefs.Keys.Contains(field.Name))
-                throw new Exception(string.Format($"Field {0} cannot reference itself in {1}", field.Name, expression));
+                throw new Exception($"Field {field.Name} cannot reference itself in {expression}");
             if (WhereExpr.FieldRefs.Keys.Contains(field.Name))
-                throw new Exception(string.Format($"Field {0} cannot reference itself in {1}", field.Name, where));
+                throw new Exception($"Field {field.Name} cannot reference itself in {where}");
 
             AddExpressionFields(MRExpr);
             AddExpressionFields(WhereExpr);
@@ -276,14 +275,16 @@ namespace MatchRunEngine
         {
             List<string> FieldNames = null;
 
-            var tabledesc = tables_list.Find(x => x.Name == hlafield.Table1);
-            FieldNames = AddTableFields(tabledesc, false);
+            var tabledesc1 = tables_list.Find(x => x.Name == hlafield.Table1)  
+                ?? throw new Exception($"Table {hlafield.Table1} not found in the list of table descriptors");
+            var tabledesc2 = tables_list.Find(x => x.Name == hlafield.Table2) 
+                ?? throw new Exception($"Table {hlafield.Table2} not found in the list of table descriptors");
+            var tabledesc3 = tables_list.Find(x => x.Name == hlafield.Table3) 
+                ?? throw new Exception($"Table {hlafield.Table3} not found in the list of table descriptors");
 
-            tabledesc = tables_list.Find(x => x.Name == hlafield.Table2);
-            FieldNames.AddRange(AddTableFields(tabledesc, false));
-
-            tabledesc = tables_list.Find(x => x.Name == hlafield.Table3);
-            FieldNames.AddRange(AddTableFields(tabledesc, false));
+            FieldNames = AddTableFields(tabledesc1, false);
+            FieldNames.AddRange(AddTableFields(tabledesc2, false));
+            FieldNames.AddRange(AddTableFields(tabledesc3, false));
 
             var uniquefields = FieldNames.GroupBy(x => x).Where(x => x.Count() == 1).Select(x => x.First()).ToList();
             FieldNames = FieldNames.Except(uniquefields).ToList();
@@ -304,22 +305,21 @@ namespace MatchRunEngine
         /// <returns>The list of fields found in the given table</returns>
         private List<string> AddTableFields(ITableDescriptor tabledesc, bool is_multiple_lookup, string column = null)
         {
-            var FieldNames = new List<string>();
             var table_dictionary = new Dictionary<string, (bool needs_validation, HashSet<string> levels)>();
             IEnumerable<string> distinctrow = null;
-            if (!loaded_tables.TryGetValue(tabledesc.Name, out Table table))
+            if (!loaded_tables.TryGetValue(tabledesc.Name, out DataTable table))
             {
-                table = BuildTableFromDescriptor(tabledesc, is_multiple_lookup, column, _cancelToken);
-                loaded_tables.Add(table.Name, table);
+                table = BuildTableFromDescriptor(tabledesc, _cancelToken);
+                loaded_tables.Add(tabledesc.Name, table);
             }
-            FieldNames = table.Values.Columns.Cast<DataColumn>().Where(x => x.ColumnName != column).Select(y => y.ColumnName).ToList();
+            var FieldNames = table.Columns.Cast<DataColumn>().Where(x => x.ColumnName != column).Select(y => y.ColumnName).ToList();
             foreach (var table_field in FieldNames)
             {
-                var columnindex = table.Values.Columns.IndexOf(table_field);
-                var columntype = table.Values.Columns[columnindex].DataType;
+                var columnindex = table.Columns.IndexOf(table_field);
+                var columntype = table.Columns[columnindex].DataType;
                 if (columntype == typeof(string))
                 {
-                    distinctrow = table.Values.AsEnumerable().Select(row => row.Field<string>(table_field)).Distinct();
+                    distinctrow = table.AsEnumerable().Select(row => row.Field<string>(table_field)).Distinct();
                     var table_levels = new HashSet<string>(distinctrow);
                     table_dictionary.Add(table_field, (true, table_levels));
                 }

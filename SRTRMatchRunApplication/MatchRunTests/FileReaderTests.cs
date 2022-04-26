@@ -6,11 +6,13 @@ using System.IO;
 using FluentAssertions;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.Table;
+using static MatchRunEngine.DataSourceTable;
 using static MatchRunEngine.Policy;
-using static MatchRunEngine.RequiredFieldHelper;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
+using static MatchRunEngine.TableDescriptor;
+using static MatchRunEngine.TableCache;
+
 
 namespace MatchRunTests
 {
@@ -102,8 +104,8 @@ namespace MatchRunTests
                 Console.SetOut(sw);
                 var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
-                var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
+                var cand_table = new DataSourceTable("cand", BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data)));
+                var don_table = new DataSourceTable("don", BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data)));
                 var cand_headers = GetHeaders(cand_table);
                 var don_headers = GetHeaders(don_table);
                 var FieldDescriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
@@ -113,7 +115,7 @@ namespace MatchRunTests
                 valid_field_check.valid.Should().Be(true);
                 valid_field_check.missingfields.Count.Should().Be(0);
 
-                var bad_candtable = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", bad_cand_file));
+                var bad_candtable = new DataSourceTable("bad_cand", BuildTableFromDescriptor(ReturnTableDescriptor("candidate", bad_cand_file)));
                 var bad_candheader = GetHeaders(bad_candtable);
                 var bad_descriptors = CreateFieldDescriptors(derived_file, bad_candheader, don_headers);
                 var bad_field_check = ValidateFields(RequiredFieldsList, bad_descriptors);
@@ -132,8 +134,8 @@ namespace MatchRunTests
                 Console.SetOut(sw);
                 var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
-                var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
+                var cand_table = new DataSourceTable("cand", BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data)));
+                var don_table = new DataSourceTable("don", BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data)));
                 var cand_headers = GetHeaders(cand_table);
                 var don_headers = GetHeaders(don_table);
                 var field_descriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
@@ -156,8 +158,8 @@ namespace MatchRunTests
                 var tables_list = DeseralizeTableInput(tables_file);
                 var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list, OutputType.reqfields);
 
-                var cand_table = BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data));
-                var don_table = BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data));
+                var cand_table = new DataSourceTable("cand", BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data)));
+                var don_table = new DataSourceTable("don", BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data)));
                 var candidates = ParseCandidateTable(cand_table, RequiredFieldsList);
                 var donors = ParseDonorTable(don_table, RequiredFieldsList);
 

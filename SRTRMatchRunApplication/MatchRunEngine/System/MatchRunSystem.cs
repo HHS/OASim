@@ -6,6 +6,8 @@ using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
 using static MatchRunEngine.RequiredFieldHelper;
+using static MatchRunEngine.DataSourceTable;
+using static MatchRunEngine.TableDescriptor;
 
 namespace MatchRunEngine
 {
@@ -56,18 +58,18 @@ namespace MatchRunEngine
         public MRFunction MRFunction { get; set; } = new MRFunction();
 
         /// <summary>
-        /// The table of candidate data created from the input
+        /// The DataSourceTable of candidate data created from the input
         /// </summary>
-        public Table CandidateTable { get; set; }
+        public DataSourceTable CandidateTable { get; set; }
         /// <summary>
         /// The list of candidate objects created to use in the matchrun
         /// </summary>
         public List<Candidate> Candidates { get; set; }
 
         /// <summary>
-        /// The table of donor data created from the input
+        /// The DataSourceTable of donor data created from the input
         /// </summary>
-        public Table DonorTable { get; set; }
+        public DataSourceTable DonorTable { get; set; }
         /// <summary>
         /// The list of donor objects created to use in the matchrun
         /// </summary>
@@ -170,8 +172,8 @@ namespace MatchRunEngine
         /// </summary>
         private void ParseCandAndDonTables()
         {
-            CandidateTable = BuildTableFromDescriptor(Inputs.CandidateDescriptor, false, null, _cancellationToken);
-            DonorTable = BuildTableFromDescriptor(Inputs.DonorDescriptor, false, null, _cancellationToken);
+            CandidateTable = new DataSourceTable("cand", BuildTableFromDescriptor(Inputs.CandidateDescriptor, _cancellationToken));
+            DonorTable = new DataSourceTable("don", BuildTableFromDescriptor(Inputs.DonorDescriptor, _cancellationToken));
         }
 
         /// <summary>

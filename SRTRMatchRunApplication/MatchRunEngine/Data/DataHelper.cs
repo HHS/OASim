@@ -122,11 +122,11 @@ namespace MatchRunEngine
         /// <summary>
         /// Parses and creates a list of events (cand and don) from the given tables
         /// </summary>
-        /// <param name="tables">List of tables to parse</param>
+        /// <param name="tables">List of DataSourceTables to parse</param>
         /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
         /// <param name="allfields">Flag to check if it should save the original values in string format</param>
         /// <returns>List of Events (Cand_Event and Don_Event) ordered by Event_datetime</returns>
-        public static List<IEvent> ParseEvents(List<Table> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        public static List<IEvent> ParseEvents(List<DataSourceTable> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var eventlist = new List<IEvent>();
             string idcol;
@@ -146,25 +146,32 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    throw new Exception(string.Format("Cand or don id must be specified in the {0} table", table.Name));
+                    throw new Exception($"Cand or don id must be specified in the {table.Name} table");
                 }
 
-                table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[idcol], table.Values.Columns[eventcol] };
-                foreach (DataRow row in table.Values.Rows)
+                try
                 {
-                    var rowindex = table.Values.Rows.IndexOf(row);
-                    var patid = table.Values.Rows[rowindex][idcol].ToString().Trim();
-                    var event_datetime = DateTime.Parse(table.Values.Rows[rowindex][eventcol].ToString());
+                    table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[idcol], table.Values.Columns[eventcol] };
+                    foreach (DataRow row in table.Values.Rows)
+                    {
+                        var rowindex = table.Values.Rows.IndexOf(row);
+                        var patid = table.Values.Rows[rowindex][idcol].ToString().Trim();
+                        var event_datetime = DateTime.Parse(table.Values.Rows[rowindex][eventcol].ToString());
 
-                    var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
-                    if (idcol == candid)
-                    {
-                        eventlist.Add(new Cand_Event(patid, event_datetime, dictionaries));
+                        var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
+                        if (idcol == candid)
+                        {
+                            eventlist.Add(new Cand_Event(patid, event_datetime, dictionaries));
+                        }
+                        else if (idcol == donid)
+                        {
+                            eventlist.Add(new Don_Event(patid, event_datetime, dictionaries));
+                        }
                     }
-                    else if (idcol == donid)
-                    {
-                        eventlist.Add(new Don_Event(patid, event_datetime, dictionaries));
-                    }
+                }
+                catch (Exception ex)
+                {
+                    throw new Exception($"Error parsing {table.Name}: {ex.Message}");
                 }
             }
             return eventlist.OrderBy(x => x.Event_datetime).ToList();
@@ -203,16 +210,16 @@ namespace MatchRunEngine
         /// <summary>
         /// Returns a list of data (cand or don) given a table, primary key and requiredfields
         /// </summary>
-        /// <param name="table">The Table to parse for values</param>
+        /// <param name="table">The DataSourceTable to parse for values</param>
         /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
         /// <param name="allfields">Flag to check if it should save the original values in string format</param>
         /// <param name="id">Patient Id used as a key</param>
         /// <returns>List of tuples of the patient id and its dictionary</returns>
-        public static List<(string id, ValueDictionary dictionary)> ParseTableForData(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields, string id)
+        public static List<(string id, ValueDictionary dictionary)> ParseTableForData(DataSourceTable table, Dictionary<string, RequiredField> requiredfields, bool allfields, string id)
         {
             if (!table.Values.Columns.Contains(id))
             {
-                throw new Exception(string.Format("table {0} must have an id specified in the input data as {1}", table.Name, id));
+                throw new Exception($"table {table.Name} must have an id specified in the input data as {id}");
             }
             var listofrows = new List<(string id, ValueDictionary dictionary)>();
             table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[id] };

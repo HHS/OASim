@@ -13,9 +13,10 @@ using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;
 using static MatchRunEngine.Policy;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.Table;
+using static MatchRunEngine.LookupTable;
 using SimulationEngine;
 using static MatchRunEngine.DataHelper;
+using static MatchRunEngine.TableDescriptor;
 using BenchmarkDotNet.Configs;
 
 namespace MatchRunBenchmarks
@@ -44,11 +45,11 @@ namespace MatchRunBenchmarks
             List<Candidate> SortedCands;
 
             var PolicySystem = new PolicySystem(policy_file, screened_file);
-            var Tables = TableHelper.DeseralizeTableInput(tables_file);
-            var CandData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("candidate", cand_data));
-            var DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
-            var CandHeaders = TableHelper.GetHeaders(CandData);
-            var DonHeaders = TableHelper.GetHeaders(DonData);
+            var Tables = DeseralizeTableInput(tables_file);
+            var CandData = new DataSourceTable("cand", BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data)));
+            var DonData = new DataSourceTable("don", BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data)));
+            var CandHeaders = DataSourceTable.GetHeaders(CandData);
+            var DonHeaders = DataSourceTable.GetHeaders(DonData);
             var FieldDescriptors = CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
             var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
             var FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);
@@ -76,8 +77,8 @@ namespace MatchRunBenchmarks
         List<IFieldDescriptor> FieldDescriptors;
         List<ITableDescriptor> Tables;
         Dictionary<string,RequiredField> RequiredFields;
-        Table CandData;
-        Table DonData;
+        DataSourceTable CandData;
+        DataSourceTable DonData;
         List<string> CandHeaders;
         List<string> DonHeaders;
         Dictionary<string, IField> FieldList;
@@ -88,12 +89,12 @@ namespace MatchRunBenchmarks
         public void GlobalSetup()
         {
             PolicySystem = new PolicySystem(policy_file, screened_file);
-            CandData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("candidate", cand_data));
-            DonData = TableHelper.BuildTableFromDescriptor(TableHelper.ReturnTableDescriptor("donor", don_data));
-            CandHeaders = TableHelper.GetHeaders(CandData);
-            DonHeaders = TableHelper.GetHeaders(DonData);
+            CandData = new DataSourceTable("cand", BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data)));
+            DonData = new DataSourceTable("don", BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data)));
+            CandHeaders = DataSourceTable.GetHeaders(CandData);
+            DonHeaders = DataSourceTable.GetHeaders(DonData);
             FieldDescriptors = FieldHelper.CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
-            Tables = TableHelper.DeseralizeTableInput(tables_file);
+            Tables = DeseralizeTableInput(tables_file);
             RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
             FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);
             Cands = ParseCandidateTable(CandData, RequiredFields);
@@ -113,11 +114,13 @@ namespace MatchRunBenchmarks
     }
 
     public class SimulationBenchmarks {
+        /*
         AllocationSystem allocation_system;
         List<IEvent> all_events;
         Dictionary<string, Candidate> cand_info;
         Dictionary<string, IField> fields;
         Random random;
+        */
         SimulationSystem system;
 
         static readonly string repo_root = Path.Combine("..", "..", "..", "..", "..", "..",
@@ -128,7 +131,7 @@ namespace MatchRunBenchmarks
             "Gamgee", "OASIM_MVP_Testing_Data", "Liver_Test");
 
         [GlobalSetup]
-        public void GlobalSetup()
+        public async void GlobalSetup()
         {
             // deserialize config files
             var Policy = DeseralizePolicy(Path.Combine(liver_path,"LiverAllocationPolicy_Reduced.yml"));
@@ -160,7 +163,7 @@ namespace MatchRunBenchmarks
             system.SetRequiredFields();
             system.SetUpSystem();
             system.Iterations[0].CreateData(system.RequiredFields, system.CutoffDate);
-            system.Iterations[0].RunSimulationAsync("test", null);
+            await system.Iterations[0].RunSimulationAsync("test", null);
             system.WriteSimulationResults("test");
         }
     }

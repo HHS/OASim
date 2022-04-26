@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using static MatchRunEngine.TableHelper;
+using static MatchRunEngine.DataSourceTable;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.ValueDictionary;
 
@@ -66,11 +66,11 @@ namespace MatchRunEngine
         /// <summary>
         /// Creates a list of Candidates with their dictionaries filled by required fields from the given table. Use allfields flag to save the original fields
         /// </summary>
-        /// <param name="table">The Table file to parse to get the values</param>
+        /// <param name="table">The DataSourceTable to parse to get the values</param>
         /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
         /// <param name="allfields">Flag used to save the fields in their original string format in the OriginalFields dictionary if set to true. False by default</param>
         /// <returns>The list of Candidates created from the table</returns>
-        public static List<Candidate> ParseCandidateTable(Table table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        public static List<Candidate> ParseCandidateTable(DataSourceTable table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var candidatelist = new List<Candidate>();
             var listofrows = ParseTableForData(table, requiredfields, allfields, candid);
@@ -85,11 +85,11 @@ namespace MatchRunEngine
         /// <summary>
         /// Creates a list of Candidates with their dictionaries filled by required fields from the given list of static tables. Use allfields flag to save the original fields
         /// </summary>
-        /// <param name="tables">List of Tables to parse to get the values</param>
+        /// <param name="tables">List of DataSourceTables to parse to get the values</param>
         /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
         /// <param name="allfields">Flag used to save the fields in their original string format in the OriginalFields dictionary if set to true. False by default</param>
         /// <returns>The list of Candidates created from the table</returns>
-        public static List<Candidate> ParseCandidateTables(List<Table> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        public static List<Candidate> ParseCandidateTables(List<DataSourceTable> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var candidatelist = new List<Candidate>();
             foreach (var table in tables.Where(x => x.Type == TableType.stable))
@@ -115,11 +115,11 @@ namespace MatchRunEngine
         /// <summary>
         /// Creates a dictionary of candidates with their events checked for duplicates and eligibilty dates set based on the required fields
         /// </summary>
-        /// <param name="cand_tables">List of Candidate tables to parse</param>
+        /// <param name="cand_tables">List of Candidate DataSourceTables to parse</param>
         /// <param name="all_events">List of Events to check</param>
         /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
         /// <returns></returns>
-        public static Dictionary<string, Candidate> CreateCandidatesForSimulation(List<Table> cand_tables, List<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
+        public static Dictionary<string, Candidate> CreateCandidatesForSimulation(List<DataSourceTable> cand_tables, List<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
         {
             var first_event = all_events.First().Event_datetime;
             var cand_events = all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event);

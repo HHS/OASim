@@ -39,7 +39,7 @@ namespace MatchRunTests
             row["region"] = "B";
             datatable.Rows.Add(row);
 
-            Table table = new Table("table", datatable);
+            LookupTable table = new LookupTable("table", datatable, false, null);
 
             Dictionary<string, IField> Fields = new Dictionary<string, IField>
             {
@@ -100,7 +100,7 @@ namespace MatchRunTests
             row["region"] = "B";
             datatable.Rows.Add(row);
 
-            Table table = new Table("table", datatable);
+            LookupTable table = new LookupTable("table", datatable, false, null);
 
             Dictionary<string, IField> Fields = new Dictionary<string, IField>
             {

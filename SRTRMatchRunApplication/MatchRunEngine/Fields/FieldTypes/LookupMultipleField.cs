@@ -42,9 +42,9 @@
         /// </summary>
         public string Column { get; set; }
         /// <summary>
-        /// The table that the values come from
+        /// The LookupTable that the values come from
         /// </summary>
-        public Table Table { get; set; }
+        public LookupTable Table { get; set; }
         /// <summary>
         /// The condition that the fields that are returned must match
         /// </summary>
@@ -54,9 +54,9 @@
         /// </summary>
         /// <param name="name">The name of the field</param>
         /// <param name="column">The column to get the values from</param>
-        /// <param name="table">The table to use to look up the column</param>
+        /// <param name="table">The LookupTable to use to look up the column</param>
         /// <param name="condition">The condition that the returned values must match</param>
-        public LookupMultipleField(string name, string column, Table table, string condition)
+        public LookupMultipleField(string name, string column, LookupTable table, string condition)
         {
             Name = name;
             Column = column;
