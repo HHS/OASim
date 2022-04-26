@@ -6,7 +6,7 @@ using MatchRunEngine;
 using static MatchRunCLI.Logging;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.TableHelper;
-
+using static MatchRunEngine.TableDescriptor;
 
 namespace MatchRunCLI
 {

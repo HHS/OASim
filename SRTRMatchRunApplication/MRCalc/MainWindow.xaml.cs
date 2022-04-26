@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 using MatchRunEngine;
 using static MatchRunEngine.MRFunction;
 using static MatchRunEngine.TableHelper;
-using static MatchRunEngine.RequiredFieldHelper;
+using static MatchRunEngine.TableCache;
 using System.Threading;
 using System.Diagnostics;
 using Avalonia.VisualTree;

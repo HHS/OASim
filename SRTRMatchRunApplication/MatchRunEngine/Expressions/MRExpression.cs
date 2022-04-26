@@ -423,11 +423,11 @@ namespace MatchRunEngine
                 {
                     if (my_field.Source == InputSource.candidate)
                     {
-                        throw new KeyNotFoundException(string.Format("Value for {0} not found for candidate {1}", param, CandidateToEvaluate.Id));
+                        throw new KeyNotFoundException($"Value for {param} not found for candidate {CandidateToEvaluate.Id}");
                     }
                     else
                     {
-                        throw new KeyNotFoundException(string.Format("Value for {0} not found for donor {1}", param, Donor.Id));
+                        throw new KeyNotFoundException($"Value for {param} not found for donor {Donor.Id}");
                     }
                 }
 

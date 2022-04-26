@@ -112,8 +112,7 @@ namespace MatchRunEngine
             }
 
             if (cand_table == null || don_table == null)
-                throw new Exception(string.Format("candidate id must be specified in the HLA tables as {0} and donor id must be specified in the HLA tables as {1}"
-                    , candid, donid));
+                throw new Exception($"candidate id must be specified in the HLA tables as {candid} and donor id must be specified in the HLA tables as {donid}");
 
             // the equivalency table is whatever table is left over
             equiv_table = datatables[0];

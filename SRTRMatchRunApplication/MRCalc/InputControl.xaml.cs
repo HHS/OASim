@@ -8,7 +8,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Reactive.Linq;
 using System.IO;
-using static MatchRunEngine.TableHelper;
+using static MatchRunEngine.TableDescriptor;
 using static MRCalc.InputModel;
 using MatchRunEngine;
 

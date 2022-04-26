@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using static MatchRunEngine.TableHelper;
+using static MatchRunEngine.DataSourceTable;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.Candidate;
 

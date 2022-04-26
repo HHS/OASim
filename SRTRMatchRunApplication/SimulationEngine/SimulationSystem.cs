@@ -6,8 +6,9 @@ using System.Collections.Generic;
 using System.Threading;
 using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldHelper;
-using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.RequiredFieldHelper;
+using static MatchRunEngine.TableDescriptor;
+using static MatchRunEngine.DataSourceTable;
 
 
 namespace SimulationEngine

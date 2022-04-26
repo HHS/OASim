@@ -38,16 +38,16 @@
         /// </summary>
         public string Column { get; set; }
         /// <summary>
-        /// The table that contains the field and the rest of the columns used to look it up
+        /// The LookupTable that contains the field and the rest of the columns used to look it up
         /// </summary>
-        public Table Table { get; set; }
+        public LookupTable Table { get; set; }
         /// <summary>
         /// The constructor for the Lookup Field
         /// </summary>
         /// <param name="name">The name of the field</param>
         /// <param name="column">The column to look up</param>
-        /// <param name="table">The table to use to look up the column</param>
-        public LookupField(string name, string column, Table table)
+        /// <param name="table">The LookupTable to use to look up the column</param>
+        public LookupField(string name, string column, LookupTable table)
         {
             Name = name;
             Column = column;

@@ -1,4 +1,10 @@
-﻿namespace MatchRunEngine
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using YamlDotNet.Serialization;
+
+namespace MatchRunEngine
 {
     /// <summary>
     /// Interface for the types of table descriptors 
@@ -80,6 +86,89 @@
         public DbTableDescriptor()
         {
 
+        }
+    }
+
+    /// <summary>
+    /// The TableDescriptor class used for parsing and creating TableDescriptors 
+    /// </summary>
+    public class TableDescriptor
+    {
+        /// <summary>
+        /// Deserializes the given yaml file into a list of table descriptors and replaces partial paths with full paths
+        /// </summary>
+        /// <param name="input">The path of the yaml file</param>
+        /// <returns>The list of table descriptors</returns>
+        public static List<ITableDescriptor> DeseralizeTableInput(string input)
+        {
+            var derived_input = new StreamReader(input);
+            var derived_deserializer = new DeserializerBuilder()
+                .WithTagMapping("!file", typeof(FileTableDescriptor))
+                .WithTagMapping("!db", typeof(DbTableDescriptor))
+                .Build();
+
+            var fields = derived_deserializer.Deserialize<List<ITableDescriptor>>(derived_input);
+            derived_input.Close();
+            // create empty list if nothing is deserialized
+            if (fields == null)
+                fields = new List<ITableDescriptor>();
+            // check if any table is using a relative path and convert it to full
+            foreach (var table in fields)
+            {
+                if (table is FileTableDescriptor)
+                {
+                    (table as FileTableDescriptor).Path = ReturnFullPath((table as FileTableDescriptor).Path, input);
+                }
+                else if (table is DbTableDescriptor)
+                {
+                    (table as DbTableDescriptor).DsnPath = ReturnFullPath((table as DbTableDescriptor).DsnPath, input);
+                    (table as DbTableDescriptor).QueryPath = ReturnFullPath((table as DbTableDescriptor).QueryPath, input);
+                }
+            }
+            return fields;
+        }
+
+        /// <summary>
+        /// Creates a table descriptor matching the type of data given (file if no dsn path provided, db if it is)
+        /// </summary>
+        /// <param name="name">The name of the descriptor</param>
+        /// <param name="path">The path of the file</param>
+        /// <param name="dsn">The nullable path fo the DSN file</param>
+        /// <returns>The table descriptor matching the given data</returns>
+        public static ITableDescriptor ReturnTableDescriptor(string name, string path, string dsn = null)
+        {
+            if (dsn == null)
+            {
+                return new FileTableDescriptor(name, path);
+            }
+            else
+            {
+                return new DbTableDescriptor(name, dsn, path);
+            }
+        }
+
+        /// <summary>
+        /// Returns the full path of the given path using the given current directory
+        /// </summary>
+        /// <param name="path">The path to convert to a full path</param>
+        /// <param name="current_directory">The directory to use to create the full path</param>
+        /// <returns>The full path of the given path</returns>
+        private static string ReturnFullPath(string path, string current_directory)
+        {
+            if (File.Exists(path))
+            {
+                return path;
+            }
+            var spitter = new string[] { "//", "\\", "/", @"\" };
+            var location = Path.GetDirectoryName(current_directory).Split(spitter, StringSplitOptions.None);
+            var patharray = location.Concat(path.Split(spitter, StringSplitOptions.None)).ToArray();
+
+            if (current_directory.StartsWith('/'))
+                patharray[0] = string.Concat('/', patharray[0]);
+
+            var newpath = Path.GetFullPath(Path.Combine(patharray));
+
+            return newpath;
         }
     }
 }
