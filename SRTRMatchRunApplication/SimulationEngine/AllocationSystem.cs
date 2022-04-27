@@ -129,7 +129,7 @@ namespace SimulationEngine
                         {
                             var filename = Index + "_" + i + "_" + "null_candidates.csv";
                             var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), filename);
-                            MRFunction.WriteNullCandidateIDsToFile(null_cand_ids.ToList(), null_cands_output_file);
+                            MRFunction.WriteNullCandidateIDsToFile(null_cand_ids.ToList(), donor.Id, null_cands_output_file);
                         }
                         // if organ was placed, set the candidate as transplanted
                         if (cand_id != null)

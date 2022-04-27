@@ -86,7 +86,7 @@ namespace MatchRunCLI
                 {
                     var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");
                     Console.WriteLine("Candidates could not be matched due to null values");
-                    WriteNullCandidateIDsToFile(null_cands.ToList(), null_cands_output_file);
+                    WriteNullCandidateIDsToFile(null_cands.ToList(), system.Donors[0].Id, null_cands_output_file);
                     Console.WriteLine("Null candidate ids written to " + null_cands_output_file);
                 }
                 // output the sorted candidates to file
