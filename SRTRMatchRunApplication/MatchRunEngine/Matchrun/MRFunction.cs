@@ -347,16 +347,20 @@ namespace MatchRunEngine
         /// Writes the Null Candidate ids to a file
         /// </summary>
         /// <param name="candidates">The list of candidates to write out</param>
+        /// <param name="donor">The donor associated with the null candidates</param>
         /// <param name="output">The location of the output</param>
-        public static void WriteNullCandidateIDsToFile(List<string> candidates, string output)
+        public static void WriteNullCandidateIDsToFile(List<string> candidates, string donor, string output)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
-            using StreamWriter file = File.CreateText(output);
-            string headers = candid;
-            file.WriteLine(headers);
+            using StreamWriter file = File.AppendText(output);
+            if (new FileInfo(output).Length == 0)
+            {
+                string headers = "don_id, cand_id";
+                file.WriteLine(headers);
+            }
             for (int i = 0; i < candidates.Count; i++)
             {
-                file.WriteLine(candidates[i]);
+                file.WriteLine(donor + "," + candidates[i]);
             }
         }
     }

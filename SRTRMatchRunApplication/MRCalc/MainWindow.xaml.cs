@@ -406,7 +406,7 @@ namespace MRCalc
             {
                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");
                 WriteToInfoBox("Candidates could not be matched due to null values");
-                await Task.Run(() => WriteNullCandidateIDsToFile(null_cands, null_cands_output_file));
+                await Task.Run(() => WriteNullCandidateIDsToFile(null_cands, system.Donors[0].Id, null_cands_output_file));
                 WriteToInfoBox("Null candidate ids written to " + null_cands_output_file);
             }
             cancelToken.Token.ThrowIfCancellationRequested();
