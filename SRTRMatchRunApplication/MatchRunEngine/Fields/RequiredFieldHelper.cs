@@ -68,11 +68,9 @@ namespace MatchRunEngine
             if (outputType is OutputType.derivedfields || outputType is OutputType.allfields)
                 AddDerivedFields(derived_list, tables_list, false);
 
-            // add candid and donid as required fields that don't need validation and clear its levels
-            AddRequiredFields(candid, DataType.categorical, (false, null));
-            AddRequiredFields(donid, DataType.categorical, (false, null));
-            _requiredfields[candid].Levels.Clear();
-            _requiredfields[donid].Levels.Clear();
+            // if candid or donid are required fields, don't check their levels so all ids arent required
+            if (_requiredfields.ContainsKey(candid)) _requiredfields[candid].CheckLevels = false;
+            if (_requiredfields.ContainsKey(donid)) _requiredfields[donid].CheckLevels = false;
 
             return _requiredfields;
         }
@@ -275,11 +273,11 @@ namespace MatchRunEngine
         {
             List<string> FieldNames = null;
 
-            var tabledesc1 = tables_list.Find(x => x.Name == hlafield.Table1)  
+            var tabledesc1 = tables_list.Find(x => x.Name == hlafield.Table1)
                 ?? throw new Exception($"Table {hlafield.Table1} not found in the list of table descriptors");
-            var tabledesc2 = tables_list.Find(x => x.Name == hlafield.Table2) 
+            var tabledesc2 = tables_list.Find(x => x.Name == hlafield.Table2)
                 ?? throw new Exception($"Table {hlafield.Table2} not found in the list of table descriptors");
-            var tabledesc3 = tables_list.Find(x => x.Name == hlafield.Table3) 
+            var tabledesc3 = tables_list.Find(x => x.Name == hlafield.Table3)
                 ?? throw new Exception($"Table {hlafield.Table3} not found in the list of table descriptors");
 
             FieldNames = AddTableFields(tabledesc1, false);

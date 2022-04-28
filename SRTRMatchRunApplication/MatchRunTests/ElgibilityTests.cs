@@ -53,9 +53,14 @@ namespace MatchRunTests
             };
             var candinfo = CreateCandidatesForSimulation(cand_tables, don_event_only, requiredfields);
 
+            /*
             candinfo["1"].Eligibility_date.Should().Be(DateTime.Parse("2019-07-07"));
             candinfo["5"].Eligibility_date.Should().Be(DateTime.Parse("2019-07-07"));
             candinfo["14"].Eligibility_date.Should().Be(DateTime.Parse("2019-07-07"));
+            */
+            candinfo["1"].Eligibility_date.Should().Be(null);
+            candinfo["5"].Eligibility_date.Should().Be(null);
+            candinfo["14"].Eligibility_date.Should().Be(null);
         }
 
         [Fact]
@@ -74,16 +79,14 @@ namespace MatchRunTests
         [Fact]
         public void DuplicateEventTest()
         {
-            var cand_tables = DataSourceTable.BuildTablesFromDirectory(cand_folder);
+            var bad_cand_folder = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\badeligiblity";
+
+            var cand_tables = DataSourceTable.BuildTablesFromDirectory(bad_cand_folder);
+
             cand_tables = cand_tables.Where(x => x.Type is TableType.timevarying).ToList();
-            var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
-            var repeatevent = all_events[0];
-            all_events.Add(repeatevent);
 
-            var ex = Assert.Throws<Exception>(() => CreateCandidatesForSimulation(cand_tables, all_events, requiredfields));
-            Assert.Contains("duplicate field values with the same event_datetime 12/29/2019 12:00:00 AM", ex.Message);
+            var ex = Assert.Throws<Exception>(() => DataHelper.ParseEvents(cand_tables, requiredfields));
+            Assert.Contains("duplicate field values with the same event_datetime { Event_datetime = 12/31/2019 12:00:00 AM, Id = 2 }", ex.Message);
         }
-
-
     }
 }

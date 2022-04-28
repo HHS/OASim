@@ -95,16 +95,52 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Adds all the keys from the given ValueDictionary to the given keys list
+        /// Returns a list of keys from the given ValueDictionary
         /// </summary>
-        /// <param name="keys">List of keys in string format</param>
         /// <param name="dictionary">A ValueDictionary to parse for keys</param>
-        public static void AddKeysToList(List<string> keys, ValueDictionary dictionary)
+        /// <returns>the list of keys</returns>
+        public static List<string> GetListOfKeys(ValueDictionary dictionary)
         {
+            var keys = new List<string>();
             keys.AddRange(dictionary.BooleanValues.Keys);
             keys.AddRange(dictionary.CategoricalValues.Keys);
             keys.AddRange(dictionary.DatetimeValues.Keys);
             keys.AddRange(dictionary.NumericValues.Keys);
+
+            return keys;
+        }
+
+
+        /// <summary>
+        /// Creates a ValueDictionary filled with null values for the given list of required fields
+        /// </summary>
+        /// <param name="fields">The list of required fields to parse</param>
+        /// <returns>The ValueDictionary created from the list</returns>
+        /// <exception cref="NotImplementedException">thrown if the type of field is not implemented</exception>
+        public static ValueDictionary CreateNullDictionary(List<RequiredField> fields)
+        {
+            var dict = new ValueDictionary();
+            foreach (var field in fields)
+            {
+                switch (field.Type)
+                {
+                    case DataType.categorical:
+                        dict.CategoricalValues.Add(field.Name, null);
+                        break;
+                    case DataType.numeric:
+                        dict.NumericValues.Add(field.Name, null);
+                        break;
+                    case DataType.boolean:
+                        dict.BooleanValues.Add(field.Name, false);
+                        break;
+                    case DataType.datetime:
+                        dict.DatetimeValues.Add(field.Name, null);
+                        break;
+                    default:
+                        throw new NotImplementedException();
+                }
+            }
+            return dict;
         }
     }
 }

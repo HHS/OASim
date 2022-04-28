@@ -4,6 +4,8 @@ using System.Data;
 using System.Linq;
 using static MatchRunEngine.Candidate;
 using static MatchRunEngine.Donor;
+using static MatchRunEngine.ValueDictionary;
+
 
 namespace MatchRunEngine
 {
@@ -174,37 +176,27 @@ namespace MatchRunEngine
                     throw new Exception($"Error parsing {table.Name}: {ex.Message}");
                 }
             }
+
+            // check for duplicate cand events
+            var cand_events = eventlist.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
+            var same_eventtime = cand_events.GroupBy(x => new { x.Event_datetime, x.Id }).Where(y => y.Count() > 1);
+            if (same_eventtime.Any())
+            {
+                foreach (var eventtime in same_eventtime)
+                {
+                    var fields = new List<string>();
+                    foreach (Cand_Event candevent in eventtime)
+                    {
+                        fields.AddRange(GetListOfKeys(candevent.Dictionaries));
+                    }
+                    if (fields.Count != fields.Distinct().Count())
+                    {
+                        throw new Exception("duplicate field values with the same event_datetime " + same_eventtime.First().Key);
+                    }
+                }
+            }
+
             return eventlist.OrderBy(x => x.Event_datetime).ToList();
-        }
-
-        /// <summary>
-        /// Gets the first candidate event matching the given field. Returns null if none found. Used for determining eligibility 
-        /// </summary>
-        /// <param name="field">The field used to find the first event it matches</param>
-        /// <param name="selected_events">The list of Cand_Events to check</param>
-        /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
-        /// <returns>The first Cand_Event that matches the given field or null if none found</returns>
-        public static Cand_Event GetFirstCandEvent(string field, IEnumerable<Cand_Event> selected_events, Dictionary<string, RequiredField> requiredfields)
-        {
-            Cand_Event cand_field = null;
-            cand_field = requiredfields[field].Type switch
-            {
-                DataType.boolean => selected_events.FirstOrDefault(x => x.Dictionaries.BooleanValues.ContainsKey(field)),
-                DataType.categorical => selected_events.FirstOrDefault(x => x.Dictionaries.CategoricalValues.ContainsKey(field)),
-                DataType.numeric => selected_events.FirstOrDefault(x => x.Dictionaries.NumericValues.ContainsKey(field)),
-                DataType.datetime => selected_events.FirstOrDefault(x => x.Dictionaries.DatetimeValues.ContainsKey(field)),
-                DataType.collection => throw new NotImplementedException(),
-                _ => throw new NotImplementedException(),
-            };
-
-            if (cand_field != null)
-            {
-                return cand_field;
-            }
-            else
-            {
-                return null;
-            }
         }
 
         /// <summary>
