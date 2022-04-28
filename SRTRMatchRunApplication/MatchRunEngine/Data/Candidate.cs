@@ -83,23 +83,30 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Creates a list of Candidates with their dictionaries filled by required fields from the given list of static tables. Use allfields flag to save the original fields
+        /// Creates a dictionary of candidates with their events checked for duplicates and eligibilty dates set based on the required fields
         /// </summary>
-        /// <param name="tables">List of DataSourceTables to parse to get the values</param>
+        /// <param name="cand_tables">List of Candidate tables to parse</param>
+        /// <param name="all_events">List of Events to check</param>
         /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
-        /// <param name="allfields">Flag used to save the fields in their original string format in the OriginalFields dictionary if set to true. False by default</param>
-        /// <returns>The list of Candidates created from the table</returns>
-        public static List<Candidate> ParseCandidateTables(List<DataSourceTable> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        /// <returns></returns>
+        public static Dictionary<string, Candidate> CreateCandidatesForSimulation(List<DataSourceTable> cand_tables, List<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
         {
+            var cand_events = all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
+
+            var cand_fields = GetHeaders(cand_tables);
+            var cand_req_fields = requiredfields.Where(x => cand_fields.Contains(x.Key)).Select(x => x.Value).ToList();
+
             var candidatelist = new List<Candidate>();
-            foreach (var table in tables.Where(x => x.Type == TableType.stable))
+            // create candidates from static tables
+            foreach (var table in cand_tables.Where(x => x.Type == TableType.stable))
             {
-                var listofrows = ParseTableForData(table, requiredfields, allfields, candid);
+                var listofrows = ParseTableForData(table, requiredfields, false, candid);
                 foreach (var (id, dictionary) in listofrows)
                 {
                     if (!candidatelist.Exists(x => x.Id == id))
                     {
-                        var candidate = new Candidate(id, new string[2] { "organ_1", "organ_2" }, dictionary);
+                        var candidate = new Candidate(id, new string[2] { "organ_1", "organ_2" }, CreateNullDictionary(cand_req_fields));
+                        candidate.Dictionaries.MergeValueDictionaries(dictionary);
                         candidatelist.Add(candidate);
                     }
                     else
@@ -109,77 +116,24 @@ namespace MatchRunEngine
                     }
                 }
             }
-            return candidatelist;
-        }
-
-        /// <summary>
-        /// Creates a dictionary of candidates with their events checked for duplicates and eligibilty dates set based on the required fields
-        /// </summary>
-        /// <param name="cand_tables">List of Candidate DataSourceTables to parse</param>
-        /// <param name="all_events">List of Events to check</param>
-        /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
-        /// <returns></returns>
-        public static Dictionary<string, Candidate> CreateCandidatesForSimulation(List<DataSourceTable> cand_tables, List<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
-        {
-            var first_event = all_events.First().Event_datetime;
-            var cand_events = all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
-            var cand_dict = new Dictionary<string, Candidate>();
-            var cand_req_fields = GetHeaders(cand_tables).Intersect(requiredfields.Select(x => x.Key));
-            // create candidates from static tables
-            var candidates = ParseCandidateTables(cand_tables, requiredfields, false);
             // add candidates only found in timevarying tables
-            var newcands = cand_events.Select(x => x.Id).Distinct().Except(candidates.Select(y => y.Id));
+            var newcands = cand_events.Select(x => x.Id).Distinct().Except(candidatelist.Select(y => y.Id));
             foreach (var cand_id in newcands)
             {
-                var cand = new Candidate(cand_id, new[] { "", "" }, new ValueDictionary());
-                candidates.Add(cand);
+                var cand = new Candidate(cand_id, new[] { "", "" }, CreateNullDictionary(cand_req_fields));
+                candidatelist.Add(cand);
             }
-            // determine each candidates eligiblity and add to dictionary
-            foreach (var cand in candidates)
+
+            // create dictionary of candidates
+            var cand_dict = new Dictionary<string, Candidate>();
+            foreach (var cand in candidatelist)
             {
-                // set initial eligiblity to first event for everyone
-                cand.Eligibility_date = first_event;
-                // get required fields not found in static data
-                var candfields = new List<string>();
-                AddKeysToList(candfields, cand.Dictionaries);
-                var missing_req_fields = cand_req_fields.Except(candfields);
-                // parse candidate events
-                var selected_events = cand_events.Where(x => x.Id == cand.Id);
-                // check for duplicates
-                var same_eventtime = selected_events.GroupBy(x => x.Event_datetime).Where(y => y.Count() > 1);
-                if (same_eventtime.Any())
-                {
-                    var fields = new List<string>();
-                    foreach (var eventtime in same_eventtime)
-                    {
-                        foreach (Cand_Event candevent in eventtime)
-                        {
-                            AddKeysToList(fields, candevent.Dictionaries);
-                        }
-                    }
-                    if (fields.Count != fields.Distinct().Count())
-                    {
-                        throw new Exception("duplicate field values with the same event_datetime " + same_eventtime.First().Key);
-                    }
-                }
-                // find first event for each missing required field
-                var first_events = new List<DateTime>();
-                foreach (var field in missing_req_fields)
-                {
-                    var cand_event = GetFirstCandEvent(field, selected_events, requiredfields);
-                    if (cand_event != null)
-                    {
-                        first_events.Add(cand_event.Event_datetime);
-                    }
-                }
-                // if found, set eligiblity to be latest one
-                if (first_events.Any())
-                {
-                    cand.Eligibility_date = first_events.OrderByDescending(x => x).First();
-                }
+                // set eligiblity to the first event that occurs for that candidate
+                cand.Eligibility_date = cand_events.FirstOrDefault(x => x.Id == cand.Id)?.Event_datetime;
                 // add candidate to dictionary
                 cand_dict.Add(cand.Id, cand);
             }
+
             return cand_dict;
         }
 

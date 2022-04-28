@@ -210,6 +210,12 @@ namespace OASim
                     {
                         var iteration = system.Iterations[index];
                         await Task.Run(() => iteration.CreateData(system.RequiredFields, system.CutoffDate));
+                        // write a warning if there are ineligible candidates
+                        var ineligible_cands = iteration.Candidates.Count(x => x.Value.Eligibility_date == null);
+                        if (ineligible_cands > 0) {
+                            var message = $"Warning: {ineligible_cands} candidates in iteration {index + 1} are ineligible";
+                            await CancelOrWriteNextStepAsync(message);
+                        }
                         // check that there are donor events
                         if (!iteration.Events.Any(x => x is Don_Event))
                         {

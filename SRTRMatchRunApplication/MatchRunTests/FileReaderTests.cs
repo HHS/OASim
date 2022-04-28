@@ -90,7 +90,7 @@ namespace MatchRunTests
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var tables_list = DeseralizeTableInput(tables_file);
                 var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list, OutputType.reqfields);
-                RequiredFieldsList.Count.Should().Be(30);
+                RequiredFieldsList.Count.Should().Be(28);
                 var levels = RequiredFieldsList["abo_compat"];
                 levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
             }
@@ -121,7 +121,7 @@ namespace MatchRunTests
                 var bad_field_check = ValidateFields(RequiredFieldsList, bad_descriptors);
 
                 bad_field_check.valid.Should().Be(false);
-                bad_field_check.missingfields.Count.Should().Be(13);
+                bad_field_check.missingfields.Count.Should().Be(12);
                 bad_field_check.missingfields[0].Should().Be("cand_age");
             }
         }
@@ -142,7 +142,7 @@ namespace MatchRunTests
                 var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, field_descriptors, tables_list, OutputType.reqfields);
                 var FieldList = CreateFields(RequiredFieldsList, field_descriptors, tables_list);
 
-                FieldList.Count.Should().Be(30);
+                FieldList.Count.Should().Be(28);
                 FieldList.Should().ContainKey("cand_age");
             }
         }
@@ -164,10 +164,10 @@ namespace MatchRunTests
                 var donors = ParseDonorTable(don_table, RequiredFieldsList);
 
                 candidates.Count.Should().Be(1498);
-                candidates[456].Dictionaries.CategoricalValues.Count.Should().Be(3);
+                candidates[456].Dictionaries.CategoricalValues.Count.Should().Be(2);
                 candidates[762].Dictionaries.NumericValues.Count.Should().Be(7);
                 donors.Count.Should().Be(265);
-                donors[102].Dictionaries.CategoricalValues.Count.Should().Be(2);
+                donors[102].Dictionaries.CategoricalValues.Count.Should().Be(1);
                 donors[30].Dictionaries.NumericValues.Count.Should().Be(3);
             }
         }
