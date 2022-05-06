@@ -21,6 +21,7 @@
     <ProjectReference Include="..\MatchRunCLI\MatchRunCLI.csproj" />
     <ProjectReference Include="..\MatchRunEngine\MatchRunEngine.csproj" />
     <ProjectReference Include="..\MRCalc\MRCalc.csproj" />
+    <ProjectReference Include="..\SimulationEngine\SimulationEngine.csproj" />
   </ItemGroup>
 
 </Project>
