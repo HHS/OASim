@@ -33,7 +33,7 @@ namespace SimulationEngine
     {
         public string Name { get; set; }
         public string Location { get; set; }
-        public string Type { get; set; }
+        public Model_Type Type { get; set; }
         public PlacementModelDescriptor() { }
     }
 

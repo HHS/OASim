@@ -90,7 +90,7 @@ namespace SimulationEngine
             MetaPolicy = Metapolicy.DeserializeMetapolicy(inputs.Metapolicy_File);
             PolicySystem = new PolicySystem(MetaPolicy.Policies[0].Allocation, MetaPolicy.Policies[0].Screened);
 
-            IPlacementModel placement_model = Enum.Parse(typeof(Model_Type), MetaPolicy.PlacementModels[0].Type) switch
+            IPlacementModel placement_model = MetaPolicy.PlacementModels[0].Type switch
             {
                 Model_Type.fixed_offer => new FixedOfferModel(MetaPolicy.PlacementModels[0].Location),
                 Model_Type.offer_acceptance => new OfferAcceptanceModel(MetaPolicy.PlacementModels[0].Location),
