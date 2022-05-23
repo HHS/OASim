@@ -1,6 +1,5 @@
 ﻿using CommandLine;
 using MatchRunEngine;
-using SimulationEngine;
 using System.Collections.Generic;
 
 namespace OASimCLI
@@ -10,23 +9,8 @@ namespace OASimCLI
     /// </summary>
     public class Options
     {
-        [Option("allocation", Required = true, HelpText = "This is the allocation file in yaml format.")]
-        public string policy_file { get; set; }
-
-        [Option("derived", Required = false, HelpText = "This is the derived fields file in yaml format.")]
-        public string derived_file { get; set; }
-
-        [Option("screened", Required = false, HelpText = "This is the screened fields file in yaml format.")]
-        public string screened_file { get; set; }
-
-        [Option("tables", Required = false, HelpText = "This is the tables file in yaml format.")]
-        public string tables_file { get; set; }
-
-        [Option("model_type", Required = true, HelpText = "This is the type of model being used (fixed_offer, poisson, or logistic_regression).")]
-        public Model_Type model_type { get; set; }
-
-        [Option("model", Required = true, HelpText = "This is the placement model file in yaml format.")]
-        public string model_file { get; set; }
+        [Option("metapolicy", Required = true, HelpText = "This is the metapolicy file in yaml format.")]
+        public string metapolicy_file { get; set; }
 
         [Option("candidate_folders", Required = true, Separator = ',', HelpText = "This is the list of candidate folders separated by ','. Each folder corresponds to a simulation iteration; all the files inside will be parsed to build data.")]
         public IEnumerable<string> candidate_folders { get; set; }

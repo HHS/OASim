@@ -225,7 +225,7 @@ namespace OASimCLI
             var results = system.ValidatePolicy();
             if (!results.All_Rules_Valid)
             {
-                var directory = Path.Combine(new FileInfo(system.Inputs.Policy_File).Directory.ToString(), "policy_validation");
+                var directory = Path.Combine(new FileInfo(system.Inputs.Metapolicy_File).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
                 File.WriteAllLines(policydoc, results.Messages);
@@ -307,12 +307,7 @@ namespace OASimCLI
             // create simulationinputs
             return new SimulationInputs
             {
-                Policy_File = o.policy_file,
-                Derived_File = o.derived_file,
-                Screened_File = o.screened_file,
-                Tables_File = o.tables_file,
-                Model_Type = o.model_type,
-                Model_File = o.model_file,
+                Metapolicy_File = o.metapolicy_file,
                 Random_Seed = o.random_seed,
                 Cutoff_Date = cutoff_date,
                 Iterations = iteration_inputs
