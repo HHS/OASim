@@ -24,29 +24,9 @@ namespace SimulationEngine
     public class SimulationInputs
     {
         /// <summary>
-        /// The location of the yaml file used to create the Policy for the PolicySystem
+        /// The metapolicy defines the Policies and Placement Models used in the Simulation
         /// </summary>
-        public string Policy_File { get; set; }
-        /// <summary>
-        /// The location of the yaml file that defines derived field descriptors
-        /// </summary>
-        public string Derived_File { get; set; }
-        /// <summary>
-        /// The location of the yaml file used to create Screens for the PolicySystem
-        /// </summary>
-        public string Screened_File { get; set; }
-        /// <summary>
-        /// The location of the yaml file that defines table descriptors 
-        /// </summary>
-        public string Tables_File { get; set; }
-        /// <summary>
-        /// The type of Placement Model to use 
-        /// </summary>
-        public Model_Type Model_Type { get; set; }
-        /// <summary>
-        /// The location of the yaml file used to create the Placement Model
-        /// </summary>
-        public string Model_File { get; set; }
+        public string Metapolicy_File { get; set; }
         /// <summary>
         /// The random seed to use in the Placement Model, or null
         /// </summary>

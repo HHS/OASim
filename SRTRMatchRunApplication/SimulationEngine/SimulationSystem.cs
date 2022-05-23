@@ -63,6 +63,8 @@ namespace SimulationEngine
         /// </summary>
         public List<AllocationSystem> Iterations { get; set; } = new List<AllocationSystem>();
 
+        public Metapolicy MetaPolicy { get; set; }
+
         /// <summary>
         /// Empty constructor for the SimulationSystem
         /// </summary>
@@ -85,13 +87,14 @@ namespace SimulationEngine
             CutoffDate = inputs.Cutoff_Date is null ? null : inputs.Cutoff_Date;
             _cancellationToken = token;
 
-            PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File);
+            MetaPolicy = Metapolicy.DeserializeMetapolicy(inputs.Metapolicy_File);
+            PolicySystem = new PolicySystem(MetaPolicy.Policies[0].Allocation, MetaPolicy.Policies[0].Screened);
 
-            IPlacementModel placement_model = Inputs.Model_Type switch
+            IPlacementModel placement_model = Enum.Parse(typeof(Model_Type), MetaPolicy.PlacementModels[0].Type) switch
             {
-                Model_Type.fixed_offer => new FixedOfferModel(Inputs.Model_File),
-                Model_Type.offer_acceptance => new OfferAcceptanceModel(Inputs.Model_File),
-                Model_Type.offer_only => new OfferOnlyModel(Inputs.Model_File),
+                Model_Type.fixed_offer => new FixedOfferModel(MetaPolicy.PlacementModels[0].Location),
+                Model_Type.offer_acceptance => new OfferAcceptanceModel(MetaPolicy.PlacementModels[0].Location),
+                Model_Type.offer_only => new OfferOnlyModel(MetaPolicy.PlacementModels[0].Location),
                 _ => throw new NotImplementedException(),
             };
             PlacementModel = placement_model;
@@ -103,7 +106,7 @@ namespace SimulationEngine
         /// <returns>The validation results</returns>
         public Validation_Results_Output ValidatePolicy()
         {
-            PolicySystem.ValidatePolicy(Inputs.Screened_File);
+            PolicySystem.ValidatePolicy(MetaPolicy.Policies[0].Screened);
             return PolicySystem.Validation_results;
         }
 
@@ -112,8 +115,8 @@ namespace SimulationEngine
         /// </summary>
         public void SetRequiredFields()
         {
-            var derived_descriptors = !string.IsNullOrWhiteSpace(Inputs.Derived_File) ? DeseralizeDerivedInput(Inputs.Derived_File) : new List<IFieldDescriptor>();
-            LookUpTableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
+            var derived_descriptors = !string.IsNullOrWhiteSpace(MetaPolicy.Policies[0].Derived) ? DeseralizeDerivedInput(MetaPolicy.Policies[0].Derived) : new List<IFieldDescriptor>();
+            LookUpTableDescriptors = !string.IsNullOrWhiteSpace(MetaPolicy.Policies[0].Tables) ? DeseralizeTableInput(MetaPolicy.Policies[0].Tables) : new List<ITableDescriptor>();
 
             RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_descriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
             PlacementModel.AddRequiredFields(RequiredFields);
@@ -130,7 +133,7 @@ namespace SimulationEngine
             {
                 var cand_headers = GetHeaders(Inputs.Iterations[i].Candidate_Folder);
                 var don_headers = GetHeaders(Inputs.Iterations[i].Donor_Folder);
-                var iter_descriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+                var iter_descriptors = CreateFieldDescriptors(MetaPolicy.Policies[0].Derived, cand_headers, don_headers);
 
                 var (valid, missingfields) = ValidateFields(RequiredFields, iter_descriptors);
                 results.Add((i, valid, missingfields));
@@ -146,14 +149,14 @@ namespace SimulationEngine
             // set FieldDescriptors using the first iterations headers
             var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
             var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
-            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+            FieldDescriptors = CreateFieldDescriptors(MetaPolicy.Policies[0].Derived, cand_headers, don_headers);
 
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
                 var allocsystem = new AllocationSystem(i, Inputs.Iterations[i], PlacementModel, RandomSeed, _cancellationToken)
                 {
                     // create policy system and fields for each iteraton to avoid concurrency errors with expressions
-                    PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File),
+                    PolicySystem = new PolicySystem(MetaPolicy.Policies[0].Allocation, MetaPolicy.Policies[0].Screened),
                     Fields = CreateFields(RequiredFields, FieldDescriptors, LookUpTableDescriptors)
                 };
                 Iterations.Add(allocsystem);
@@ -169,7 +172,7 @@ namespace SimulationEngine
             // set FieldDescriptors using the first iterations headers
             var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
             var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
-            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+            FieldDescriptors = CreateFieldDescriptors(MetaPolicy.Policies[0].Derived, cand_headers, don_headers);
 
             var fieldsources = GetFieldSources(RequiredFields, FieldDescriptors);
             WriteRequiredFields(RequiredFields, fieldsources, outputLocation);
