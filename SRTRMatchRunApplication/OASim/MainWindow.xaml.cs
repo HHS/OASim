@@ -154,12 +154,7 @@ namespace OASim
                 // create simulationinputs
                 var inputs = new SimulationInputs
                 {
-                    Policy_File = inputpanel.policy_file.value,
-                    Derived_File = inputpanel.derived_file.value,
-                    Screened_File = inputpanel.screened_file.value,
-                    Tables_File = inputpanel.tables_file.value,
-                    Model_Type = inputpanel.model_type,
-                    Model_File = inputpanel.placement_file.value,
+                    Metapolicy_File = inputpanel.metapolicy_file.value,
                     Random_Seed = random_seed,
                     Cutoff_Date = cutoff_date,
                     Iterations = iteration_inputs
@@ -323,6 +318,8 @@ namespace OASim
 
             try
             {
+                WriteToInfoBox("Disabled for now");
+                /*
                 // create simulationsystem
                 WriteToInfoBox("Creating Simulation System...");
                 var system = new SimulationSystem
@@ -337,7 +334,7 @@ namespace OASim
                 if (result)
                 {
                     WriteToInfoBox("Policy is valid");
-                }
+                }*/
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -394,12 +391,7 @@ namespace OASim
                 // create simulationinputs
                 var inputs = new SimulationInputs
                 {
-                    Policy_File = inputpanel.policy_file.value,
-                    Derived_File = inputpanel.derived_file.value,
-                    Screened_File = inputpanel.screened_file.value,
-                    Tables_File = inputpanel.tables_file.value,
-                    Model_Type = inputpanel.model_type,
-                    Model_File = inputpanel.placement_file.value,
+                    Metapolicy_File = inputpanel.metapolicy_file.value,
                     Iterations = iteration_inputs
                 };
                 // create simulationsystem
@@ -545,7 +537,7 @@ namespace OASim
             var results = system.ValidatePolicy();
             if (!results.All_Rules_Valid)
             {
-                var directory = Path.Combine(new FileInfo(inputpanel.policy_file.value).Directory.ToString(), "policy_validation");
+                var directory = Path.Combine(new FileInfo(inputpanel.metapolicy_file.value).Directory.ToString(), "policy_validation");
                 Directory.CreateDirectory(directory);
                 var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
                 File.WriteAllLines(policydoc, results.Messages);

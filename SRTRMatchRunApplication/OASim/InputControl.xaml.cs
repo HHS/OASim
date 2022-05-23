@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using System.Reactive.Linq;
 using System.IO;
 using static OASim.InputModel;
-using SimulationEngine;
 using MatchRunEngine;
 
 namespace OASim
@@ -55,22 +54,16 @@ namespace OASim
             }
         }
 
-        public InputFile policy_file { get; set; }
-        public InputFile derived_file { get; set; }
-        public InputFile screened_file { get; set; }
-        public InputFile tables_file { get; set; }
-        public InputFile placement_file { get; set; }
+        public InputFile metapolicy_file { get; set; }
         public InputFile candidate_folder { get; set; }
         public InputFile donor_folder{ get; set; }
         public InputFile output_file { get; set; }
         public InputFile random_seed { get; set; }
         public InputFile cutoff_date { get; set; }
-        public ComboBox model_select { get; set; }
 
         public string log_level = "0";
 
         public OutputType output_type = OutputType.standard;
-        public Model_Type model_type = 0;
 
 
 
@@ -85,14 +78,10 @@ namespace OASim
             bool reports = true;
             bool validation = true;
 
-            if (policy_file.value == "")
+            if (metapolicy_file.value == "")
             {
                 reports = false;
                 validation = false;
-            }
-            else if (placement_file.value == "")
-            {
-                reports = false;
             }
             else if (string.IsNullOrEmpty(candidate_folder.value))
                 reports = false;
@@ -117,16 +106,10 @@ namespace OASim
         {
             try
             {
-                policy_file.textbox.Text = profile.policy;
-                derived_file.textbox.Text = profile.derived;
-                screened_file.textbox.Text = profile.screened;
-                tables_file.textbox.Text = profile.tables;
-                placement_file.textbox.Text = profile.placementmodel;
+                metapolicy_file.textbox.Text = profile.metapolicy_file;
                 candidate_folder.textbox.Text = profile.candidate_folder;
                 donor_folder.textbox.Text = profile.donor_folder;
                 output_file.textbox.Text = profile.output_file;
-                model_type = profile.model_type;
-                model_select.SelectedItem = model_type.ToString();
                 random_seed.textbox.Text = profile.random_seed;
                 cutoff_date.textbox.Text = profile.cutoff_date;
             }
@@ -138,36 +121,22 @@ namespace OASim
        
         private void SetUpForm()
         {
-            policy_file = new InputFile(this.FindControl<TextBox>("policy_text"), "");
-            derived_file = new InputFile(this.FindControl<TextBox>("derived_text"), "");
-            screened_file = new InputFile(this.FindControl<TextBox>("screened_text"), "");
-            tables_file = new InputFile(this.FindControl<TextBox>("tables_text"), "");
-            placement_file = new InputFile(this.FindControl<TextBox>("model_text"), "");
+            metapolicy_file = new InputFile(this.FindControl<TextBox>("metapolicy_text"), "");
             candidate_folder = new InputFile(this.FindControl<TextBox>("candidate_text"), "");
             donor_folder = new InputFile(this.FindControl<TextBox>("donor_text"), "");
             output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
             random_seed = new InputFile(this.FindControl<TextBox>("seed_text"), "");
             cutoff_date = new InputFile(this.FindControl<TextBox>("cutoff_text"), "");
-            model_select = this.FindControl<ComboBox>("model_select");
-            model_select.Items = Enum.GetNames(typeof(Model_Type));
-            model_select.SelectedIndex = 0;
-            model_select.SelectionChanged += SetModelSelect;
         }
 
         public void ClearForm()
         {
-            policy_file.textbox.Text = "";
-            derived_file.textbox.Text = "";
-            screened_file.textbox.Text = "";
-            tables_file.textbox.Text = "";
-            placement_file.textbox.Text = "";
+            metapolicy_file.textbox.Text = "";
             candidate_folder.textbox.Text = "";
             donor_folder.textbox.Text = "";
             output_file.textbox.Text = "";
             random_seed.textbox.Text = "";
             cutoff_date.textbox.Text = "";
-
-            model_select.SelectedIndex = 0;
 
             this.FindControl<RadioButton>("0").IsChecked = true;
             SetLogInfo("log_info", "0");
@@ -206,21 +175,6 @@ namespace OASim
             Enum.TryParse(selectedoutput, out OutputType result);
             output_type = result;
             SetOutputInfo("output_info", output_type);
-        }
-
-        private void SetModelSelect(object sender, SelectionChangedEventArgs e)
-        {
-            Model_Type type;
-            if (model_select.SelectedIndex != -1)
-                type = (Model_Type)model_select.SelectedIndex;
-            else
-                type = 0;
-
-            if (model_type != type)
-            {
-                Profiles.DisplayUnsavedChanges();
-            }
-            model_type = type;
         }
 
         private void SetOutputInfo(string outputinfo, OutputType type)

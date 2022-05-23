@@ -150,12 +150,8 @@ namespace MatchRunBenchmarks
             // create simulationinputs
             var inputs = new SimulationInputs
             {
-                Policy_File = Path.Combine(liver_path, "LiverAllocationPolicy_Reduced.yml"),
-                Derived_File = Path.Combine(liver_path, "LiverDerivedFields.yml"),
-                Screened_File = Path.Combine(liver_path, "LiverScreenedFields.yml"),
-                Tables_File = Path.Combine(liver_path, "LiverTables.yml"),
-                Model_Type = Model_Type.offer_only,
-                Model_File = Path.Combine(liver_path, "LiverTables.yml"),
+                // wrong file for now
+                Metapolicy_File = Path.Combine(liver_path, "LiverAllocationPolicy_Reduced.yml"),
                 Random_Seed = 9389029,
                 Iterations = iteration_inputs
             };
