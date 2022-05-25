@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace MatchRunEngine
 {
@@ -71,6 +72,10 @@ namespace MatchRunEngine
         /// </summary>
         public DateTime Event_datetime { get; set; }
         /// <summary>
+        /// The list of organs associated with the donor for this event
+        /// </summary>
+        public List<string> Organs { get; set; }
+        /// <summary>
         /// The Dictionaries contain the values for the donor
         /// </summary>
         public ValueDictionary Dictionaries { get; set; }
@@ -80,10 +85,11 @@ namespace MatchRunEngine
         /// <param name="id">The Id of the donor in string format</param>
         /// <param name="event_datetime">The DateTime that the donor arrival will occur</param>
         /// <param name="dictionaries">The values of the donor saved as a ValueDictionary</param>
-        public Don_Event(string id, DateTime event_datetime, ValueDictionary dictionaries)
+        public Don_Event(string id, DateTime event_datetime, List<string> organs, ValueDictionary dictionaries)
         {
             Id = id;
             Event_datetime = event_datetime;
+            Organs = organs;
             Dictionaries = dictionaries;
         }
 
@@ -93,7 +99,7 @@ namespace MatchRunEngine
         /// <returns>A donor with the Id and ValueDictionary from the Don_Event</returns>
         public Donor CreateDonor()
         {
-            return new Donor(Id, "", Dictionaries);
+            return new Donor(Id, Organs, Dictionaries);
         }
     }
 }
