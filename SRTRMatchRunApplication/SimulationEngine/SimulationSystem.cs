@@ -42,6 +42,8 @@ namespace SimulationEngine
         /// The list of field descriptors created from the input
         /// </summary>
         public List<IFieldDescriptor> FieldDescriptors { get; set; }
+
+        public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; }
         /// <summary>
         /// The list of lookup table descriptors created from the input
         /// </summary>
@@ -115,10 +117,40 @@ namespace SimulationEngine
         /// </summary>
         public void SetRequiredFields()
         {
-            var derived_descriptors = !string.IsNullOrWhiteSpace(MetaPolicy.Policies[0].Derived) ? DeseralizeDerivedInput(MetaPolicy.Policies[0].Derived) : new List<IFieldDescriptor>();
-            LookUpTableDescriptors = !string.IsNullOrWhiteSpace(MetaPolicy.Policies[0].Tables) ? DeseralizeTableInput(MetaPolicy.Policies[0].Tables) : new List<ITableDescriptor>();
+            // combine all the derived files
+            DerivedFieldDescriptors = new List<IFieldDescriptor>();
+            foreach (var policy in MetaPolicy.Policies)
+            {
+                if (!string.IsNullOrWhiteSpace(policy.Derived))
+                {
+                    DerivedFieldDescriptors.AddRange(DeseralizeDerivedInput(policy.Derived));
+                }
+            }
+            // check that theyre all unique
+            var derived_repeats = DerivedFieldDescriptors.GroupBy(x => x.Name).Where(g => g.Count() > 1);
+            if (derived_repeats.Any())
+            {
+                throw new Exception($"Error: Derived Fields must be unique. The following fields are repeated: " + Environment.NewLine + string.Join(',', derived_repeats.Select(x => x.Key)));
+            }
 
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_descriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
+            // combine all the lookup files
+            LookUpTableDescriptors = new List<ITableDescriptor>();
+            foreach (var policy in MetaPolicy.Policies)
+            {
+                if (!string.IsNullOrWhiteSpace(policy.Tables))
+                {
+                    LookUpTableDescriptors.AddRange(DeseralizeTableInput(policy.Tables));
+                }
+            }
+            // check that theyre all unique
+            var lookup_repeats = LookUpTableDescriptors.GroupBy(x => x.Name).Where(g => g.Count() > 1);
+            if (lookup_repeats.Any())
+            {
+                throw new Exception($"Error: Lookup Tables must be unique. The following tables are repeated: " + Environment.NewLine + string.Join(',', lookup_repeats.Select(x => x.Key)));
+            }
+
+            // set required fields
+            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, DerivedFieldDescriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
             PlacementModel.AddRequiredFields(RequiredFields);
         }
 
@@ -133,7 +165,7 @@ namespace SimulationEngine
             {
                 var cand_headers = GetHeaders(Inputs.Iterations[i].Candidate_Folder);
                 var don_headers = GetHeaders(Inputs.Iterations[i].Donor_Folder);
-                var iter_descriptors = CreateFieldDescriptors(MetaPolicy.Policies[0].Derived, cand_headers, don_headers);
+                var iter_descriptors = CreateFieldDescriptors(DerivedFieldDescriptors, cand_headers, don_headers);
 
                 var (valid, missingfields) = ValidateFields(RequiredFields, iter_descriptors);
                 results.Add((i, valid, missingfields));
@@ -149,7 +181,7 @@ namespace SimulationEngine
             // set FieldDescriptors using the first iterations headers
             var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
             var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
-            FieldDescriptors = CreateFieldDescriptors(MetaPolicy.Policies[0].Derived, cand_headers, don_headers);
+            FieldDescriptors = CreateFieldDescriptors(DerivedFieldDescriptors, cand_headers, don_headers);
 
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
@@ -172,7 +204,7 @@ namespace SimulationEngine
             // set FieldDescriptors using the first iterations headers
             var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
             var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
-            FieldDescriptors = CreateFieldDescriptors(MetaPolicy.Policies[0].Derived, cand_headers, don_headers);
+            FieldDescriptors = CreateFieldDescriptors(DerivedFieldDescriptors, cand_headers, don_headers);
 
             var fieldsources = GetFieldSources(RequiredFields, FieldDescriptors);
             WriteRequiredFields(RequiredFields, fieldsources, outputLocation);
