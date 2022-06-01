@@ -17,9 +17,9 @@ namespace SimulationEngine
     public class AllocationSystem
     {
         /// <summary>
-        /// The PolicySystem created per iteration
+        /// The dictionary of PolicySystems created per iteration
         /// </summary>
-        public PolicySystem PolicySystem { get; set; }
+        public Dictionary<string, PolicySystem> PolicySystems { get; set; }
         /// <summary>
         /// The Dictionary of Fields to use to run the allocation
         /// </summary>
@@ -73,10 +73,12 @@ namespace SimulationEngine
         /// <param name="model">The placement model to use to allocate</param>
         /// <param name="randomseed">The base seed to use to create the random seed</param>
         /// <param name="token">The cancellationtoken to stop the run early</param>
-        public AllocationSystem(int iteration, IterationInputs inputs, IPlacementModel model, int randomseed, CancellationToken token = default)
+        public AllocationSystem(int iteration, IterationInputs inputs, Dictionary<string, PolicySystem> systems, IPlacementModel model, Dictionary<string, IField> fields, int randomseed, CancellationToken token = default)
         {
             Index = iteration;
             Inputs = inputs;
+            PolicySystems = systems;
+            Fields = fields;
             PlacementModel = model;
 
             // create random seed and new random
@@ -162,7 +164,7 @@ namespace SimulationEngine
             // clear the cache
             MRFunction.CandDonValues.Clear();
             // run the match run
-            candidates = MRFunction.RunMRFunction(PolicySystem, candidates, donor, Fields, CancelToken);
+            candidates = MRFunction.RunMRFunction(PolicySystems.First().Value, candidates, donor, Fields, CancelToken);
             // filter down to potential recipients (offered result)
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
             var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.Id] is Offered).ToList();

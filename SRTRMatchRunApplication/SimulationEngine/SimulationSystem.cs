@@ -53,9 +53,9 @@ namespace SimulationEngine
         /// </summary>
         public Dictionary<string, RequiredField> RequiredFields { get; set; }
         /// <summary>
-        /// The Policy System used to validate the policy and create required fields
+        /// The dictionary of Policy Systems used to validate the policy and create required fields
         /// </summary>
-        public PolicySystem PolicySystem { get; set; }
+        public Dictionary<string, PolicySystem> PolicySystems { get; set; }
         /// <summary>
         /// The placement model to use to place the allocated organs
         /// </summary>
@@ -90,7 +90,12 @@ namespace SimulationEngine
             _cancellationToken = token;
 
             MetaPolicy = Metapolicy.DeserializeMetapolicy(inputs.Metapolicy_File);
-            PolicySystem = new PolicySystem(MetaPolicy.Policies[0].Allocation, MetaPolicy.Policies[0].Screened);
+
+            PolicySystems = new Dictionary<string, PolicySystem>();
+            foreach (var policy in MetaPolicy.Policies)
+            {
+                PolicySystems.Add(policy.Name, new PolicySystem(policy.Allocation, policy.Screened));
+            }
 
             IPlacementModel placement_model = MetaPolicy.PlacementModels[0].Type switch
             {
@@ -106,10 +111,16 @@ namespace SimulationEngine
         /// Validate the Policy System
         /// </summary>
         /// <returns>The validation results</returns>
-        public Validation_Results_Output ValidatePolicy()
+        public List<(string, Validation_Results_Output)> ValidatePolicy()
         {
-            PolicySystem.ValidatePolicy(MetaPolicy.Policies[0].Screened);
-            return PolicySystem.Validation_results;
+            var all_results = new List<(string, Validation_Results_Output)>();
+            foreach (var policy in PolicySystems)
+            {
+                var screenedfile = MetaPolicy.Policies.Where(x => x.Name == policy.Key).First().Screened;
+                policy.Value.ValidatePolicy(screenedfile);
+                all_results.Add((policy.Key, policy.Value.Validation_results));
+            }
+            return all_results;
         }
 
         /// <summary>
@@ -149,8 +160,13 @@ namespace SimulationEngine
                 throw new Exception($"Error: Lookup Tables must be unique. The following tables are repeated: " + Environment.NewLine + string.Join(',', lookup_repeats.Select(x => x.Key)));
             }
 
-            // set required fields
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, DerivedFieldDescriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
+            // set required fields for each policy system
+            RequiredFields = new Dictionary<string, RequiredField>();
+            foreach (var system in PolicySystems)
+            {
+                var helper = new RequiredFieldHelper(RequiredFields);
+                RequiredFields = helper.GetRequiredFields(system.Value, DerivedFieldDescriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
+            }
             PlacementModel.AddRequiredFields(RequiredFields);
         }
 
@@ -185,13 +201,16 @@ namespace SimulationEngine
 
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
-                var allocsystem = new AllocationSystem(i, Inputs.Iterations[i], PlacementModel, RandomSeed, _cancellationToken)
+                // create policy systems and fields for each iteraton to avoid concurrency errors with expressions
+                var policysystems = new Dictionary<string, PolicySystem>();
+                foreach (var policy in MetaPolicy.Policies)
                 {
-                    // create policy system and fields for each iteraton to avoid concurrency errors with expressions
-                    PolicySystem = new PolicySystem(MetaPolicy.Policies[0].Allocation, MetaPolicy.Policies[0].Screened),
-                    Fields = CreateFields(RequiredFields, FieldDescriptors, LookUpTableDescriptors)
-                };
-                Iterations.Add(allocsystem);
+                    policysystems.Add(policy.Name, new PolicySystem(policy.Allocation, policy.Screened));
+                }
+                var fields = CreateFields(RequiredFields, FieldDescriptors, LookUpTableDescriptors);
+
+
+                Iterations.Add(new AllocationSystem(i, Inputs.Iterations[i], policysystems, PlacementModel, fields, RandomSeed, _cancellationToken));
             }
         }
 

@@ -535,32 +535,35 @@ namespace OASim
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
             var results = system.ValidatePolicy();
-            if (!results.All_Rules_Valid)
+            foreach (var (name, result) in results)
             {
-                var directory = Path.Combine(new FileInfo(inputpanel.metapolicy_file.value).Directory.ToString(), "policy_validation");
-                Directory.CreateDirectory(directory);
-                var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, results.Messages);
-
-                if (results.Messages.Count <= 25)
-                    WriteToInfoBox(string.Join(Environment.NewLine, results.Messages));
-                else
+                if (!result.All_Rules_Valid)
                 {
-                    WriteToInfoBox(string.Join(Environment.NewLine, results.Messages.Take(24)));
-                    WriteToInfoBox("...more than 25 lines in policy validation report.");
-                }
-                WriteToInfoBox(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
+                    var directory = Path.Combine(new FileInfo(inputpanel.metapolicy_file.value).Directory.ToString(), "policy_validation");
+                    Directory.CreateDirectory(directory);
+                    var policydoc = Path.Combine(directory, name, "_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
+                    File.WriteAllLines(policydoc, result.Messages);
 
-                if (matchrun)
-                {
-                    var lastinfo = infobox.Text.Split(Environment.NewLine).SkipLast(1).TakeLast(1).First() + Environment.NewLine + Environment.NewLine;
-                    var answer = await MessageBox.Show(this, lastinfo + "Continue Simulation?", "Error:", MessageBox.MessageType.ErrorContinue, 500, 350);
-                    if (answer == MessageBox.MessageBoxResult.No)
+                    if (result.Messages.Count <= 25)
+                        WriteToInfoBox(string.Join(Environment.NewLine, result.Messages));
+                    else
                     {
-                        cancelToken.Cancel();
+                        WriteToInfoBox(string.Join(Environment.NewLine, result.Messages.Take(24)));
+                        WriteToInfoBox("...more than 25 lines in policy validation report.");
                     }
+                    WriteToInfoBox(string.Format("{0} policy is invalid. The full report has been written to {1}", name, policydoc));
+
+                    if (matchrun)
+                    {
+                        var lastinfo = infobox.Text.Split(Environment.NewLine).SkipLast(1).TakeLast(1).First() + Environment.NewLine + Environment.NewLine;
+                        var answer = await MessageBox.Show(this, lastinfo + "Continue Simulation?", "Error:", MessageBox.MessageType.ErrorContinue, 500, 350);
+                        if (answer == MessageBox.MessageBoxResult.No)
+                        {
+                            cancelToken.Cancel();
+                        }
+                    }
+                    return false;
                 }
-                return false;
             }
             return true;
         }
