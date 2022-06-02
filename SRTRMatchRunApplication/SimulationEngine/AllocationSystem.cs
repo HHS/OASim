@@ -33,6 +33,10 @@ namespace SimulationEngine
         /// </summary>
         public Dictionary<string, IPlacementModel> PlacementModels { get; set; }
         /// <summary>
+        /// The list of organ allocations for placing the organ
+        /// </summary>
+        public List<OrganAllocation> OrganAllocations { get; set; }
+        /// <summary>
         /// The candidate and donor folders to parse
         /// </summary>
         public IterationInputs Inputs { get; set; }
@@ -73,13 +77,14 @@ namespace SimulationEngine
         /// <param name="models">The dictionary of placement models to use to allocate</param>
         /// <param name="randomseed">The base seed to use to create the random seed</param>
         /// <param name="token">The cancellationtoken to stop the run early</param>
-        public AllocationSystem(int iteration, IterationInputs inputs, Dictionary<string, PolicySystem> systems, Dictionary<string, IPlacementModel> models, Dictionary<string, IField> fields, int randomseed, CancellationToken token = default)
+        public AllocationSystem(int iteration, IterationInputs inputs, Dictionary<string, PolicySystem> systems, Dictionary<string, IPlacementModel> models, List<OrganAllocation> allocations, Dictionary<string, IField> fields, int randomseed, CancellationToken token = default)
         {
             Index = iteration;
             Inputs = inputs;
             PolicySystems = systems;
             Fields = fields;
             PlacementModels = models;
+            OrganAllocations = allocations;
 
             // create random seed and new random
             Random_Seed = randomseed + Index * 100;

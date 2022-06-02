@@ -42,14 +42,16 @@ namespace SimulationEngine
         /// The list of field descriptors created from the input
         /// </summary>
         public List<IFieldDescriptor> FieldDescriptors { get; set; }
-
+        /// <summary>
+        /// List of derived field descriptors created from the input
+        /// </summary>
         public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; }
         /// <summary>
         /// The list of lookup table descriptors created from the input
         /// </summary>
         public List<ITableDescriptor> LookUpTableDescriptors { get; set; }
         /// <summary>
-        /// The dictionary of RequiredFields for the given Policy and Placement Model
+        /// The dictionary of RequiredFields created from parsing the input
         /// </summary>
         public Dictionary<string, RequiredField> RequiredFields { get; set; }
         /// <summary>
@@ -64,7 +66,9 @@ namespace SimulationEngine
         /// The list of iterations created from the IterationInputs in SimulationInputs
         /// </summary>
         public List<AllocationSystem> Iterations { get; set; } = new List<AllocationSystem>();
-
+        /// <summary>
+        /// The deserialized metapolicy 
+        /// </summary>
         public Metapolicy MetaPolicy { get; set; }
 
         /// <summary>
@@ -167,7 +171,7 @@ namespace SimulationEngine
             // set required fields for each policy system and placement model
             RequiredFields = new Dictionary<string, RequiredField>();
             foreach (var system in PolicySystems)
-            {
+            {               
                 var helper = new RequiredFieldHelper(RequiredFields);
                 RequiredFields = helper.GetRequiredFields(system.Value, DerivedFieldDescriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
             }
@@ -175,7 +179,8 @@ namespace SimulationEngine
             {
                 model.AddRequiredFields(RequiredFields);
             }
-            // todo: also add from segments
+            // set required fields for metapolicy segments
+            MetaPolicy.AddRequiredFields(RequiredFields);
         }
 
         /// <summary>
@@ -227,10 +232,11 @@ namespace SimulationEngine
                     };
                     placementmodels.Add(model.Name, placement_model);
                 }
+                var metapolicy = Metapolicy.DeserializeMetapolicy(Inputs.Metapolicy_File);
                 var fields = CreateFields(RequiredFields, FieldDescriptors, LookUpTableDescriptors);
 
 
-                Iterations.Add(new AllocationSystem(i, Inputs.Iterations[i], policysystems, placementmodels, fields, RandomSeed, _cancellationToken));
+                Iterations.Add(new AllocationSystem(i, Inputs.Iterations[i], policysystems, placementmodels, metapolicy.OrganAllocations, fields, RandomSeed, _cancellationToken));
             }
         }
 

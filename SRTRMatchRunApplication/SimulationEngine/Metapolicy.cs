@@ -85,6 +85,31 @@ namespace SimulationEngine
 
             return Metapolicy;
         }
+
+        public void AddRequiredFields(Dictionary<string, RequiredField> reqfields)
+        {
+            var helper = new RequiredFieldHelper(reqfields);
+            foreach (var alloc in OrganAllocations)
+            {
+                helper.AddExpressionFields(alloc.PolicyFilter);
+                helper.AddExpressionFields(alloc.ListingFilter);
+
+                foreach (var segments in alloc.MatchRunSegments)
+                {
+                    helper.AddExpressionFields(segments.SegmentFilter);
+                    helper.AddExpressionFields(segments.OnSuccess.EndMatchRun);
+                    foreach (var expression in segments.OnSuccess.Remove)
+                    {
+                        helper.AddExpressionFields(expression);
+                    }
+                    helper.AddExpressionFields(segments.OnFailure.EndMatchRun);
+                    foreach (var expression in segments.OnFailure.Remove)
+                    {
+                        helper.AddExpressionFields(expression);
+                    }
+                }
+            }
+        }
     }
 
 }
