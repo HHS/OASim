@@ -57,9 +57,9 @@ namespace SimulationEngine
         /// </summary>
         public Dictionary<string, PolicySystem> PolicySystems { get; set; }
         /// <summary>
-        /// The placement model to use to place the allocated organs
+        /// The dictionary of placement models to use to place the allocated organs
         /// </summary>
-        public IPlacementModel PlacementModel { get; set; }
+        public Dictionary<string, IPlacementModel> PlacementModels { get; set; }
         /// <summary>
         /// The list of iterations created from the IterationInputs in SimulationInputs
         /// </summary>
@@ -90,21 +90,25 @@ namespace SimulationEngine
             _cancellationToken = token;
 
             MetaPolicy = Metapolicy.DeserializeMetapolicy(inputs.Metapolicy_File);
-
+            // create dictionary of policy systems
             PolicySystems = new Dictionary<string, PolicySystem>();
             foreach (var policy in MetaPolicy.Policies)
             {
                 PolicySystems.Add(policy.Name, new PolicySystem(policy.Allocation, policy.Screened));
             }
-
-            IPlacementModel placement_model = MetaPolicy.PlacementModels[0].Type switch
+            // create dictionary of placement models
+            PlacementModels = new Dictionary<string, IPlacementModel>();
+            foreach (var model in MetaPolicy.PlacementModels)
             {
-                Model_Type.fixed_offer => new FixedOfferModel(MetaPolicy.PlacementModels[0].Location),
-                Model_Type.offer_acceptance => new OfferAcceptanceModel(MetaPolicy.PlacementModels[0].Location),
-                Model_Type.offer_only => new OfferOnlyModel(MetaPolicy.PlacementModels[0].Location),
-                _ => throw new NotImplementedException(),
-            };
-            PlacementModel = placement_model;
+                IPlacementModel placement_model = model.Type switch
+                {
+                    Model_Type.fixed_offer => new FixedOfferModel(model.Location),
+                    Model_Type.offer_acceptance => new OfferAcceptanceModel(model.Location),
+                    Model_Type.offer_only => new OfferOnlyModel(model.Location),
+                    _ => throw new NotImplementedException(),
+                };
+                PlacementModels.Add(model.Name, placement_model);
+            }
         }
 
         /// <summary>
@@ -160,14 +164,18 @@ namespace SimulationEngine
                 throw new Exception($"Error: Lookup Tables must be unique. The following tables are repeated: " + Environment.NewLine + string.Join(',', lookup_repeats.Select(x => x.Key)));
             }
 
-            // set required fields for each policy system
+            // set required fields for each policy system and placement model
             RequiredFields = new Dictionary<string, RequiredField>();
             foreach (var system in PolicySystems)
             {
                 var helper = new RequiredFieldHelper(RequiredFields);
                 RequiredFields = helper.GetRequiredFields(system.Value, DerivedFieldDescriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
             }
-            PlacementModel.AddRequiredFields(RequiredFields);
+            foreach (var model in PlacementModels.Values)
+            {
+                model.AddRequiredFields(RequiredFields);
+            }
+            // todo: also add from segments
         }
 
         /// <summary>
@@ -201,16 +209,28 @@ namespace SimulationEngine
 
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
-                // create policy systems and fields for each iteraton to avoid concurrency errors with expressions
+                // create systems with expressions for each iteraton to avoid concurrency errors
                 var policysystems = new Dictionary<string, PolicySystem>();
                 foreach (var policy in MetaPolicy.Policies)
                 {
                     policysystems.Add(policy.Name, new PolicySystem(policy.Allocation, policy.Screened));
                 }
+                var placementmodels = new Dictionary<string, IPlacementModel>();
+                foreach (var model in MetaPolicy.PlacementModels)
+                {
+                    IPlacementModel placement_model = model.Type switch
+                    {
+                        Model_Type.fixed_offer => new FixedOfferModel(model.Location),
+                        Model_Type.offer_acceptance => new OfferAcceptanceModel(model.Location),
+                        Model_Type.offer_only => new OfferOnlyModel(model.Location),
+                        _ => throw new NotImplementedException(),
+                    };
+                    placementmodels.Add(model.Name, placement_model);
+                }
                 var fields = CreateFields(RequiredFields, FieldDescriptors, LookUpTableDescriptors);
 
 
-                Iterations.Add(new AllocationSystem(i, Inputs.Iterations[i], policysystems, PlacementModel, fields, RandomSeed, _cancellationToken));
+                Iterations.Add(new AllocationSystem(i, Inputs.Iterations[i], policysystems, placementmodels, fields, RandomSeed, _cancellationToken));
             }
         }
 

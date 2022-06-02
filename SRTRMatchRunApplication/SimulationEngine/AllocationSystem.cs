@@ -29,9 +29,9 @@ namespace SimulationEngine
         /// </summary>
         private CancellationToken CancelToken { get; set; }
         /// <summary>
-        /// The PlacementModel to use to allocate the organ
+        /// The dictionary of PlacementModels to use to allocate the organ
         /// </summary>
-        public IPlacementModel PlacementModel { get; set; }
+        public Dictionary<string, IPlacementModel> PlacementModels { get; set; }
         /// <summary>
         /// The candidate and donor folders to parse
         /// </summary>
@@ -70,16 +70,16 @@ namespace SimulationEngine
         /// </summary>
         /// <param name="iteration">The order of this allocationsystem</param>
         /// <param name="inputs">The candidate and donor folders</param>
-        /// <param name="model">The placement model to use to allocate</param>
+        /// <param name="models">The dictionary of placement models to use to allocate</param>
         /// <param name="randomseed">The base seed to use to create the random seed</param>
         /// <param name="token">The cancellationtoken to stop the run early</param>
-        public AllocationSystem(int iteration, IterationInputs inputs, Dictionary<string, PolicySystem> systems, IPlacementModel model, Dictionary<string, IField> fields, int randomseed, CancellationToken token = default)
+        public AllocationSystem(int iteration, IterationInputs inputs, Dictionary<string, PolicySystem> systems, Dictionary<string, IPlacementModel> models, Dictionary<string, IField> fields, int randomseed, CancellationToken token = default)
         {
             Index = iteration;
             Inputs = inputs;
             PolicySystems = systems;
             Fields = fields;
-            PlacementModel = model;
+            PlacementModels = models;
 
             // create random seed and new random
             Random_Seed = randomseed + Index * 100;
@@ -170,7 +170,7 @@ namespace SimulationEngine
             var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.Id] is Offered).ToList();
             var null_cand_ids = candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
             // place the organ
-            var selected_cand = PlacementModel.PlaceOrgan(donor, potential_recipients, Fields, Random);
+            var selected_cand = PlacementModels.First().Value.PlaceOrgan(donor, potential_recipients, Fields, Random);
             return ValueTuple.Create(selected_cand, null_cand_ids);
         }
     }
