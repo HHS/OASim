@@ -21,7 +21,7 @@ namespace MatchRunTests
             this.output = output;
         }
 
-        static Donor donor = new Donor("don1", "organ", new ValueDictionary());
+        static Donor donor = new Donor("don1", new List<string> { "organ" }, new ValueDictionary());
         static Offered mrresult = new Offered(1, "rulename1", "tiername1");
         static Screened screened = new Screened("fieldname", "expression");
         static Candidate cand1 = new Candidate("cand1", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null, null, null)) { MatchRunResults = { { donor.Id, null } } };

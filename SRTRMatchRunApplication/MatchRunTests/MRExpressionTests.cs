@@ -95,7 +95,7 @@ namespace MatchRunTests
 
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string> { { "param1", "A" } };
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "param2", 10 } };
-            Donor Donor = new Donor("id", "organ", new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null, null));
+            Donor Donor = new Donor("id", new List<string> { "organ" }, new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null, null));
 
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "param3", "B" } };
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "param4", 4 } };
@@ -146,7 +146,7 @@ namespace MatchRunTests
                 { "param1" , 10 }
                 , { "param2" , 20 }
             };
-            Donor Donor = new Donor("id", "organType", new ValueDictionary(don_num_dictionary, null, null, null, null));
+            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(don_num_dictionary, null, null, null, null));
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?>
             {
@@ -335,7 +335,7 @@ namespace MatchRunTests
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "age" , null } };
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string> { { "bloodtype", null } };
-            Donor Donor = new Donor("id", "organType", new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null, null));
+            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null, null));
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "distance" , null } };
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "group", null }, { "abo_compat", "I" } };
@@ -407,7 +407,7 @@ namespace MatchRunTests
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "age", null }, { "a", null }, { "b", 1 } };
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string> { { "cat", null } };
-            Donor Donor = new Donor("id", "organType", new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null, null));
+            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null, null));
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "wait_time_seconds", null }, { "inactive_seconds", null }, { "length", 1 }, { "width", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
@@ -440,7 +440,7 @@ namespace MatchRunTests
             Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null, null));
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "don_age", 2 } };
-            Donor Donor = new Donor("id", "organType", new ValueDictionary(don_num_dictionary, null, null, null, null));
+            Donor Donor = new Donor("id", new List<string> { "organ" }, new ValueDictionary(don_num_dictionary, null, null, null, null));
 
             HashSet<string> null_cands = new HashSet<string>();
             bool result = Expression.Evaluate(Donor, Candidate, null, Fields);
@@ -583,7 +583,7 @@ namespace MatchRunTests
             Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, null, null, cand_bool_dictionary, null));
 
             Dictionary<string, bool> don_bool_dictionary = new Dictionary<string, bool> { { "bool2", true } };
-            Donor Donor = new Donor("id", "organType", new ValueDictionary(null, null, null, don_bool_dictionary, null));
+            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(null, null, null, don_bool_dictionary, null));
 
             HashSet<string> null_cands = new HashSet<string>();
             bool result = Expression.Evaluate(Donor, Candidate, null, Fields);
