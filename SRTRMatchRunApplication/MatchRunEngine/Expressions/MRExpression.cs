@@ -169,6 +169,11 @@ namespace MatchRunEngine
                         HLACheckField my_field = current_field as HLACheckField;
                         HLACheckFieldEval(param, my_field);
                     }
+                    else if (fieldtype.Equals(typeof(DonorOrgansField)))
+                    {
+                        DonorOrgansField my_field = current_field as DonorOrgansField;
+                        DonorOrgansFieldEval(param, my_field);
+                    }
                     else
                     {
                         AggrField my_field = current_field as AggrField;
@@ -440,6 +445,11 @@ namespace MatchRunEngine
                 if (my_field.NumEquivalencies.ContainsKey((Donor?.Id, CandidateToEvaluate?.Id)))
                     ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, CandidateToEvaluate?.Id)];
                 else ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, "default")];
+            }
+
+            void DonorOrgansFieldEval(string param, DonorOrgansField my_field)
+            {
+                ParserExpression.Parameters[param] = Donor?.Organs;
             }
 
             // evaluate a field that requires aggregation for calculation

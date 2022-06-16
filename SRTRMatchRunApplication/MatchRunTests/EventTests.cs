@@ -58,7 +58,7 @@ namespace MatchRunTests
             dictionary.CategoricalValues.Add("Disease_Classification", "test_status");
             dictionary.DatetimeValues.Add("new_date", DateTime.Parse("2015-01-01"));
 
-            var donor_update = new Don_Event("1", DateTime.Parse("2020-01-01"), dictionary);
+            var donor_update = new Don_Event("1", DateTime.Parse("2020-01-01"), new List<string> { "organ" }, dictionary);
             var donor = donor_update.CreateDonor();
 
             donor.Dictionaries.NumericValues["Age_At_Listing"].Should().Be(50.5);

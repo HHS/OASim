@@ -90,7 +90,14 @@ namespace MatchRunEngine
                 {
                     if (field is InputFieldDescriptor)
                     {
-                        Fields.Add(field.Name, new InputField(field.Name, (field as InputFieldDescriptor).Source, req_field.Type));
+                        if (field.Name.Equals(Donor.don_organs))
+                        {
+                            Fields.Add(field.Name, new DonorOrgansField());
+                        }
+                        else
+                        {
+                            Fields.Add(field.Name, new InputField(field.Name, (field as InputFieldDescriptor).Source, req_field.Type));
+                        }
                     }
                     if (field is ExpressionFieldDescriptor)
                     {

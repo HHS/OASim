@@ -98,7 +98,7 @@ namespace MatchRunEngine
 
             var candidatelist = new List<Candidate>();
             // create candidates from static tables
-            foreach (var table in cand_tables.Where(x => x.Type == TableType.stable))
+            foreach (var table in cand_tables.Where(x => x.Type == TableType.cand_stable))
             {
                 var listofrows = ParseTableForData(table, requiredfields, false, candid);
                 foreach (var (id, dictionary) in listofrows)
@@ -116,7 +116,7 @@ namespace MatchRunEngine
                     }
                 }
             }
-            // add candidates only found in timevarying tables
+            // add candidates only found in cand_timevarying tables
             var newcands = cand_events.Select(x => x.Id).Distinct().Except(candidatelist.Select(y => y.Id));
             foreach (var cand_id in newcands)
             {

@@ -18,10 +18,13 @@ namespace MatchRunTests
             this.output = output;
         }
 
-        [Fact]
-        public void MetapolicyDeserializationTest()
+        [Theory]
+        [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\metapolicy\\metapolicy_kp_2a.yml")]
+        [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\metapolicy\\metapolicy_kp_2b.yml")]
+        [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\metapolicy\\metapolicy_li_only.yml")]
+        [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b.yml")]
+        public void MetapolicyDeserializationTest(string FilePath)
         {
-            string FilePath = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\metapolicy\\metapolicy_kp_2a.yml";
             Metapolicy DeserializedMetapolicy = DeserializeMetapolicy(FilePath);
         }
 
