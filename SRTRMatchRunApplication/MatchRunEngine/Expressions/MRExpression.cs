@@ -245,6 +245,11 @@ namespace MatchRunEngine
             object result = ParserExpression.Evaluate();
             ParserExpression = old_parser_expression;
 
+            // remove NCalcExtensionFunctions from expressions before returning so that
+            // NCalc doesn't store these expression values indefinitely
+            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("inlist") || parsed_string.Contains("from_dataset")))
+                ParserExpression.EvaluateFunction -= NCalcExtensionFunctions;
+
             // this will catch type mismatches that shouldn't exist
             // e.g. an MRBooleanExpression trying to return a 1/0 instead of true/false
             // or an MRCategoricalExpression trying to return a char instead of a string
