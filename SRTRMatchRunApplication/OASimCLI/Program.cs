@@ -229,7 +229,7 @@ namespace OASimCLI
                 {
                     var directory = Path.Combine(new FileInfo(system.Inputs.Metapolicy_File).Directory.ToString(), "policy_validation");
                     Directory.CreateDirectory(directory);
-                    var policydoc = Path.Combine(directory, name, "_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
+                    var policydoc = Path.Combine(directory, name + "_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
                     File.WriteAllLines(policydoc, result.Messages);
 
                     Console.WriteLine($"{name} policy is invalid. The full report has been written to {policydoc}");
