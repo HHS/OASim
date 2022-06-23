@@ -4,6 +4,7 @@ using System.Text;
 using MatchRunEngine;
 using System.IO;
 using YamlDotNet.Serialization;
+using static MatchRunEngine.TableDescriptor;
 
 namespace SimulationEngine
 {
@@ -82,6 +83,19 @@ namespace SimulationEngine
             var deserializer = new Deserializer();
             var Metapolicy = deserializer.Deserialize<Metapolicy>(input);
             input.Close();
+
+            // create full paths relative to the metapolicy path
+            foreach (var policy in Metapolicy.Policies)
+            {
+                policy.Allocation = policy.Allocation != null ? ReturnFullPath(policy.Allocation, metapolicy_path) : null;
+                policy.Derived = policy.Derived != null ? ReturnFullPath(policy.Derived, metapolicy_path) : null;
+                policy.Screened = policy.Screened != null ? ReturnFullPath(policy.Screened, metapolicy_path) : null;
+                policy.Tables = policy.Tables != null ? ReturnFullPath(policy.Tables, metapolicy_path) : null;
+            }
+            foreach (var model in Metapolicy.PlacementModels)
+            {
+                model.Location = model.Location != null ? ReturnFullPath(model.Location, metapolicy_path) : null;
+            }
 
             return Metapolicy;
         }
