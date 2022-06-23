@@ -541,7 +541,7 @@ namespace OASim
                 {
                     var directory = Path.Combine(new FileInfo(inputpanel.metapolicy_file.value).Directory.ToString(), "policy_validation");
                     Directory.CreateDirectory(directory);
-                    var policydoc = Path.Combine(directory, name, "_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
+                    var policydoc = Path.Combine(directory, name + "_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
                     File.WriteAllLines(policydoc, result.Messages);
 
                     if (result.Messages.Count <= 25)
@@ -560,9 +560,9 @@ namespace OASim
                         if (answer == MessageBox.MessageBoxResult.No)
                         {
                             cancelToken.Cancel();
+                            return false;
                         }
                     }
-                    return false;
                 }
             }
             return true;
