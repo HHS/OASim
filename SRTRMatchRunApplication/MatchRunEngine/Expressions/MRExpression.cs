@@ -442,9 +442,12 @@ namespace MatchRunEngine
             // evaluate an HLACheck field
             void HLACheckFieldEval(string param, HLACheckField my_field)
             {
+                ParserExpression.Parameters[param] = my_field.GetEquivalencies(Donor?.Id, CandidateToEvaluate?.Id);
+                /*
                 if (my_field.NumEquivalencies.ContainsKey((Donor?.Id, CandidateToEvaluate?.Id)))
                     ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, CandidateToEvaluate?.Id)];
                 else ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, "default")];
+                */
             }
 
             // evaluate a field that requires aggregation for calculation
