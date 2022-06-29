@@ -4,6 +4,8 @@ using System.Text;
 using MatchRunEngine;
 using System.IO;
 using YamlDotNet.Serialization;
+using YamlDotNet.Core;
+using YamlDotNet.Core.Events;
 using static MatchRunEngine.TableDescriptor;
 
 namespace SimulationEngine
@@ -80,7 +82,9 @@ namespace SimulationEngine
         public static Metapolicy DeserializeMetapolicy(string metapolicy_path)
         {
             var input = new StreamReader(metapolicy_path);
-            var deserializer = new Deserializer();
+            var deserializer = new DeserializerBuilder()
+            .WithTypeConverter(new IncludeQuotes())
+            .Build();
             var Metapolicy = deserializer.Deserialize<Metapolicy>(input);
             input.Close();
 
@@ -98,6 +102,43 @@ namespace SimulationEngine
             }
 
             return Metapolicy;
+        }
+
+        // alter the deserializer to read in quotation marks for MRCategoricalExpressions
+        // (this works because the only MRCategoricalExpressions in the metapolicy are the 
+        // Remove expressions and because those expressions are scalars and do not have identifiers)
+        public class IncludeQuotes : IYamlTypeConverter
+        {
+            public bool Accepts(Type type)
+            {
+                return type == typeof(MRCategoricalExpression);
+            }
+
+            public object ReadYaml(IParser parser, Type type)
+            {
+                object value;
+                Scalar scalar = (Scalar)parser.Current;
+
+                if (scalar.Style == ScalarStyle.DoubleQuoted)
+                {
+                    value = "\"" + scalar.Value + "\"";
+                }
+                else if (scalar.Style == ScalarStyle.SingleQuoted)
+                {
+                    value = "'" + scalar.Value + "'";
+                }
+                else
+                {
+                    value = scalar.Value;
+                }
+
+                parser.MoveNext();
+                return value;
+            }
+
+            public void WriteYaml(IEmitter emitter, object value, Type type)
+            {
+            }
         }
 
         public void AddRequiredFields(Dictionary<string, RequiredField> reqfields)
