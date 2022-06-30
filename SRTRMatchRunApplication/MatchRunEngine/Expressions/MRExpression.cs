@@ -117,7 +117,7 @@ namespace MatchRunEngine
             List<string> column_names = new List<string>();
 
             string parsed_string = ParserExpression?.ParsedExpression?.ToString();
-            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("inlist") || parsed_string.Contains("from_dataset")))
+            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("inlist") || parsed_string.Contains("from_dataset") || parsed_string.Contains("MatchRunProp")))
                 ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
 
             // define all the parameters in the expression
@@ -238,7 +238,7 @@ namespace MatchRunEngine
 
                 ParserExpression = new Expression(expression_string) { Parameters = old_parameters };
                 
-                if (expression_string != null && (expression_string.Contains("datetime") || expression_string.Contains("TimeSpanDays") || expression_string.Contains("AddTimeSpan") || expression_string.Contains("SubtractTimeSpan") || expression_string.Contains("inlist") || expression_string.Contains("from_dataset")))
+                if (expression_string != null && (expression_string.Contains("datetime") || expression_string.Contains("TimeSpanDays") || expression_string.Contains("AddTimeSpan") || expression_string.Contains("SubtractTimeSpan") || expression_string.Contains("inlist") || expression_string.Contains("from_dataset") || expression_string.Contains("MatchRunProp")))
                     ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
 
                 foreach (KeyValuePair<string, object> entry in values_to_replace)
@@ -500,6 +500,32 @@ namespace MatchRunEngine
 
             void NCalcExtensionFunctions(string name, FunctionArgs args)
             {
+                if (name == "MatchRunProp")
+                {
+                    if (args.Parameters.Length != 1)
+                        throw new ArgumentException("MatchRunProp() function requires exactly 1 argument (MatchRunProp('Tier'), MatchRunProp('OfferNumber'), or MatchRunProp('LastOfferNumber')): " + ParserExpression.ParsedExpression.ToString());
+
+                    List<string> AllowedInputs = new List<string>
+                    {
+                        "'Tier'"
+                        , "'OfferNumber'"
+                        , "'LastOfferNumber'"
+                    };
+                    string Input = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
+
+                    if (!AllowedInputs.Contains(Input))
+                        throw new ArgumentException("MatchRunProp() function only accepts 'Tier', 'OfferNumber', or 'LastOfferNumber' as input: " + ParserExpression.ParsedExpression.ToString());
+
+                    if (CheckForCorrectType) args.Result = 1;
+
+                    else
+                    {
+                        if (Input == "'Tier'")
+                        {
+                            args.Result = CandidateToEvaluate.MatchRunResults[Donor.donid];
+                        }
+                    }
+                }
                 if (name == "from_dataset")
                 {
                     if (args.Parameters.Length != 1)
