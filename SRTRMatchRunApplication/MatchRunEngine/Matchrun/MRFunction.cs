@@ -78,7 +78,7 @@ namespace MatchRunEngine
                             if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, Fields))
                             {
                                 Log.Information("Candidate matches filter {@candinfo}", candinfo);
-                                candidate.MatchRunResults[donor.Id] = new Offered(i, Rule.Name, Rule.TierList[i].CandidateFilterText);
+                                candidate.MatchRunResults[donor.Id] = new PotentialRecipient(i, Rule.Name, Rule.TierList[i].CandidateFilterText);
                                 break;
                             }
                             Log.Information("Candidate does not match filter {@candinfo}", candinfo);
@@ -88,7 +88,7 @@ namespace MatchRunEngine
                     for (int i = 0; i < Rule.TierList.Count; i++)
                     {
                         token.ThrowIfCancellationRequested();
-                        var cands = cands_passed_screen.Where(x => (x.MatchRunResults[donor.Id] is Offered) && (x.MatchRunResults[donor.Id] as Offered).Tier == i).ToList();
+                        var cands = cands_passed_screen.Where(x => (x.MatchRunResults[donor.Id] is PotentialRecipient) && (x.MatchRunResults[donor.Id] as PotentialRecipient).Tier == i).ToList();
                         if (cands.Count() == 0) continue;
                         foreach (var cand in cands)
                         {
@@ -104,7 +104,7 @@ namespace MatchRunEngine
 
                                 sortresults.Add((sortfield.SortNumberText, value));
                             }
-                            cand.MatchRunResults[donor.Id] = new Offered(i, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
+                            cand.MatchRunResults[donor.Id] = new PotentialRecipient(i, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
                         }
                     }
                     // verify that all candidates have been assigned (also means donor has been assigned)
@@ -116,14 +116,14 @@ namespace MatchRunEngine
                         throw new ArgumentException(exception_message);
                     }
                     // sort the candidates by their tier and then their sort fields
-                    var offered_cands = candidates.Where(x => x.MatchRunResults[donor.Id] is Offered).Select(x => x.MatchRunResults[donor.Id]).ToList();
+                    var offered_cands = candidates.Where(x => x.MatchRunResults[donor.Id] is PotentialRecipient).Select(x => x.MatchRunResults[donor.Id]).ToList();
                     offered_cands.Sort();
                     // set offer numbers and correct tiers so they start at 1 and not 0
                     int offernum = 1;
                     for (int i = 0; i < offered_cands.Count(); i++)
                     {
-                        (offered_cands[i] as Offered).Offer_Number = offernum;
-                        (offered_cands[i] as Offered).Tier += 1;
+                        (offered_cands[i] as PotentialRecipient).Offer_Number = offernum;
+                        (offered_cands[i] as PotentialRecipient).Tier += 1;
                         offernum++;
                     }
                     // add screened and null cands to the sorted list
@@ -215,9 +215,9 @@ namespace MatchRunEngine
                 string cand_string = "";
                 string cand_status = "";
                 // create the output line based on the type of matchrunresult the candidate had
-                if (candidate.MatchRunResults[donor.Id] is Offered)
+                if (candidate.MatchRunResults[donor.Id] is PotentialRecipient)
                 {
-                    var result = candidate.MatchRunResults[donor.Id] as Offered;
+                    var result = candidate.MatchRunResults[donor.Id] as PotentialRecipient;
                     cand_status = "offered";
                     cand_string = string.Join(
                             delimiter

@@ -461,10 +461,10 @@ namespace MatchRunEngine
                     internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && !(x.MatchRunResults[Donor.Id] is Screened) && !x.Transplanted).ToList();
                 else if (my_field.From == FromType.tier_candidates)
                 {
-                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.Id) && (CandidateToEvaluate.MatchRunResults[Donor.Id] is Offered))
+                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.Id) && (CandidateToEvaluate.MatchRunResults[Donor.Id] is PotentialRecipient))
                     {
-                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.Id] as Offered).Tier;
-                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && (x.MatchRunResults[Donor.Id] is Offered) && (x.MatchRunResults[Donor.Id] as Offered).Tier == tier_num).ToList();
+                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.Id] as PotentialRecipient).Tier;
+                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && (x.MatchRunResults[Donor.Id] is PotentialRecipient) && (x.MatchRunResults[Donor.Id] as PotentialRecipient).Tier == tier_num).ToList();
                     }
                     else throw new ArgumentException("cannot use tier_candidates internal dataset outside of a SortNumber");
                 }

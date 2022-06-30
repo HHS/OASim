@@ -172,7 +172,7 @@ namespace SimulationEngine
             candidates = MRFunction.RunMRFunction(PolicySystems.First().Value, candidates, donor, Fields, CancelToken);
             // filter down to potential recipients (offered result)
             // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
-            var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.Id] is Offered).ToList();
+            var potential_recipients = candidates.Where(c => c.MatchRunResults[donor.Id] is PotentialRecipient).ToList();
             var null_cand_ids = candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
             // place the organ
             var selected_cand = PlacementModels.First().Value.PlaceOrgan(donor, potential_recipients, Fields, Random);
