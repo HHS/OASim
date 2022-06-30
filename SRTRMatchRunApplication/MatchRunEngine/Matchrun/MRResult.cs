@@ -17,9 +17,9 @@ namespace MatchRunEngine
     public class PotentialRecipient : IMRResult
     {
         /// <summary>
-        /// The offers position in the list
+        /// The potential receipients position in the list
         /// </summary>
-        public int Offer_Number { get; set; }
+        public int Rank { get; set; }
         /// <summary>
         /// The tier this ofer was made in
         /// </summary>

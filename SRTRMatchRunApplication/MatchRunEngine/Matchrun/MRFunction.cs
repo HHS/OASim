@@ -122,7 +122,7 @@ namespace MatchRunEngine
                     int offernum = 1;
                     for (int i = 0; i < offered_cands.Count(); i++)
                     {
-                        (offered_cands[i] as PotentialRecipient).Offer_Number = offernum;
+                        (offered_cands[i] as PotentialRecipient).Rank = offernum;
                         (offered_cands[i] as PotentialRecipient).Tier += 1;
                         offernum++;
                     }
