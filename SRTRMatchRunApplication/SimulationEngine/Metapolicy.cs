@@ -153,14 +153,20 @@ namespace SimulationEngine
                 {
                     helper.AddExpressionFields(segments.SegmentFilter);
                     helper.AddExpressionFields(segments.OnSuccess.EndMatchRun);
-                    foreach (var expression in segments.OnSuccess.Remove)
+                    if (segments.OnSuccess.Remove != null)
                     {
-                        helper.AddExpressionFields(expression);
+                        foreach (var expression in segments.OnSuccess.Remove)
+                        {
+                            helper.AddExpressionFields(expression);
+                        }
                     }
                     helper.AddExpressionFields(segments.OnFailure.EndMatchRun);
-                    foreach (var expression in segments.OnFailure.Remove)
+                    if (segments.OnFailure.Remove != null)
                     {
-                        helper.AddExpressionFields(expression);
+                        foreach (var expression in segments.OnFailure.Remove)
+                        {
+                            helper.AddExpressionFields(expression);
+                        }
                     }
                 }
             }
