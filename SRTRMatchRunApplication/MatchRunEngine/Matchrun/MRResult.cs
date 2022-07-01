@@ -33,6 +33,10 @@ namespace MatchRunEngine
         /// </summary>
         public string TierName { get; set; }
         /// <summary>
+        /// Flag that indicates if the candidate was offered the organ
+        /// </summary>
+        public bool Offered { get; set; }
+        /// <summary>
         /// The list of sortfields and their values for this offer
         /// </summary>
         public List<(string name, object value)> SortFields { get; set; }

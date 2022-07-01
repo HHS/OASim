@@ -81,6 +81,7 @@ namespace SimulationEngine
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
         {
             if (Index == null || Index >= candidates.Count) return null;
+            (candidates[Index.GetValueOrDefault()].MatchRunResults[donor.Id] as PotentialRecipient).Offered = true;
             return candidates[Index.GetValueOrDefault()].Id;
         }
 
@@ -164,6 +165,7 @@ namespace SimulationEngine
                     break;
                 }
                 var result = Terms.Evaluate(donor, candidates[i], candidates, fields);
+                (candidates[i].MatchRunResults[donor.Id] as PotentialRecipient).Offered = true;
                 var acceptance_probability = Math.Exp(result) / (1 + Math.Exp(result));
                 var draw = random.NextDouble();
                 if (draw <= acceptance_probability)
@@ -261,7 +263,10 @@ namespace SimulationEngine
             if (selected_id is null)
                 Log.Debug("Discarding organ from {@donor}", donor.Id);
             else
-                Log.Debug("Allocating to candidate {@cand_id}",selected_id);
+            {
+                Log.Debug("Allocating to candidate {@cand_id}", selected_id);
+                (candidates[new_offer_number - 1].MatchRunResults[donor.Id] as PotentialRecipient).Offered = true;
+            }
             return selected_id;
         }
 
