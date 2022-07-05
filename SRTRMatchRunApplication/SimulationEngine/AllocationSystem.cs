@@ -103,7 +103,10 @@ namespace SimulationEngine
             var cand_tables = BuildTablesFromDirectory(Inputs.Candidate_Folder);
             var don_tables = BuildTablesFromDirectory(Inputs.Donor_Folder);
 
-            Events = ParseEvents(cand_tables.Concat(don_tables).ToList(), reqfields);
+            // combine tables and remove duplicates 
+            var alltables = cand_tables.Concat(don_tables).GroupBy(x => x.Name).Select(y => y.First()).ToList();
+
+            Events = ParseEvents(alltables, reqfields);
             // select events before cutoff if one is used
             if (cutoff != null)
             {
