@@ -92,14 +92,13 @@ namespace MatchRunEngine
         public static Dictionary<string, Candidate> CreateCandidatesForSimulation(List<DataSourceTable> cand_tables, List<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
         {
             var cand_events = all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
-            var cand_only_tables = cand_tables.Where(x => x.Type == TableType.cand_stable).ToList();
 
-            var cand_fields = GetHeaders(cand_only_tables);
+            var cand_fields = GetHeaders(cand_tables.Where(x => x.Type == TableType.cand_stable || x.Type == TableType.cand_timevarying).ToList());
             var cand_req_fields = requiredfields.Where(x => cand_fields.Contains(x.Key)).Select(x => x.Value).ToList();
 
             var candidatelist = new List<Candidate>();
             // create candidates from static tables
-            foreach (var table in cand_only_tables)
+            foreach (var table in cand_tables.Where(x => x.Type == TableType.cand_stable))
             {
                 var listofrows = ParseTableForData(table, requiredfields, false, candid);
                 foreach (var (id, dictionary) in listofrows)
