@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using static MatchRunEngine.DataSourceTable;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.Candidate;
+using Serilog;
 
 namespace SimulationEngine
 {
@@ -171,6 +172,28 @@ namespace SimulationEngine
         {
             // clear the cache
             MRFunction.CandDonValues.Clear();
+            // go through organ allocations
+            foreach (var allocation in OrganAllocations)
+            {
+                var doninfo = new { donid = donor.Id, filter = allocation.Name };
+                // check if policyfilter matches
+                if (allocation.PolicyFilter.Evaluate(donor, null, null, Fields, MRFunction.CandDonValues))
+                {
+                    Log.Information("Donor matches OrganAllocation {@doninfo}", doninfo);
+                    // select cands that match the listing filter
+                    var matching_cands = new List<Candidate>();
+                    foreach (var cand in candidates)
+                    {
+                        var candinfo = new { candid = cand.Id, filter = allocation.Name };
+                        if (allocation.ListingFilter.Evaluate(donor, cand, candidates, Fields, MRFunction.CandDonValues))
+                        {
+                            Log.Information("Candidate matches OrganAllocation {@candinfo}", candinfo);
+                        }
+                        Log.Information("Candidate does not match OrganAllocation {@candinfo}", candinfo);
+                    }
+                }
+                Log.Information("Donor does not match OrganAllocation {@doninfo}", doninfo);
+            }
             // run the match run
             candidates = MRFunction.RunMRFunction(PolicySystems.First().Value, candidates, donor, Fields, CancelToken);
             // filter down to potential recipients (offered result)
