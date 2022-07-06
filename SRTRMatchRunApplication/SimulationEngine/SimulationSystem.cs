@@ -262,13 +262,13 @@ namespace SimulationEngine
         public void WriteSimulationResults(string output_file)
         {
             new FileInfo(output_file).Directory.Create();
-            var allocation_results = new List<(DateTime, string, string, string)>();
+            var allocation_results = new List<(DateTime, string, string, string, string)>();
             foreach (var iteration in Iterations)
             {
                 allocation_results.AddRange(iteration.results);
             }
             var sorted_results = allocation_results.OrderBy(x => int.Parse(x.Item2)).ThenBy(x => x.Item1);
-            var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4)).Prepend("iteration,don_id,cand_id");
+            var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4, y.Item5)).Prepend("iteration,don_id,cand_id,organ");
             File.WriteAllLines(output_file, alloc_strings);
         }
     }
