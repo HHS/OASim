@@ -511,18 +511,50 @@ namespace MatchRunEngine
                         , "'OfferNumber'"
                         , "'LastOfferNumber'"
                     };
-                    string Input = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
+                    string input = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
 
-                    if (!AllowedInputs.Contains(Input))
+                    if (!AllowedInputs.Contains(input))
                         throw new ArgumentException("MatchRunProp() function only accepts 'Tier', 'OfferNumber', or 'LastOfferNumber' as input: " + ParserExpression.ParsedExpression.ToString());
 
                     if (CheckForCorrectType) args.Result = 1;
 
                     else
                     {
-                        if (Input == "'Tier'")
+                        IMRResult result = CandidateToEvaluate.MatchRunResults[Donor.donid];
+                        if (input == AllowedInputs[0]) // 'Tier'
                         {
-                            args.Result = CandidateToEvaluate.MatchRunResults[Donor.donid];
+                            if (result is PotentialRecipient)
+                            {
+                                args.Result = (result as PotentialRecipient).Tier;
+                            }
+                            else
+                            {
+                                throw new ArgumentException("MatchRunProp() function can only be called for candidates who've been included in a match run: " + ParserExpression.ParsedExpression.ToString());
+                            }
+                        }
+                        else if (input == AllowedInputs[1]) // 'OfferNumber'
+                        {
+                            if (result is PotentialRecipient)
+                            {
+                                args.Result = (result as PotentialRecipient).Rank;
+                            }
+                            else
+                            {
+                                throw new ArgumentException("MatchRunProp() function can only be called for candidates who've been included in a match run: " + ParserExpression.ParsedExpression.ToString());
+                            }
+                        }
+                        else // 'LastOfferNumber'
+                        {
+                            List<Candidate> candidates = Candidates.Where(x => x.MatchRunResults[Donor.donid] is PotentialRecipient && (x.MatchRunResults[Donor.donid] as PotentialRecipient).Offered).ToList();
+                            if (candidates.Count > 0)
+                            {
+                                candidates = candidates.OrderBy(x => (x.MatchRunResults[Donor.donid] as PotentialRecipient).Rank).ToList();
+                                args.Result = (candidates[^1].MatchRunResults[Donor.donid] as PotentialRecipient).Rank;
+                            }
+                            else
+                            {
+                                throw new ArgumentException("MatchRunProp() function can only be called for candidates who've been included in a match run: " + ParserExpression.ParsedExpression.ToString());
+                            }
                         }
                     }
                 }
