@@ -206,7 +206,7 @@ namespace SimulationEngine
                     foreach (var segment in allocation.MatchRunSegments)
                     {
                         var filtered_cands = new List<Candidate>();
-                        foreach (var cand in potential_recipients.Where(c => c.MatchRunResults[donor.Id] is PotentialRecipient))
+                        foreach (var cand in potential_recipients)
                         {
                             var candinfo = new { candid = cand.Id, segment = segment.Name };
                             if (segment.SegmentFilter.Evaluate(donor, cand, potential_recipients, Fields, MRFunction.CandDonValues))
