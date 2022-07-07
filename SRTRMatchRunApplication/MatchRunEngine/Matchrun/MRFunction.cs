@@ -75,7 +75,7 @@ namespace MatchRunEngine
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             var candinfo = new { candid = candidate.Id, rulename = Rule.Name, rulenum = i };
-                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, Fields))
+                            if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, Fields, CandDonValues))
                             {
                                 Log.Information("Candidate matches filter {@candinfo}", candinfo);
                                 candidate.MatchRunResults[donor.Id] = new Offered(i, Rule.Name, Rule.TierList[i].CandidateFilterText);
