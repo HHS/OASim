@@ -581,7 +581,7 @@ namespace MatchRunEngine
 
                     else
                     {
-                        string first_arg = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
+                        string first_arg = args.Parameters[0].ParsedExpression.ToString().Trim('[','\'', ']');
                         string first_value = string.Empty;
                         if (FieldRefs.ContainsKey(first_arg)) // first argument is a field name
                         {
