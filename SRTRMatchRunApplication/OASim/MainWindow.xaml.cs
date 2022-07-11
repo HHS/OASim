@@ -287,7 +287,7 @@ namespace OASim
             var iter_total_events = allocationSystem.Events.Count();
             var event_progress = (double)1 / iter_total_events;
             var update_progress = Math.Ceiling((double)iter_total_events / 100);
-            var progressgrid = progresspanel.Children[allocationSystem.Index] as Grid;
+            var progressgrid = progresspanel.Children[allocationSystem.Index + 1] as Grid;
             var progressbar = progressgrid.Children[0] as ProgressBar;
             var progresstext = progressgrid.Children[1] as TextBlock;
             await Dispatcher.UIThread.InvokeAsync(() => progressbar.Maximum = 1);
