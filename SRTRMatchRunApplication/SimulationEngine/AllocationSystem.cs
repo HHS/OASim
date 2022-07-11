@@ -201,7 +201,7 @@ namespace SimulationEngine
                     // filter down to potential recipients (offered result)
                     // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
                     var potential_recipients = matching_cands.Where(c => c.MatchRunResults[donor.Id] is PotentialRecipient).ToList();
-                    var null_cand_ids = candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
+                    var null_cand_ids = matching_cands.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
                     // filter the candidates based on the matchrunsegments
                     foreach (var segment in allocation.MatchRunSegments)
                     {
