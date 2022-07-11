@@ -520,7 +520,7 @@ namespace MatchRunEngine
 
                     else
                     {
-                        IMRResult result = CandidateToEvaluate.MatchRunResults[Donor.donid];
+                        IMRResult result = CandidateToEvaluate.MatchRunResults[Donor.Id];
                         if (input == AllowedInputs[0]) // 'Tier'
                         {
                             if (result is PotentialRecipient)
@@ -545,11 +545,11 @@ namespace MatchRunEngine
                         }
                         else // 'LastOfferNumber'
                         {
-                            List<Candidate> candidates = Candidates.Where(x => x.MatchRunResults[Donor.donid] is PotentialRecipient && (x.MatchRunResults[Donor.donid] as PotentialRecipient).Offered).ToList();
+                            List<Candidate> candidates = Candidates.Where(x => x.MatchRunResults[Donor.Id] is PotentialRecipient && (x.MatchRunResults[Donor.Id] as PotentialRecipient).Offered).ToList();
                             if (candidates.Count > 0)
                             {
-                                candidates = candidates.OrderBy(x => (x.MatchRunResults[Donor.donid] as PotentialRecipient).Rank).ToList();
-                                args.Result = (candidates[^1].MatchRunResults[Donor.donid] as PotentialRecipient).Rank;
+                                candidates = candidates.OrderBy(x => (x.MatchRunResults[Donor.Id] as PotentialRecipient).Rank).ToList();
+                                args.Result = (candidates[^1].MatchRunResults[Donor.Id] as PotentialRecipient).Rank;
                             }
                             else
                             {
