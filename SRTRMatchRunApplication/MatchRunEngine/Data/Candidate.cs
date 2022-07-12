@@ -124,14 +124,22 @@ namespace MatchRunEngine
                 candidatelist.Add(cand);
             }
 
-            // create dictionary of candidates
-            var cand_dict = new Dictionary<string, Candidate>();
-            foreach (var cand in candidatelist)
+            // get the event_datetimes of first events for each candidate
+            var first_events = cand_events.GroupBy(x => x.Id).Select(y => y.FirstOrDefault());
+            var event_dict = new Dictionary<string, DateTime?>();
+            foreach (var first_event in first_events)
             {
-                // set eligiblity to the first event that occurs for that candidate
-                cand.Eligibility_date = cand_events.FirstOrDefault(x => x.Id == cand.Id)?.Event_datetime;
-                // add candidate to dictionary
-                cand_dict.Add(cand.Id, cand);
+                event_dict.Add(first_event.Id, first_event.Event_datetime);
+            }
+
+            // create candidate dictionary and set its eligibility date if it exists
+            var cand_dict = candidatelist.ToDictionary(keySelector: x => x.Id, elementSelector: x => x);         
+            foreach (var cand in cand_dict)
+            {
+                if (event_dict.ContainsKey(cand.Key))
+                {
+                    cand.Value.Eligibility_date = event_dict[cand.Key];
+                }
             }
 
             return cand_dict;
