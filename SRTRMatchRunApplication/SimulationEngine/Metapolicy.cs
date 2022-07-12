@@ -101,6 +101,16 @@ namespace SimulationEngine
                 model.Location = !string.IsNullOrWhiteSpace(model.Location) ? ReturnFullPath(model.Location, metapolicy_path) : null;
             }
 
+            // create empty lists if Remove blocks are empty
+            foreach (var alloc in Metapolicy.OrganAllocations)
+            {
+                foreach (var segments in alloc.MatchRunSegments)
+                {
+                    if (segments.OnSuccess.Remove == null) segments.OnSuccess.Remove = new List<MRCategoricalExpression>();
+                    if (segments.OnFailure.Remove == null) segments.OnFailure.Remove = new List<MRCategoricalExpression>();
+                }
+            }
+
             return Metapolicy;
         }
 
@@ -152,21 +162,17 @@ namespace SimulationEngine
                 foreach (var segments in alloc.MatchRunSegments)
                 {
                     helper.AddExpressionFields(segments.SegmentFilter);
+
                     helper.AddExpressionFields(segments.OnSuccess.EndMatchRun);
-                    if (segments.OnSuccess.Remove != null)
+                    foreach (var expression in segments.OnSuccess.Remove)
                     {
-                        foreach (var expression in segments.OnSuccess.Remove)
-                        {
-                            helper.AddExpressionFields(expression);
-                        }
+                        helper.AddExpressionFields(expression);
                     }
+
                     helper.AddExpressionFields(segments.OnFailure.EndMatchRun);
-                    if (segments.OnFailure.Remove != null)
+                    foreach (var expression in segments.OnFailure.Remove)
                     {
-                        foreach (var expression in segments.OnFailure.Remove)
-                        {
-                            helper.AddExpressionFields(expression);
-                        }
+                        helper.AddExpressionFields(expression);
                     }
                 }
             }

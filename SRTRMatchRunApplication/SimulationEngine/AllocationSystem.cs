@@ -255,7 +255,10 @@ namespace SimulationEngine
                         }
                     }
                 }
-                Log.Information("Donor does not match OrganAllocation {@doninfo}", doninfo);
+                else
+                {
+                    Log.Information("Donor does not match OrganAllocation {@doninfo}", doninfo);
+                }
             }
 
             return results;
