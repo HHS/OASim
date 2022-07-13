@@ -69,7 +69,7 @@ namespace SimulationEngine
 
     }
 
-    public class Metapolicy
+    public class MetapolicyDescriptor
     {
         /// <summary>
         /// The name of the metapolicy
@@ -78,14 +78,14 @@ namespace SimulationEngine
         public List<PolicyDescriptor> Policies { get; set; }
         public List<PlacementModelDescriptor> PlacementModels { get; set; }
         public List<OrganAllocation> OrganAllocations { get; set; }
-        public Metapolicy() { }
-        public static Metapolicy DeserializeMetapolicy(string metapolicy_path)
+        public MetapolicyDescriptor() { }
+        public static MetapolicyDescriptor DeserializeMetapolicy(string metapolicy_path)
         {
             var input = new StreamReader(metapolicy_path);
             var deserializer = new DeserializerBuilder()
             .WithTypeConverter(new IncludeQuotes())
             .Build();
-            var Metapolicy = deserializer.Deserialize<Metapolicy>(input);
+            var Metapolicy = deserializer.Deserialize<MetapolicyDescriptor>(input);
             input.Close();
 
             // create full paths relative to the metapolicy path

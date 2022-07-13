@@ -5,7 +5,7 @@ using Xunit;
 using Xunit.Abstractions;
 using FluentAssertions;
 using SimulationEngine;
-using static SimulationEngine.Metapolicy;
+using static SimulationEngine.MetapolicyDescriptor;
 
 namespace MatchRunTests
 {
@@ -25,7 +25,7 @@ namespace MatchRunTests
         [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b.yml")]
         public void MetapolicyDeserializationTest(string FilePath)
         {
-            Metapolicy DeserializedMetapolicy = DeserializeMetapolicy(FilePath);
+            MetapolicyDescriptor DeserializedMetapolicy = DeserializeMetapolicy(FilePath);
         }
 
 

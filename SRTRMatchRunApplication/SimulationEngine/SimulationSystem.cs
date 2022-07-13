@@ -69,7 +69,7 @@ namespace SimulationEngine
         /// <summary>
         /// The deserialized metapolicy 
         /// </summary>
-        public Metapolicy MetaPolicy { get; set; }
+        public MetapolicyDescriptor MetaPolicy { get; set; }
 
         /// <summary>
         /// Empty constructor for the SimulationSystem
@@ -93,7 +93,7 @@ namespace SimulationEngine
             CutoffDate = inputs.Cutoff_Date is null ? null : inputs.Cutoff_Date;
             _cancellationToken = token;
 
-            MetaPolicy = Metapolicy.DeserializeMetapolicy(inputs.Metapolicy_File);
+            MetaPolicy = MetapolicyDescriptor.DeserializeMetapolicy(inputs.Metapolicy_File);
             // create dictionary of policy systems
             PolicySystems = new Dictionary<string, PolicySystem>();
             foreach (var policy in MetaPolicy.Policies)
@@ -232,7 +232,7 @@ namespace SimulationEngine
                     };
                     placementmodels.Add(model.Name, placement_model);
                 }
-                var metapolicy = Metapolicy.DeserializeMetapolicy(Inputs.Metapolicy_File);
+                var metapolicy = MetapolicyDescriptor.DeserializeMetapolicy(Inputs.Metapolicy_File);
                 var fields = CreateFields(RequiredFields, FieldDescriptors, LookUpTableDescriptors);
 
 
