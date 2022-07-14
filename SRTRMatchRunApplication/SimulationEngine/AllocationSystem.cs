@@ -18,9 +18,9 @@ namespace SimulationEngine
     public class AllocationSystem
     {
         /// <summary>
-        /// The dictionary of PolicySystems created per iteration
+        /// The Metapolicy to use for allocation
         /// </summary>
-        public Dictionary<string, PolicySystem> PolicySystems { get; set; }
+        public Metapolicy Metapolicy { get; set; }
         /// <summary>
         /// The Dictionary of Fields to use to run the allocation
         /// </summary>
@@ -29,14 +29,6 @@ namespace SimulationEngine
         /// The CancellationToken to use to stop the run early
         /// </summary>
         private CancellationToken CancelToken { get; set; }
-        /// <summary>
-        /// The dictionary of PlacementModels to use to allocate the organ
-        /// </summary>
-        public Dictionary<string, IPlacementModel> PlacementModels { get; set; }
-        /// <summary>
-        /// The list of organ allocations for placing the organ
-        /// </summary>
-        public List<OrganAllocation> OrganAllocations { get; set; }
         /// <summary>
         /// The candidate and donor folders to parse
         /// </summary>
@@ -75,17 +67,15 @@ namespace SimulationEngine
         /// </summary>
         /// <param name="iteration">The order of this allocationsystem</param>
         /// <param name="inputs">The candidate and donor folders</param>
-        /// <param name="models">The dictionary of placement models to use to allocate</param>
+        /// <param name="metapolicy">The metapolicy to use for allocation</param>
         /// <param name="randomseed">The base seed to use to create the random seed</param>
         /// <param name="token">The cancellationtoken to stop the run early</param>
-        public AllocationSystem(int iteration, IterationInputs inputs, Dictionary<string, PolicySystem> systems, Dictionary<string, IPlacementModel> models, List<OrganAllocation> allocations, Dictionary<string, IField> fields, int randomseed, CancellationToken token = default)
+        public AllocationSystem(int iteration, IterationInputs inputs, Metapolicy metapolicy, Dictionary<string, IField> fields, int randomseed, CancellationToken token = default)
         {
             Index = iteration;
             Inputs = inputs;
-            PolicySystems = systems;
+            Metapolicy = metapolicy;
             Fields = fields;
-            PlacementModels = models;
-            OrganAllocations = allocations;
 
             // create random seed and new random
             Random_Seed = randomseed + Index * 100;
@@ -177,7 +167,7 @@ namespace SimulationEngine
             // clear the cache
             MRFunction.CandDonValues.Clear();
             // go through organ allocations
-            foreach (var allocation in OrganAllocations)
+            foreach (var allocation in Metapolicy.OrganAllocations)
             {
                 var doninfo = new { donid = donor.Id, filter = allocation.Name };
                 // check if policyfilter matches
@@ -197,7 +187,7 @@ namespace SimulationEngine
                         Log.Information("Candidate does not match OrganAllocation {@candinfo}", candinfo);
                     }
                     // run the matchrun based on the allocation policy
-                    matching_cands = MRFunction.RunMRFunction(PolicySystems[allocation.Policy], matching_cands, donor, Fields, CancelToken);
+                    matching_cands = MRFunction.RunMRFunction(Metapolicy.PolicySystems[allocation.Policy], matching_cands, donor, Fields, CancelToken);
                     // filter down to potential recipients (offered result)
                     // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
                     var potential_recipients = matching_cands.Where(c => c.MatchRunResults[donor.Id] is PotentialRecipient).ToList();
@@ -217,7 +207,7 @@ namespace SimulationEngine
                             Log.Information("Candidate does not match SegmentFilter {@candinfo}", candinfo);
                         }
                         // run the placement model
-                        var selected_cand = PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, Fields, Random);
+                        var selected_cand = Metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, Fields, Random);
                         // OnSuccess
                         if (selected_cand != null)
                         {

@@ -1,0 +1,155 @@
+﻿using MatchRunEngine;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using static MatchRunEngine.FieldHelper;
+using static MatchRunEngine.TableDescriptor;
+
+namespace SimulationEngine
+{
+    public class Metapolicy
+    {
+        /// <summary>
+        /// The dictionary of Policy Systems used to validate the policy and create required fields
+        /// </summary>
+        public Dictionary<string, PolicySystem> PolicySystems { get; set; }
+        /// <summary>
+        /// The dictionary of placement models to use to place the allocated organs
+        /// </summary>
+        public Dictionary<string, IPlacementModel> PlacementModels { get; set; }
+        /// <summary>
+        /// List of derived field descriptors created from combining the derived field files
+        /// </summary>
+        public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; }
+        /// <summary>
+        /// The list of lookup table descriptors created from combining the lookup table files
+        /// </summary>
+        public List<ITableDescriptor> LookUpTableDescriptors { get; set; }
+        /// <summary>
+        /// The list of organ allocations to use when running the metapolicy
+        /// </summary>
+        public List<OrganAllocation> OrganAllocations { get; set; }
+
+        /// <summary>
+        /// Constructor for the Metapolicy from the given file
+        /// </summary>
+        /// <param name="descriptor_file">The MetapolicyDescriptor file</param>
+        public Metapolicy(string descriptor_file)
+        {
+            var descriptor = MetapolicyDescriptor.DeserializeMetapolicy(descriptor_file);
+            OrganAllocations = descriptor.OrganAllocations;
+
+            // create dictionary of policy systems
+            PolicySystems = new Dictionary<string, PolicySystem>();
+            foreach (var policy in descriptor.Policies)
+            {
+                PolicySystems.Add(policy.Name, new PolicySystem(policy.Allocation, policy.Screened));
+            }
+
+            // create dictionary of placement models
+            PlacementModels = new Dictionary<string, IPlacementModel>();
+            foreach (var model in descriptor.PlacementModels)
+            {
+                IPlacementModel placement_model = model.Type switch
+                {
+                    Model_Type.fixed_offer => new FixedOfferModel(model.Location),
+                    Model_Type.offer_acceptance => new OfferAcceptanceModel(model.Location),
+                    Model_Type.offer_only => new OfferOnlyModel(model.Location),
+                    _ => throw new NotImplementedException(),
+                };
+                PlacementModels.Add(model.Name, placement_model);
+            }
+            
+            // merge the derived and lookup descriptors
+            MergeDescriptors(descriptor);
+        }
+
+        /// <summary>
+        /// Merges the descriptor files together and checks if they have any duplicates
+        /// </summary>
+        /// <param name="descriptor">The metapolicydescriptor to use</param>
+        private void MergeDescriptors(MetapolicyDescriptor descriptor)
+        {
+            // combine all the derived files
+            DerivedFieldDescriptors = new List<IFieldDescriptor>();
+            foreach (var policy in descriptor.Policies)
+            {
+                if (!string.IsNullOrWhiteSpace(policy.Derived))
+                {
+                    DerivedFieldDescriptors.AddRange(DeseralizeDerivedInput(policy.Derived));
+                }
+            }
+            // check that theyre all unique
+            var derived_repeats = DerivedFieldDescriptors.GroupBy(x => x.Name).Where(g => g.Count() > 1);
+            if (derived_repeats.Any())
+            {
+                throw new Exception($"Error: Derived Fields must be unique. The following fields are repeated: " + Environment.NewLine + string.Join(',', derived_repeats.Select(x => x.Key)));
+            }
+
+            // combine all the lookup files
+            LookUpTableDescriptors = new List<ITableDescriptor>();
+            foreach (var policy in descriptor.Policies)
+            {
+                if (!string.IsNullOrWhiteSpace(policy.Tables))
+                {
+                    LookUpTableDescriptors.AddRange(DeseralizeTableInput(policy.Tables));
+                }
+            }
+            // check that theyre all unique
+            var lookup_repeats = LookUpTableDescriptors.GroupBy(x => x.Name).Where(g => g.Count() > 1);
+            if (lookup_repeats.Any())
+            {
+                throw new Exception($"Error: Lookup Tables must be unique. The following tables are repeated: " + Environment.NewLine + string.Join(',', lookup_repeats.Select(x => x.Key)));
+            }
+        }
+
+        /// <summary>
+        /// Gets all the fields required to run the metapolicy
+        /// </summary>
+        /// <param name="output">The type of output requested by the run</param>
+        /// <param name="token">A cancellationtoken to cancel the parsing early</param>
+        /// <returns></returns>
+        public Dictionary<string, RequiredField> GetRequiredFields(OutputType output, CancellationToken token = default)
+        {
+            // set required fields for each policy system and placement model
+            var RequiredFields = new Dictionary<string, RequiredField>();
+            var helper = new RequiredFieldHelper(RequiredFields);
+
+            foreach (var system in PolicySystems)
+            {
+                RequiredFields = helper.GetRequiredFields(system.Value, DerivedFieldDescriptors, LookUpTableDescriptors, output, token);
+            }
+            foreach (var model in PlacementModels.Values)
+            {
+                model.AddRequiredFields(RequiredFields);
+            }
+            // set required fields for metapolicy segments
+            foreach (var alloc in OrganAllocations)
+            {
+                helper.AddExpressionFields(alloc.PolicyFilter);
+                helper.AddExpressionFields(alloc.ListingFilter);
+
+                foreach (var segments in alloc.MatchRunSegments)
+                {
+                    helper.AddExpressionFields(segments.SegmentFilter);
+
+                    helper.AddExpressionFields(segments.OnSuccess.EndMatchRun);
+                    foreach (var expression in segments.OnSuccess.Remove)
+                    {
+                        helper.AddExpressionFields(expression);
+                    }
+
+                    helper.AddExpressionFields(segments.OnFailure.EndMatchRun);
+                    foreach (var expression in segments.OnFailure.Remove)
+                    {
+                        helper.AddExpressionFields(expression);
+                    }
+                }
+            }
+
+            return RequiredFields;
+        }
+
+    }
+}
