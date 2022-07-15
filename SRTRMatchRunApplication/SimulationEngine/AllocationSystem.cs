@@ -212,13 +212,13 @@ namespace SimulationEngine
                         if (selected_cand != null)
                         {
                             var candidate = potential_recipients.First(x => x.Id == selected_cand);
-                            // remove organs from donor
+                            // remove organ(s) from donor and record transplant to recipient
                             foreach (var remove in segment.OnSuccess.Remove)
                             {
                                 var organ = remove.Evaluate(donor, candidate, filtered_cands, Fields, MRFunction.CandDonValues);
                                 donor.Organs.Remove(organ);
                                 results.Add((selected_cand, organ, null_cand_ids));
-                                Log.Information("{@organ} removed from Donor {@donor} after placement", organ, donor.Id);
+                                Log.Information("{@organ} removed from Donor {@donor} after placement with Candidate {@candidate}", organ, donor.Id, candidate.Id);
                             }
                             // check if we need to end the matchrun
                             if (segment.OnSuccess.EndMatchRun.Evaluate(donor, candidate, potential_recipients, Fields, MRFunction.CandDonValues))
