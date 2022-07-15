@@ -18,6 +18,10 @@ namespace MatchRunEngine
         /// The string "don_event_datetime" which is used to identify when the donor event takes place
         /// </summary>
         public static readonly string don_event_datetime = "don_event_datetime";
+        /// <summary>
+        /// The string "don_organs" which is used to identify the organs made available by the donor
+        /// </summary>
+        public static readonly string don_organs = "don_organs";
 
         /// <summary>
         /// The Id is used to identify the donor
@@ -26,7 +30,7 @@ namespace MatchRunEngine
         /// <summary>
         /// The type of organ that is being allocated in string format
         /// </summary>
-        public string OrganType { get; set; }
+        public List<string> Organs { get; set; }
         /// <summary>
         /// The ValueDictionary containg all the values for the Donor 
         /// </summary>
@@ -38,10 +42,10 @@ namespace MatchRunEngine
         /// <param name="id">The Id in string format</param>
         /// <param name="organType">The OrganType in string format</param>
         /// <param name="dictionaries">The Dictionaries containing the donor values in ValueDictionary format</param>
-        public Donor(string id, string organType, ValueDictionary dictionaries)
+        public Donor(string id, List<string> organs, ValueDictionary dictionaries)
         {
             Id = id;
-            OrganType = organType;
+            Organs = organs;
             Dictionaries = dictionaries;
         }
 
@@ -58,7 +62,7 @@ namespace MatchRunEngine
             var listofrows = ParseTableForData(table, requiredfields, allfields, donid);
             foreach (var (id, dictionary) in listofrows)
             {
-                var donor = new Donor(id, "organ_1", dictionary);
+                var donor = new Donor(id, new List<string>(), dictionary);
                 donorlist.Add(donor);
             }
             return donorlist;

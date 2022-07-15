@@ -5,7 +5,7 @@ using Xunit;
 using Xunit.Abstractions;
 using FluentAssertions;
 using SimulationEngine;
-using static SimulationEngine.Metapolicy;
+using static SimulationEngine.MetapolicyDescriptor;
 
 namespace MatchRunTests
 {
@@ -18,13 +18,49 @@ namespace MatchRunTests
             this.output = output;
         }
 
-        [Fact]
-        public void MetapolicyDeserializationTest()
+        [Theory]
+        [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\metapolicy\\metapolicy_kp_2a.yml")]
+        [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\metapolicy\\metapolicy_kp_2b.yml")]
+        [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\metapolicy\\metapolicy_li_only.yml")]
+        [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b.yml")]
+        public void MetapolicyDeserializationTest(string FilePath)
         {
-            string FilePath = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\metapolicy\\metapolicy_kp_2a.yml";
-            Metapolicy DeserializedMetapolicy = DeserializeMetapolicy(FilePath);
+            MetapolicyDescriptor DeserializedMetapolicy = DeserializeMetapolicy(FilePath);
         }
 
+        [Fact]
+        public async void MetapolicyResultsTest()
+        {
+            var real_results = new List<(DateTime, string, string, string, string)>
+            {
+                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "KI_don_1", "KI_ID_19718", "LK"),
+                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "KI_don_1", "KI_ID_27423", "RK"),
+                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "PK_don_1", "PK_ID_1638", "PA"),
+                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "PK_don_1", "KI_ID_997", "LK"),
+                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "PK_don_1", "KI_ID_5381", "RK"),
+            };
 
+            var inputs = new SimulationInputs
+            {
+                Iterations = new List<IterationInputs>
+                {
+                    new IterationInputs()
+                    {
+                        Candidate_Folder = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\cand",
+                        Donor_Folder = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\don"
+                    }
+                },
+                Metapolicy_File = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b.yml",
+                Random_Seed = 12345
+            };
+            var system = new SimulationSystem(inputs, MatchRunEngine.OutputType.standard);
+            system.SetRequiredFields();
+            system.SetUpSystem();
+            system.Iterations[0].CreateData(system.RequiredFields, null);
+
+            await system.Iterations[0].RunSimulationAsync("", null);
+
+            system.Iterations[0].results.Should().BeEquivalentTo(real_results);
+        }
     }
 }

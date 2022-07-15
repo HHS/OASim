@@ -94,12 +94,7 @@ namespace OASim
                 profiles.Add(profile);
 
             profile.name = name;
-            profile.policy = inputpanel.policy_file.textbox.Text;
-            profile.derived = inputpanel.derived_file.textbox.Text;
-            profile.screened = inputpanel.screened_file.textbox.Text;
-            profile.tables = inputpanel.tables_file.textbox.Text;
-            profile.placementmodel = inputpanel.placement_file.textbox.Text;
-            profile.model_type = inputpanel.model_type;
+            profile.metapolicy_file = inputpanel.metapolicy_file.textbox.Text;
             profile.random_seed = inputpanel.random_seed.textbox.Text;
             profile.cutoff_date = inputpanel.cutoff_date.textbox.Text;
             profile.candidate_folder = inputpanel.candidate_folder.textbox.Text;
@@ -184,10 +179,7 @@ namespace OASim
 
             foreach (var profile in newprofiles)
             {
-                profile.policy = CreateCompletePath(path, profile.policy);
-                profile.derived = CreateCompletePath(path, profile.derived);
-                profile.screened = CreateCompletePath(path, profile.screened);
-                profile.tables = CreateCompletePath(path, profile.tables);
+                profile.metapolicy_file = CreateCompletePath(path, profile.metapolicy_file);
                 profile.candidate_folder = CreateCompletePath(path, profile.candidate_folder);
                 profile.donor_folder = CreateCompletePath(path, profile.donor_folder);
                 profile.output_file = CreateCompletePath(path, "output\\output.csv");

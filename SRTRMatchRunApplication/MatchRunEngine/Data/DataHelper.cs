@@ -134,7 +134,17 @@ namespace MatchRunEngine
             string idcol;
             string eventcol;
 
-            foreach (var table in tables.Where(x => x.Type == TableType.timevarying))
+            // construct a merged table of all donor organ input data
+            var organs_tbl = new DataTable();
+            organs_tbl.Columns.Add(donid, typeof(string));
+            organs_tbl.Columns.Add(don_organs, typeof(string));
+            foreach (var table in tables.Where(x => x.Type == TableType.don_organs))
+            {
+                organs_tbl.Merge(table.Values);
+                organs_tbl.AcceptChanges();
+            }
+
+            foreach (var table in tables.Where(x => x.Type == TableType.cand_timevarying || x.Type == TableType.don_info))
             {
                 if (table.Values.Columns.Contains(candid))
                 {
@@ -167,7 +177,13 @@ namespace MatchRunEngine
                         }
                         else if (idcol == donid)
                         {
-                            eventlist.Add(new Don_Event(patid, event_datetime, dictionaries));
+                            List<string> organs = (
+                                from orow in organs_tbl.AsEnumerable()
+                                let organ = orow.Field<string>(don_organs)
+                                where orow[donid].Equals(patid)
+                                select organ
+                                ).ToList<string>();
+                            eventlist.Add(new Don_Event(patid, event_datetime, organs, dictionaries));
                         }
                     }
                 }

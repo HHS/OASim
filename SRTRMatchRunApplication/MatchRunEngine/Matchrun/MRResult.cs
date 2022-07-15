@@ -12,14 +12,14 @@ namespace MatchRunEngine
     }
 
     /// <summary>
-    /// The Offered result occurs when the candidate is offered the organ by the matchrun
+    /// The PotentialRecipient result occurs when the candidate passes the screening and is ranked on the matchrun
     /// </summary>
-    public class Offered : IMRResult
+    public class PotentialRecipient : IMRResult
     {
         /// <summary>
-        /// The offers position in the list
+        /// The potential receipients position in the list
         /// </summary>
-        public int Offer_Number { get; set; }
+        public int Rank { get; set; }
         /// <summary>
         /// The tier this ofer was made in
         /// </summary>
@@ -33,17 +33,21 @@ namespace MatchRunEngine
         /// </summary>
         public string TierName { get; set; }
         /// <summary>
+        /// Flag that indicates if the candidate was offered the organ
+        /// </summary>
+        public bool Offered { get; set; }
+        /// <summary>
         /// The list of sortfields and their values for this offer
         /// </summary>
         public List<(string name, object value)> SortFields { get; set; }
 
         /// <summary>
-        /// Constructor to create an offer without sort fields
+        /// Constructor to create a PotentialRecipient without sort fields
         /// </summary>
         /// <param name="tier">The tier the offer was made in</param>
         /// <param name="rulename">The name of the rule</param>
         /// <param name="tiername">The name of the tier</param>
-        public Offered(int tier, string rulename, string tiername)
+        public PotentialRecipient(int tier, string rulename, string tiername)
         {
             Tier = tier;
             RuleName = rulename;
@@ -51,13 +55,13 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Constructor to create an offer with sort fields
+        /// Constructor to create a PotentialRecipient with sort fields
         /// </summary>
         /// <param name="tier">The tier the offer was made in</param>
         /// <param name="rulename">The name of the rule</param>
         /// <param name="tiername">The name of the tier</param>
         /// <param name="sortfields">The list of sort fields</param>
-        public Offered(int tier, string rulename, string tiername, List<(string name, object value)> sortfields)
+        public PotentialRecipient(int tier, string rulename, string tiername, List<(string name, object value)> sortfields)
         {
             Tier = tier;
             RuleName = rulename;
@@ -66,7 +70,7 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Function to compare Offered results to other IMRResults. Sorts above Screened and Null_Data, then by tier, then by sort fields
+        /// Function to compare PotentialRecipient results to other IMRResults. Sorts above Screened and Null_Data, then by tier, then by sort fields
         /// </summary>
         /// <param name="other">The IMRResult to compare to</param>
         /// <returns>The result of the comparison (1 if higher, -1 if lower, 0 if equal)</returns>
@@ -76,11 +80,11 @@ namespace MatchRunEngine
             if (other is Screened || other is Null_Data)
                 ret = -1;
             else
-                ret = Tier.CompareTo((other as Offered).Tier);
+                ret = Tier.CompareTo((other as PotentialRecipient).Tier);
 
             if (ret == 0)
             {
-                var other_offer = other as Offered;
+                var other_offer = other as PotentialRecipient;
                 for (int i = 0; i < SortFields.Count; i++)
                 {
                     if (other_offer.SortFields[i].value is DateTime && SortFields[i].value is DateTime)
@@ -133,7 +137,7 @@ namespace MatchRunEngine
         {
             int ret = 0;
 
-            if (other is Offered)
+            if (other is PotentialRecipient)
                 ret = 1;
             else if (other is Null_Data)
                 ret = -1;
@@ -160,7 +164,7 @@ namespace MatchRunEngine
         {
             int ret = 0;
 
-            if (other is Screened || other is Offered)
+            if (other is Screened || other is PotentialRecipient)
                 ret = 1;
 
             return ret;

@@ -1,90 +1,155 @@
-﻿using System;
+﻿using MatchRunEngine;
+using System;
 using System.Collections.Generic;
-using System.Text;
-using MatchRunEngine;
-using System.IO;
-using YamlDotNet.Serialization;
+using System.Linq;
+using System.Threading;
+using static MatchRunEngine.FieldHelper;
+using static MatchRunEngine.TableDescriptor;
 
 namespace SimulationEngine
 {
-    public class PolicyDescriptor
-    {
-        public string Name { get; set; }
-        /// <summary>
-        /// The location of the yaml file used to create the Policy for the PolicySystem
-        /// </summary>
-        public string Allocation { get; set; }
-        /// <summary>
-        /// The location of the yaml file that defines derived field descriptors
-        /// </summary>
-        public string Derived { get; set; }
-        /// <summary>
-        /// The location of the yaml file used to create Screens for the PolicySystem
-        /// </summary>
-        public string Screened { get; set; }
-        /// <summary>
-        /// The location of the yaml file that defines table descriptors 
-        /// </summary>
-        public string Tables { get; set; }
-        public PolicyDescriptor() { }
-    }
-
-    public class PlacementModelDescriptor
-    {
-        public string Name { get; set; }
-        public string Location { get; set; }
-        public string Type { get; set; }
-        public PlacementModelDescriptor() { }
-    }
-
-    public class MatchRunSegmentEndpoint
-    {
-        public List<MRCategoricalExpression> Remove { get; set; }
-        public MRBooleanExpression EndMatchRun { get; set; }
-        public MatchRunSegmentEndpoint() { }
-    }
-
-    public class MatchRunSegment
-    {
-        public string Name { get; set; }
-        public MRBooleanExpression SegmentFilter { get; set; }
-        public string PlacementModel { get; set; }
-        public MatchRunSegmentEndpoint OnSuccess { get; set; }
-        public MatchRunSegmentEndpoint OnFailure { get; set; }
-        public MatchRunSegment() { }
-        
-    }
-
-    public class OrganAllocation
-    {
-        public string Name { get; set; }
-        public MRBooleanExpression PolicyFilter { get; set; }
-        public MRBooleanExpression ListingFilter { get; set; }
-        public string Policy { get; set; }
-        public List<MatchRunSegment> MatchRunSegments { get; set; }
-        public OrganAllocation() { }
-
-    }
-
     public class Metapolicy
     {
         /// <summary>
-        /// The name of the metapolicy
+        /// The dictionary of Policy Systems used to validate the policy and create required fields
         /// </summary>
-        public string Name { get; set; }
-        public List<PolicyDescriptor> Policies { get; set; }
-        public List<PlacementModelDescriptor> PlacementModels { get; set; }
+        public Dictionary<string, PolicySystem> PolicySystems { get; set; }
+        /// <summary>
+        /// The dictionary of placement models to use to place the allocated organs
+        /// </summary>
+        public Dictionary<string, IPlacementModel> PlacementModels { get; set; }
+        /// <summary>
+        /// List of derived field descriptors created from combining the derived field files
+        /// </summary>
+        public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; }
+        /// <summary>
+        /// The list of lookup table descriptors created from combining the lookup table files
+        /// </summary>
+        public List<ITableDescriptor> LookUpTableDescriptors { get; set; }
+        /// <summary>
+        /// The list of organ allocations to use when running the metapolicy
+        /// </summary>
         public List<OrganAllocation> OrganAllocations { get; set; }
-        public Metapolicy() { }
-        public static Metapolicy DeserializeMetapolicy(string metapolicy_path)
+
+        /// <summary>
+        /// Constructor for the Metapolicy from the given file
+        /// </summary>
+        /// <param name="descriptor_file">The MetapolicyDescriptor file</param>
+        public Metapolicy(string descriptor_file)
         {
-            var input = new StreamReader(metapolicy_path);
-            var deserializer = new Deserializer();
-            var Metapolicy = deserializer.Deserialize<Metapolicy>(input);
-            input.Close();
+            var descriptor = MetapolicyDescriptor.DeserializeMetapolicy(descriptor_file);
+            OrganAllocations = descriptor.OrganAllocations;
 
-            return Metapolicy;
+            // create dictionary of policy systems
+            PolicySystems = new Dictionary<string, PolicySystem>();
+            foreach (var policy in descriptor.Policies)
+            {
+                PolicySystems.Add(policy.Name, new PolicySystem(policy.Allocation, policy.Screened));
+            }
+
+            // create dictionary of placement models
+            PlacementModels = new Dictionary<string, IPlacementModel>();
+            foreach (var model in descriptor.PlacementModels)
+            {
+                IPlacementModel placement_model = model.Type switch
+                {
+                    Model_Type.fixed_offer => new FixedOfferModel(model.Location),
+                    Model_Type.offer_acceptance => new OfferAcceptanceModel(model.Location),
+                    Model_Type.offer_only => new OfferOnlyModel(model.Location),
+                    _ => throw new NotImplementedException(),
+                };
+                PlacementModels.Add(model.Name, placement_model);
+            }
+            
+            // merge the derived and lookup descriptors
+            MergeDescriptors(descriptor);
         }
-    }
 
+        /// <summary>
+        /// Merges the descriptor files together and checks if they have any duplicates
+        /// </summary>
+        /// <param name="descriptor">The metapolicydescriptor to use</param>
+        private void MergeDescriptors(MetapolicyDescriptor descriptor)
+        {
+            // combine all the derived files
+            DerivedFieldDescriptors = new List<IFieldDescriptor>();
+            foreach (var policy in descriptor.Policies)
+            {
+                if (!string.IsNullOrWhiteSpace(policy.Derived))
+                {
+                    DerivedFieldDescriptors.AddRange(DeseralizeDerivedInput(policy.Derived));
+                }
+            }
+            // check that theyre all unique
+            var derived_repeats = DerivedFieldDescriptors.GroupBy(x => x.Name).Where(g => g.Count() > 1);
+            if (derived_repeats.Any())
+            {
+                throw new Exception($"Error: Derived Fields must be unique. The following fields are repeated: " + Environment.NewLine + string.Join(',', derived_repeats.Select(x => x.Key)));
+            }
+
+            // combine all the lookup files
+            LookUpTableDescriptors = new List<ITableDescriptor>();
+            foreach (var policy in descriptor.Policies)
+            {
+                if (!string.IsNullOrWhiteSpace(policy.Tables))
+                {
+                    LookUpTableDescriptors.AddRange(DeseralizeTableInput(policy.Tables));
+                }
+            }
+            // check that theyre all unique
+            var lookup_repeats = LookUpTableDescriptors.GroupBy(x => x.Name).Where(g => g.Count() > 1);
+            if (lookup_repeats.Any())
+            {
+                throw new Exception($"Error: Lookup Tables must be unique. The following tables are repeated: " + Environment.NewLine + string.Join(',', lookup_repeats.Select(x => x.Key)));
+            }
+        }
+
+        /// <summary>
+        /// Gets all the fields required to run the metapolicy
+        /// </summary>
+        /// <param name="output">The type of output requested by the run</param>
+        /// <param name="token">A cancellationtoken to cancel the parsing early</param>
+        /// <returns></returns>
+        public Dictionary<string, RequiredField> GetRequiredFields(OutputType output, CancellationToken token = default)
+        {
+            // set required fields for each policy system and placement model
+            var RequiredFields = new Dictionary<string, RequiredField>();
+            var helper = new RequiredFieldHelper(RequiredFields);
+
+            foreach (var system in PolicySystems)
+            {
+                RequiredFields = helper.GetRequiredFields(system.Value, DerivedFieldDescriptors, LookUpTableDescriptors, output, token);
+            }
+            foreach (var model in PlacementModels.Values)
+            {
+                model.AddRequiredFields(RequiredFields);
+            }
+            // set required fields for metapolicy segments
+            foreach (var alloc in OrganAllocations)
+            {
+                helper.AddExpressionFields(alloc.PolicyFilter);
+                helper.AddExpressionFields(alloc.ListingFilter);
+
+                foreach (var segments in alloc.MatchRunSegments)
+                {
+                    helper.AddExpressionFields(segments.SegmentFilter);
+
+                    helper.AddExpressionFields(segments.OnSuccess.EndMatchRun);
+                    foreach (var expression in segments.OnSuccess.Remove)
+                    {
+                        helper.AddExpressionFields(expression);
+                    }
+
+                    helper.AddExpressionFields(segments.OnFailure.EndMatchRun);
+                    foreach (var expression in segments.OnFailure.Remove)
+                    {
+                        helper.AddExpressionFields(expression);
+                    }
+                }
+            }
+
+            return RequiredFields;
+        }
+
+    }
 }

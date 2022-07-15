@@ -7,7 +7,6 @@ using System.Threading;
 using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;
-using static MatchRunEngine.TableDescriptor;
 using static MatchRunEngine.DataSourceTable;
 
 
@@ -43,25 +42,17 @@ namespace SimulationEngine
         /// </summary>
         public List<IFieldDescriptor> FieldDescriptors { get; set; }
         /// <summary>
-        /// The list of lookup table descriptors created from the input
-        /// </summary>
-        public List<ITableDescriptor> LookUpTableDescriptors { get; set; }
-        /// <summary>
-        /// The dictionary of RequiredFields for the given Policy and Placement Model
+        /// The dictionary of Required Fields used for creating data 
         /// </summary>
         public Dictionary<string, RequiredField> RequiredFields { get; set; }
-        /// <summary>
-        /// The Policy System used to validate the policy and create required fields
-        /// </summary>
-        public PolicySystem PolicySystem { get; set; }
-        /// <summary>
-        /// The placement model to use to place the allocated organs
-        /// </summary>
-        public IPlacementModel PlacementModel { get; set; }
         /// <summary>
         /// The list of iterations created from the IterationInputs in SimulationInputs
         /// </summary>
         public List<AllocationSystem> Iterations { get; set; } = new List<AllocationSystem>();
+        /// <summary>
+        /// The Metapolicy used in the simulation
+        /// </summary>
+        public Metapolicy Metapolicy { get; set; }
 
         /// <summary>
         /// Empty constructor for the SimulationSystem
@@ -85,38 +76,32 @@ namespace SimulationEngine
             CutoffDate = inputs.Cutoff_Date is null ? null : inputs.Cutoff_Date;
             _cancellationToken = token;
 
-            PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File);
-
-            IPlacementModel placement_model = Inputs.Model_Type switch
-            {
-                Model_Type.fixed_offer => new FixedOfferModel(Inputs.Model_File),
-                Model_Type.offer_acceptance => new OfferAcceptanceModel(Inputs.Model_File),
-                Model_Type.offer_only => new OfferOnlyModel(Inputs.Model_File),
-                _ => throw new NotImplementedException(),
-            };
-            PlacementModel = placement_model;
+            Metapolicy = new Metapolicy(inputs.Metapolicy_File);
         }
 
         /// <summary>
         /// Validate the Policy System
         /// </summary>
         /// <returns>The validation results</returns>
-        public Validation_Results_Output ValidatePolicy()
+        public List<(string, Validation_Results_Output)> ValidatePolicy()
         {
-            PolicySystem.ValidatePolicy(Inputs.Screened_File);
-            return PolicySystem.Validation_results;
+            var all_results = new List<(string, Validation_Results_Output)>();
+            var deserialized_descriptor = MetapolicyDescriptor.DeserializeMetapolicy(Inputs.Metapolicy_File);
+            foreach (var policy in Metapolicy.PolicySystems)
+            {
+                var screenedfile = deserialized_descriptor.Policies.Where(x => x.Name == policy.Key).First().Screened;
+                policy.Value.ValidatePolicy(screenedfile);
+                all_results.Add((policy.Key, policy.Value.Validation_results));
+            }
+            return all_results;
         }
 
         /// <summary>
-        /// Parses the inputs to set the required fields for this system
+        /// Sets the required fields by parsing the metapolicy
         /// </summary>
         public void SetRequiredFields()
         {
-            var derived_descriptors = !string.IsNullOrWhiteSpace(Inputs.Derived_File) ? DeseralizeDerivedInput(Inputs.Derived_File) : new List<IFieldDescriptor>();
-            LookUpTableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
-
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_descriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
-            PlacementModel.AddRequiredFields(RequiredFields);
+            RequiredFields = Metapolicy.GetRequiredFields(OutputType, _cancellationToken);
         }
 
         /// <summary>
@@ -130,7 +115,7 @@ namespace SimulationEngine
             {
                 var cand_headers = GetHeaders(Inputs.Iterations[i].Candidate_Folder);
                 var don_headers = GetHeaders(Inputs.Iterations[i].Donor_Folder);
-                var iter_descriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+                var iter_descriptors = CreateFieldDescriptors(Metapolicy.DerivedFieldDescriptors, cand_headers, don_headers);
 
                 var (valid, missingfields) = ValidateFields(RequiredFields, iter_descriptors);
                 results.Add((i, valid, missingfields));
@@ -146,17 +131,14 @@ namespace SimulationEngine
             // set FieldDescriptors using the first iterations headers
             var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
             var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
-            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+            FieldDescriptors = CreateFieldDescriptors(Metapolicy.DerivedFieldDescriptors, cand_headers, don_headers);
 
             for (int i = 0; i < Inputs.Iterations.Count; i++)
             {
-                var allocsystem = new AllocationSystem(i, Inputs.Iterations[i], PlacementModel, RandomSeed, _cancellationToken)
-                {
-                    // create policy system and fields for each iteraton to avoid concurrency errors with expressions
-                    PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File),
-                    Fields = CreateFields(RequiredFields, FieldDescriptors, LookUpTableDescriptors)
-                };
-                Iterations.Add(allocsystem);
+                var iter_metapolicy = new Metapolicy(Inputs.Metapolicy_File);
+                var fields = CreateFields(RequiredFields, FieldDescriptors, iter_metapolicy.LookUpTableDescriptors);
+
+                Iterations.Add(new AllocationSystem(i, Inputs.Iterations[i], iter_metapolicy, fields, RandomSeed, _cancellationToken));
             }
         }
 
@@ -169,7 +151,7 @@ namespace SimulationEngine
             // set FieldDescriptors using the first iterations headers
             var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
             var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
-            FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, cand_headers, don_headers);
+            FieldDescriptors = CreateFieldDescriptors(Metapolicy.DerivedFieldDescriptors, cand_headers, don_headers);
 
             var fieldsources = GetFieldSources(RequiredFields, FieldDescriptors);
             WriteRequiredFields(RequiredFields, fieldsources, outputLocation);
@@ -182,13 +164,13 @@ namespace SimulationEngine
         public void WriteSimulationResults(string output_file)
         {
             new FileInfo(output_file).Directory.Create();
-            var allocation_results = new List<(DateTime, string, string, string)>();
+            var allocation_results = new List<(DateTime, string, string, string, string)>();
             foreach (var iteration in Iterations)
             {
                 allocation_results.AddRange(iteration.results);
             }
             var sorted_results = allocation_results.OrderBy(x => int.Parse(x.Item2)).ThenBy(x => x.Item1);
-            var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4)).Prepend("iteration,don_id,cand_id");
+            var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4, y.Item5)).Prepend("iteration,don_id,cand_id,organ");
             File.WriteAllLines(output_file, alloc_strings);
         }
     }

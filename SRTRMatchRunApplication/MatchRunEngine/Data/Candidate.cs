@@ -93,12 +93,12 @@ namespace MatchRunEngine
         {
             var cand_events = all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
 
-            var cand_fields = GetHeaders(cand_tables);
+            var cand_fields = GetHeaders(cand_tables.Where(x => x.Type == TableType.cand_stable || x.Type == TableType.cand_timevarying).ToList());
             var cand_req_fields = requiredfields.Where(x => cand_fields.Contains(x.Key)).Select(x => x.Value).ToList();
 
             var candidatelist = new List<Candidate>();
             // create candidates from static tables
-            foreach (var table in cand_tables.Where(x => x.Type == TableType.stable))
+            foreach (var table in cand_tables.Where(x => x.Type == TableType.cand_stable))
             {
                 var listofrows = ParseTableForData(table, requiredfields, false, candid);
                 foreach (var (id, dictionary) in listofrows)
@@ -116,7 +116,7 @@ namespace MatchRunEngine
                     }
                 }
             }
-            // add candidates only found in timevarying tables
+            // add candidates only found in cand_timevarying tables
             var newcands = cand_events.Select(x => x.Id).Distinct().Except(candidatelist.Select(y => y.Id));
             foreach (var cand_id in newcands)
             {
@@ -124,14 +124,22 @@ namespace MatchRunEngine
                 candidatelist.Add(cand);
             }
 
-            // create dictionary of candidates
-            var cand_dict = new Dictionary<string, Candidate>();
-            foreach (var cand in candidatelist)
+            // get the event_datetimes of first events for each candidate
+            var first_events = cand_events.GroupBy(x => x.Id).Select(y => y.FirstOrDefault());
+            var event_dict = new Dictionary<string, DateTime?>();
+            foreach (var first_event in first_events)
             {
-                // set eligiblity to the first event that occurs for that candidate
-                cand.Eligibility_date = cand_events.FirstOrDefault(x => x.Id == cand.Id)?.Event_datetime;
-                // add candidate to dictionary
-                cand_dict.Add(cand.Id, cand);
+                event_dict.Add(first_event.Id, first_event.Event_datetime);
+            }
+
+            // create candidate dictionary and set its eligibility date if it exists
+            var cand_dict = candidatelist.ToDictionary(keySelector: x => x.Id, elementSelector: x => x);         
+            foreach (var cand in cand_dict)
+            {
+                if (event_dict.ContainsKey(cand.Key))
+                {
+                    cand.Value.Eligibility_date = event_dict[cand.Key];
+                }
             }
 
             return cand_dict;

@@ -154,12 +154,7 @@ namespace OASim
                 // create simulationinputs
                 var inputs = new SimulationInputs
                 {
-                    Policy_File = inputpanel.policy_file.value,
-                    Derived_File = inputpanel.derived_file.value,
-                    Screened_File = inputpanel.screened_file.value,
-                    Tables_File = inputpanel.tables_file.value,
-                    Model_Type = inputpanel.model_type,
-                    Model_File = inputpanel.placement_file.value,
+                    Metapolicy_File = inputpanel.metapolicy_file.value,
                     Random_Seed = random_seed,
                     Cutoff_Date = cutoff_date,
                     Iterations = iteration_inputs
@@ -292,7 +287,7 @@ namespace OASim
             var iter_total_events = allocationSystem.Events.Count();
             var event_progress = (double)1 / iter_total_events;
             var update_progress = Math.Ceiling((double)iter_total_events / 100);
-            var progressgrid = progresspanel.Children[allocationSystem.Index] as Grid;
+            var progressgrid = progresspanel.Children[allocationSystem.Index + 1] as Grid;
             var progressbar = progressgrid.Children[0] as ProgressBar;
             var progresstext = progressgrid.Children[1] as TextBlock;
             await Dispatcher.UIThread.InvokeAsync(() => progressbar.Maximum = 1);
@@ -323,6 +318,8 @@ namespace OASim
 
             try
             {
+                WriteToInfoBox("Disabled for now");
+                /*
                 // create simulationsystem
                 WriteToInfoBox("Creating Simulation System...");
                 var system = new SimulationSystem
@@ -337,7 +334,7 @@ namespace OASim
                 if (result)
                 {
                     WriteToInfoBox("Policy is valid");
-                }
+                }*/
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -394,12 +391,7 @@ namespace OASim
                 // create simulationinputs
                 var inputs = new SimulationInputs
                 {
-                    Policy_File = inputpanel.policy_file.value,
-                    Derived_File = inputpanel.derived_file.value,
-                    Screened_File = inputpanel.screened_file.value,
-                    Tables_File = inputpanel.tables_file.value,
-                    Model_Type = inputpanel.model_type,
-                    Model_File = inputpanel.placement_file.value,
+                    Metapolicy_File = inputpanel.metapolicy_file.value,
                     Iterations = iteration_inputs
                 };
                 // create simulationsystem
@@ -543,32 +535,35 @@ namespace OASim
             WriteToInfoBox("Validating that the policy is complete and disjoint...");
 
             var results = system.ValidatePolicy();
-            if (!results.All_Rules_Valid)
+            foreach (var (name, result) in results)
             {
-                var directory = Path.Combine(new FileInfo(inputpanel.policy_file.value).Directory.ToString(), "policy_validation");
-                Directory.CreateDirectory(directory);
-                var policydoc = Path.Combine(directory, "policy_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
-                File.WriteAllLines(policydoc, results.Messages);
-
-                if (results.Messages.Count <= 25)
-                    WriteToInfoBox(string.Join(Environment.NewLine, results.Messages));
-                else
+                if (!result.All_Rules_Valid)
                 {
-                    WriteToInfoBox(string.Join(Environment.NewLine, results.Messages.Take(24)));
-                    WriteToInfoBox("...more than 25 lines in policy validation report.");
-                }
-                WriteToInfoBox(string.Format("Policy is invalid. The full report has been written to {0}", policydoc));
+                    var directory = Path.Combine(new FileInfo(inputpanel.metapolicy_file.value).Directory.ToString(), "policy_validation");
+                    Directory.CreateDirectory(directory);
+                    var policydoc = Path.Combine(directory, name + "_validation_errors_" + DateTime.Now.ToString("yyyy-dd-M--HH-mm-ss") + ".txt");
+                    File.WriteAllLines(policydoc, result.Messages);
 
-                if (matchrun)
-                {
-                    var lastinfo = infobox.Text.Split(Environment.NewLine).SkipLast(1).TakeLast(1).First() + Environment.NewLine + Environment.NewLine;
-                    var answer = await MessageBox.Show(this, lastinfo + "Continue Simulation?", "Error:", MessageBox.MessageType.ErrorContinue, 500, 350);
-                    if (answer == MessageBox.MessageBoxResult.No)
+                    if (result.Messages.Count <= 25)
+                        WriteToInfoBox(string.Join(Environment.NewLine, result.Messages));
+                    else
                     {
-                        cancelToken.Cancel();
+                        WriteToInfoBox(string.Join(Environment.NewLine, result.Messages.Take(24)));
+                        WriteToInfoBox("...more than 25 lines in policy validation report.");
+                    }
+                    WriteToInfoBox(string.Format("{0} policy is invalid. The full report has been written to {1}", name, policydoc));
+
+                    if (matchrun)
+                    {
+                        var lastinfo = infobox.Text.Split(Environment.NewLine).SkipLast(1).TakeLast(1).First() + Environment.NewLine + Environment.NewLine;
+                        var answer = await MessageBox.Show(this, lastinfo + "Continue Simulation?", "Error:", MessageBox.MessageType.ErrorContinue, 500, 350);
+                        if (answer == MessageBox.MessageBoxResult.No)
+                        {
+                            cancelToken.Cancel();
+                            return false;
+                        }
                     }
                 }
-                return false;
             }
             return true;
         }

@@ -49,7 +49,7 @@ namespace MatchRunTests
             var cand_tables = DataSourceTable.BuildTablesFromDirectory(cand_folder);
             var don_event_only = new List<IEvent>
             {
-                new Don_Event("1", DateTime.Parse("2019-07-07"), new ValueDictionary())
+                new Don_Event("1", DateTime.Parse("2019-07-07"), new List<string>(), new ValueDictionary())
             };
             var candinfo = CreateCandidatesForSimulation(cand_tables, don_event_only, requiredfields);
 
@@ -67,7 +67,7 @@ namespace MatchRunTests
         public void TimeVaryingEligibiltyTest()
         {
             var cand_tables = DataSourceTable.BuildTablesFromDirectory(cand_folder);
-            cand_tables = cand_tables.Where(x => x.Type is TableType.timevarying).ToList();
+            cand_tables = cand_tables.Where(x => x.Type is TableType.cand_timevarying).ToList();
             var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
 
@@ -83,7 +83,7 @@ namespace MatchRunTests
 
             var cand_tables = DataSourceTable.BuildTablesFromDirectory(bad_cand_folder);
 
-            cand_tables = cand_tables.Where(x => x.Type is TableType.timevarying).ToList();
+            cand_tables = cand_tables.Where(x => x.Type is TableType.cand_timevarying).ToList();
 
             var ex = Assert.Throws<Exception>(() => DataHelper.ParseEvents(cand_tables, requiredfields));
             Assert.Contains("duplicate field values with the same event_datetime { Event_datetime = 12/31/2019 12:00:00 AM, Id = 2 }", ex.Message);

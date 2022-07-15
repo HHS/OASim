@@ -117,7 +117,7 @@ namespace MatchRunEngine
             List<string> column_names = new List<string>();
 
             string parsed_string = ParserExpression?.ParsedExpression?.ToString();
-            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("inlist") || parsed_string.Contains("from_dataset")))
+            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("inlist") || parsed_string.Contains("from_dataset") || parsed_string.Contains("MatchRunProp")))
                 ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
 
             // define all the parameters in the expression
@@ -168,6 +168,11 @@ namespace MatchRunEngine
                     {
                         HLACheckField my_field = current_field as HLACheckField;
                         HLACheckFieldEval(param, my_field);
+                    }
+                    else if (fieldtype.Equals(typeof(DonorOrgansField)))
+                    {
+                        DonorOrgansField my_field = current_field as DonorOrgansField;
+                        DonorOrgansFieldEval(param, my_field);
                     }
                     else
                     {
@@ -233,7 +238,7 @@ namespace MatchRunEngine
 
                 ParserExpression = new Expression(expression_string) { Parameters = old_parameters };
                 
-                if (expression_string != null && (expression_string.Contains("datetime") || expression_string.Contains("TimeSpanDays") || expression_string.Contains("AddTimeSpan") || expression_string.Contains("SubtractTimeSpan") || expression_string.Contains("inlist") || expression_string.Contains("from_dataset")))
+                if (expression_string != null && (expression_string.Contains("datetime") || expression_string.Contains("TimeSpanDays") || expression_string.Contains("AddTimeSpan") || expression_string.Contains("SubtractTimeSpan") || expression_string.Contains("inlist") || expression_string.Contains("from_dataset") || expression_string.Contains("MatchRunProp")))
                     ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
 
                 foreach (KeyValuePair<string, object> entry in values_to_replace)
@@ -450,6 +455,11 @@ namespace MatchRunEngine
                 */
             }
 
+            void DonorOrgansFieldEval(string param, DonorOrgansField my_field)
+            {
+                ParserExpression.Parameters[param] = Donor?.Organs;
+            }
+
             // evaluate a field that requires aggregation for calculation
             void AggrFieldEval(string param, AggrField my_field)
             {
@@ -459,10 +469,10 @@ namespace MatchRunEngine
                     internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && !(x.MatchRunResults[Donor.Id] is Screened) && !x.Transplanted).ToList();
                 else if (my_field.From == FromType.tier_candidates)
                 {
-                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.Id) && (CandidateToEvaluate.MatchRunResults[Donor.Id] is Offered))
+                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.Id) && (CandidateToEvaluate.MatchRunResults[Donor.Id] is PotentialRecipient))
                     {
-                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.Id] as Offered).Tier;
-                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && (x.MatchRunResults[Donor.Id] is Offered) && (x.MatchRunResults[Donor.Id] as Offered).Tier == tier_num).ToList();
+                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.Id] as PotentialRecipient).Tier;
+                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && (x.MatchRunResults[Donor.Id] is PotentialRecipient) && (x.MatchRunResults[Donor.Id] as PotentialRecipient).Tier == tier_num).ToList();
                     }
                     else throw new ArgumentException("cannot use tier_candidates internal dataset outside of a SortNumber");
                 }
@@ -498,6 +508,64 @@ namespace MatchRunEngine
 
             void NCalcExtensionFunctions(string name, FunctionArgs args)
             {
+                if (name == "MatchRunProp")
+                {
+                    if (args.Parameters.Length != 1)
+                        throw new ArgumentException("MatchRunProp() function requires exactly 1 argument (MatchRunProp('Tier'), MatchRunProp('OfferNumber'), or MatchRunProp('LastOfferNumber')): " + ParserExpression.ParsedExpression.ToString());
+
+                    List<string> AllowedInputs = new List<string>
+                    {
+                        "'Tier'"
+                        , "'OfferNumber'"
+                        , "'LastOfferNumber'"
+                    };
+                    string input = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
+
+                    if (!AllowedInputs.Contains(input))
+                        throw new ArgumentException("MatchRunProp() function only accepts 'Tier', 'OfferNumber', or 'LastOfferNumber' as input: " + ParserExpression.ParsedExpression.ToString());
+
+                    if (CheckForCorrectType) args.Result = 1;
+
+                    else
+                    {
+                        IMRResult result = CandidateToEvaluate.MatchRunResults[Donor.Id];
+                        if (input == AllowedInputs[0]) // 'Tier'
+                        {
+                            if (result is PotentialRecipient)
+                            {
+                                args.Result = (result as PotentialRecipient).Tier;
+                            }
+                            else
+                            {
+                                throw new ArgumentException("MatchRunProp() function can only be called for candidates who've been included in a match run: " + ParserExpression.ParsedExpression.ToString());
+                            }
+                        }
+                        else if (input == AllowedInputs[1]) // 'OfferNumber'
+                        {
+                            if (result is PotentialRecipient)
+                            {
+                                args.Result = (result as PotentialRecipient).Rank;
+                            }
+                            else
+                            {
+                                throw new ArgumentException("MatchRunProp() function can only be called for candidates who've been included in a match run: " + ParserExpression.ParsedExpression.ToString());
+                            }
+                        }
+                        else // 'LastOfferNumber'
+                        {
+                            List<Candidate> candidates = Candidates.Where(x => x.MatchRunResults[Donor.Id] is PotentialRecipient && (x.MatchRunResults[Donor.Id] as PotentialRecipient).Offered).ToList();
+                            if (candidates.Count > 0)
+                            {
+                                candidates = candidates.OrderBy(x => (x.MatchRunResults[Donor.Id] as PotentialRecipient).Rank).ToList();
+                                args.Result = (candidates[^1].MatchRunResults[Donor.Id] as PotentialRecipient).Rank;
+                            }
+                            else
+                            {
+                                throw new ArgumentException("MatchRunProp() function can only be called for candidates who've been included in a match run: " + ParserExpression.ParsedExpression.ToString());
+                            }
+                        }
+                    }
+                }
                 if (name == "from_dataset")
                 {
                     if (args.Parameters.Length != 1)
@@ -521,7 +589,7 @@ namespace MatchRunEngine
 
                     else
                     {
-                        string first_arg = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
+                        string first_arg = args.Parameters[0].ParsedExpression.ToString().Trim('[','\'', ']');
                         string first_value = string.Empty;
                         if (FieldRefs.ContainsKey(first_arg)) // first argument is a field name
                         {

@@ -12,7 +12,7 @@ namespace MatchRunEngine
     /// <summary>
     /// Defines the types of DataSourceTables supported
     /// </summary>
-    public enum TableType { stable, timevarying};
+    public enum TableType { cand_stable, cand_timevarying, don_info, don_organs};
 
     /// <summary>
     /// The DataSourceTable class contains the table name, type and its values
@@ -42,10 +42,16 @@ namespace MatchRunEngine
             Name = name;
             Values = table;
 
-            if (Values.Columns.Contains(cand_event_datetime) || Values.Columns.Contains(don_event_datetime))
-                Type = TableType.timevarying;
+            if (Values.Columns.Contains(cand_event_datetime) && Values.Columns.Contains(candid))
+                Type = TableType.cand_timevarying;
+            else if (Values.Columns.Contains(candid))
+                Type = TableType.cand_stable;
+            else if (Values.Columns.Contains(don_event_datetime) && Values.Columns.Contains(donid))
+                Type = TableType.don_info;
+            else if (Values.Columns.Contains(donid) && Values.Columns.Contains(don_organs))
+                Type = TableType.don_organs;
             else
-                Type = TableType.stable;
+                throw new Exception($"Table {Name} doesn't have one of the required header formats");
         }
 
         /// <summary>

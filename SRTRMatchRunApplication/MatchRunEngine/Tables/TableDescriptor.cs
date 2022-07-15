@@ -153,7 +153,7 @@ namespace MatchRunEngine
         /// <param name="path">The path to convert to a full path</param>
         /// <param name="current_directory">The directory to use to create the full path</param>
         /// <returns>The full path of the given path</returns>
-        private static string ReturnFullPath(string path, string current_directory)
+        public static string ReturnFullPath(string path, string current_directory)
         {
             if (File.Exists(path))
             {

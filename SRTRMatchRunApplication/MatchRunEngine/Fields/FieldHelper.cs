@@ -90,7 +90,14 @@ namespace MatchRunEngine
                 {
                     if (field is InputFieldDescriptor)
                     {
-                        Fields.Add(field.Name, new InputField(field.Name, (field as InputFieldDescriptor).Source, req_field.Type));
+                        if (field.Name.Equals(Donor.don_organs))
+                        {
+                            Fields.Add(field.Name, new DonorOrgansField());
+                        }
+                        else
+                        {
+                            Fields.Add(field.Name, new InputField(field.Name, (field as InputFieldDescriptor).Source, req_field.Type));
+                        }
                     }
                     if (field is ExpressionFieldDescriptor)
                     {
@@ -183,6 +190,27 @@ namespace MatchRunEngine
             }
 
             return descriptors;
+        }
+
+        /// <summary>
+        /// Creates a List of Field Descriptors by adding cand and don fields to derived list
+        /// </summary>
+        /// <param name="derived_list">The derived descriptor list</param>
+        /// <param name="cand_headers">The candidate headers</param>
+        /// <param name="don_headers">The donor headers</param>
+        /// <returns>The List of Field Descriptors</returns>
+        public static List<IFieldDescriptor> CreateFieldDescriptors(List<IFieldDescriptor> derived_list, List<string> cand_headers, List<string> don_headers)
+        {
+            foreach (var field in cand_headers)
+            {
+                derived_list.Add(new InputFieldDescriptor(field, InputSource.candidate));
+            }
+            foreach (var field in don_headers)
+            {
+                derived_list.Add(new InputFieldDescriptor(field, InputSource.donor));
+            }
+
+            return derived_list;
         }
 
         /// <summary>
