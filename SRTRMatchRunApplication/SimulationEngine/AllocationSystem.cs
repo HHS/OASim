@@ -222,7 +222,7 @@ namespace SimulationEngine
                                 if (!donor.Organs.Any()) return results;
                             }
                             // check if we need to end the matchrun
-                            if (segment.OnSuccess.EndMatchRun.Evaluate(donor, candidate, potential_recipients, Fields, MRFunction.CandDonValues))
+                            if (segment.OnSuccess.EndMatchRun.Evaluate(donor, candidate, filtered_cands, Fields, MRFunction.CandDonValues))
                             {
                                 break;
                             }
