@@ -206,7 +206,7 @@ namespace SimulationEngine
                         // OnSuccess
                         if (selected_cand != null)
                         {
-                            // if a candidate was found, set is as transplanted
+                            // if a candidate was found, set them as transplanted
                             var candidate = filtered_cands.First(x => x.Id == selected_cand);
                             candidate.Transplanted = true;
                             // remove organ(s) from donor and record transplant to recipient
@@ -251,7 +251,7 @@ namespace SimulationEngine
             }
             if (donor.Organs.Any())
             {
-                Log.Information("Donor {@donor} discarded with remaining organs: {@organs}", donor.Id, string.Join(",", donor.Organs));
+                Log.Information("Donor {@donor} had remaining organs discarded: {@organs}", donor.Id, string.Join(",", donor.Organs));
             }
 
             return results;
