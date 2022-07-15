@@ -219,6 +219,7 @@ namespace SimulationEngine
                                 donor.Organs.Remove(organ);
                                 results.Add((selected_cand, organ, null_cand_ids));
                                 Log.Information("{@organ} removed from Donor {@donor} after placement with Candidate {@candidate}", organ, donor.Id, candidate.Id);
+                                if (!donor.Organs.Any()) return results;
                             }
                             // check if we need to end the matchrun
                             if (segment.OnSuccess.EndMatchRun.Evaluate(donor, candidate, potential_recipients, Fields, MRFunction.CandDonValues))
@@ -236,6 +237,7 @@ namespace SimulationEngine
                                 donor.Organs.Remove(organ);
                                 results.Add(("", organ, null_cand_ids));
                                 Log.Information("{@organ} removed from Donor {@donor} after no placement", organ, donor.Id);
+                                if (!donor.Organs.Any()) return results;
                             }
                             // check if we need to end the matchrun
                             if (segment.OnFailure.EndMatchRun.Evaluate(donor, null, null, Fields, MRFunction.CandDonValues))
@@ -249,6 +251,10 @@ namespace SimulationEngine
                 {
                     Log.Information("Donor does not match OrganAllocation {@doninfo}", doninfo);
                 }
+            }
+            if (donor.Organs.Any())
+            {
+                Log.Information("Donor {@donor} discarded with remaining organs: {@organs}", donor.Id, string.Join(",", donor.Organs));
             }
 
             return results;
