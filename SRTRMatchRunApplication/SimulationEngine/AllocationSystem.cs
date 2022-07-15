@@ -134,11 +134,6 @@ namespace SimulationEngine
                                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), filename);
                                 MRFunction.WriteNullCandidateIDsToFile(allocation.null_cand_ids.ToList(), donor.Id, null_cands_output_file);
                             }
-                            // if organ was placed, set the candidate as transplanted
-                            if (allocation.cand_id != null)
-                            {
-                                Candidates[allocation.cand_id].Transplanted = true;
-                            }
                         }
                     }
                     else if (update is Cand_Event && !(Candidates[update.Id].Transplanted))
@@ -176,7 +171,7 @@ namespace SimulationEngine
                     Log.Information("Donor matches OrganAllocation {@doninfo}", doninfo);
                     // select cands that match the listing filter
                     var matching_cands = new List<Candidate>();
-                    foreach (var cand in candidates)
+                    foreach (var cand in candidates.Where(x => !x.Transplanted))
                     {
                         var candinfo = new { candid = cand.Id, filter = allocation.Name };
                         if (allocation.ListingFilter.Evaluate(donor, cand, candidates, Fields, MRFunction.CandDonValues))
@@ -196,7 +191,7 @@ namespace SimulationEngine
                     foreach (var segment in allocation.MatchRunSegments)
                     {
                         var filtered_cands = new List<Candidate>();
-                        foreach (var cand in potential_recipients)
+                        foreach (var cand in potential_recipients.Where(x => !x.Transplanted))
                         {
                             var candinfo = new { candid = cand.Id, segment = segment.Name };
                             if (segment.SegmentFilter.Evaluate(donor, cand, potential_recipients, Fields, MRFunction.CandDonValues))
@@ -211,7 +206,9 @@ namespace SimulationEngine
                         // OnSuccess
                         if (selected_cand != null)
                         {
-                            var candidate = potential_recipients.First(x => x.Id == selected_cand);
+                            // if a candidate was found, set is as transplanted
+                            var candidate = filtered_cands.First(x => x.Id == selected_cand);
+                            candidate.Transplanted = true;
                             // remove organ(s) from donor and record transplant to recipient
                             foreach (var remove in segment.OnSuccess.Remove)
                             {
