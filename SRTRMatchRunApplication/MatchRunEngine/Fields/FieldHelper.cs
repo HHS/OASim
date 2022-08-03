@@ -5,6 +5,7 @@ using System.Data;
 using System.IO;
 using YamlDotNet.Serialization;
 using static MatchRunEngine.TableCache;
+using static MatchRunEngine.DataHelper;
 
 namespace MatchRunEngine
 {
@@ -90,7 +91,7 @@ namespace MatchRunEngine
                 {
                     if (field is InputFieldDescriptor)
                     {
-                        if (field.Name.Equals(Donor.don_organs))
+                        if (field.Name.Equals(don_organs))
                         {
                             Fields.Add(field.Name, new DonorOrgansField());
                         }

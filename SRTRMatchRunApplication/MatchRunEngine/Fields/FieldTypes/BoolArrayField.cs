@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using static MatchRunEngine.DataHelper;
 
 namespace MatchRunEngine
 {
@@ -42,9 +43,9 @@ namespace MatchRunEngine
 
                 if (!candheader)
                 {
-                    if (line.Replace("\"", "").Trim() != Candidate.candid)
+                    if (line.Replace("\"", "").Trim() != candid)
                     {
-                        throw new Exception($"Table {candids.Name} must have a single column with the candidate id named {Candidate.candid}");
+                        throw new Exception($"Table {candids.Name} must have a single column with the candidate id named {candid}");
                     }
                     candheader = true;
                 }
@@ -65,9 +66,9 @@ namespace MatchRunEngine
 
                 if (!donheader)
                 {
-                    if (line.Replace("\"", "").Trim() != Donor.donid)
+                    if (line.Replace("\"", "").Trim() != donid)
                     {
-                        throw new Exception($"Table {donids.Name} must have a single column with the donor id named {Donor.donid}");
+                        throw new Exception($"Table {donids.Name} must have a single column with the donor id named {donid}");
                     }
                     donheader = true;
                 }
@@ -92,13 +93,13 @@ namespace MatchRunEngine
                 // check headers
                 if (!matchheader)
                 {
-                    if (cells.Length != 2 || !cells.Contains(Candidate.candid) || !cells.Contains(Donor.donid))
+                    if (cells.Length != 2 || !cells.Contains(candid) || !cells.Contains(donid))
                     {
-                        throw new Exception($"Table {matches.Name} must only contain two columns: {Candidate.candid} and {Donor.donid}");
+                        throw new Exception($"Table {matches.Name} must only contain two columns: {candid} and {donid}");
                     }
 
-                    candpos = Array.IndexOf(cells, Candidate.candid);
-                    donpos = Array.IndexOf(cells, Donor.donid);
+                    candpos = Array.IndexOf(cells, candid);
+                    donpos = Array.IndexOf(cells, donid);
 
                     matchheader = true;
                 }

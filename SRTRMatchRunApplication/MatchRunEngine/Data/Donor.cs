@@ -11,19 +11,6 @@ namespace MatchRunEngine
     public class Donor
     {
         /// <summary>
-        /// The string "don_id" which is used to identify the id of the donor in the data 
-        /// </summary>
-        public static readonly string donid = "don_id";
-        /// <summary>
-        /// The string "don_event_datetime" which is used to identify when the donor event takes place
-        /// </summary>
-        public static readonly string don_event_datetime = "don_event_datetime";
-        /// <summary>
-        /// The string "don_organs" which is used to identify the organs made available by the donor
-        /// </summary>
-        public static readonly string don_organs = "don_organs";
-
-        /// <summary>
         /// The Id is used to identify the donor
         /// </summary>
         public string Id { get; set; }

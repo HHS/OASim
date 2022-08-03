@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using static MatchRunEngine.Candidate;
-using static MatchRunEngine.Donor;
 using static MatchRunEngine.ValueDictionary;
 
 
@@ -14,6 +12,26 @@ namespace MatchRunEngine
     /// </summary>
     public class DataHelper
     {
+        /// <summary>
+        /// The string "cand_id" which is used to identify the id of the candidate in the data 
+        /// </summary>
+        public static readonly string candid = "cand_id";
+        /// <summary>
+        /// The string "cand_event_datetime" which is used to identify when the candidate event takes place
+        /// </summary>
+        public static readonly string cand_event_datetime = "cand_event_datetime";
+        /// <summary>
+        /// The string "don_id" which is used to identify the id of the donor in the data 
+        /// </summary>
+        public static readonly string donid = "don_id";
+        /// <summary>
+        /// The string "don_event_datetime" which is used to identify when the donor event takes place
+        /// </summary>
+        public static readonly string don_event_datetime = "don_event_datetime";
+        /// <summary>
+        /// The string "don_organs" which is used to identify the organs made available by the donor
+        /// </summary>
+        public static readonly string don_organs = "don_organs";
         /// <summary>
         ///  Parses a given row and adds the fields to a ValueDictionary
         /// </summary>

@@ -7,8 +7,7 @@ using System.Threading;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableHelper;
 using static MatchRunEngine.TableCache;
-using static MatchRunEngine.Candidate;
-using static MatchRunEngine.Donor;
+using static MatchRunEngine.DataHelper;
 
 namespace MatchRunEngine
 {
