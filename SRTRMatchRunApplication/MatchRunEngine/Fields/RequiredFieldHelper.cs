@@ -29,17 +29,19 @@ namespace MatchRunEngine
         /// <summary>
         /// Empty constuctor for RequiredFieldHelper that creates a new dictionary of required fields
         /// </summary>
-        public RequiredFieldHelper()
+        public RequiredFieldHelper(CancellationToken token = default)
         {
             _requiredfields = new Dictionary<string, RequiredField>();
+            _cancelToken = token;
         }
 
         /// <summary>
         /// The constructor for RequiredFieldHelper that uses the passed in dictionary
         /// </summary>
-        public RequiredFieldHelper(Dictionary<string, RequiredField> requiredfields)
+        public RequiredFieldHelper(Dictionary<string, RequiredField> requiredfields, CancellationToken token = default)
         {
             _requiredfields = requiredfields;
+            _cancelToken = token;
         }
 
         /// <summary>
@@ -54,10 +56,8 @@ namespace MatchRunEngine
         public Dictionary<string, RequiredField> GetRequiredFields(PolicySystem PolicySystem
                                                                         , List<IFieldDescriptor> derived_list
                                                                         , List<ITableDescriptor> tables_list
-                                                                        , OutputType outputType
-                                                                        , CancellationToken token = default)
+                                                                        , OutputType outputType)
         {
-            _cancelToken = token;
             // add all the fields and levels used in the policy
             AddPolicyRequiredFields(PolicySystem.Policy);
             // add all the fields and levels used in screened fields
@@ -96,7 +96,7 @@ namespace MatchRunEngine
         /// Adds all the fields in the policy file that are required to run the policy to the dictionary
         /// </summary>
         /// <param name="Policy">The policy to check for fields</param>
-        private void AddPolicyRequiredFields(Policy Policy)
+        public void AddPolicyRequiredFields(Policy Policy)
         {
             // parse each Rule in the Policy
             foreach (var Rule in Policy.RuleList)
@@ -128,7 +128,7 @@ namespace MatchRunEngine
         /// Adds all the fields in the screened file that are required to run the policy to the dictionary
         /// </summary>
         /// <param name="screened_list">The list of expression fields used for screening</param>
-        private void AddScreenedRequiredFields(List<ExpressionField> screened_list)
+        public void AddScreenedRequiredFields(List<ExpressionField> screened_list)
         {
             foreach (var field in screened_list)
             {
@@ -142,7 +142,7 @@ namespace MatchRunEngine
         /// <param name="derived_list">The list of derived field descriptors</param>
         /// <param name="tables_list">The list of table descriptors</param>
         /// <param name="reqfields">True to only add fields required in polciy, False to add all fields</param>
-        private void AddDerivedFields(List<IFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, bool reqfields)
+        public void AddDerivedFields(List<IFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, bool reqfields)
         {
             HashSet<string> FieldNames = new HashSet<string>();
             HashSet<string> addedfields = new HashSet<string>();
