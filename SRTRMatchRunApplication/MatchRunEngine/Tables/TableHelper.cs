@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using static MatchRunEngine.DataHelper;
 
 namespace MatchRunEngine
 {
@@ -112,8 +113,8 @@ namespace MatchRunEngine
             // if so, clone the table to reset the whole column
             // (this happens when pulling the data directly from the database
             // when none of the ids contain letters or other non-numeric characters)
-            int cand_index = table.Columns.IndexOf(Candidate.candid);
-            int don_index = table.Columns.IndexOf(Donor.donid);
+            int cand_index = table.Columns.IndexOf(candid);
+            int don_index = table.Columns.IndexOf(donid);
 
             if (cand_index != -1)
             {

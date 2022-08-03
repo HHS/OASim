@@ -14,15 +14,6 @@ namespace MatchRunEngine
     public class Candidate
     {
         /// <summary>
-        /// The string "cand_id" which is used to identify the id of the candidate in the data 
-        /// </summary>
-        public static readonly string candid = "cand_id";
-        /// <summary>
-        /// The string "cand_event_datetime" which is used to identify when the candidate event takes place
-        /// </summary>
-        public static readonly string cand_event_datetime = "cand_event_datetime";
-
-        /// <summary>
         /// The Id is used to identify the candidate
         /// </summary>
         public string Id { get; set; }

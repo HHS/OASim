@@ -5,8 +5,7 @@ using System.Linq;
 using System.Threading;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableDescriptor;
-using static MatchRunEngine.Candidate;
-using static MatchRunEngine.Donor;
+using static MatchRunEngine.DataHelper;
 
 namespace SimulationEngine
 {
