@@ -164,7 +164,7 @@ namespace MatchRunEngine
             FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, GetHeaders(CandidateTable), GetHeaders(DonorTable));
             LookUpTableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
                                       
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, LookUpTableDescriptors, OutputType, _cancellationToken);
+            RequiredFields = new RequiredFieldHelper(_cancellationToken).GetRequiredFields(PolicySystem, FieldDescriptors, LookUpTableDescriptors, OutputType);
         }
 
         /// <summary>

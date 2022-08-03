@@ -5,6 +5,8 @@ using System.Linq;
 using System.Threading;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.TableDescriptor;
+using static MatchRunEngine.Candidate;
+using static MatchRunEngine.Donor;
 
 namespace SimulationEngine
 {
@@ -114,11 +116,12 @@ namespace SimulationEngine
         {
             // set required fields for each policy system and placement model
             var RequiredFields = new Dictionary<string, RequiredField>();
-            var helper = new RequiredFieldHelper(RequiredFields);
+            var helper = new RequiredFieldHelper(RequiredFields, token);
 
             foreach (var system in PolicySystems)
             {
-                RequiredFields = helper.GetRequiredFields(system.Value, DerivedFieldDescriptors, LookUpTableDescriptors, output, token);
+                helper.AddPolicyRequiredFields(system.Value.Policy);
+                helper.AddScreenedRequiredFields(system.Value.Screens);
             }
             foreach (var model in PlacementModels.Values)
             {
@@ -147,6 +150,16 @@ namespace SimulationEngine
                     }
                 }
             }
+
+            // add all derived fields found in the expressions above
+            helper.AddDerivedFields(DerivedFieldDescriptors, LookUpTableDescriptors, true);
+            // parse other derived fields if needed
+            if (output is OutputType.derivedfields || output is OutputType.allfields)
+                helper.AddDerivedFields(DerivedFieldDescriptors, LookUpTableDescriptors, false);
+
+            // if candid or donid are required fields, don't check their levels so all ids arent required
+            if (RequiredFields.ContainsKey(candid)) RequiredFields[candid].CheckLevels = false;
+            if (RequiredFields.ContainsKey(donid)) RequiredFields[donid].CheckLevels = false;
 
             return RequiredFields;
         }
