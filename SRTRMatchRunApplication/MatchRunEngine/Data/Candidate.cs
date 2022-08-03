@@ -96,32 +96,32 @@ namespace MatchRunEngine
             var cand_fields = GetHeaders(cand_tables.Where(x => x.Type == TableType.cand_stable || x.Type == TableType.cand_timevarying).ToList());
             var cand_req_fields = requiredfields.Where(x => cand_fields.Contains(x.Key)).Select(x => x.Value).ToList();
 
-            var candidatelist = new List<Candidate>();
+            var cand_dictionary = new Dictionary<string, Candidate>();
+
             // create candidates from static tables
             foreach (var table in cand_tables.Where(x => x.Type == TableType.cand_stable))
             {
                 var listofrows = ParseTableForData(table, requiredfields, false, candid);
                 foreach (var (id, dictionary) in listofrows)
                 {
-                    if (!candidatelist.Exists(x => x.Id == id))
+                    if (cand_dictionary.TryGetValue(id, out Candidate cand))
                     {
-                        var candidate = new Candidate(id, new string[2] { "organ_1", "organ_2" }, CreateNullDictionary(cand_req_fields));
-                        candidate.Dictionaries.MergeValueDictionaries(dictionary);
-                        candidatelist.Add(candidate);
+                        cand.Dictionaries.MergeValueDictionaries(dictionary);
                     }
                     else
                     {
-                        var candidate = candidatelist.Where(x => x.Id == id).FirstOrDefault();
-                        candidate.Dictionaries.MergeValueDictionaries(dictionary);
+                        var new_cand = new Candidate(id, new string[2] { "organ_1", "organ_2" }, CreateNullDictionary(cand_req_fields));
+                        new_cand.Dictionaries.MergeValueDictionaries(dictionary);
+                        cand_dictionary[id] = new_cand;
                     }
                 }
             }
             // add candidates only found in cand_timevarying tables
-            var newcands = cand_events.Select(x => x.Id).Distinct().Except(candidatelist.Select(y => y.Id));
+            var newcands = cand_events.Select(x => x.Id).Distinct().Except(cand_dictionary.Keys);
             foreach (var cand_id in newcands)
             {
                 var cand = new Candidate(cand_id, new[] { "", "" }, CreateNullDictionary(cand_req_fields));
-                candidatelist.Add(cand);
+                cand_dictionary[cand_id] = cand;
             }
 
             // get the event_datetimes of first events for each candidate
@@ -132,9 +132,8 @@ namespace MatchRunEngine
                 event_dict.Add(first_event.Id, first_event.Event_datetime);
             }
 
-            // create candidate dictionary and set its eligibility date if it exists
-            var cand_dict = candidatelist.ToDictionary(keySelector: x => x.Id, elementSelector: x => x);         
-            foreach (var cand in cand_dict)
+            // set cand eligiblity date based on their first events      
+            foreach (var cand in cand_dictionary)
             {
                 if (event_dict.ContainsKey(cand.Key))
                 {
@@ -142,7 +141,7 @@ namespace MatchRunEngine
                 }
             }
 
-            return cand_dict;
+            return cand_dictionary;
         }
 
         /// <summary>

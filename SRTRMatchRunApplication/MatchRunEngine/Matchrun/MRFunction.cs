@@ -130,7 +130,17 @@ namespace MatchRunEngine
                     offered_cands.AddRange(candidates.Where(x => x.MatchRunResults[donor.Id] is Screened).Select(x => x.MatchRunResults[donor.Id]));
                     offered_cands.AddRange(candidates.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.MatchRunResults[donor.Id]));
                     // order candidates by the sorted list
-                    candidates = candidates.OrderBy(x => offered_cands.IndexOf(x.MatchRunResults[donor.Id])).ToList();
+                    int CandOrder(IMRResult result)
+                    {
+                        if (result is PotentialRecipient)
+                            return (result as PotentialRecipient).Rank;
+                        else if (result is Screened)
+                            return offernum + 1;
+                        else
+                            return offernum + 2;
+                    }
+                    candidates = candidates.OrderBy(x => CandOrder(x.MatchRunResults[donor.Id])).ToList();
+                    //candidates = candidates.OrderBy(x => offered_cands.IndexOf(x.MatchRunResults[donor.Id])).ToList();
                     break;
                 }
                 Log.Information("Donor does not match filter {@doninfo}", doninfo);

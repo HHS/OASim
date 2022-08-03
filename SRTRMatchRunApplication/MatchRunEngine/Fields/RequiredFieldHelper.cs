@@ -189,6 +189,18 @@ namespace MatchRunEngine
                     {
                         FieldNames = FieldNames.Concat(AddHLATables(field as HLACheckFieldDescriptor, tables_list)).ToHashSet();
                     }
+                    // InSet field
+                    else if (field is InSetFieldDescriptor)
+                    {
+                        FieldNames.Add((field as InSetFieldDescriptor).Key);
+                        FieldNames.Add((field as InSetFieldDescriptor).Set);
+                    }
+                    // BoolArray field
+                    else if (field is BoolArrayDescriptor)
+                    {
+                        // check for fields when it's not relying on cand and don ids
+                        continue;
+                    }
                 }
                 addedfields = addedfields.Concat(remainder).ToHashSet();
                 remainder = FieldNames.Except(addedfields).Intersect(derived_list.Select(x => x.Name)).ToHashSet();

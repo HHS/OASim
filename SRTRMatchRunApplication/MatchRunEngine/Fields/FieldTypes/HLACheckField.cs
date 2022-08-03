@@ -57,16 +57,15 @@ namespace MatchRunEngine
         /// The type of HLA this field is evaluating
         /// </summary>
         public HLAType? Type { get; set; }
-        // internal storage for the table identified as containing donor data
-        private DataTable don_table { get; set; }
-        // internal storage for the table identified as containing candidate data
-        private DataTable cand_table { get; set; }
-        // internal storage for the table identified as containing equivalency data
-        private DataTable equiv_table { get; set; }
-        // columns identified as common between the candidate and equivalency tables
-        private List<string> common_between_cand_and_equiv { get; set; }
-        // columns identified as common between the equivalency and donor tables
-        private List<string> common_between_equiv_and_don { get; set; }
+        /// <summary>
+        /// The dictionary of equivalencies for each donor and candidate pairing
+        /// </summary>
+        private Dictionary<(string don_id, string cand_id), int> NumEquivalencies { get; set; }
+        /// <summary>
+        /// The dictionary of default equivalencies, used when candidates had no HLA data
+        /// </summary>
+        private Dictionary<string, int> DefaultEquivalencies { get; set; }
+
         /// <summary>
         /// The constructor for the HLA Check field that evaluates the tables and fills in the common column names
         /// </summary>
@@ -79,6 +78,11 @@ namespace MatchRunEngine
         {
             Name = name;
             Type = type;
+
+            // tables identified as containing candidate, donor, and equivalency data
+            DataTable don_table = null;
+            DataTable cand_table = null;
+            DataTable equiv_table = null;
 
             List<string> cand_columns = new List<string>();
             List<string> don_columns = new List<string>();
@@ -134,11 +138,136 @@ namespace MatchRunEngine
             equiv_columns = equiv_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
 
             // find common column names to join on
-            common_between_cand_and_equiv = cand_columns.Select(x => x.Trim()).Intersect(equiv_columns.Select(x => x.Trim())).ToList();
-            common_between_equiv_and_don = equiv_columns.Select(x => x.Trim()).Intersect(don_columns.Select(x => x.Trim())).ToList();
+            List<string> common_between_cand_and_equiv = cand_columns.Select(x => x.Trim()).Intersect(equiv_columns.Select(x => x.Trim())).ToList();
+            List<string> common_between_equiv_and_don = equiv_columns.Select(x => x.Trim()).Intersect(don_columns.Select(x => x.Trim())).ToList();
 
             if (common_between_cand_and_equiv.Count != 2 || common_between_equiv_and_don.Count != 2)
                 throw new Exception("improper column names for HLA tables");
+
+            // clean the tables to ensure the equivalency counting functions correctly
+            cand_table = cand_table.AsEnumerable().Distinct(DataRowComparer.Default).CopyToDataTable();
+            don_table = don_table.AsEnumerable().Distinct(DataRowComparer.Default).CopyToDataTable();
+            equiv_table = equiv_table.AsEnumerable().Distinct(DataRowComparer.Default).CopyToDataTable();
+            // whitespace trimming LINQ syntax based on https://stackoverflow.com/a/12111647
+            cand_table.AsEnumerable().ToList()
+                .ForEach(row => row.ItemArray = row.ItemArray.ToList().Select(x => x.ToString().Trim()).ToArray());
+            don_table.AsEnumerable().ToList()
+                .ForEach(row => row.ItemArray = row.ItemArray.ToList().Select(x => x.ToString().Trim()).ToArray());
+            equiv_table.AsEnumerable().ToList()
+                .ForEach(row => row.ItemArray = row.ItemArray.ToList().Select(x => x.ToString().Trim()).ToArray());
+
+            // precalculate the donor counts (maximum mismatches possible)
+            var mismatches =
+                from d in don_table.AsEnumerable()
+                orderby d[donid]
+                group d by d[donid] into grp
+                select new { don_id = (string) grp.Key, max_mismatch = grp.Count() };
+
+            // trigger eager evaluation
+            mismatches = mismatches.ToList();
+
+            // precalculate the candidate equivalencies
+            var cand_equivs =
+                from c_table in cand_table.AsEnumerable()
+                join e_table in equiv_table.AsEnumerable()
+                on new
+                {
+                    A = c_table[common_between_cand_and_equiv[0]],
+                    B = c_table[common_between_cand_and_equiv[1]]
+                }
+                equals new
+                {
+                    A = e_table[common_between_cand_and_equiv[0]],
+                    B = e_table[common_between_cand_and_equiv[1]]
+                }
+                select new
+                {
+                    cand_id = (string)c_table[candid],
+                    cand_locus = (string)e_table[0],
+                    antigen = (string)e_table[1],
+                    don_locus = (string)e_table[2],
+                    don_hla = (string)e_table[3]
+                };
+
+            // trigger eager evaluation
+            cand_equivs = cand_equivs.ToList();
+               
+
+            // calculate the number of matching equivalencies between candidates and donors
+            NumEquivalencies = new Dictionary<(string don_id, string cand_id), int>();
+            foreach (string don_id in mismatches.Select(a => a.don_id).Distinct())
+            {
+
+                // subset the donor and mismatches tables
+                var don_subset =
+                    from d_table in don_table.AsEnumerable()
+                    where d_table["don_id"].ToString().Equals(don_id)
+                    select d_table;
+
+                var mm_subset =
+                    from m_table in mismatches
+                    where m_table.don_id.ToString().Equals(don_id)
+                    select m_table;
+
+                // perform the three-way join
+                var query =
+                    from ce_table in cand_equivs
+                    join d_table in don_subset.AsEnumerable()
+                    on new
+                    {
+                        A = ce_table.don_locus.ToString(),
+                        B = ce_table.don_hla.ToString()
+                    }
+                    equals new
+                    {
+                        A = d_table[common_between_equiv_and_don[0]].ToString(),
+                        B = d_table[common_between_equiv_and_don[1]].ToString()
+                    }
+                    join m_table in mm_subset
+                    on d_table[donid] equals m_table.don_id
+                    //orderby d_table[donid]
+                    //group d_table by d_table[donid] into grp
+                    select new
+                    {
+                        cand_id = (string)ce_table.cand_id,
+                        don_id = (string)d_table[donid],
+                        max_mismatches = (int)m_table.max_mismatch,
+                        cand_locus = (string)ce_table.cand_locus,
+                        antigen = (string)ce_table.antigen,
+                        don_locus = (string)ce_table.don_locus,
+                        don_hla = (string)ce_table.don_hla
+                    };
+
+                // count the matches
+                var counts_tbl =
+                    from q in query
+                    orderby q.don_id, q.cand_id
+                    group q by (q.don_id, q.cand_id) into grp
+                    select new
+                    {
+                        key = grp.Key,
+                        max_mismatches = grp.FirstOrDefault().max_mismatches,
+                        cnt = grp.Count(),
+                        mismatches = grp.FirstOrDefault().max_mismatches - grp.Count()
+                    };
+
+                Dictionary<(string, string), int> don_equivalencies = Type switch
+                {
+                    HLAType.screening => counts_tbl.ToDictionary(k => k.key, e => e.cnt),
+                    HLAType.mismatch => counts_tbl.ToDictionary(k => k.key, e => e.mismatches),
+                    _ => throw new ArgumentException(message: "invalid enum value", paramName: nameof(Type))
+                };
+
+                NumEquivalencies = NumEquivalencies.Concat(don_equivalencies).ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+            }
+
+            // TODO is there a better way of handling screening default than a dictionary full of 0s?
+            DefaultEquivalencies = Type switch
+            {
+                HLAType.screening => mismatches.ToDictionary(k => k.don_id, e => 0),
+                HLAType.mismatch  => mismatches.ToDictionary(k => k.don_id, e => e.max_mismatch),
+                _                 => throw new ArgumentException(message: "invalid enum value", paramName: nameof(Type))
+            };
         }
 
         /// <summary>
@@ -149,58 +278,8 @@ namespace MatchRunEngine
         /// <returns>The number of equivalencies for the donor/candidate pair; this is the number of matches for a <c>screening</c> field and the number of mismatches calculated as total_donor_entries - number_of_matches for a <c>mismatch field</c> </returns>
         public int GetEquivalencies(string don_id, string cand_id)
         {
-            // subset the candidate table down to just the candidate requested
-            var cand_subset =
-                from c_table in cand_table.AsEnumerable().Distinct(DataRowComparer.Default)
-                where c_table["cand_id"].ToString().Equals(cand_id)
-                select c_table;
-            // subset the donor table down to just the donor requested
-            var don_subset =
-                from d_table in don_table.AsEnumerable().Distinct(DataRowComparer.Default)
-                where d_table["don_id"].ToString().Equals(don_id)
-                select d_table;
-            // perform the three-way join
-            // uses Distinct(DataRowComparer.Default) to eliminate duplicate rows in each of the source tables
-            var query =
-                from c_table in cand_subset
-                join e_table in equiv_table.AsEnumerable().Distinct(DataRowComparer.Default)
-                on new
-                {
-                    // data needs to be trimmed so that a candidate with locus "A ", value "1 "
-                    // is still seen as equivalent to a donor with locus "A", value "1" (only difference is whitespace)
-                    A = c_table[common_between_cand_and_equiv[0]].ToString().Trim(),
-                    B = c_table[common_between_cand_and_equiv[1]].ToString().Trim()
-                }
-                equals new
-                {
-                    A = e_table[common_between_cand_and_equiv[0]].ToString().Trim(),
-                    B = e_table[common_between_cand_and_equiv[1]].ToString().Trim()
-                }
-                join d_table in don_subset
-                on new
-                {
-                    A = e_table[common_between_equiv_and_don[0]].ToString().Trim(),
-                    B = e_table[common_between_equiv_and_don[1]].ToString().Trim()
-                }
-                equals new
-                {
-                    A = d_table[common_between_equiv_and_don[0]].ToString().Trim(),
-                    B = d_table[common_between_equiv_and_don[1]].ToString().Trim()
-                }
-                select (c_table[candid],
-                        d_table[donid],
-                        e_table[0],
-                        e_table[1],
-                        e_table[2],
-                        e_table[3]);
-
-            // calculate and return the equivalencies count based on Type
-            return Type switch
-            {
-                HLAType.mismatch	=> don_subset.Count() - query.Count(),
-                HLAType.screening	=> query.Count(),
-                _                   => throw new ArgumentException(message: "invalid enum value", paramName: nameof(Type))
-            };
+            // return the equivalencies count
+            return NumEquivalencies.ContainsKey((don_id, cand_id)) ? NumEquivalencies[(don_id, cand_id)] : DefaultEquivalencies[don_id];
         }
     }
 }

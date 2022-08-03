@@ -167,7 +167,7 @@ namespace OASim
                 // set the required fields
                 WriteToInfoBox("Setting the required fields...");
                 await Task.Run(() => system.SetRequiredFields());
-                CancelOrWriteTableInfo();
+                await CancelOrWriteTableInfo();
                 // validate each iteration
                 WriteToInfoBox("Validating that each iteration contains the required fields...");
                 var validation_results = system.ValidateIterations();
@@ -205,6 +205,7 @@ namespace OASim
                     {
                         var iteration = system.Iterations[index];
                         await Task.Run(() => iteration.CreateData(system.RequiredFields, system.CutoffDate));
+                        await CancelOrWriteTableInfo();
                         // write a warning if there are ineligible candidates
                         var ineligible_cands = iteration.Candidates.Count(x => x.Value.Eligibility_date == null);
                         if (ineligible_cands > 0) {
@@ -400,7 +401,7 @@ namespace OASim
                 // set the required fields
                 WriteToInfoBox("Setting the required fields...");
                 await Task.Run(() => system.SetRequiredFields());
-                CancelOrWriteTableInfo();
+                await CancelOrWriteTableInfo();
                 // write report
                 await Task.Run(() => system.WriteReqFieldReport(filepath));
 
@@ -457,10 +458,10 @@ namespace OASim
             await Dispatcher.UIThread.InvokeAsync(() => WriteToInfoBox(message));
         }
 
-        private void CancelOrWriteTableInfo()
+        private async Task CancelOrWriteTableInfo()
         {
             cancelToken.Token.ThrowIfCancellationRequested();
-            WriteTableCreateInfo();
+            await Dispatcher.UIThread.InvokeAsync(() => WriteTableCreateInfo());
         }
 
         /// <summary>
@@ -565,6 +566,13 @@ namespace OASim
                     }
                 }
             }
+
+            // clear validation messages if run continues 
+            foreach (var policy in system.Metapolicy.PolicySystems.Values)
+            {
+                policy.Validation_results.Messages.Clear();
+            }
+
             return true;
         }
 
