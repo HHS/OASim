@@ -199,7 +199,7 @@ namespace SimulationEngine
                                 Log.Information("Candidate matches SegmentFilter {@candinfo}", candinfo);
                                 filtered_cands.Add(cand);
                             }
-                            Log.Information("Candidate does not match SegmentFilter {@candinfo}", candinfo);
+                            else Log.Information("Candidate does not match SegmentFilter {@candinfo}", candinfo);
                         }
                         // run the placement model
                         var selected_cand = Metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, Fields, Random);
