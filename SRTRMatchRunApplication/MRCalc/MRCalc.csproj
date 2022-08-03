@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFrameworks>netcoreapp3.1</TargetFrameworks>
+    <TargetFrameworks>net6.0</TargetFrameworks>
     <ApplicationIcon>Assets\srtr.ico</ApplicationIcon>
     <StartupObject>MRCalc.Program</StartupObject>
     <AssemblyVersion>3.1.1.0</AssemblyVersion>
