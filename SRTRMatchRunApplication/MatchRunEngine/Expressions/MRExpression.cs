@@ -550,11 +550,12 @@ namespace MatchRunEngine
                         "'Tier'"
                         , "'OfferNumber'"
                         , "'LastOfferNumber'"
+                        , "'Offered'"
                     };
                     string input = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
 
                     if (!AllowedInputs.Contains(input))
-                        throw new ArgumentException("MatchRunProp() function only accepts 'Tier', 'OfferNumber', or 'LastOfferNumber' as input: " + ParserExpression.ParsedExpression.ToString());
+                        throw new ArgumentException("MatchRunProp() function only accepts 'Tier', 'OfferNumber', 'LastOfferNumber', or 'Offered' as input: " + ParserExpression.ParsedExpression.ToString());
 
                     if (CheckForCorrectType) args.Result = 1;
 
@@ -583,13 +584,24 @@ namespace MatchRunEngine
                                 throw new ArgumentException("MatchRunProp() function can only be called for candidates who've been included in a match run: " + ParserExpression.ParsedExpression.ToString());
                             }
                         }
-                        else // 'LastOfferNumber'
+                        else if (input == AllowedInputs[2]) // 'LastOfferNumber'
                         {
                             List<Candidate> candidates = Candidates.Where(x => x.MatchRunResults[Donor.Id] is PotentialRecipient && (x.MatchRunResults[Donor.Id] as PotentialRecipient).Offered).ToList();
                             if (candidates.Count > 0)
                             {
                                 candidates = candidates.OrderBy(x => (x.MatchRunResults[Donor.Id] as PotentialRecipient).Rank).ToList();
                                 args.Result = (candidates[^1].MatchRunResults[Donor.Id] as PotentialRecipient).Rank;
+                            }
+                            else
+                            {
+                                throw new ArgumentException("MatchRunProp() function can only be called for candidates who've been included in a match run: " + ParserExpression.ParsedExpression.ToString());
+                            }
+                        }
+                        else
+                        {
+                            if (result is PotentialRecipient)
+                            {
+                                args.Result = (result as PotentialRecipient).Offered;
                             }
                             else
                             {
