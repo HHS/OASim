@@ -109,6 +109,7 @@ namespace OASimCLI
                         var iteration = system.Iterations[index];
                         // create data for the iteration
                         iteration.CreateData(system.RequiredFields, system.CutoffDate);
+                        WriteTableCreateInfo();
                         // write a warning if there are ineligible candidates
                         var ineligible_cands = iteration.Candidates.Count(x => x.Value.Eligibility_date == null);
                         if (ineligible_cands > 0) 
@@ -255,6 +256,13 @@ namespace OASimCLI
                     }
                 }
             }
+
+            // clear validation messages if run continues 
+            foreach (var policy in system.Metapolicy.PolicySystems.Values)
+            {
+                policy.Validation_results.Messages.Clear();
+            }
+
             return true;
         }
 

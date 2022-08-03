@@ -174,10 +174,24 @@ namespace MatchRunEngine
                         DonorOrgansField my_field = current_field as DonorOrgansField;
                         DonorOrgansFieldEval(param, my_field);
                     }
-                    else
+                    else if (fieldtype.Equals(typeof(AggrField)))
                     {
                         AggrField my_field = current_field as AggrField;
                         AggrFieldEval(param, my_field);
+                    }
+                    else if (fieldtype.Equals(typeof(InSetField)))
+                    {
+                        InSetField my_field = current_field as InSetField;
+                        InSetFieldEval(param, my_field);
+                    }
+                    else if (fieldtype.Equals(typeof(BoolArrayField)))
+                    {
+                        BoolArrayField my_field = current_field as BoolArrayField;
+                        BoolArrayFieldEval(param, my_field);
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Amibiguously defined field " + current_field.Name + " in the expression " + ParserExpression.ParsedExpression.ToString());
                     }
 
                     if (_cache != null && !fieldtype.Equals(typeof(AggrField)))
@@ -504,6 +518,24 @@ namespace MatchRunEngine
                 else if (my_field.Type == AggrType.sum)
                     ParserExpression.Parameters[param] = results.Sum();
                 else throw new Exception("aggregate type not defined: " + my_field.Type.ToString());
+            }
+
+            void InSetFieldEval(string param, InSetField my_field)
+            {
+                MRCategoricalExpression key = new MRCategoricalExpression(my_field.KeyField);
+                MRCategoricalExpression set = new MRCategoricalExpression(my_field.SetField);
+
+                string key_result = key.Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache);
+                string set_result = set.Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache);
+
+                if (key_result == null) throw new ArgumentException("could not evaluate column in inset field table: " + my_field.KeyField);
+                if (set_result == null) throw new ArgumentException("could not evaluate column in inset field table: " + my_field.SetField);
+
+                ParserExpression.Parameters[param] = my_field.Lookup(key_result, set_result);
+            }
+            void BoolArrayFieldEval(string param, BoolArrayField my_field)
+            {
+                ParserExpression.Parameters[param] = my_field.Lookup(Donor.Id, CandidateToEvaluate.Id);
             }
 
             void NCalcExtensionFunctions(string name, FunctionArgs args)

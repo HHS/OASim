@@ -148,6 +148,21 @@ namespace MatchRunEngine
                         loaded_tables.TryGetValue(tabledesc3.Name, out DataTable table3);
                         Fields.Add(field.Name, new HLACheckField(fieldoftype.Name, fieldoftype.Type, table1, table2, table3));
                     }
+                    else if (field is InSetFieldDescriptor)
+                    {
+                        var fieldoftype = (field as InSetFieldDescriptor);
+                        var tabledesc = table_list.Find(x => x.Name == fieldoftype.Table);
+                        Fields.Add(field.Name, new InSetField(fieldoftype.Name, fieldoftype.Key, fieldoftype.Set, tabledesc as FileTableDescriptor));
+                    }
+                    else if (field is BoolArrayDescriptor)
+                    {
+                        var fieldoftype = (field as BoolArrayDescriptor);
+                        var candtable = table_list.Find(x => x.Name == fieldoftype.CandTable) as FileTableDescriptor;
+                        var dontable = table_list.Find(x => x.Name == fieldoftype.DonTable) as FileTableDescriptor;
+                        var matchtable = table_list.Find(x => x.Name == fieldoftype.MatchTable) as FileTableDescriptor;
+                        Fields.Add(field.Name, new BoolArrayField(fieldoftype.Name, dontable, candtable, matchtable));
+
+                    }
                 }          
             }
             return Fields;
@@ -227,6 +242,8 @@ namespace MatchRunEngine
                 .WithTagMapping("!lookup_multiple", typeof(LookupMultipleFieldDescriptor))
                 .WithTagMapping("!aggr", typeof(AggrFieldDescriptor))
                 .WithTagMapping("!hlacheck", typeof(HLACheckFieldDescriptor))
+                .WithTagMapping("!inset", typeof(InSetFieldDescriptor))
+                .WithTagMapping("!boolarray", typeof(BoolArrayDescriptor))
                 .Build();
             var fields = derived_deserializer.Deserialize<List<IFieldDescriptor>>(derived_input);
             derived_input.Close();
