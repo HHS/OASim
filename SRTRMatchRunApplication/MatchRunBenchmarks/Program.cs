@@ -414,13 +414,12 @@ namespace MatchRunBenchmarks
 
     class Program
     {
-        //static void Main(string[] args) => BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, new DebugInProcessConfig());
+        // To run from the command-line, use
+        // dotnet run --project .\MatchRunBenchmarks\MatchRunBenchmarks.csproj -c Release --filter *YourBenchmarkClass*
         static void Main(string[] args) => BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
-        /*
-        static void Main(string[] args)
-        {
-            var summary = BenchmarkRunner.Run<SimulationBenchmarks>();
-        }
-        */
+
+        // switch to the below invocation in order to debug a benchmark
+        // this may break relative path references
+        //static void Main(string[] args) => BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, new DebugInProcessConfig());
     }
 }

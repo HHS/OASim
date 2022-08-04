@@ -156,7 +156,7 @@ namespace SimulationEngine
         /// <param name="candidates">The list of candidates to run</param>
         /// <param name="donor">The donor to run</param>
         /// <returns>The id of the candidate that was placed and a set of ids that could not be assigned</returns>
-        private List<(string cand_id, string organ, HashSet<string> null_cand_ids)> Allocate(List<Candidate> candidates, Donor donor)
+        public List<(string cand_id, string organ, HashSet<string> null_cand_ids)> Allocate(List<Candidate> candidates, Donor donor)
         {
             var results = new List<(string cand_id, string organ, HashSet<string> null_cand_ids)>();
             // clear the cache
