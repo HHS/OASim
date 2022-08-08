@@ -15,14 +15,14 @@ namespace MatchRunEngine
         /// <summary>
         /// The dictionary of stored values
         /// </summary>
-        private readonly Dictionary<string, object> values;
+        private readonly Dictionary<(string field, string candid, string donid), object> values;
 
         /// <summary>
         /// Constructor that creates a new dictionary of values
         /// </summary>
         public FieldCache()
         {
-            values = new Dictionary<string, object>();
+            values = new Dictionary<(string, string, string), object>();
         }
 
         /// <summary>
@@ -40,13 +40,16 @@ namespace MatchRunEngine
         /// <param name="cand_id">The candidate id to look up</param>
         /// <param name="don_id">The donor id to look up</param>
         /// <returns>The key to use to get the stored value</returns>
-        public static string CreateKey(IField field, string cand_id, string don_id)
+        public static (string, string, string) CreateKey(IField field, string cand_id, string don_id)
         {
+            /*
             Type fieldtype = field.GetType();
             string key = string.Join(delimiter, new string[] { field.Name, cand_id, don_id });
             if (fieldtype.Equals(typeof(AggrField)))
                 key = string.Join(delimiter, new string[] { field.Name, "_aggr_", don_id });
+            */
 
+            var key = (field.Name, cand_id, don_id);
             return key;
         }
 
