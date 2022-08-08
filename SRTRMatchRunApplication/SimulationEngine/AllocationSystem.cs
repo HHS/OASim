@@ -117,6 +117,8 @@ namespace SimulationEngine
             var updateprogress = 0;
             if (progress != null) progress.Report(updateprogress);
 
+            var clearcache = false;
+
             int processCount = await Task.Run(() =>
             {
                 for (int i = 0; i < Events.Count; i++)
@@ -124,6 +126,12 @@ namespace SimulationEngine
                     var update = Events[i];
                     if (update is Don_Event)
                     {
+                        if (clearcache)
+                        {
+                            MRFunction.CandDonValues.Clear();
+                            clearcache = false;
+                        }
+
                         var donor = (update as Don_Event).CreateDonor();
                         var allocations = Allocate(ReturnEligibleCandidates(Candidates, update.Event_datetime), donor);
                         // add to output
@@ -147,6 +155,7 @@ namespace SimulationEngine
                     else if (update is Cand_Event && !(Candidates[update.Id].Transplanted))
                     {
                         (update as Cand_Event).UpdateCand(Candidates[update.Id]);
+                        if (!clearcache) clearcache = true;
                     }
                 }
                 return Events.Count;
@@ -163,8 +172,6 @@ namespace SimulationEngine
         public List<(string cand_id, string organ, HashSet<string> null_cand_ids)> Allocate(List<Candidate> candidates, Donor donor)
         {
             var results = new List<(string cand_id, string organ, HashSet<string> null_cand_ids)>();
-            // clear the cache
-            MRFunction.CandDonValues.Clear();
             // go through organ allocations
             foreach (var allocation in Metapolicy.OrganAllocations)
             {
@@ -192,15 +199,11 @@ namespace SimulationEngine
                     var potential_recipients = matching_cands.Where(c => c.MatchRunResults[donor.Id] is PotentialRecipient).ToList();
                     var null_cand_ids = matching_cands.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
                     // filter the candidates based on the matchrunsegments
-                    //int last_offer = 0;
                     foreach (var segment in allocation.MatchRunSegments)
                     {
                         // filter to candidates ranked after the previous offer
-                        //var unoffered_recipients = potential_recipients.FindAll(x => (x.MatchRunResults[donor.Id] as PotentialRecipient).Rank > last_offer);
-                        var unoffered_recipients = potential_recipients.FindAll(x => !(x.MatchRunResults[donor.Id] as PotentialRecipient).Offered);
                         var filtered_cands = new List<Candidate>();
-                        //foreach (var cand in potential_recipients.Where(x => !x.Transplanted))
-                        foreach (var cand in unoffered_recipients)
+                        foreach (var cand in potential_recipients.Where(x => !x.Transplanted && !(x.MatchRunResults[donor.Id] as PotentialRecipient).Offered))
                         {
                             var candinfo = new { candid = cand.Id, segment = segment.Name };
                             if (segment.SegmentFilter.Evaluate(donor, cand, potential_recipients, Fields, MRFunction.CandDonValues))
@@ -218,7 +221,6 @@ namespace SimulationEngine
                             // if a candidate was found, set them as transplanted
                             var candidate = filtered_cands.First(x => x.Id == selected_cand);
                             candidate.Transplanted = true;
-                            //last_offer = (candidate.MatchRunResults[donor.Id] as PotentialRecipient).Rank;
                             // remove organ(s) from donor and record transplant to recipient
                             foreach (var remove in segment.OnSuccess.Remove)
                             {
@@ -238,7 +240,6 @@ namespace SimulationEngine
                         else
                         {
                             // remove organs from donor
-                            //last_offer = potential_recipients.Count();
                             foreach (var remove in segment.OnFailure.Remove)
                             {
                                 var organ = remove.Evaluate(donor, null, null, Fields, MRFunction.CandDonValues);
