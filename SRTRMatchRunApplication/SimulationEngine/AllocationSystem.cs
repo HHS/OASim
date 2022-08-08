@@ -114,6 +114,9 @@ namespace SimulationEngine
         /// <returns>The task with the number of events parsed</returns>
         public async Task<int> RunSimulationAsync(string output_file, IProgress<int> progress)
         {
+            var updateprogress = 0;
+            if (progress != null) progress.Report(updateprogress);
+
             int processCount = await Task.Run(() =>
             {
                 for (int i = 0; i < Events.Count; i++)
@@ -135,14 +138,15 @@ namespace SimulationEngine
                                 MRFunction.WriteNullCandidateIDsToFile(allocation.null_cand_ids.ToList(), donor.Id, null_cands_output_file);
                             }
                         }
+                        if (progress != null)
+                        {
+                            updateprogress++;
+                            progress.Report((updateprogress));
+                        }
                     }
                     else if (update is Cand_Event && !(Candidates[update.Id].Transplanted))
                     {
                         (update as Cand_Event).UpdateCand(Candidates[update.Id]);
-                    }
-                    if (progress != null)
-                    {
-                        progress.Report((i+1));
                     }
                 }
                 return Events.Count;
