@@ -117,8 +117,6 @@ namespace SimulationEngine
             var updateprogress = 0;
             if (progress != null) progress.Report(updateprogress);
 
-            var clearcache = false;
-
             int processCount = await Task.Run(() =>
             {
                 for (int i = 0; i < Events.Count; i++)
@@ -126,12 +124,6 @@ namespace SimulationEngine
                     var update = Events[i];
                     if (update is Don_Event)
                     {
-                        if (clearcache)
-                        {
-                            MRFunction.CandDonValues.Clear();
-                            clearcache = false;
-                        }
-
                         var donor = (update as Don_Event).CreateDonor();
                         var allocations = Allocate(ReturnEligibleCandidates(Candidates, update.Event_datetime), donor);
                         // add to output
@@ -155,7 +147,6 @@ namespace SimulationEngine
                     else if (update is Cand_Event && !(Candidates[update.Id].Transplanted))
                     {
                         (update as Cand_Event).UpdateCand(Candidates[update.Id]);
-                        if (!clearcache) clearcache = true;
                     }
                 }
                 return Events.Count;
@@ -172,6 +163,8 @@ namespace SimulationEngine
         public List<(string cand_id, string organ, HashSet<string> null_cand_ids)> Allocate(List<Candidate> candidates, Donor donor)
         {
             var results = new List<(string cand_id, string organ, HashSet<string> null_cand_ids)>();
+            // clear the cache for each allocation
+            MRFunction.CandDonValues.Clear();
             // go through organ allocations
             foreach (var allocation in Metapolicy.OrganAllocations)
             {
