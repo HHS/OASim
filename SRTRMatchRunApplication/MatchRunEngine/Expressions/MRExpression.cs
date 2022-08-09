@@ -113,11 +113,7 @@ namespace MatchRunEngine
                                 , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
-            List<string> column_names = new List<string>();
-
-            string parsed_string = ParserExpression?.ParsedExpression?.ToString();
-            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("inlist") || parsed_string.Contains("from_dataset") || parsed_string.Contains("MatchRunProp")))
-                ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
+            //List<string> column_names = new List<string>();
 
             // define all the parameters in the expression
             foreach (string param in FieldRefs.Keys)
@@ -260,6 +256,10 @@ namespace MatchRunEngine
                 }
             }
 
+            string parsed_string = ParserExpression?.ParsedExpression?.ToString();
+            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("inlist") || parsed_string.Contains("from_dataset") || parsed_string.Contains("MatchRunProp")))
+                ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
+
             object result = ParserExpression.Evaluate();
             ParserExpression = old_parser_expression;
 
@@ -272,13 +272,13 @@ namespace MatchRunEngine
             // e.g. an MRBooleanExpression trying to return a 1/0 instead of true/false
             // or an MRCategoricalExpression trying to return a char instead of a string
             // or an MRNumericExpression trying to return an int instead of a double
-            if (typeof(T) == typeof(bool) && !(result is bool))
+            if (typeof(T) == typeof(bool) && result is not bool)
                 return (T)(object)Convert.ToBoolean(result);
-            if (typeof(T) == typeof(string) && !(result is string))
+            if (typeof(T) == typeof(string) && result is not string)
                 return (T)(object)Convert.ToString(result);
-            if (typeof(T) == typeof(DateTime) && !(result is DateTime))
+            if (typeof(T) == typeof(DateTime) && result is not DateTime)
                 return (T)(object)Convert.ToDateTime(result);
-            if (typeof(T) == typeof(double) && !(result is double))
+            if (typeof(T) == typeof(double) && result is not double)
                 return (T)(object)Convert.ToDouble(result);
 
             return (T)result;
@@ -300,21 +300,21 @@ namespace MatchRunEngine
             void LookupFieldEval(string param, LookupField my_field)
             {
                 MRCategoricalExpression NameExp;
-                object result;
+                string result;
 
                 DataTable my_table = my_field.Table.Values;
 
-                column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+                var column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
                 column_names.Remove(my_field.Column);
 
                 // find the correct values for the given candidate/donor parameters
-                List<object> EvaluatedRow = new List<object>();
+                List<object> EvaluatedRow = new();
                 foreach (string name in column_names)
                 {
                     NameExp = new MRCategoricalExpression(name);
                     result = NameExp.Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache);
                     if (result == null) throw new ArgumentException("could not evaluate column in table: " + name);
-                    EvaluatedRow.Add(result.ToString().Trim(' ') as object);
+                    EvaluatedRow.Add(result.Trim());
                 }
 
                 // find where the corresponding row exists in the table
@@ -336,7 +336,7 @@ namespace MatchRunEngine
             {
                 DataTable my_table = my_field.Table.Values;
 
-                column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+                var column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
                 column_names.Remove(my_field.Column);
                 foreach (string field_name in my_field.Condition.CategoricalPairs.Keys)
                     column_names.Remove(field_name);
@@ -461,11 +461,6 @@ namespace MatchRunEngine
             void HLACheckFieldEval(string param, HLACheckField my_field)
             {
                 ParserExpression.Parameters[param] = my_field.GetEquivalencies(Donor?.Id, CandidateToEvaluate?.Id);
-                /*
-                if (my_field.NumEquivalencies.ContainsKey((Donor?.Id, CandidateToEvaluate?.Id)))
-                    ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, CandidateToEvaluate?.Id)];
-                else ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, "default")];
-                */
             }
 
             void DonorOrgansFieldEval(string param, DonorOrgansField my_field)

@@ -14,6 +14,7 @@ using System.Data;
 
 namespace MatchRunBenchmarks
 {
+    [ShortRunJob]
     public class SegmentFilterBenchmarks
     {
         static readonly string input_root = Path.Combine("..", "..", "..", "..", "..", "..",
