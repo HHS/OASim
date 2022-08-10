@@ -467,7 +467,7 @@ namespace OASim
         {
             if (level == "0")
             {
-                Log.Logger = new LoggerConfiguration().CreateLogger();
+                Log.Logger = new LoggerConfiguration().MinimumLevel.Warning().CreateLogger();
                 return;
             }
 

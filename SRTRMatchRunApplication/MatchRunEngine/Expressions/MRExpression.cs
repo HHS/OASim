@@ -178,8 +178,11 @@ namespace MatchRunEngine
                     }
                 }
                 // log the resuls of the evaluation
-                var evalresults = new { cand_id = CandidateToEvaluate?.Id, don_id = Donor?.Id, field = param, value = ParserExpression.Parameters[param] };
-                Log.Debug("Parameter evaluation results {@evalresults}", evalresults);
+                if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
+                {
+                    var evalresults = new { cand_id = CandidateToEvaluate?.Id, don_id = Donor?.Id, field = param, value = ParserExpression.Parameters[param] };
+                    Log.Debug("Parameter evaluation results {@evalresults}", evalresults);
+                }
             }
 
             Expression old_parser_expression = ParserExpression;

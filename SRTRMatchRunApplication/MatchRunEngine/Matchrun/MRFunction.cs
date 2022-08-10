@@ -50,23 +50,30 @@ namespace MatchRunEngine
                 token.ThrowIfCancellationRequested();
                 foreach (var field in policySystem.Screens)
                 {
-                    var candinfo = new { candidate.Id, field.Name };
                     if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues))
                     {
                         candidate.MatchRunResults[donor.Id] = new Screened(field.Name, field.ExpressionText);
-                        Log.Information("Candidate screened out {@candinfo}", candinfo);
+                        if (Log.IsEnabled(Serilog.Events.LogEventLevel.Information))
+                        {
+                            Log.Information("Candidate screened out {@candinfo}", new { candidate.Id, field.Name });
+                        }
                         break;
                     }
-                    Log.Information("Candidate passed screen {@candinfo}", candinfo);
+                    if (Log.IsEnabled(Serilog.Events.LogEventLevel.Information))
+                    {
+                        Log.Information("Candidate passed screen {@candinfo}", new { candidate.Id, field.Name });
+                    }
                 }
             }
             // find filter that matches donor
             foreach (var Rule in policySystem.Policy.RuleList)
             {
-                var doninfo = new { donid = donor.Id, filter = Rule.DonorFilterText };
                 if (Rule.DonorFilter.Evaluate(donor, null, null, Fields, CandDonValues))
                 {
-                    Log.Information("Donor matches filter {@doninfo}", doninfo);
+                    if (Log.IsEnabled(Serilog.Events.LogEventLevel.Information))
+                    {
+                        Log.Information("Donor matches filter {@doninfo}", new { donid = donor.Id, filter = Rule.DonorFilterText });
+                    }
                     // go through the candidates and assign them to tiers
                     var cands_passed_screen = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id) || x.MatchRunResults[donor.Id] is Null_Data).ToList();
                     foreach (var candidate in cands_passed_screen)
@@ -74,14 +81,19 @@ namespace MatchRunEngine
                         token.ThrowIfCancellationRequested();
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
-                            var candinfo = new { candid = candidate.Id, rulename = Rule.Name, rulenum = i };
                             if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, Fields, CandDonValues))
                             {
-                                Log.Information("Candidate matches filter {@candinfo}", candinfo);
+                                if (Log.IsEnabled(Serilog.Events.LogEventLevel.Information))
+                                {
+                                    Log.Information("Candidate matches filter {@candinfo}", new { candid = candidate.Id, rulename = Rule.Name, rulenum = i });
+                                }
                                 candidate.MatchRunResults[donor.Id] = new PotentialRecipient(i, Rule.Name, Rule.TierList[i].CandidateFilterText);
                                 break;
                             }
-                            Log.Information("Candidate does not match filter {@candinfo}", candinfo);
+                            if (Log.IsEnabled(Serilog.Events.LogEventLevel.Information))
+                            {
+                                Log.Information("Candidate does not match filter {@candinfo}", new { candid = candidate.Id, rulename = Rule.Name, rulenum = i });
+                            }
                         }
                     }
                     // calculate sort fields
@@ -140,10 +152,12 @@ namespace MatchRunEngine
                             return offernum + 2;
                     }
                     candidates = candidates.OrderBy(x => CandOrder(x.MatchRunResults[donor.Id])).ToList();
-                    //candidates = candidates.OrderBy(x => offered_cands.IndexOf(x.MatchRunResults[donor.Id])).ToList();
                     break;
                 }
-                Log.Information("Donor does not match filter {@doninfo}", doninfo);
+                if (Log.IsEnabled(Serilog.Events.LogEventLevel.Information))
+                {
+                    Log.Information("Donor does not match filter {@doninfo}", new { donid = donor.Id, filter = Rule.DonorFilterText });
+                }
             }
             return candidates;
         }
