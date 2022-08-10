@@ -56,7 +56,7 @@ namespace SimulationEngine
         /// <summary>
         /// The Matchrun function to use for running the matchrun
         /// </summary>
-        public MRFunction MRFunction { get; set; } = new MRFunction();
+        public MRFunction MRFunction { get; set; }
         /// <summary>
         /// The results of the allocation saved as the date, iteration index, don_id and cand_id and organ
         /// </summary>
@@ -82,6 +82,8 @@ namespace SimulationEngine
             Random = new Random(Random_Seed);
 
             CancelToken = token;
+
+            MRFunction = new MRFunction(CancelToken);
         }
 
         /// <summary>
@@ -186,7 +188,7 @@ namespace SimulationEngine
                         Log.Information("Candidate does not match OrganAllocation {@candinfo}", candinfo);
                     }
                     // run the matchrun based on the allocation policy
-                    matching_cands = MRFunction.RunMRFunction(Metapolicy.PolicySystems[allocation.Policy], matching_cands, donor, Fields, CancelToken);
+                    matching_cands = MRFunction.RunMRFunction(Metapolicy.PolicySystems[allocation.Policy], matching_cands, donor, Fields);
                     // filter down to potential recipients (offered result)
                     // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
                     var potential_recipients = matching_cands.Where(c => c.MatchRunResults[donor.Id] is PotentialRecipient).ToList();

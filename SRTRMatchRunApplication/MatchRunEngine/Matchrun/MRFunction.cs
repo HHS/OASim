@@ -24,12 +24,19 @@ namespace MatchRunEngine
         /// </summary>
         public FieldCache CandDonValues { get; set; }
 
+        public bool loginfo {get; set; }
+
+        public CancellationToken cancelToken;
+
+
         /// <summary>
         /// Constructor for the MRFunction which creates a new FieldCache
         /// </summary>
-        public MRFunction()
+        public MRFunction(CancellationToken token = default)
         {
             CandDonValues = new FieldCache();
+            loginfo = Log.IsEnabled(Serilog.Events.LogEventLevel.Information);
+            cancelToken = token;
         }
 
         /// <summary>
@@ -39,16 +46,14 @@ namespace MatchRunEngine
         /// <param name="candidates">The list of candidates to match to the donor</param>
         /// <param name="donor">The donor to match to the candidates</param>
         /// <param name="Fields">The dictionary of Fields to use</param>
-        /// <param name="token">The optional CancellationToken to stop the run early</param>
         /// <returns>The list of Candidates sorted by their ranking with their MatchRunResults</returns>
-        public List<Candidate> RunMRFunction(PolicySystem policySystem, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
+        public List<Candidate> RunMRFunction(PolicySystem policySystem, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields)
         {
             CandDonValues.Clear();
-            var loginfo = Log.IsEnabled(Serilog.Events.LogEventLevel.Information);
             // remove patients that fail any of the screened fields
             foreach (var candidate in candidates)
             {
-                token.ThrowIfCancellationRequested();
+                cancelToken.ThrowIfCancellationRequested();
                 foreach (var field in policySystem.Screens)
                 {
                     if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues))
@@ -70,7 +75,7 @@ namespace MatchRunEngine
                     var cands_passed_screen = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id) || x.MatchRunResults[donor.Id] is Null_Data).ToList();
                     foreach (var candidate in cands_passed_screen)
                     {
-                        token.ThrowIfCancellationRequested();
+                        cancelToken.ThrowIfCancellationRequested();
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, Fields, CandDonValues))
@@ -85,9 +90,9 @@ namespace MatchRunEngine
                     // calculate sort fields
                     for (int i = 0; i < Rule.TierList.Count; i++)
                     {
-                        token.ThrowIfCancellationRequested();
+                        cancelToken.ThrowIfCancellationRequested();
                         var cands = cands_passed_screen.Where(x => (x.MatchRunResults[donor.Id] is PotentialRecipient) && (x.MatchRunResults[donor.Id] as PotentialRecipient).Tier == i).ToList();
-                        if (cands.Count() == 0) continue;
+                        if (cands.Count == 0) continue;
                         foreach (var cand in cands)
                         {
                             var sortresults = new List<(string, object)>();
@@ -105,7 +110,7 @@ namespace MatchRunEngine
                             cand.MatchRunResults[donor.Id] = new PotentialRecipient(i, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
                         }
                     }
-                    // verify that all candidates have been assigned (also means donor has been assigned)
+                    // verify that all candidates have been assigned
                     var unassigned_cands = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id));
                     if (unassigned_cands.Any())
                     {
@@ -118,7 +123,7 @@ namespace MatchRunEngine
                     offered_cands.Sort();
                     // set offer numbers and correct tiers so they start at 1 and not 0
                     int offernum = 1;
-                    for (int i = 0; i < offered_cands.Count(); i++)
+                    for (int i = 0; i < offered_cands.Count; i++)
                     {
                         (offered_cands[i] as PotentialRecipient).Rank = offernum;
                         (offered_cands[i] as PotentialRecipient).Tier += 1;
