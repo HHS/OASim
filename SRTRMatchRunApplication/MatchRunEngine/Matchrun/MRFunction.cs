@@ -118,7 +118,7 @@ namespace MatchRunEngine
                         }
                     }
                     // sort the candidates by their tier and then their sort fields
-                    var offered_cands = candidates.Where(x => x.MatchRunResults[donor.Id] is PotentialRecipient).Select(x => x.MatchRunResults[donor.Id]).ToList();
+                    var offered_cands = potentialrecipients.Select(x => x.MatchRunResults[donor.Id]).ToList();
                     offered_cands.Sort();
                     // set offer numbers and correct tiers so they start at 1 and not 0
                     int offernum = 1;
