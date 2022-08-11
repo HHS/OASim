@@ -294,10 +294,20 @@ namespace MatchRunEngine
                 string result;
 
                 DataTable my_table = my_field.Table.Values;
+                
+                int count = my_table.Columns.Count;
+                string[] column_names = new string[count - 1];
+                int j = 0;
 
-                var column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
-                column_names.Remove(my_field.Column);
-
+                for (int i = 0; i < count; i++)
+                {
+                    if (my_table.Columns[i].ColumnName != param)
+                    {
+                        column_names[j] = my_table.Columns[i].ColumnName;
+                        j++;
+                    }
+                }
+                
                 // find the correct values for the given candidate/donor parameters
                 List<object> EvaluatedRow = new();
                 foreach (string name in column_names)
