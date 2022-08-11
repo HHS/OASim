@@ -87,13 +87,20 @@ namespace MatchRunEngine
                             if (loginfo) Log.Information("Candidate does not match filter {@candinfo}", new { candid = candidate.Id, rulename = Rule.Name, rulenum = i });
                         }
                     }
+                    // verify that all candidates have been assigned
+                    var unassigned_cands = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id));
+                    if (unassigned_cands.Any())
+                    {
+                        string exception_message = "Error: not all candidates could be assigned. Your policy file is incomplete.";
+                        exception_message += "Candidate ids: " + string.Join(',', unassigned_cands.Select(x => x.Id));
+                        throw new ArgumentException(exception_message);
+                    }
                     // calculate sort fields
+                    var potentialrecipients = cands_passed_screen.Where(x => x.MatchRunResults[donor.Id] is PotentialRecipient);
                     for (int i = 0; i < Rule.TierList.Count; i++)
                     {
                         cancelToken.ThrowIfCancellationRequested();
-                        var cands = cands_passed_screen.Where(x => (x.MatchRunResults[donor.Id] is PotentialRecipient) && (x.MatchRunResults[donor.Id] as PotentialRecipient).Tier == i).ToList();
-                        if (cands.Count == 0) continue;
-                        foreach (var cand in cands)
+                        foreach (var cand in potentialrecipients.Where(x => (x.MatchRunResults[donor.Id] as PotentialRecipient).Tier == i))
                         {
                             var sortresults = new List<(string, object)>();
                             foreach (var sortfield in Rule.TierList[i].SortFields)
@@ -109,14 +116,6 @@ namespace MatchRunEngine
                             }
                             cand.MatchRunResults[donor.Id] = new PotentialRecipient(i, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
                         }
-                    }
-                    // verify that all candidates have been assigned
-                    var unassigned_cands = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id));
-                    if (unassigned_cands.Any())
-                    {
-                        string exception_message = "Error: not all candidates could be assigned. Your policy file is incomplete.";
-                        exception_message += "Candidate ids: " + string.Join(',', unassigned_cands.Select(x => x.Id));
-                        throw new ArgumentException(exception_message);
                     }
                     // sort the candidates by their tier and then their sort fields
                     var offered_cands = candidates.Where(x => x.MatchRunResults[donor.Id] is PotentialRecipient).Select(x => x.MatchRunResults[donor.Id]).ToList();
