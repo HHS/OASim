@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using BenchmarkDotNet.Attributes;
-using BenchmarkDotNet.Diagnosers;
-using BenchmarkDotNet.Running;
+﻿using BenchmarkDotNet.Running;
 namespace MatchRunBenchmarks
 {
     class Program
