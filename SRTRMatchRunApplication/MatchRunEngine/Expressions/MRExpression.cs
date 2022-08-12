@@ -294,19 +294,7 @@ namespace MatchRunEngine
                 string result;
 
                 DataTable my_table = my_field.Table.Values;
-                
-                int count = my_table.Columns.Count;
-                string[] column_names = new string[count - 1];
-                int j = 0;
-
-                for (int i = 0; i < count; i++)
-                {
-                    if (my_table.Columns[i].ColumnName != param)
-                    {
-                        column_names[j] = my_table.Columns[i].ColumnName;
-                        j++;
-                    }
-                }
+                List<string> column_names = my_field.KeyColumns;
                 
                 // find the correct values for the given candidate/donor parameters
                 List<object> EvaluatedRow = new();
