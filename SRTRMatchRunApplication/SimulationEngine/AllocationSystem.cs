@@ -220,9 +220,11 @@ namespace SimulationEngine
                             foreach (var remove in segment.OnSuccess.Remove)
                             {
                                 var organ = remove.Evaluate(donor, candidate, filtered_cands, Fields, MRFunction.CandDonValues);
-                                donor.Organs.Remove(organ);
-                                results.Add((selected_cand, organ, null_cand_ids));
-                                if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after placement with Candidate {@candidate}", organ, donor.Id, candidate.Id);
+                                if (donor.Organs.Remove(organ))
+                                {
+                                    results.Add((selected_cand, organ, null_cand_ids));
+                                    if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after placement with Candidate {@candidate}", organ, donor.Id, candidate.Id);
+                                }
                                 if (!donor.Organs.Any()) return results;
                             }
                             // check if we need to end the matchrun
@@ -238,9 +240,11 @@ namespace SimulationEngine
                             foreach (var remove in segment.OnFailure.Remove)
                             {
                                 var organ = remove.Evaluate(donor, null, null, Fields, MRFunction.CandDonValues);
-                                donor.Organs.Remove(organ);
-                                results.Add(("", organ, null_cand_ids));
-                                if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after no placement", organ, donor.Id);
+                                if (donor.Organs.Remove(organ))
+                                {
+                                    results.Add(("", organ, null_cand_ids));
+                                    if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after no placement", organ, donor.Id);
+                                }
                                 if (!donor.Organs.Any()) return results;
                             }
                             // check if we need to end the matchrun
