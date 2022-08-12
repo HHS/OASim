@@ -163,6 +163,7 @@ namespace MatchRunEngine
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var candidate_output = new List<string>();
             string headers = "ranking,status,tier,cand_id,rulename,tiername,sortfields,sortvalues";
+            var delimiter = ",";
 
             var FieldList = new Dictionary<string, IField>(Fields);
             FieldList.Remove(candid);
