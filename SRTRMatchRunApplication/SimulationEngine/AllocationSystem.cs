@@ -169,19 +169,19 @@ namespace SimulationEngine
         {
             var results = new List<(string cand_id, string organ, HashSet<string> null_cand_ids)>();
             // clear the cache for each allocation
-            MRFunction.CandDonValues.Clear();
+            //MRFunction.CandDonValues.Clear();
             // go through organ allocations
             foreach (var allocation in Metapolicy.OrganAllocations)
             {
                 // check if policyfilter matches
-                if (allocation.PolicyFilter.Evaluate(donor, null, null, Fields, MRFunction.CandDonValues))
+                if (allocation.PolicyFilter.Evaluate(donor, null, null, Fields, null))
                 {
                     if (LogInfo) Log.Information("Donor matches OrganAllocation {@doninfo}", new { donid = donor.Id, filter = allocation.Name });
                     // select cands that match the listing filter
                     var matching_cands = new List<Candidate>();
                     foreach (var cand in candidates.Where(x => !x.Transplanted))
                     {
-                        if (allocation.ListingFilter.Evaluate(donor, cand, candidates, Fields, MRFunction.CandDonValues))
+                        if (allocation.ListingFilter.Evaluate(donor, cand, candidates, Fields, null))
                         {
                             if (LogInfo) Log.Information("Candidate matches OrganAllocation {@candinfo}", new { candid = cand.Id, filter = allocation.Name });
                             matching_cands.Add(cand);
@@ -201,7 +201,7 @@ namespace SimulationEngine
                         var filtered_cands = new List<Candidate>();
                         foreach (var cand in potential_recipients.Where(x => !x.Transplanted && !(x.MatchRunResults[donor.Id] as PotentialRecipient).Offered))
                         {
-                            if (segment.SegmentFilter.Evaluate(donor, cand, potential_recipients, Fields, MRFunction.CandDonValues))
+                            if (segment.SegmentFilter.Evaluate(donor, cand, potential_recipients, Fields, null))
                             {
                                 if (LogInfo) Log.Information("Candidate matches SegmentFilter {@candinfo}", new { candid = cand.Id, segment = segment.Name });
                                 filtered_cands.Add(cand);
@@ -219,7 +219,7 @@ namespace SimulationEngine
                             // remove organ(s) from donor and record transplant to recipient
                             foreach (var remove in segment.OnSuccess.Remove)
                             {
-                                var organ = remove.Evaluate(donor, candidate, filtered_cands, Fields, MRFunction.CandDonValues);
+                                var organ = remove.Evaluate(donor, candidate, filtered_cands, Fields, null);
                                 if (donor.Organs.Remove(organ))
                                 {
                                     results.Add((selected_cand, organ, null_cand_ids));
@@ -228,7 +228,7 @@ namespace SimulationEngine
                                 if (!donor.Organs.Any()) return results;
                             }
                             // check if we need to end the matchrun
-                            if (segment.OnSuccess.EndMatchRun.Evaluate(donor, candidate, filtered_cands, Fields, MRFunction.CandDonValues))
+                            if (segment.OnSuccess.EndMatchRun.Evaluate(donor, candidate, filtered_cands, Fields, null))
                             {
                                 break;
                             }
@@ -239,7 +239,7 @@ namespace SimulationEngine
                             // remove organs from donor
                             foreach (var remove in segment.OnFailure.Remove)
                             {
-                                var organ = remove.Evaluate(donor, null, null, Fields, MRFunction.CandDonValues);
+                                var organ = remove.Evaluate(donor, null, null, Fields, null);
                                 if (donor.Organs.Remove(organ))
                                 {
                                     results.Add(("", organ, null_cand_ids));
@@ -248,7 +248,7 @@ namespace SimulationEngine
                                 if (!donor.Organs.Any()) return results;
                             }
                             // check if we need to end the matchrun
-                            if (segment.OnFailure.EndMatchRun.Evaluate(donor, null, null, Fields, MRFunction.CandDonValues))
+                            if (segment.OnFailure.EndMatchRun.Evaluate(donor, null, null, Fields, null))
                             {
                                 break;
                             }
