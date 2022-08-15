@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading;
 using Serilog;
 using static MatchRunEngine.DataHelper;
-using static MatchRunEngine.FieldCache;
 
 namespace MatchRunEngine
 {
@@ -53,7 +52,6 @@ namespace MatchRunEngine
             // remove patients that fail any of the screened fields
             foreach (var candidate in candidates)
             {
-                cancelToken.ThrowIfCancellationRequested();
                 foreach (var field in policySystem.Screens)
                 {
                     if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues))
@@ -65,6 +63,7 @@ namespace MatchRunEngine
                     if (loginfo) Log.Information("Candidate passed screen {@candinfo}", new { candidate.Id, field.Name });
                 }
             }
+            cancelToken.ThrowIfCancellationRequested();
             // find filter that matches donor
             foreach (var Rule in policySystem.Policy.RuleList)
             {
@@ -75,7 +74,6 @@ namespace MatchRunEngine
                     var cands_passed_screen = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id) || x.MatchRunResults[donor.Id] is Null_Data).ToList();
                     foreach (var candidate in cands_passed_screen)
                     {
-                        cancelToken.ThrowIfCancellationRequested();
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
                             if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, Fields, CandDonValues))
@@ -87,6 +85,7 @@ namespace MatchRunEngine
                             if (loginfo) Log.Information("Candidate does not match filter {@candinfo}", new { candid = candidate.Id, rulename = Rule.Name, rulenum = i });
                         }
                     }
+                    cancelToken.ThrowIfCancellationRequested();
                     // verify that all candidates have been assigned
                     var unassigned_cands = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id));
                     if (unassigned_cands.Any())
@@ -99,7 +98,6 @@ namespace MatchRunEngine
                     var potentialrecipients = cands_passed_screen.Where(x => x.MatchRunResults[donor.Id] is PotentialRecipient);
                     for (int i = 0; i < Rule.TierList.Count; i++)
                     {
-                        cancelToken.ThrowIfCancellationRequested();
                         foreach (var cand in potentialrecipients.Where(x => (x.MatchRunResults[donor.Id] as PotentialRecipient).Tier == i))
                         {
                             var sortresults = new List<(string, object)>();
@@ -117,6 +115,7 @@ namespace MatchRunEngine
                             cand.MatchRunResults[donor.Id] = new PotentialRecipient(i, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
                         }
                     }
+                    cancelToken.ThrowIfCancellationRequested();
                     // sort the candidates by their tier and then their sort fields
                     var offered_cands = potentialrecipients.Select(x => x.MatchRunResults[donor.Id]).ToList();
                     offered_cands.Sort();

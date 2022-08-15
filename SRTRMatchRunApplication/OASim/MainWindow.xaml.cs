@@ -294,7 +294,6 @@ namespace OASim
             {
                 await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0}, donor event {1}/{2}", allocationSystem.Index + 1, value, don_events));
                 if (value != 0) await Dispatcher.UIThread.InvokeAsync(() => progressbar.Value++);
-                cancelToken.Token.ThrowIfCancellationRequested();
             }
             var progressIndicator = new Progress<int>(ReportProgressAsync);
             var results = await allocationSystem.RunSimulationAsync(output_file, progressIndicator);
