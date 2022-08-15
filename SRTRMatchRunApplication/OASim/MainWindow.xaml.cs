@@ -163,7 +163,7 @@ namespace OASim
                 WriteToInfoBox("Creating Simulation System...");
                 system = await Task.Run(() => new SimulationSystem(inputs, inputpanel.output_type));
                 // validate the policy
-                await ValidatePolicyAsync(system, true);
+                if (inputpanel.validate_policy) await ValidatePolicyAsync(system, true);
                 // set the required fields
                 WriteToInfoBox("Setting the required fields...");
                 await Task.Run(() => system.SetRequiredFields());
