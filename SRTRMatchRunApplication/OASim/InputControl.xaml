@@ -65,7 +65,8 @@
             </Border>
             <StackPanel Spacing="10">
                 <StackPanel Classes="inputline" Margin="5 -10 5 5">
-                    <CheckBox Name="validation" Click="SetValidation" IsChecked="False">Validate Policy</CheckBox>
+                    <TextBlock Name="validation_label"  Classes="input_label">Validate Policy:</TextBlock>
+                    <CheckBox Name="validation" Click="SetValidation" IsChecked="False"></CheckBox>
                 </StackPanel>
                 <StackPanel Classes="inputline" Margin="5 -10 5 5">
                     <TextBlock Name="output_type_label"  Classes="input_label">Output Type:</TextBlock>
