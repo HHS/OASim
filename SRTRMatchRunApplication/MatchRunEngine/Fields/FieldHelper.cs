@@ -158,10 +158,10 @@ namespace MatchRunEngine
                     else if (field is BoolArrayDescriptor)
                     {
                         var fieldoftype = (field as BoolArrayDescriptor);
-                        var candtable = table_list.Find(x => x.Name == fieldoftype.CandTable) as FileTableDescriptor;
-                        var dontable = table_list.Find(x => x.Name == fieldoftype.DonTable) as FileTableDescriptor;
-                        var matchtable = table_list.Find(x => x.Name == fieldoftype.MatchTable) as FileTableDescriptor;
-                        Fields.Add(field.Name, new BoolArrayField(fieldoftype.Name, dontable, candtable, matchtable));
+                        var donids = id_tables[fieldoftype.DonTable];
+                        var candids = id_tables[fieldoftype.CandTable];
+                        var matches = match_tables[fieldoftype.MatchTable];
+                        Fields.Add(field.Name, new BoolArrayField(fieldoftype.Name, donids, candids, matches));
 
                     }
                 }          

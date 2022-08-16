@@ -337,13 +337,15 @@ namespace MatchRunBenchmarks
         [GlobalSetup(Target = nameof(BoolArrayEval))]
         public void GlobalSetupEvaluate()
         {
-            field = new BoolArrayField("test", ftd_don, ftd_cand, ftd_main);
+            var (donindex, candindex, match) = BoolArrayField.CreateData(ftd_don, ftd_cand, ftd_main);
+            field = new BoolArrayField("test", donindex, candindex, match);
         }
 
         [Benchmark]
         public BoolArrayField BoolArrayConstruct()
         {
-            return new BoolArrayField("test", ftd_don, ftd_cand, ftd_main);
+            var (donindex, candindex, match) = BoolArrayField.CreateData(ftd_don, ftd_cand, ftd_main);
+            return new BoolArrayField("test", donindex, candindex, match);
         }
 
         [Benchmark]

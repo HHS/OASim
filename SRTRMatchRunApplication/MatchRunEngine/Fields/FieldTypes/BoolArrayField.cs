@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using static MatchRunEngine.DataHelper;
+using static MatchRunEngine.TableHelper;
 
 namespace MatchRunEngine
 {
@@ -29,12 +31,26 @@ namespace MatchRunEngine
 
         public bool[,] Match { get; set; }
 
-        public BoolArrayField(string name, FileTableDescriptor donids, FileTableDescriptor candids, FileTableDescriptor matches)
+        public BoolArrayField(string name, Dictionary<string, int> donindex, Dictionary<string, int> candindex, bool[,] match)
         {
             Name = name;
 
+            DonIndex = donindex;
+            CandIndex = candindex;
+            Match = match;
+        }
+
+        public bool Lookup(string donid, string candid)
+        {
+            return DonIndex.ContainsKey(donid) && CandIndex.ContainsKey(candid) && Match[DonIndex[donid], CandIndex[candid]];
+        }
+
+        public static (Dictionary<string, int> donindex, Dictionary<string, int> candindex, bool[,] match) CreateData(FileTableDescriptor donids, FileTableDescriptor candids, FileTableDescriptor matches)
+        {
+            var stopwatch = new Stopwatch();
+            stopwatch.Start();
             // create dictionary of cand ids and their indices
-            CandIndex = new Dictionary<string, int>();
+            var candindex = new Dictionary<string, int>();
             var cindex = 0;
             var candheader = false;
             foreach (var line in File.ReadLines(candids.Path))
@@ -51,13 +67,14 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    CandIndex[line.Replace("\"", "").Trim()] = cindex;
+                    candindex[line.Replace("\"", "").Trim()] = cindex;
                     cindex++;
                 }
             }
-
+            query_info.Add((Path.GetFileName(candids.Path), stopwatch.Elapsed.TotalSeconds, candindex.Count));
+            stopwatch.Restart();
             // create dictionary of don ids and their indices
-            DonIndex = new Dictionary<string, int>();
+            var donindex = new Dictionary<string, int>();
             var dindex = 0;
             var donheader = false;
             foreach (var line in File.ReadLines(donids.Path))
@@ -74,16 +91,18 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    DonIndex[line.Replace("\"", "").Trim()] = dindex;
+                    donindex[line.Replace("\"", "").Trim()] = dindex;
                     dindex++;
                 }
             }
-
+            query_info.Add((Path.GetFileName(donids.Path), stopwatch.Elapsed.TotalSeconds, donindex.Count));
+            stopwatch.Restart();
             // create Match lookup array
-            Match = new bool[DonIndex.Count, CandIndex.Count];
+            var match = new bool[donindex.Count, candindex.Count];
             var matchheader = false;
             var candpos = 0;
             var donpos = 0;
+            var linecount = 0;
             foreach (var line in File.ReadLines(matches.Path))
             {
                 // skip comment and empty lines
@@ -106,14 +125,14 @@ namespace MatchRunEngine
                 else
                 {
                     // set that cell to true
-                    Match[DonIndex[cells[donpos]], CandIndex[cells[candpos]]] = true;
+                    match[donindex[cells[donpos]], candindex[cells[candpos]]] = true;
+                    linecount++;
                 }
             }
-        }
+            query_info.Add((Path.GetFileName(matches.Path), stopwatch.Elapsed.TotalSeconds, linecount));
+            stopwatch.Stop();
 
-        public bool Lookup(string donid, string candid)
-        {
-            return DonIndex.ContainsKey(donid) && CandIndex.ContainsKey(candid) && Match[DonIndex[donid], CandIndex[candid]];
+            return (donindex, candindex, match);
         }
     }
 }
