@@ -65,6 +65,8 @@ namespace OASim
 
         public OutputType output_type = OutputType.standard;
 
+        public bool validate_policy = false;
+
 
 
         public InputControl()
@@ -142,6 +144,8 @@ namespace OASim
             SetLogInfo("log_info", "0");
 
             this.FindControl<RadioButton>("standard").IsChecked = true;
+
+            this.FindControl<CheckBox>("validation").IsChecked = false;
         }
 
         public async void OnButtonClick(object sender, RoutedEventArgs e)
@@ -167,6 +171,12 @@ namespace OASim
         {
             var selectedlevel = (sender as RadioButton).Name;
             SetLogInfo("log_info", selectedlevel);
+        }
+
+        public void SetValidation(object sender, RoutedEventArgs e)
+        {
+            var selection = (sender as CheckBox).IsChecked;
+            validate_policy = (bool) selection;
         }
 
         public void SelectOutputType(object sender, RoutedEventArgs e)
