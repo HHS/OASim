@@ -113,11 +113,7 @@ namespace MatchRunEngine
                                 , Dictionary<string, IField> Fields
                                 , bool CheckForCorrectType = false)
         {
-            List<string> column_names = new List<string>();
-
-            string parsed_string = ParserExpression?.ParsedExpression?.ToString();
-            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("inlist") || parsed_string.Contains("from_dataset") || parsed_string.Contains("MatchRunProp")))
-                ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
+            //List<string> column_names = new List<string>();
 
             // define all the parameters in the expression
             foreach (string param in FieldRefs.Keys)
@@ -143,54 +139,37 @@ namespace MatchRunEngine
                 }
                 else
                 {
-                    if (fieldtype.Equals(typeof(InputField)))
+                    switch (current_field)
                     {
-                        InputField my_field = current_field as InputField;
-                        InputFieldEval(param, my_field);
-                    }
-                    else if (fieldtype.Equals(typeof(ExpressionField)))
-                    {
-                        ExpressionField my_field = current_field as ExpressionField;
-                        ExpressionFieldEval(param, my_field);
-                    }
-                    else if (fieldtype.Equals(typeof(LookupField)))
-                    {
-                        LookupField my_field = current_field as LookupField;
-                        LookupFieldEval(param, my_field);
-                    }
-                    else if (fieldtype.Equals(typeof(LookupMultipleField)))
-                    {
-                        LookupMultipleField my_field = current_field as LookupMultipleField;
-                        LookupMultipleFieldEval(param, my_field);
-                    }
-                    else if (fieldtype.Equals(typeof(HLACheckField)))
-                    {
-                        HLACheckField my_field = current_field as HLACheckField;
-                        HLACheckFieldEval(param, my_field);
-                    }
-                    else if (fieldtype.Equals(typeof(DonorOrgansField)))
-                    {
-                        DonorOrgansField my_field = current_field as DonorOrgansField;
-                        DonorOrgansFieldEval(param, my_field);
-                    }
-                    else if (fieldtype.Equals(typeof(AggrField)))
-                    {
-                        AggrField my_field = current_field as AggrField;
-                        AggrFieldEval(param, my_field);
-                    }
-                    else if (fieldtype.Equals(typeof(InSetField)))
-                    {
-                        InSetField my_field = current_field as InSetField;
-                        InSetFieldEval(param, my_field);
-                    }
-                    else if (fieldtype.Equals(typeof(BoolArrayField)))
-                    {
-                        BoolArrayField my_field = current_field as BoolArrayField;
-                        BoolArrayFieldEval(param, my_field);
-                    }
-                    else
-                    {
-                        throw new ArgumentException("Amibiguously defined field " + current_field.Name + " in the expression " + ParserExpression.ParsedExpression.ToString());
+                        case InputField:
+                            InputFieldEval(param, current_field as InputField);
+                            break;
+                        case ExpressionField:
+                            ExpressionFieldEval(param, current_field as ExpressionField);
+                            break;
+                        case LookupField:
+                            LookupFieldEval(param, current_field as LookupField);
+                            break;
+                        case LookupMultipleField:
+                            LookupMultipleFieldEval(param, current_field as LookupMultipleField);
+                            break;
+                        case HLACheckField:
+                            HLACheckFieldEval(param, current_field as HLACheckField);
+                            break;
+                        case DonorOrgansField:
+                            DonorOrgansFieldEval(param, current_field as DonorOrgansField);
+                            break;
+                        case AggrField:
+                            AggrFieldEval(param, current_field as AggrField);
+                            break;
+                        case InSetField:
+                            InSetFieldEval(param, current_field as InSetField);
+                            break;
+                        case BoolArrayField:
+                            BoolArrayFieldEval(param, current_field as BoolArrayField);
+                            break;
+                        default:
+                            throw new ArgumentException("Amibiguously defined field " + current_field.Name + " in the expression " + ParserExpression.ParsedExpression.ToString());
                     }
 
                     if (_cache != null && !fieldtype.Equals(typeof(AggrField)))
@@ -199,8 +178,11 @@ namespace MatchRunEngine
                     }
                 }
                 // log the resuls of the evaluation
-                var evalresults = new { cand_id = CandidateToEvaluate?.Id, don_id = Donor?.Id, field = param, value = ParserExpression.Parameters[param] };
-                Log.Debug("Parameter evaluation results {@evalresults}", evalresults);
+                if (Log.IsEnabled(Serilog.Events.LogEventLevel.Debug))
+                {
+                    var evalresults = new { cand_id = CandidateToEvaluate?.Id, don_id = Donor?.Id, field = param, value = ParserExpression.Parameters[param] };
+                    Log.Debug("Parameter evaluation results {@evalresults}", evalresults);
+                }
             }
 
             Expression old_parser_expression = ParserExpression;
@@ -260,25 +242,26 @@ namespace MatchRunEngine
                 }
             }
 
+            ParserExpression.EvaluateFunction += NCalcExtensionFunctions;
+
             object result = ParserExpression.Evaluate();
             ParserExpression = old_parser_expression;
 
             // remove NCalcExtensionFunctions from expressions before returning so that
             // NCalc doesn't store these expression values indefinitely
-            if (parsed_string != null && (parsed_string.Contains("datetime") || parsed_string.Contains("TimeSpanDays") || parsed_string.Contains("AddTimeSpan") || parsed_string.Contains("SubtractTimeSpan") || parsed_string.Contains("inlist") || parsed_string.Contains("from_dataset")))
-                ParserExpression.EvaluateFunction -= NCalcExtensionFunctions;
+            ParserExpression.EvaluateFunction -= NCalcExtensionFunctions;
 
             // this will catch type mismatches that shouldn't exist
             // e.g. an MRBooleanExpression trying to return a 1/0 instead of true/false
             // or an MRCategoricalExpression trying to return a char instead of a string
             // or an MRNumericExpression trying to return an int instead of a double
-            if (typeof(T) == typeof(bool) && !(result is bool))
+            if (typeof(T) == typeof(bool) && result is not bool)
                 return (T)(object)Convert.ToBoolean(result);
-            if (typeof(T) == typeof(string) && !(result is string))
+            if (typeof(T) == typeof(string) && result is not string)
                 return (T)(object)Convert.ToString(result);
-            if (typeof(T) == typeof(DateTime) && !(result is DateTime))
+            if (typeof(T) == typeof(DateTime) && result is not DateTime)
                 return (T)(object)Convert.ToDateTime(result);
-            if (typeof(T) == typeof(double) && !(result is double))
+            if (typeof(T) == typeof(double) && result is not double)
                 return (T)(object)Convert.ToDouble(result);
 
             return (T)result;
@@ -287,34 +270,40 @@ namespace MatchRunEngine
             // don't need to include collections in here because an ExpressionField will never be collection type - only LookupMultipleFields will return a collection type
             void ExpressionFieldEval(string param, ExpressionField my_field)
             {
-                if (my_field.Expression is MRBooleanExpression)
-                    ParserExpression.Parameters[param] = (my_field.Expression as MRBooleanExpression).Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache);
-                else if (my_field.Expression is MRCategoricalExpression)
-                    ParserExpression.Parameters[param] = (my_field.Expression as MRCategoricalExpression).Evaluate(Donor, CandidateToEvaluate, Candidates, Fields,  _cache);
-                else if (my_field.Expression is MRDatetimeExpression)
-                    ParserExpression.Parameters[param] = (my_field.Expression as MRDatetimeExpression).Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache);
-                else ParserExpression.Parameters[param] = (my_field.Expression as MRNumericExpression).Evaluate(Donor, CandidateToEvaluate, Candidates, Fields,  _cache);
+                switch (my_field.Expression)
+                {
+                    case MRBooleanExpression:
+                        ParserExpression.Parameters[param] = (my_field.Expression as MRBooleanExpression).Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache);
+                        break;
+                    case MRCategoricalExpression:
+                        ParserExpression.Parameters[param] = (my_field.Expression as MRCategoricalExpression).Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache);
+                        break;
+                    case MRDatetimeExpression:
+                        ParserExpression.Parameters[param] = (my_field.Expression as MRDatetimeExpression).Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache);
+                        break;
+                    default:
+                        ParserExpression.Parameters[param] = (my_field.Expression as MRNumericExpression).Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache);
+                        break;
+                }
             }
 
             // evaluate a field with a table lookup
             void LookupFieldEval(string param, LookupField my_field)
             {
                 MRCategoricalExpression NameExp;
-                object result;
+                string result;
 
                 DataTable my_table = my_field.Table.Values;
-
-                column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
-                column_names.Remove(my_field.Column);
-
+                List<string> column_names = my_field.KeyColumns;
+                
                 // find the correct values for the given candidate/donor parameters
-                List<object> EvaluatedRow = new List<object>();
+                List<object> EvaluatedRow = new();
                 foreach (string name in column_names)
                 {
                     NameExp = new MRCategoricalExpression(name);
                     result = NameExp.Evaluate(Donor, CandidateToEvaluate, Candidates, Fields, _cache);
                     if (result == null) throw new ArgumentException("could not evaluate column in table: " + name);
-                    EvaluatedRow.Add(result.ToString().Trim(' ') as object);
+                    EvaluatedRow.Add(result.Trim());
                 }
 
                 // find where the corresponding row exists in the table
@@ -336,7 +325,7 @@ namespace MatchRunEngine
             {
                 DataTable my_table = my_field.Table.Values;
 
-                column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+                var column_names = my_table.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
                 column_names.Remove(my_field.Column);
                 foreach (string field_name in my_field.Condition.CategoricalPairs.Keys)
                     column_names.Remove(field_name);
@@ -393,53 +382,47 @@ namespace MatchRunEngine
                 {
                     if (my_field.Source == InputSource.candidate)
                     {
-                        if (my_field.Type == DataType.boolean)
+                        switch (my_field.Type)
                         {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.BooleanValues[param];
-                            return;
+                            case DataType.boolean:
+                                ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.BooleanValues[param];
+                                break;
+                            case DataType.categorical:
+                                ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.CategoricalValues[param];
+                                break;
+                            case DataType.datetime:
+                                ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.DatetimeValues[param];
+                                break;
+                            case DataType.numeric:
+                                ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.NumericValues[param];
+                                break;
+                            default:
+                                throw new ArgumentException("Field was not given a value type: " + my_field.Name);
                         }
-                        if (my_field.Type == DataType.categorical)
-                        {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.CategoricalValues[param];
-                            return;
-                        }
-                        if (my_field.Type == DataType.datetime)
-                        {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.DatetimeValues[param];
-                            return;
-                        }
-                        if (my_field.Type == DataType.numeric)
-                        {
-                            ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.NumericValues[param];
-                            return;
-                        }
-                        else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
+                        return;
                     }
                     
 
-                    if (my_field.Source == InputSource.donor)
+                    else // donor
                     {
-                        if (my_field.Type == DataType.boolean)
+                        switch (my_field.Type)
                         {
-                            ParserExpression.Parameters[param] = Donor.Dictionaries.BooleanValues[param];
-                            return;
+                            case DataType.boolean:
+                                ParserExpression.Parameters[param] = Donor.Dictionaries.BooleanValues[param];
+                                break;
+                            case DataType.categorical:
+                                ParserExpression.Parameters[param] = Donor.Dictionaries.CategoricalValues[param];
+                                break;
+                            case DataType.datetime:
+                                ParserExpression.Parameters[param] = Donor.Dictionaries.DatetimeValues[param];
+                                break;
+                            case DataType.numeric:
+                                ParserExpression.Parameters[param] = Donor.Dictionaries.NumericValues[param];
+                                break;
+                            default:
+                                throw new ArgumentException("Field was not given a value type: " + my_field.Name);
                         }
-                        if (my_field.Type == DataType.categorical)
-                        {
-                            ParserExpression.Parameters[param] = Donor.Dictionaries.CategoricalValues[param];
-                            return;
-                        }
-                        if (my_field.Type == DataType.datetime)
-                        {
-                            ParserExpression.Parameters[param] = Donor.Dictionaries.DatetimeValues[param];
-                            return;
-                        }
-                        if (my_field.Type == DataType.numeric)
-                        {
-                            ParserExpression.Parameters[param] = Donor.Dictionaries.NumericValues[param];
-                            return;
-                        }
-                        else throw new ArgumentException("Field was not given a value type: " + my_field.Name);
+                        return;
                     }
                 }
                 catch (KeyNotFoundException)
@@ -461,11 +444,6 @@ namespace MatchRunEngine
             void HLACheckFieldEval(string param, HLACheckField my_field)
             {
                 ParserExpression.Parameters[param] = my_field.GetEquivalencies(Donor?.Id, CandidateToEvaluate?.Id);
-                /*
-                if (my_field.NumEquivalencies.ContainsKey((Donor?.Id, CandidateToEvaluate?.Id)))
-                    ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, CandidateToEvaluate?.Id)];
-                else ParserExpression.Parameters[param] = my_field.NumEquivalencies[(Donor?.Id, "default")];
-                */
             }
 
             void DonorOrgansFieldEval(string param, DonorOrgansField my_field)
@@ -506,17 +484,15 @@ namespace MatchRunEngine
                     return;
                 }
 
-                if (my_field.Type == AggrType.max)
-                    ParserExpression.Parameters[param] = results.Max();
-                else if (my_field.Type == AggrType.mean)
-                    ParserExpression.Parameters[param] = results.Average();
-                else if (my_field.Type == AggrType.median)
-                    ParserExpression.Parameters[param] = results[Convert.ToInt32(Math.Ceiling(Convert.ToDouble(results.Count / 2)))]; // median will be defined as the lower of the two midpoints in a list with an even number of entries
-                else if (my_field.Type == AggrType.min)
-                    ParserExpression.Parameters[param] = results.Min();
-                else if (my_field.Type == AggrType.sum)
-                    ParserExpression.Parameters[param] = results.Sum();
-                else throw new Exception("aggregate type not defined: " + my_field.Type.ToString());
+                ParserExpression.Parameters[param] = my_field.Type switch
+                {
+                    AggrType.max => results.Max(),
+                    AggrType.mean => results.Average(),
+                    AggrType.median => results[Convert.ToInt32(Math.Ceiling(Convert.ToDouble(results.Count / 2)))],// median will be defined as the lower of the two midpoints in a list with an even number of entries
+                    AggrType.min => results.Min(),
+                    AggrType.sum => (object)results.Sum(),
+                    _ => throw new Exception("aggregate type not defined: " + my_field.Type.ToString()),
+                };
             }
 
             void InSetFieldEval(string param, InSetField my_field)
@@ -549,11 +525,12 @@ namespace MatchRunEngine
                         "'Tier'"
                         , "'OfferNumber'"
                         , "'LastOfferNumber'"
+                        , "'Offered'"
                     };
                     string input = args.Parameters[0].ParsedExpression.ToString().Trim('[', ']');
 
                     if (!AllowedInputs.Contains(input))
-                        throw new ArgumentException("MatchRunProp() function only accepts 'Tier', 'OfferNumber', or 'LastOfferNumber' as input: " + ParserExpression.ParsedExpression.ToString());
+                        throw new ArgumentException("MatchRunProp() function only accepts 'Tier', 'OfferNumber', 'LastOfferNumber', or 'Offered' as input: " + ParserExpression.ParsedExpression.ToString());
 
                     if (CheckForCorrectType) args.Result = 1;
 
@@ -582,13 +559,24 @@ namespace MatchRunEngine
                                 throw new ArgumentException("MatchRunProp() function can only be called for candidates who've been included in a match run: " + ParserExpression.ParsedExpression.ToString());
                             }
                         }
-                        else // 'LastOfferNumber'
+                        else if (input == AllowedInputs[2]) // 'LastOfferNumber'
                         {
                             List<Candidate> candidates = Candidates.Where(x => x.MatchRunResults[Donor.Id] is PotentialRecipient && (x.MatchRunResults[Donor.Id] as PotentialRecipient).Offered).ToList();
                             if (candidates.Count > 0)
                             {
                                 candidates = candidates.OrderBy(x => (x.MatchRunResults[Donor.Id] as PotentialRecipient).Rank).ToList();
                                 args.Result = (candidates[^1].MatchRunResults[Donor.Id] as PotentialRecipient).Rank;
+                            }
+                            else
+                            {
+                                throw new ArgumentException("MatchRunProp() function can only be called for candidates who've been included in a match run: " + ParserExpression.ParsedExpression.ToString());
+                            }
+                        }
+                        else
+                        {
+                            if (result is PotentialRecipient)
+                            {
+                                args.Result = (result as PotentialRecipient).Offered;
                             }
                             else
                             {

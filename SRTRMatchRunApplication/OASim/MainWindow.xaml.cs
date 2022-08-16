@@ -235,7 +235,7 @@ namespace OASim
                 await t;
                 stopwatch.Stop();
 
-                WriteToInfoBox(string.Format("Simulation completed in {0} seconds on {1}", Math.Round(stopwatch.Elapsed.TotalSeconds, 4), DateTime.Now.ToString()));
+                WriteToInfoBox(string.Format("Simulation completed in {0:hh\\:mm\\:ss} on {1}", stopwatch.Elapsed, DateTime.Now.ToString()));
                 if (inputpanel.log_level != "0")
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
@@ -285,21 +285,15 @@ namespace OASim
         /// </summary>
         private async Task RunSimulationAsync(AllocationSystem allocationSystem, string output_file)
         {
-            var iter_total_events = allocationSystem.Events.Count();
-            var event_progress = (double)1 / iter_total_events;
-            var update_progress = Math.Ceiling((double)iter_total_events / 100);
+            var don_events = allocationSystem.Events.Count(x => x is Don_Event);
             var progressgrid = progresspanel.Children[allocationSystem.Index + 1] as Grid;
             var progressbar = progressgrid.Children[0] as ProgressBar;
             var progresstext = progressgrid.Children[1] as TextBlock;
-            await Dispatcher.UIThread.InvokeAsync(() => progressbar.Maximum = 1);
+            await Dispatcher.UIThread.InvokeAsync(() => progressbar.Maximum = don_events);
             async void ReportProgressAsync(int value)
             {
-                if (value % update_progress == 0)
-                {
-                    await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0}, event {1}/{2}", allocationSystem.Index + 1, value + 1, iter_total_events));
-                    await Dispatcher.UIThread.InvokeAsync(() => progressbar.Value = (value + 1) * event_progress);
-                }
-                cancelToken.Token.ThrowIfCancellationRequested();
+                await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0}, donor event {1}/{2}", allocationSystem.Index + 1, value, don_events));
+                if (value != 0) await Dispatcher.UIThread.InvokeAsync(() => progressbar.Value++);
             }
             var progressIndicator = new Progress<int>(ReportProgressAsync);
             var results = await allocationSystem.RunSimulationAsync(output_file, progressIndicator);
@@ -472,7 +466,7 @@ namespace OASim
         {
             if (level == "0")
             {
-                Log.Logger = new LoggerConfiguration().CreateLogger();
+                Log.Logger = new LoggerConfiguration().MinimumLevel.Warning().CreateLogger();
                 return;
             }
 

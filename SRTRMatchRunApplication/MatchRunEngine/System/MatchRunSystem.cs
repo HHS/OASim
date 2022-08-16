@@ -55,7 +55,7 @@ namespace MatchRunEngine
         /// <summary>
         /// The MRFunction is used to run the matchrun
         /// </summary>
-        public MRFunction MRFunction { get; set; } = new MRFunction();
+        public MRFunction MRFunction { get; set; }
 
         /// <summary>
         /// The DataSourceTable of candidate data created from the input
@@ -95,6 +95,7 @@ namespace MatchRunEngine
             _cancellationToken = token;
 
             PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File);
+            MRFunction = new MRFunction(_cancellationToken);
         }
 
         /// <summary>
@@ -133,7 +134,7 @@ namespace MatchRunEngine
         {
             CreateCandsAndDons();
             SetFields();
-            Candidates = MRFunction.RunMRFunction(PolicySystem, Candidates, Donors[0], Fields, _cancellationToken);
+            Candidates = MRFunction.RunMRFunction(PolicySystem, Candidates, Donors[0], Fields);
             return Candidates;
         }
 

@@ -1,4 +1,8 @@
-﻿namespace MatchRunEngine
+﻿using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+
+namespace MatchRunEngine
 {
     /// <summary>
     /// The descriptor for the Lookup Field which is used to deserialize from yaml
@@ -40,6 +44,8 @@
         /// <summary>
         /// The LookupTable that contains the field and the rest of the columns used to look it up
         /// </summary>
+        public List<string> KeyColumns { get; set; }
+
         public LookupTable Table { get; set; }
         /// <summary>
         /// The constructor for the Lookup Field
@@ -52,6 +58,9 @@
             Name = name;
             Column = column;
             Table = table;
+
+            KeyColumns = Table.Values.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+            KeyColumns.Remove(Column);
         }
     }
 }

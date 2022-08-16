@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading;
 using Serilog;
 using static MatchRunEngine.DataHelper;
-using static MatchRunEngine.FieldCache;
 
 namespace MatchRunEngine
 {
@@ -24,12 +23,19 @@ namespace MatchRunEngine
         /// </summary>
         public FieldCache CandDonValues { get; set; }
 
+        public bool loginfo {get; set; }
+
+        public CancellationToken cancelToken;
+
+
         /// <summary>
         /// Constructor for the MRFunction which creates a new FieldCache
         /// </summary>
-        public MRFunction()
+        public MRFunction(CancellationToken token = default)
         {
             CandDonValues = new FieldCache();
+            loginfo = Log.IsEnabled(Serilog.Events.LogEventLevel.Information);
+            cancelToken = token;
         }
 
         /// <summary>
@@ -39,58 +45,60 @@ namespace MatchRunEngine
         /// <param name="candidates">The list of candidates to match to the donor</param>
         /// <param name="donor">The donor to match to the candidates</param>
         /// <param name="Fields">The dictionary of Fields to use</param>
-        /// <param name="token">The optional CancellationToken to stop the run early</param>
         /// <returns>The list of Candidates sorted by their ranking with their MatchRunResults</returns>
-        public List<Candidate> RunMRFunction(PolicySystem policySystem, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, CancellationToken token = default)
+        public List<Candidate> RunMRFunction(PolicySystem policySystem, List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields)
         {
             CandDonValues.Clear();
             // remove patients that fail any of the screened fields
             foreach (var candidate in candidates)
             {
-                token.ThrowIfCancellationRequested();
                 foreach (var field in policySystem.Screens)
                 {
-                    var candinfo = new { candidate.Id, field.Name };
                     if ((field.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues))
                     {
                         candidate.MatchRunResults[donor.Id] = new Screened(field.Name, field.ExpressionText);
-                        Log.Information("Candidate screened out {@candinfo}", candinfo);
+                        if (loginfo) Log.Information("Candidate screened out {@candinfo}", new { candidate.Id, field.Name });
                         break;
                     }
-                    Log.Information("Candidate passed screen {@candinfo}", candinfo);
+                    if (loginfo) Log.Information("Candidate passed screen {@candinfo}", new { candidate.Id, field.Name });
                 }
             }
+            cancelToken.ThrowIfCancellationRequested();
             // find filter that matches donor
             foreach (var Rule in policySystem.Policy.RuleList)
             {
-                var doninfo = new { donid = donor.Id, filter = Rule.DonorFilterText };
                 if (Rule.DonorFilter.Evaluate(donor, null, null, Fields, CandDonValues))
                 {
-                    Log.Information("Donor matches filter {@doninfo}", doninfo);
+                    if (loginfo) Log.Information("Donor matches filter {@doninfo}", new { donid = donor.Id, filter = Rule.DonorFilterText });
                     // go through the candidates and assign them to tiers
                     var cands_passed_screen = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id) || x.MatchRunResults[donor.Id] is Null_Data).ToList();
                     foreach (var candidate in cands_passed_screen)
                     {
-                        token.ThrowIfCancellationRequested();
                         for (int i = 0; i < Rule.TierList.Count; i++)
                         {
-                            var candinfo = new { candid = candidate.Id, rulename = Rule.Name, rulenum = i };
                             if (Rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, Fields, CandDonValues))
                             {
-                                Log.Information("Candidate matches filter {@candinfo}", candinfo);
+                                if (loginfo) Log.Information("Candidate matches filter {@candinfo}", new { candid = candidate.Id, rulename = Rule.Name, rulenum = i });
                                 candidate.MatchRunResults[donor.Id] = new PotentialRecipient(i, Rule.Name, Rule.TierList[i].CandidateFilterText);
                                 break;
                             }
-                            Log.Information("Candidate does not match filter {@candinfo}", candinfo);
+                            if (loginfo) Log.Information("Candidate does not match filter {@candinfo}", new { candid = candidate.Id, rulename = Rule.Name, rulenum = i });
                         }
                     }
+                    cancelToken.ThrowIfCancellationRequested();
+                    // verify that all candidates have been assigned
+                    var unassigned_cands = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id));
+                    if (unassigned_cands.Any())
+                    {
+                        string exception_message = "Error: not all candidates could be assigned. Your policy file is incomplete.";
+                        exception_message += "Candidate ids: " + string.Join(',', unassigned_cands.Select(x => x.Id));
+                        throw new ArgumentException(exception_message);
+                    }
                     // calculate sort fields
+                    var potentialrecipients = cands_passed_screen.Where(x => x.MatchRunResults[donor.Id] is PotentialRecipient);
                     for (int i = 0; i < Rule.TierList.Count; i++)
                     {
-                        token.ThrowIfCancellationRequested();
-                        var cands = cands_passed_screen.Where(x => (x.MatchRunResults[donor.Id] is PotentialRecipient) && (x.MatchRunResults[donor.Id] as PotentialRecipient).Tier == i).ToList();
-                        if (cands.Count() == 0) continue;
-                        foreach (var cand in cands)
+                        foreach (var cand in potentialrecipients.Where(x => (x.MatchRunResults[donor.Id] as PotentialRecipient).Tier == i))
                         {
                             var sortresults = new List<(string, object)>();
                             foreach (var sortfield in Rule.TierList[i].SortFields)
@@ -107,20 +115,13 @@ namespace MatchRunEngine
                             cand.MatchRunResults[donor.Id] = new PotentialRecipient(i, Rule.Name, Rule.TierList[i].CandidateFilterText, sortresults);
                         }
                     }
-                    // verify that all candidates have been assigned (also means donor has been assigned)
-                    var unassigned_cands = candidates.Where(x => !x.MatchRunResults.ContainsKey(donor.Id));
-                    if (unassigned_cands.Any())
-                    {
-                        string exception_message = "Error: not all candidates could be assigned. Your policy file is incomplete.";
-                        exception_message += "Candidate ids: " + string.Join(',', unassigned_cands.Select(x => x.Id));
-                        throw new ArgumentException(exception_message);
-                    }
+                    cancelToken.ThrowIfCancellationRequested();
                     // sort the candidates by their tier and then their sort fields
-                    var offered_cands = candidates.Where(x => x.MatchRunResults[donor.Id] is PotentialRecipient).Select(x => x.MatchRunResults[donor.Id]).ToList();
+                    var offered_cands = potentialrecipients.Select(x => x.MatchRunResults[donor.Id]).ToList();
                     offered_cands.Sort();
                     // set offer numbers and correct tiers so they start at 1 and not 0
                     int offernum = 1;
-                    for (int i = 0; i < offered_cands.Count(); i++)
+                    for (int i = 0; i < offered_cands.Count; i++)
                     {
                         (offered_cands[i] as PotentialRecipient).Rank = offernum;
                         (offered_cands[i] as PotentialRecipient).Tier += 1;
@@ -140,10 +141,9 @@ namespace MatchRunEngine
                             return offernum + 2;
                     }
                     candidates = candidates.OrderBy(x => CandOrder(x.MatchRunResults[donor.Id])).ToList();
-                    //candidates = candidates.OrderBy(x => offered_cands.IndexOf(x.MatchRunResults[donor.Id])).ToList();
                     break;
                 }
-                Log.Information("Donor does not match filter {@doninfo}", doninfo);
+                if (loginfo) Log.Information("Donor does not match filter {@doninfo}", new { donid = donor.Id, filter = Rule.DonorFilterText });
             }
             return candidates;
         }
@@ -162,6 +162,7 @@ namespace MatchRunEngine
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var candidate_output = new List<string>();
             string headers = "ranking,status,tier,cand_id,rulename,tiername,sortfields,sortvalues";
+            var delimiter = ",";
 
             var FieldList = new Dictionary<string, IField>(Fields);
             FieldList.Remove(candid);
