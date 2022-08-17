@@ -5,6 +5,7 @@ using MatchRunEngine;
 using System.Linq;
 using SimulationEngine;
 using static MatchRunEngine.DataSourceTable;
+using static MatchRunEngine.DataFile;
 using System.Data;
 
 namespace MatchRunBenchmarks

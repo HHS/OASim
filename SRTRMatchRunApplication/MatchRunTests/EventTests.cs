@@ -34,7 +34,7 @@ namespace MatchRunTests
         [Fact]
         public void UpdateCandTest()
         {
-            var cand_tables = DataSourceTable.BuildTablesFromDirectory(cand_folder);
+            var cand_tables = DataFile.BuildDataFilesFromDirectory(cand_folder);
             var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
             var dictionary = new ValueDictionary();

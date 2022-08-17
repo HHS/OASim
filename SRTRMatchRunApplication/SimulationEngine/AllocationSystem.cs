@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using static MatchRunEngine.DataSourceTable;
+using static MatchRunEngine.DataFile;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.Candidate;
 using Serilog;
@@ -96,19 +96,19 @@ namespace SimulationEngine
         /// <param name="cutoff">The nullable cutoff date to parse events by</param>
         public void CreateData(Dictionary<string, RequiredField> reqfields, DateTime? cutoff)
         {
-            var cand_tables = BuildTablesFromDirectory(Inputs.Candidate_Folder);
-            var don_tables = BuildTablesFromDirectory(Inputs.Donor_Folder);
+            var cand_files = BuildDataFilesFromDirectory(Inputs.Candidate_Folder);
+            var don_files = BuildDataFilesFromDirectory(Inputs.Donor_Folder);
 
-            // combine tables and remove duplicates 
-            var alltables = cand_tables.Concat(don_tables).GroupBy(x => x.Name).Select(y => y.First()).ToList();
+            // combine files and remove duplicates 
+            var all_files = cand_files.Concat(don_files).GroupBy(x => x.Name).Select(y => y.First()).ToList();
 
-            Events = ParseEvents(alltables, reqfields);
+            Events = ParseEvents(all_files, reqfields);
             // select events before cutoff if one is used
             if (cutoff != null)
             {
                 Events = Events.Where(x => x.Event_datetime < cutoff).ToList();
             }
-            Candidates = CreateCandidatesForSimulation(cand_tables, Events, reqfields);
+            Candidates = CreateCandidatesForSimulation(cand_files, Events, reqfields);
         }
 
         /// <summary>
@@ -130,7 +130,13 @@ namespace SimulationEngine
                     if (update is Don_Event)
                     {
                         var donor = (update as Don_Event).CreateDonor();
-                        var allocations = Allocate(ReturnEligibleCandidates(Candidates, update.Event_datetime), donor);
+                        var eligible_cands = ReturnEligibleCandidates(Candidates, update.Event_datetime);
+                        var allocations = Allocate(eligible_cands, donor);
+                        // clear matchrunresults after allocation
+                        foreach (var cand in eligible_cands)
+                        {
+                            cand.MatchRunResults.Clear();
+                        }
                         // add to output
                         foreach (var allocation in allocations)
                         {

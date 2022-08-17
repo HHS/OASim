@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using static MatchRunEngine.ValueDictionary;
+using static MatchRunEngine.TableHelper;
 
 
 namespace MatchRunEngine
@@ -32,32 +35,6 @@ namespace MatchRunEngine
         /// The string "don_organs" which is used to identify the organs made available by the donor
         /// </summary>
         public static readonly string don_organs = "don_organs";
-        /// <summary>
-        ///  Parses a given row and adds the fields to a ValueDictionary
-        /// </summary>
-        /// <param name="patid">Id (cand or don) used for identifying patient</param>
-        /// <param name="table">The table to use for values</param>
-        /// <param name="rowindex">The row in the table to parse for values</param>
-        /// <param name="requiredfields">The dictionary of RequiredFields to identify what and how to parse them</param>
-        /// <param name="allfields">Flag to check if it should save the original values in string format</param>
-        /// <returns>A ValueDictionary filled with values from the given row of the table</returns>
-        public static ValueDictionary ParsePatientRow(string patid, DataTable table, int rowindex, Dictionary<string, RequiredField> requiredfields, bool allfields)
-        {
-            var dictionaries = new ValueDictionary();
-            foreach (DataColumn col in table.Columns)
-            {
-                if (requiredfields.ContainsKey(col.ColumnName))
-                {
-                    var origval = table.Rows[rowindex][col.ColumnName];
-                    var value = origval.ToString().Trim();
-                    if (allfields)
-                        dictionaries.OriginalFields.Add(col.ColumnName, value);
-                    if (value == "") value = "NULL";
-                    ParseField(patid, value, requiredfields[col.ColumnName], dictionaries);
-                }
-            }
-            return dictionaries;
-        }
 
         /// <summary>
         /// Verifies that the field value is correct and adds it to the dictionary 
@@ -66,7 +43,7 @@ namespace MatchRunEngine
         /// <param name="file_value">The value to parse in string format</param>
         /// <param name="requiredfield">The required field corresponding to the value</param>
         /// <param name="dictionaries">The ValueDictionary to add the parsed value to</param>
-        private static void ParseField(string id, string file_value, RequiredField requiredfield, ValueDictionary dictionaries)
+        public static void ParseField(string id, string file_value, RequiredField requiredfield, ValueDictionary dictionaries)
         {
             // check for null value
             if (file_value == "NULL")
@@ -140,74 +117,112 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Parses and creates a list of events (cand and don) from the given tables
+        /// Parses and creates a list of events (cand and don) from the given files
         /// </summary>
-        /// <param name="tables">List of DataSourceTables to parse</param>
+        /// <param name="files">List of DataFiles to parse</param>
         /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
         /// <param name="allfields">Flag to check if it should save the original values in string format</param>
         /// <returns>List of Events (Cand_Event and Don_Event) ordered by Event_datetime</returns>
-        public static List<IEvent> ParseEvents(List<DataSourceTable> tables, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        public static List<IEvent> ParseEvents(List<DataFile> files, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var eventlist = new List<IEvent>();
             string idcol;
             string eventcol;
 
-            // construct a merged table of all donor organ input data
-            var organs_tbl = new DataTable();
-            organs_tbl.Columns.Add(donid, typeof(string));
-            organs_tbl.Columns.Add(don_organs, typeof(string));
-            foreach (var table in tables.Where(x => x.Type == TableType.don_organs))
-            {
-                organs_tbl.Merge(table.Values);
-                organs_tbl.AcceptChanges();
-            }
+            // get organs table by combining all the don_organs files
+            var organs_tbl = GetOrganTable(files.Where(x => x.Type == FileType.don_organs).ToList());
 
-            foreach (var table in tables.Where(x => x.Type == TableType.cand_timevarying || x.Type == TableType.don_info))
+            // parse each time varying file to create events
+            foreach (var file in files.Where(x => x.Type == FileType.cand_timevarying || x.Type == FileType.don_info))
             {
-                if (table.Values.Columns.Contains(candid))
+                if (file.Type is FileType.cand_timevarying)
                 {
                     idcol = candid;
                     eventcol = cand_event_datetime;
                 }
-                else if (table.Values.Columns.Contains(donid))
+                else if (file.Type is FileType.don_info)
                 {
                     idcol = donid;
                     eventcol = don_event_datetime;
                 }
                 else
                 {
-                    throw new Exception($"Cand or don id must be specified in the {table.Name} table");
+                    throw new Exception($"Cand or don id must be specified in the {file.Name} file");
                 }
 
                 try
                 {
-                    table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[idcol], table.Values.Columns[eventcol] };
-                    foreach (DataRow row in table.Values.Rows)
-                    {
-                        var rowindex = table.Values.Rows.IndexOf(row);
-                        var patid = table.Values.Rows[rowindex][idcol].ToString().Trim();
-                        var event_datetime = DateTime.Parse(table.Values.Rows[rowindex][eventcol].ToString());
+                    var headerfound = false;
+                    var reqheaders = new List<(int index, string name)>();
+                    var idcolindex = 0;
+                    var eventcolindex = 0;
 
-                        var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
-                        if (idcol == candid)
+                    var linecount = 0;
+                    var stopwatch = new Stopwatch();
+                    stopwatch.Start();
+
+                    foreach (var line in File.ReadLines(file.FilePath))
+                    {
+                        if (string.IsNullOrEmpty(line) || line.StartsWith("#")) continue;
+
+                        if (!headerfound)
                         {
-                            eventlist.Add(new Cand_Event(patid, event_datetime, dictionaries));
+                            var cells = line.Replace("\"", "").Trim().Split(',');
+                            for (int i = 0; i < cells.Length; i++)
+                            {
+                                if (cells[i] == idcol) idcolindex = i;
+                                else if (cells[i] == eventcol) eventcolindex = i;
+
+                                if (requiredfields.ContainsKey(cells[i]))
+                                {
+                                    reqheaders.Add((i, cells[i]));
+                                }
+                            }
+                            headerfound = true;
                         }
-                        else if (idcol == donid)
+                        else
                         {
-                            List<string> organs = (
-                                from orow in organs_tbl.AsEnumerable()
-                                let organ = orow.Field<string>(don_organs)
-                                where orow[donid].Equals(patid)
-                                select organ
-                                ).ToList<string>();
-                            eventlist.Add(new Don_Event(patid, event_datetime, organs, dictionaries));
+                            var cells = line.Replace("\"", "").Trim().Split(',');
+                            var dictionaries = new ValueDictionary();
+
+                            var patid = cells[idcolindex];
+                            var eventtime = DateTime.Parse(cells[eventcolindex]);
+
+                            foreach (var (index, name) in reqheaders)
+                            {
+                                var value = cells[index];
+                                if (allfields) dictionaries.OriginalFields.Add(name, cells[index]);
+
+                                if (value == "") value = "NULL";
+
+                                ParseField(patid, value, requiredfields[name], dictionaries);
+                            }
+
+                            if (idcol == candid)
+                            {
+                                eventlist.Add(new Cand_Event(patid, eventtime, dictionaries));
+                            }
+                            else if (idcol == donid)
+                            {
+                                List<string> organs = (
+                                    from orow in organs_tbl.AsEnumerable()
+                                    let organ = orow.Field<string>(don_organs)
+                                    where orow[donid].Equals(cells[idcolindex])
+                                    select organ
+                                    ).ToList();
+                                eventlist.Add(new Don_Event(patid, eventtime, organs, dictionaries));
+                            }
+
+                            linecount++;
                         }
                     }
+
+                    stopwatch.Stop();
+                    query_info.Add((Path.GetFileName(file.FilePath), stopwatch.Elapsed.TotalSeconds, linecount));
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception($"Error parsing {table.Name}: {ex.Message}");
+                    throw new Exception($"Error parsing {file.Name}: {ex.Message}");
                 }
             }
 
@@ -247,18 +262,86 @@ namespace MatchRunEngine
             {
                 throw new Exception($"table {table.Name} must have an id specified in the input data as {id}");
             }
-            var listofrows = new List<(string id, ValueDictionary dictionary)>();
-            table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[id] };
-            foreach (DataRow row in table.Values.Rows)
+            try
             {
-                var rowindex = table.Values.Rows.IndexOf(row);
-                var patid = table.Values.Rows[rowindex][id].ToString().Trim();
+                var listofrows = new List<(string id, ValueDictionary dictionary)>();
+                table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[id] };
+                foreach (DataRow row in table.Values.Rows)
+                {
+                    var rowindex = table.Values.Rows.IndexOf(row);
+                    var patid = table.Values.Rows[rowindex][id].ToString().Trim();
 
-                var dictionaries = ParsePatientRow(patid, table.Values, rowindex, requiredfields, allfields);
 
-                listofrows.Add((patid, dictionaries));
+                    var dictionaries = new ValueDictionary();
+                    foreach (DataColumn col in table.Values.Columns)
+                    {
+                        if (requiredfields.ContainsKey(col.ColumnName))
+                        {
+                            var origval = table.Values.Rows[rowindex][col.ColumnName];
+                            var value = origval.ToString().Trim();
+                            if (allfields)
+                                dictionaries.OriginalFields.Add(col.ColumnName, value);
+                            if (value == "") value = "NULL";
+                            ParseField(patid, value, requiredfields[col.ColumnName], dictionaries);
+                        }
+                    }
+                    listofrows.Add((patid, dictionaries));
+                }
+                return listofrows;
             }
-            return listofrows;
+            catch (Exception ex)
+            {
+                throw new Exception($"Error parsing {table.Name}: {ex.Message}");
+            }
+        }
+
+        public static DataTable GetOrganTable(List<DataFile> datafiles)
+        {
+            // construct a merged table of all donor organ input data
+            var organs_tbl = new DataTable();
+            organs_tbl.Columns.Add(donid, typeof(string));
+            organs_tbl.Columns.Add(don_organs, typeof(string));
+            foreach (var table in datafiles)
+            {
+                try
+                {
+                    var foundheader = false;
+                    var idcolindex = 0;
+                    var donorgansindex = 0;
+
+                    var stopwatch = new Stopwatch();
+                    stopwatch.Start();
+
+                    foreach (var line in File.ReadLines(table.FilePath))
+                    {
+                        if (string.IsNullOrEmpty(line) || line.StartsWith("#")) continue;
+                        var cells = line.Replace("\"", "").Split(',');
+                        if (!foundheader)
+                        {
+                            idcolindex = Array.IndexOf(cells, donid);
+                            donorgansindex = Array.IndexOf(cells, don_organs);
+                            foundheader = true;
+                        }
+                        else
+                        {
+                            var dr = organs_tbl.NewRow();
+                            dr[0] = cells[idcolindex];
+                            dr[1] = cells[donorgansindex];
+                            organs_tbl.Rows.Add(dr);
+                        }
+                    }
+                    organs_tbl.AcceptChanges();
+
+                    stopwatch.Stop();
+                    query_info.Add((Path.GetFileName(table.FilePath), stopwatch.Elapsed.TotalSeconds, organs_tbl.Rows.Count));
+                }
+                catch (Exception ex)
+                {
+                    throw new Exception($"Error parsing {table.Name}: {ex.Message}");
+                }
+            }
+
+            return organs_tbl;
         }
     }
 }

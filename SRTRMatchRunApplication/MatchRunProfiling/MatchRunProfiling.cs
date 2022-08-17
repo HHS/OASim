@@ -2,6 +2,7 @@
 using MatchRunEngine;
 using SimulationEngine;
 using static MatchRunEngine.DataSourceTable;
+using static MatchRunEngine.DataFile;
 using BenchmarkDotNet.Diagnostics.Windows.Configs;
 
 namespace MatchRunProfiling
