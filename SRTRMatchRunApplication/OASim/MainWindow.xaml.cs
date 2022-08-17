@@ -161,7 +161,7 @@ namespace OASim
                 };
                 // create simulationsystem
                 WriteToInfoBox("Creating Simulation System...");
-                system = await Task.Run(() => new SimulationSystem(inputs, inputpanel.output_type));
+                system = await Task.Run(() => new SimulationSystem(inputs, inputpanel.output_type, cancelToken.Token));
                 // validate the policy
                 if (inputpanel.validate_policy) await ValidatePolicyAsync(system, true);
                 // set the required fields

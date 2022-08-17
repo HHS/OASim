@@ -203,7 +203,7 @@ namespace MatchRunEngine
                         var dontable = tables_list.Find(x => x.Name == fieldasdescriptor.DonTable) as FileTableDescriptor;
                         var matchtable = tables_list.Find(x => x.Name == fieldasdescriptor.MatchTable) as FileTableDescriptor;
 
-                        var (donindex, candindex, match) = BoolArrayField.CreateData(dontable, candtable, matchtable);
+                        var (donindex, candindex, match) = BoolArrayField.CreateData(dontable, candtable, matchtable, _cancelToken);
                         if (!id_tables.ContainsKey(candtable.Name)) id_tables.Add(candtable.Name, candindex);
                         if (!id_tables.ContainsKey(dontable.Name)) id_tables.Add(dontable.Name, donindex);
                         if (!match_tables.ContainsKey(matchtable.Name)) match_tables.Add(matchtable.Name, match);

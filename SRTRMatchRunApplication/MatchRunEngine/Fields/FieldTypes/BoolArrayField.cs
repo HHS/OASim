@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.TableHelper;
 
@@ -45,7 +46,7 @@ namespace MatchRunEngine
             return DonIndex.ContainsKey(donid) && CandIndex.ContainsKey(candid) && Match[DonIndex[donid], CandIndex[candid]];
         }
 
-        public static (Dictionary<string, int> donindex, Dictionary<string, int> candindex, bool[,] match) CreateData(FileTableDescriptor donids, FileTableDescriptor candids, FileTableDescriptor matches)
+        public static (Dictionary<string, int> donindex, Dictionary<string, int> candindex, bool[,] match) CreateData(FileTableDescriptor donids, FileTableDescriptor candids, FileTableDescriptor matches, CancellationToken token = default)
         {
             var stopwatch = new Stopwatch();
             stopwatch.Start();
@@ -105,6 +106,7 @@ namespace MatchRunEngine
             var linecount = 0;
             foreach (var line in File.ReadLines(matches.Path))
             {
+                token.ThrowIfCancellationRequested();
                 // skip comment and empty lines
                 if (string.IsNullOrEmpty(line) || line.StartsWith("#")) continue;
                 // split on comma and replace double quotes
