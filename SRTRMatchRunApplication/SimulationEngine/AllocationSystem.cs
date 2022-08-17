@@ -108,6 +108,7 @@ namespace SimulationEngine
             {
                 Events = Events.Where(x => x.Event_datetime < cutoff).ToList();
             }
+            CancelToken.ThrowIfCancellationRequested();
             Candidates = CreateCandidatesForSimulation(cand_tables, Events, reqfields);
         }
 
@@ -129,6 +130,7 @@ namespace SimulationEngine
                     var update = Events[i];
                     if (update is Don_Event)
                     {
+                        CancelToken.ThrowIfCancellationRequested();
                         var donor = (update as Don_Event).CreateDonor();
                         var allocations = Allocate(ReturnEligibleCandidates(Candidates, update.Event_datetime), donor);
                         // add to output
