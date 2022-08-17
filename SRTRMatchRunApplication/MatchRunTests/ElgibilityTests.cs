@@ -34,7 +34,7 @@ namespace MatchRunTests
         [Fact]
         public void EligiblityTest()
         {
-            var cand_tables = DataSourceTable.BuildTablesFromDirectory(cand_folder);
+            var cand_tables = DataFile.BuildDataFilesFromDirectory(cand_folder);
             var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
 
@@ -46,7 +46,7 @@ namespace MatchRunTests
         [Fact]
         public void StaticEligibiltyTest()
         {
-            var cand_tables = DataSourceTable.BuildTablesFromDirectory(cand_folder);
+            var cand_tables = DataFile.BuildDataFilesFromDirectory(cand_folder);
             var don_event_only = new List<IEvent>
             {
                 new Don_Event("1", DateTime.Parse("2019-07-07"), new List<string>(), new ValueDictionary())
@@ -66,8 +66,8 @@ namespace MatchRunTests
         [Fact]
         public void TimeVaryingEligibiltyTest()
         {
-            var cand_tables = DataSourceTable.BuildTablesFromDirectory(cand_folder);
-            cand_tables = cand_tables.Where(x => x.Type is TableType.cand_timevarying).ToList();
+            var cand_tables = DataFile.BuildDataFilesFromDirectory(cand_folder);
+            cand_tables = cand_tables.Where(x => x.Type is FileType.cand_timevarying).ToList();
             var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
 
@@ -81,9 +81,9 @@ namespace MatchRunTests
         {
             var bad_cand_folder = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\Test_Input_Files\\Test_Data\\badeligiblity";
 
-            var cand_tables = DataSourceTable.BuildTablesFromDirectory(bad_cand_folder);
+            var cand_tables = DataFile.BuildDataFilesFromDirectory(bad_cand_folder);
 
-            cand_tables = cand_tables.Where(x => x.Type is TableType.cand_timevarying).ToList();
+            cand_tables = cand_tables.Where(x => x.Type is FileType.cand_timevarying).ToList();
 
             var ex = Assert.Throws<Exception>(() => DataHelper.ParseEvents(cand_tables, requiredfields));
             Assert.Contains("duplicate field values with the same event_datetime { Event_datetime = 12/31/2019 12:00:00 AM, Id = 2 }", ex.Message);

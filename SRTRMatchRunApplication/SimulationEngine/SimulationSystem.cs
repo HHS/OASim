@@ -8,6 +8,7 @@ using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;
 using static MatchRunEngine.DataSourceTable;
+using static MatchRunEngine.DataFile;
 
 
 namespace SimulationEngine

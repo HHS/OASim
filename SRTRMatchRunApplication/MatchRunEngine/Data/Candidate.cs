@@ -4,7 +4,11 @@ using System.Data;
 using System.Linq;
 using static MatchRunEngine.DataSourceTable;
 using static MatchRunEngine.DataHelper;
+using static MatchRunEngine.DataFile;
 using static MatchRunEngine.ValueDictionary;
+using static MatchRunEngine.TableHelper;
+using System.IO;
+using System.Diagnostics;
 
 namespace MatchRunEngine
 {
@@ -76,38 +80,91 @@ namespace MatchRunEngine
         /// <summary>
         /// Creates a dictionary of candidates with their events checked for duplicates and eligibilty dates set based on the required fields
         /// </summary>
-        /// <param name="cand_tables">List of Candidate tables to parse</param>
+        /// <param name="cand_files">List of Candidate DataFiles to parse</param>
         /// <param name="all_events">List of Events to check</param>
         /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
         /// <returns></returns>
-        public static Dictionary<string, Candidate> CreateCandidatesForSimulation(List<DataSourceTable> cand_tables, List<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
+        public static Dictionary<string, Candidate> CreateCandidatesForSimulation(List<DataFile> cand_files, List<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
         {
             var cand_events = all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
 
-            var cand_fields = GetHeaders(cand_tables.Where(x => x.Type == TableType.cand_stable || x.Type == TableType.cand_timevarying).ToList());
+            var cand_fields = GetHeaders(cand_files.Where(x => x.Type == FileType.cand_stable || x.Type == FileType.cand_timevarying).ToList());
             var cand_req_fields = requiredfields.Where(x => cand_fields.Contains(x.Key)).Select(x => x.Value).ToList();
 
             var cand_dictionary = new Dictionary<string, Candidate>();
 
-            // create candidates from static tables
-            foreach (var table in cand_tables.Where(x => x.Type == TableType.cand_stable))
+            // create candidates from static files
+            foreach (var file in cand_files.Where(x => x.Type == FileType.cand_stable))
             {
-                var listofrows = ParseTableForData(table, requiredfields, false, candid);
-                foreach (var (id, dictionary) in listofrows)
+                try
                 {
-                    if (cand_dictionary.TryGetValue(id, out Candidate cand))
+                    var headerfound = false;
+                    var reqheaders = new List<(int index, string name)>();
+                    var idcolindex = 0;
+
+                    var linecount = 0;
+                    var stopwatch = new Stopwatch();
+                    stopwatch.Start();
+
+                    foreach (var line in File.ReadLines(file.FilePath))
                     {
-                        cand.Dictionaries.MergeValueDictionaries(dictionary);
+                        if (string.IsNullOrEmpty(line) || line.StartsWith("#")) continue;
+                        // find the index of each required field
+                        if (!headerfound)
+                        {
+                            var cells = line.Replace("\"", "").Trim().Split(',');
+                            for (int i = 0; i < cells.Length; i++)
+                            {
+                                if (cells[i] == candid) idcolindex = i;
+
+                                if (requiredfields.ContainsKey(cells[i]))
+                                {
+                                    reqheaders.Add((i, cells[i]));
+                                }
+                            }
+                            headerfound = true;
+                        }
+                        // parse the values and add to the candidate dictionary
+                        else
+                        {
+                            var cells = line.Replace("\"", "").Trim().Split(',');
+                            var dictionaries = new ValueDictionary();
+
+                            var patid = cells[idcolindex];
+
+                            foreach (var (index, name) in reqheaders)
+                            {
+                                var value = cells[index];
+
+                                if (value == "") value = "NULL";
+
+                                ParseField(patid, value, requiredfields[name], dictionaries);
+                            }
+
+                            if (cand_dictionary.TryGetValue(patid, out Candidate cand))
+                            {
+                                cand.Dictionaries.MergeValueDictionaries(dictionaries);
+                            }
+                            else
+                            {
+                                var new_cand = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, CreateNullDictionary(cand_req_fields));
+                                new_cand.Dictionaries.MergeValueDictionaries(dictionaries);
+                                cand_dictionary[patid] = new_cand;
+                            }
+
+                            linecount++;
+                        }
                     }
-                    else
-                    {
-                        var new_cand = new Candidate(id, new string[2] { "organ_1", "organ_2" }, CreateNullDictionary(cand_req_fields));
-                        new_cand.Dictionaries.MergeValueDictionaries(dictionary);
-                        cand_dictionary[id] = new_cand;
-                    }
+
+                    stopwatch.Stop();
+                    query_info.Add((Path.GetFileName(file.FilePath), stopwatch.Elapsed.TotalSeconds, linecount));
+                }
+                catch (Exception ex)
+                {
+                    throw new Exception($"Error parsing {file.Name}: {ex.Message}");
                 }
             }
-            // add candidates only found in cand_timevarying tables
+            // add candidates only found in cand_timevarying files
             var newcands = cand_events.Select(x => x.Id).Distinct().Except(cand_dictionary.Keys);
             foreach (var cand_id in newcands)
             {
