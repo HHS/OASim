@@ -234,8 +234,8 @@ namespace OASim
                 Task t = Task.WhenAll(tasks.ToArray());
                 await t;
                 stopwatch.Stop();
-
-                WriteToInfoBox(string.Format("Simulation completed in {0:hh\\:mm\\:ss} on {1}", stopwatch.Elapsed, DateTime.Now.ToString()));
+                var elapsedtime = string.Format("{0:00}:{1:00}:{2:00}", stopwatch.Elapsed.TotalHours, stopwatch.Elapsed.Minutes, stopwatch.Elapsed.Seconds);
+                WriteToInfoBox(string.Format("Simulation completed in {0} on {1}", elapsedtime, DateTime.Now.ToString()));
                 if (inputpanel.log_level != "0")
                 {
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
