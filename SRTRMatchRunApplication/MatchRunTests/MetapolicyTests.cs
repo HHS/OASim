@@ -31,13 +31,13 @@ namespace MatchRunTests
         [Fact]
         public async void MetapolicyResultsTest()
         {
-            var real_results = new List<(DateTime, string, string, string, string)>
+            var real_results = new List<(DateTime, string, string, string, string, string)>
             {
-                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "KI_don_1", "KI_ID_19718", "LK"),
-                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "KI_don_1", "KI_ID_27423", "RK"),
-                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "PK_don_1", "PK_ID_1638", "PA"),
-                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "PK_don_1", "KI_ID_997", "LK"),
-                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "PK_don_1", "KI_ID_5381", "RK"),
+                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "KI_don_1", "KI_ID_19718", "1", "LK"),
+                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "KI_don_1", "KI_ID_27423", "2","RK"),
+                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "PK_don_1", "PK_ID_1638", "5", "PA"),
+                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "PK_don_1", "KI_ID_997", "2", "LK"),
+                (DateTime.Parse("1/2/2022 12:00:00 AM"), "1", "PK_don_1", "KI_ID_5381", "4", "RK"),
             };
 
             var inputs = new SimulationInputs

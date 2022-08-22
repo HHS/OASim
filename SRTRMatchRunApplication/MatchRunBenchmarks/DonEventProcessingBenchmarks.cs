@@ -141,7 +141,7 @@ namespace MatchRunBenchmarks
         }
 
         [Benchmark]
-        public List<(string cand_id, string organ, HashSet<string> null_cand_ids)> AllocateBenchmark()
+        public List<(string cand_id, string organ, string rank, HashSet<string> null_cand_ids)> AllocateBenchmark()
         {
             var results = allocation_system.Allocate(candidates, donor);
             return results;

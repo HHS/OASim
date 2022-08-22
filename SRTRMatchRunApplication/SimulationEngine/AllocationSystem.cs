@@ -60,9 +60,9 @@ namespace SimulationEngine
 
         public bool LogInfo { get; set; }
         /// <summary>
-        /// The results of the allocation saved as the date, iteration index, don_id and cand_id and organ
+        /// The results of the allocation saved as the date, iteration index, don_id and cand_id, rank and organ
         /// </summary>
-        public List<(DateTime, string, string, string, string)> results = new();
+        public List<(DateTime, string, string, string, string, string)> results = new();
 
         /// <summary>
         /// The constructor for the allocation system
@@ -140,15 +140,15 @@ namespace SimulationEngine
                             cand.MatchRunResults.Clear();
                         }
                         // add to output
-                        foreach (var allocation in allocations)
+                        foreach (var (cand_id, organ, rank, null_cand_ids) in allocations)
                         {
-                            results.Add((update.Event_datetime, (Index + 1).ToString(), donor.Id, allocation.cand_id, allocation.organ));
+                            results.Add((update.Event_datetime, (Index + 1).ToString(), donor.Id, cand_id, rank, organ));
                             // if any candidates couldn't be matched because of null values, output them to file
-                            if (allocation.null_cand_ids.Count > 0)
+                            if (null_cand_ids.Count > 0)
                             {
                                 var filename = Index + "_" + i + "_" + "null_candidates.csv";
                                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), filename);
-                                MRFunction.WriteNullCandidateIDsToFile(allocation.null_cand_ids.ToList(), donor.Id, null_cands_output_file);
+                                MRFunction.WriteNullCandidateIDsToFile(null_cand_ids.ToList(), donor.Id, null_cands_output_file);
                             }
                         }
                         if (progress != null)
@@ -173,9 +173,9 @@ namespace SimulationEngine
         /// <param name="candidates">The list of candidates to run</param>
         /// <param name="donor">The donor to run</param>
         /// <returns>The id of the candidate that was placed and a set of ids that could not be assigned</returns>
-        public List<(string cand_id, string organ, HashSet<string> null_cand_ids)> Allocate(List<Candidate> candidates, Donor donor)
+        public List<(string cand_id, string organ, string rank, HashSet<string> null_cand_ids)> Allocate(List<Candidate> candidates, Donor donor)
         {
-            var results = new List<(string cand_id, string organ, HashSet<string> null_cand_ids)>();
+            var results = new List<(string, string, string, HashSet<string>)>();
             // clear the cache for each allocation
             //MRFunction.CandDonValues.Clear();
             // go through organ allocations
@@ -230,7 +230,8 @@ namespace SimulationEngine
                                 var organ = remove.Evaluate(donor, candidate, filtered_cands, Fields, null);
                                 if (donor.Organs.Remove(organ))
                                 {
-                                    results.Add((selected_cand, organ, null_cand_ids));
+                                    var rank = (candidate.MatchRunResults[donor.Id] as PotentialRecipient).Rank;
+                                    results.Add((selected_cand, organ, rank.ToString(), null_cand_ids));
                                     if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after placement with Candidate {@candidate}", organ, donor.Id, candidate.Id);
                                 }
                                 if (!donor.Organs.Any()) return results;
@@ -250,7 +251,7 @@ namespace SimulationEngine
                                 var organ = remove.Evaluate(donor, null, null, Fields, null);
                                 if (donor.Organs.Remove(organ))
                                 {
-                                    results.Add(("", organ, null_cand_ids));
+                                    results.Add(("", organ, "", null_cand_ids));
                                     if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after no placement", organ, donor.Id);
                                 }
                                 if (!donor.Organs.Any()) return results;
