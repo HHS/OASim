@@ -84,7 +84,7 @@ namespace MatchRunEngine
         /// <param name="all_events">List of Events to check</param>
         /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
         /// <returns></returns>
-        public static Dictionary<string, Candidate> CreateCandidatesForSimulation(List<DataFile> cand_files, List<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
+        public static Dictionary<string, Candidate> CreateCandidatesForSimulation(List<DataFile> cand_files, Queue<IEvent> all_events, Dictionary<string, RequiredField> requiredfields)
         {
             var cand_events = all_events.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
 

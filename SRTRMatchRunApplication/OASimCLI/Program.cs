@@ -146,7 +146,7 @@ namespace OASimCLI
                             if (value != 0) child.Tick();
                         }   
                         var progressIndicator = new Progress<int>(ReportProgress);
-                        var results = await iteration.RunSimulationAsync(options.output_file, progressIndicator);
+                        await iteration.RunSimulationAsync(options.output_file, progressIndicator);
                         pbar.Tick();
                     }));
                 }
