@@ -47,10 +47,8 @@ namespace MatchRunTests
         public void StaticEligibiltyTest()
         {
             var cand_tables = DataFile.BuildDataFilesFromDirectory(cand_folder);
-            var don_event_only = new List<IEvent>
-            {
-                new Don_Event("1", DateTime.Parse("2019-07-07"), new List<string>(), new ValueDictionary())
-            };
+            var don_event_only = new Queue<IEvent>();
+            don_event_only.Enqueue(new Don_Event("1", DateTime.Parse("2019-07-07"), new List<string>(), new ValueDictionary()));
             var candinfo = CreateCandidatesForSimulation(cand_tables, don_event_only, requiredfields);
 
             /*

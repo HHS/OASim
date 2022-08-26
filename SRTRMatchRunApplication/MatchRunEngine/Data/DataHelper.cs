@@ -122,8 +122,8 @@ namespace MatchRunEngine
         /// <param name="files">List of DataFiles to parse</param>
         /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
         /// <param name="allfields">Flag to check if it should save the original values in string format</param>
-        /// <returns>List of Events (Cand_Event and Don_Event) ordered by Event_datetime</returns>
-        public static List<IEvent> ParseEvents(List<DataFile> files, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        /// <returns>Queue of Events (Cand_Event and Don_Event) ordered by Event_datetime</returns>
+        public static Queue<IEvent> ParseEvents(List<DataFile> files, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
         {
             var eventlist = new List<IEvent>();
             string idcol;
@@ -245,7 +245,7 @@ namespace MatchRunEngine
                 }
             }
 
-            return eventlist.OrderBy(x => x.Event_datetime).ToList();
+            return new Queue<IEvent>(eventlist.OrderBy(x => x.Event_datetime));
         }
 
         /// <summary>

@@ -43,7 +43,7 @@ namespace MatchRunProfiling
             allocation_system.CreateData(required_fields, null);
             for (int i = 0; i < allocation_system.Events.Count; i++)
             {
-                var update = allocation_system.Events[i];
+                var update = allocation_system.Events.Dequeue();
                 if (update is Don_Event)
                 {
                     donor = (update as Don_Event).CreateDonor();

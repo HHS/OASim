@@ -38,9 +38,9 @@ namespace SimulationEngine
         /// </summary>
         public Dictionary<string, Candidate> Candidates { get; set; }
         /// <summary>
-        /// The List of Events to parse to update/create candidates or allocate organs
+        /// The Queue of Events to parse to update/create candidates or allocate organs
         /// </summary>
-        public List<IEvent> Events { get; set; }
+        public Queue<IEvent> Events { get; set; }
         /// <summary>
         /// The order of this iteration used for random numbers and output
         /// </summary>
@@ -106,7 +106,7 @@ namespace SimulationEngine
             // select events before cutoff if one is used
             if (cutoff != null)
             {
-                Events = Events.Where(x => x.Event_datetime < cutoff).ToList();
+                Events = new Queue<IEvent>(Events.Where(x => x.Event_datetime < cutoff));
             }
             CancelToken.ThrowIfCancellationRequested();
             Candidates = CreateCandidatesForSimulation(cand_files, Events, reqfields);
@@ -117,19 +117,26 @@ namespace SimulationEngine
         /// </summary>
         /// <param name="output_file">The output file to use for writing the null results</param>
         /// <param name="progress">The progress indicator to use</param>
-        /// <returns>The task with the number of events parsed</returns>
-        public async Task<int> RunSimulationAsync(string output_file, IProgress<int> progress)
+        public async Task RunSimulationAsync(string output_file, IProgress<int> progress)
         {
             var updateprogress = 0;
             if (progress != null) progress.Report(updateprogress);
 
-            int processCount = await Task.Run(() =>
+            var allocstarted = false;
+
+            await Task.Run(() =>
             {
-                for (int i = 0; i < Events.Count; i++)
+                while (Events.Count > 0)
                 {
-                    var update = Events[i];
+                    var update = Events.Dequeue();
                     if (update is Don_Event)
                     {
+                        if (!allocstarted)
+                        {
+                            Events.TrimExcess();
+                            GC.Collect();
+                            allocstarted = true;
+                        }
                         CancelToken.ThrowIfCancellationRequested();
                         var donor = (update as Don_Event).CreateDonor();
                         var eligible_cands = ReturnEligibleCandidates(Candidates, update.Event_datetime);
@@ -146,7 +153,7 @@ namespace SimulationEngine
                             // if any candidates couldn't be matched because of null values, output them to file
                             if (null_cand_ids.Count > 0)
                             {
-                                var filename = Index + "_" + i + "_" + "null_candidates.csv";
+                                var filename = Index + "_" + donor.Id + "_" + "null_candidates.csv";
                                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), filename);
                                 MRFunction.WriteNullCandidateIDsToFile(null_cand_ids.ToList(), donor.Id, null_cands_output_file);
                             }
@@ -162,9 +169,7 @@ namespace SimulationEngine
                         (update as Cand_Event).UpdateCand(Candidates[update.Id]);
                     }
                 }
-                return Events.Count;
             });
-            return processCount;
         }
 
         /// <summary>
