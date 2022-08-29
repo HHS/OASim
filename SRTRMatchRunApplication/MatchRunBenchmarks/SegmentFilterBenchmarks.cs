@@ -59,17 +59,17 @@ namespace MatchRunBenchmarks
 
             for (int i = 0; i < Count; i++)
             {
-                Cands[i].MatchRunResults["don_id"] = new PotentialRecipient(4, "rulename", "tiername");
-                (Cands[i].MatchRunResults["don_id"] as PotentialRecipient).Rank = i;
-                (Cands[i].MatchRunResults["don_id"] as PotentialRecipient).Offered = i < (Count / 4) * 3;
+                Cands[i].MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
+                (Cands[i].MatchRunResult as PotentialRecipient).Rank = i;
+                (Cands[i].MatchRunResult as PotentialRecipient).Offered = i < (Count / 4) * 3;
             }
 
             Candidates = Cands;
 
             // checking that everything looks right
             Console.WriteLine($"Loaded {Candidates.Count()} candidates.");
-            Console.WriteLine($"Potential recipients count is {Candidates.Where(x => x.MatchRunResults["don_id"] is PotentialRecipient).Count()}");
-            Console.WriteLine($"Offered count is {Candidates.Where(x => x.MatchRunResults["don_id"] is PotentialRecipient && (x.MatchRunResults["don_id"] as PotentialRecipient).Offered).Count()}");
+            Console.WriteLine($"Potential recipients count is {Candidates.Where(x => x.MatchRunResult is PotentialRecipient).Count()}");
+            Console.WriteLine($"Offered count is {Candidates.Where(x => x.MatchRunResult is PotentialRecipient && (x.MatchRunResult as PotentialRecipient).Offered).Count()}");
             Console.WriteLine($"Donor id is {Donor.Id}");
             Console.WriteLine($"Field count is {Fields.Count}");
         }

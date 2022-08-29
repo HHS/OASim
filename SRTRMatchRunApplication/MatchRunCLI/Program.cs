@@ -81,7 +81,7 @@ namespace MatchRunCLI
                 Console.WriteLine("Setting up and running matchrun function...");
                 var sorted_cands = system.RunMatchRun();
                 // if any candidates couldn't be matched because of null values, output them to file
-                var null_cands = sorted_cands.Where(x => x.MatchRunResults[system.Donors[0].Id] is Null_Data).Select(x => x.Id).ToList();
+                var null_cands = sorted_cands.Where(x => x.MatchRunResult is Null_Data).Select(x => x.Id).ToList();
                 if (null_cands.Count > 0)
                 {
                     var null_cands_output_file = Path.Combine(Path.GetDirectoryName(options.output_file), "null_candidates.csv");

@@ -93,7 +93,7 @@ namespace MatchRunBenchmarks
             var mr_candidates = allocation_system.MRFunction.RunMRFunction(metapolicy.PolicySystems[allocation.Policy], matching_cands, donor, fields);
 
             // select the potential recipients
-            return mr_candidates.Where(c => c.MatchRunResults[donor.Id] is PotentialRecipient).ToList();
+            return mr_candidates.Where(c => c.MatchRunResult is PotentialRecipient).ToList();
         }
 
         private List<Candidate> GetFilteredCandidates()

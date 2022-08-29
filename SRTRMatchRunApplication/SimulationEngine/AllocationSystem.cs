@@ -144,7 +144,7 @@ namespace SimulationEngine
                         // clear matchrunresults after allocation
                         foreach (var cand in eligible_cands)
                         {
-                            cand.MatchRunResults.Clear();
+                            cand.MatchRunResult = null;
                         }
                         // add to output
                         foreach (var (cand_id, organ, rank, null_cand_ids) in allocations)
@@ -205,14 +205,14 @@ namespace SimulationEngine
                     matching_cands = MRFunction.RunMRFunction(Metapolicy.PolicySystems[allocation.Policy], matching_cands, donor, Fields);
                     // filter down to potential recipients (offered result)
                     // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
-                    var potential_recipients = matching_cands.Where(c => c.MatchRunResults[donor.Id] is PotentialRecipient).ToList();
-                    var null_cand_ids = matching_cands.Where(x => x.MatchRunResults[donor.Id] is Null_Data).Select(x => x.Id).ToHashSet();
+                    var potential_recipients = matching_cands.Where(c => c.MatchRunResult is PotentialRecipient).ToList();
+                    var null_cand_ids = matching_cands.Where(x => x.MatchRunResult is Null_Data).Select(x => x.Id).ToHashSet();
                     // filter the candidates based on the matchrunsegments
                     foreach (var segment in allocation.MatchRunSegments)
                     {
                         // filter to candidates ranked after the previous offer
                         var filtered_cands = new List<Candidate>();
-                        foreach (var cand in potential_recipients.Where(x => !x.Transplanted && !(x.MatchRunResults[donor.Id] as PotentialRecipient).Offered))
+                        foreach (var cand in potential_recipients.Where(x => !x.Transplanted && !(x.MatchRunResult as PotentialRecipient).Offered))
                         {
                             if (segment.SegmentFilter.Evaluate(donor, cand, potential_recipients, Fields, null))
                             {
@@ -235,7 +235,7 @@ namespace SimulationEngine
                                 var organ = remove.Evaluate(donor, candidate, filtered_cands, Fields, null);
                                 if (donor.Organs.Remove(organ))
                                 {
-                                    var rank = (candidate.MatchRunResults[donor.Id] as PotentialRecipient).Rank;
+                                    var rank = (candidate.MatchRunResult as PotentialRecipient).Rank;
                                     results.Add((selected_cand, organ, rank.ToString(), null_cand_ids));
                                     if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after placement with Candidate {@candidate}", organ, donor.Id, candidate.Id);
                                 }

@@ -39,9 +39,9 @@ namespace MatchRunEngine
         public ValueDictionary Dictionaries { get; set; }
 
         /// <summary>
-        /// A dictionary of match run results with the donor id as the key
+        /// The latest matchrun result for the candidate
         /// </summary>
-        public Dictionary<string, IMRResult> MatchRunResults { get; set; }
+        public IMRResult MatchRunResult { get; set; }
 
         /// <summary>
         /// The constructor used to create a Candidate from the given data
@@ -54,8 +54,6 @@ namespace MatchRunEngine
             Id = id;
             OrgansNeeded.AddRange(organsNeeded);
             Dictionaries = dictionaries;
-
-            MatchRunResults = new Dictionary<string, IMRResult>();
         }
 
         /// <summary>
