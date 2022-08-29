@@ -634,7 +634,7 @@ namespace MatchRunTests
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
             Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate.MatchRunResults["don_id"] = new PotentialRecipient(4, "rulename", "tiername");
+            Candidate.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
 
             Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null, null));
 
@@ -656,7 +656,7 @@ namespace MatchRunTests
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
             Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate.MatchRunResults["don_id"] = new Screened("fieldname", "fieldexpression");
+            Candidate.MatchRunResult = new Screened("fieldname", "fieldexpression");
 
             Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null, null));
 
@@ -677,8 +677,8 @@ namespace MatchRunTests
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
             Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate.MatchRunResults["don_id"] = new PotentialRecipient(4, "rulename", "tiername");
-            (Candidate.MatchRunResults["don_id"] as PotentialRecipient).Rank = 8;
+            Candidate.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
+            (Candidate.MatchRunResult as PotentialRecipient).Rank = 8;
 
             Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null, null));
 
@@ -700,7 +700,7 @@ namespace MatchRunTests
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
             Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate.MatchRunResults["don_id"] = new Null_Data();
+            Candidate.MatchRunResult = new Null_Data();
 
             Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null, null));
 
@@ -721,22 +721,22 @@ namespace MatchRunTests
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
             Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate.MatchRunResults["don_id"] = new PotentialRecipient(4, "rulename", "tiername");
-            (Candidate.MatchRunResults["don_id"] as PotentialRecipient).Rank = 8;
-            (Candidate.MatchRunResults["don_id"] as PotentialRecipient).Offered = true;
+            Candidate.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
+            (Candidate.MatchRunResult as PotentialRecipient).Rank = 8;
+            (Candidate.MatchRunResult as PotentialRecipient).Offered = true;
 
             Candidate Candidate1 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate1.MatchRunResults["don_id"] = new PotentialRecipient(4, "rulename", "tiername");
-            (Candidate1.MatchRunResults["don_id"] as PotentialRecipient).Rank = 1;
-            (Candidate1.MatchRunResults["don_id"] as PotentialRecipient).Offered = true;
+            Candidate1.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
+            (Candidate1.MatchRunResult as PotentialRecipient).Rank = 1;
+            (Candidate1.MatchRunResult as PotentialRecipient).Offered = true;
             Candidate Candidate2 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate2.MatchRunResults["don_id"] = new PotentialRecipient(4, "rulename", "tiername");
-            (Candidate2.MatchRunResults["don_id"] as PotentialRecipient).Rank = 18;
-            (Candidate2.MatchRunResults["don_id"] as PotentialRecipient).Offered = true;
+            Candidate2.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
+            (Candidate2.MatchRunResult as PotentialRecipient).Rank = 18;
+            (Candidate2.MatchRunResult as PotentialRecipient).Offered = true;
             Candidate Candidate3 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate3.MatchRunResults["don_id"] = new PotentialRecipient(4, "rulename", "tiername");
-            (Candidate3.MatchRunResults["don_id"] as PotentialRecipient).Rank = 7;
-            (Candidate3.MatchRunResults["don_id"] as PotentialRecipient).Offered = true;
+            Candidate3.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
+            (Candidate3.MatchRunResult as PotentialRecipient).Rank = 7;
+            (Candidate3.MatchRunResult as PotentialRecipient).Offered = true;
 
             List<Candidate> Candidates = new List<Candidate>
             {
@@ -766,18 +766,18 @@ namespace MatchRunTests
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
             Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate.MatchRunResults["don_id"] = new Null_Data();
+            Candidate.MatchRunResult = new Null_Data();
 
             Candidate Candidate1 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate1.MatchRunResults["don_id"] = new PotentialRecipient(4, "rulename", "tiername");
-            (Candidate1.MatchRunResults["don_id"] as PotentialRecipient).Rank = 1;
-            (Candidate1.MatchRunResults["don_id"] as PotentialRecipient).Offered = false;
+            Candidate1.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
+            (Candidate1.MatchRunResult as PotentialRecipient).Rank = 1;
+            (Candidate1.MatchRunResult as PotentialRecipient).Offered = false;
             Candidate Candidate2 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate2.MatchRunResults["don_id"] = new Screened("fieldname", "fieldexpression");
+            Candidate2.MatchRunResult = new Screened("fieldname", "fieldexpression");
             Candidate Candidate3 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
-            Candidate3.MatchRunResults["don_id"] = new PotentialRecipient(4, "rulename", "tiername");
-            (Candidate3.MatchRunResults["don_id"] as PotentialRecipient).Rank = 7;
-            (Candidate3.MatchRunResults["don_id"] as PotentialRecipient).Offered = false;
+            Candidate3.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
+            (Candidate3.MatchRunResult as PotentialRecipient).Rank = 7;
+            (Candidate3.MatchRunResult as PotentialRecipient).Offered = false;
 
             List<Candidate> Candidates = new List<Candidate>
             {

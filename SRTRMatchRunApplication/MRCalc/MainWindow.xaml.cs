@@ -401,7 +401,7 @@ namespace MRCalc
             var candidates = await Task.Run(() => system.RunMatchRun());
             cancelToken.Token.ThrowIfCancellationRequested();
             // if any candidates couldn't be matched because of null values, output them to file
-            var null_cands = candidates.Where(x => x.MatchRunResults[system.Donors[0].Id] is Null_Data).Select(x => x.Id).ToList();
+            var null_cands = candidates.Where(x => x.MatchRunResult is Null_Data).Select(x => x.Id).ToList();
             if (null_cands.Count > 0)
             {
                 var null_cands_output_file = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "null_candidates.csv");

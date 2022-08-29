@@ -24,13 +24,13 @@ namespace MatchRunTests
         static Donor donor = new Donor("don1", new List<string> { "organ" }, new ValueDictionary());
         static PotentialRecipient mrresult = new PotentialRecipient(1, "rulename1", "tiername1");
         static Screened screened = new Screened("fieldname", "expression");
-        static Candidate cand1 = new Candidate("cand1", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null, null, null)) { MatchRunResults = { { donor.Id, null } } };
-        static Candidate cand2 = new Candidate("cand2", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", -10 } }, null, null, null, null)) { MatchRunResults = { { donor.Id, mrresult } } };
-        static Candidate cand3 = new Candidate("cand3", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 50 } }, null, null, null, null)) { MatchRunResults = { { donor.Id, mrresult } } };
-        static Candidate cand4 = new Candidate("cand4", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null, null)) { MatchRunResults = { { donor.Id, mrresult } } };
-        static Candidate cand5 = new Candidate("cand5", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null, null)) { MatchRunResults = { { donor.Id, mrresult } } };
-        static Candidate cand6 = new Candidate("cand6", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 28 } }, null, null, null, null)) { MatchRunResults = { { donor.Id, screened } } };
-        static Candidate cand7 = new Candidate("cand7", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 2 } }, null, null, null, null)) { MatchRunResults = { { donor.Id, null } }, Transplanted = true };
+        static Candidate cand1 = new Candidate("cand1", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null, null, null)) { MatchRunResult = null };
+        static Candidate cand2 = new Candidate("cand2", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", -10 } }, null, null, null, null)) { MatchRunResult = mrresult };
+        static Candidate cand3 = new Candidate("cand3", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 50 } }, null, null, null, null)) { MatchRunResult = mrresult };
+        static Candidate cand4 = new Candidate("cand4", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null, null)) { MatchRunResult = mrresult };
+        static Candidate cand5 = new Candidate("cand5", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null, null)) { MatchRunResult = mrresult };
+        static Candidate cand6 = new Candidate("cand6", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 28 } }, null, null, null, null)) { MatchRunResult = screened };
+        static Candidate cand7 = new Candidate("cand7", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 2 } }, null, null, null, null)) { MatchRunResult = null, Transplanted = true };
         List<Candidate> candlist = new List<Candidate> { cand1, cand2, cand3, cand4, cand5, cand6, cand7 };
 
         
@@ -51,7 +51,7 @@ namespace MatchRunTests
 
             var result = (sum_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, candlist, Fields);
             var rounded_result = Math.Round((double)result, 5);
-            rounded_result.Should().Be(80.12345);
+            rounded_result.Should().Be(75);
 
         }
 
@@ -91,7 +91,7 @@ namespace MatchRunTests
             Fields.Add("test_mean_field", mean_derived_field);
 
             var result = (mean_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand2, candlist, Fields);
-            result.Should().Be(16.02469);
+            result.Should().Be(18.75);
         }
 
         // tests general median functionality using match candidates
@@ -143,7 +143,7 @@ namespace MatchRunTests
             Fields.Add("test_sum_field_external", sum_derived_field);
 
             var result = (sum_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand4, candlist, Fields);
-            result.Should().Be(30.12345);
+            result.Should().Be(25);
         }
     }
 }

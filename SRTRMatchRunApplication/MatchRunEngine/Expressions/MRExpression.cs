@@ -214,7 +214,7 @@ namespace MatchRunEngine
                             }
                             if ((CandidateToEvaluate != null) && (Donor != null))
                             {
-                                CandidateToEvaluate.MatchRunResults[Donor.Id] = new Null_Data();
+                                CandidateToEvaluate.MatchRunResult = new Null_Data();
                             }
                         }
 
@@ -457,13 +457,13 @@ namespace MatchRunEngine
                 List<Candidate> internal_dataset = new List<Candidate>();
 
                 if (my_field.From == FromType.match_candidates)
-                    internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && !(x.MatchRunResults[Donor.Id] is Screened) && !x.Transplanted).ToList();
+                    internal_dataset = Candidates.Where(x => x.MatchRunResult is not null && x.MatchRunResult is not Screened && !x.Transplanted).ToList();
                 else if (my_field.From == FromType.tier_candidates)
                 {
-                    if (CandidateToEvaluate.MatchRunResults.ContainsKey(Donor.Id) && (CandidateToEvaluate.MatchRunResults[Donor.Id] is PotentialRecipient))
+                    if (CandidateToEvaluate.MatchRunResult is not null && (CandidateToEvaluate.MatchRunResult is PotentialRecipient))
                     {
-                        int tier_num = (CandidateToEvaluate.MatchRunResults[Donor.Id] as PotentialRecipient).Tier;
-                        internal_dataset = Candidates.Where(x => x.MatchRunResults.ContainsKey(Donor.Id) && (x.MatchRunResults[Donor.Id] is PotentialRecipient) && (x.MatchRunResults[Donor.Id] as PotentialRecipient).Tier == tier_num).ToList();
+                        int tier_num = (CandidateToEvaluate.MatchRunResult as PotentialRecipient).Tier;
+                        internal_dataset = Candidates.Where(x => x.MatchRunResult is not null && (x.MatchRunResult is PotentialRecipient) && (x.MatchRunResult as PotentialRecipient).Tier == tier_num).ToList();
                     }
                     else throw new ArgumentException("cannot use tier_candidates internal dataset outside of a SortNumber");
                 }
@@ -536,7 +536,7 @@ namespace MatchRunEngine
 
                     else
                     {
-                        IMRResult result = CandidateToEvaluate.MatchRunResults[Donor.Id];
+                        IMRResult result = CandidateToEvaluate.MatchRunResult;
                         if (input == AllowedInputs[0]) // 'Tier'
                         {
                             if (result is PotentialRecipient)
@@ -561,11 +561,11 @@ namespace MatchRunEngine
                         }
                         else if (input == AllowedInputs[2]) // 'LastOfferNumber'
                         {
-                            List<Candidate> candidates = Candidates.Where(x => x.MatchRunResults[Donor.Id] is PotentialRecipient && (x.MatchRunResults[Donor.Id] as PotentialRecipient).Offered).ToList();
+                            List<Candidate> candidates = Candidates.Where(x => x.MatchRunResult is PotentialRecipient && (x.MatchRunResult as PotentialRecipient).Offered).ToList();
                             if (candidates.Count > 0)
                             {
-                                candidates = candidates.OrderBy(x => (x.MatchRunResults[Donor.Id] as PotentialRecipient).Rank).ToList();
-                                args.Result = (candidates[^1].MatchRunResults[Donor.Id] as PotentialRecipient).Rank;
+                                candidates = candidates.OrderBy(x => (x.MatchRunResult as PotentialRecipient).Rank).ToList();
+                                args.Result = (candidates[^1].MatchRunResult as PotentialRecipient).Rank;
                             }
                             else
                             {
