@@ -43,7 +43,7 @@ namespace MatchRunCLI
         [Option("report_type", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. Matchrun is the default.")]
         public ReportType reqfieldreport { get; set; }
 
-        [Option("ignore_validation", Required = false, HelpText = "Boolean true/false. true: automatically continue match run even if the policy is flagged as invalid.")]
+        [Option("skip_validation", Required = false, HelpText = "If present: skip policy validation.")]
         public bool ignore_validation { get; set; }
     }
 }

@@ -72,9 +72,9 @@ namespace OASimCLI
                 // create simulationsystem
                 Console.WriteLine("Creating Simulation System...");
                 system = new SimulationSystem(CreateSimulationInputs(options), options.output_type);
-                // validate the policy
-                if (!ValidatePolicy(system, true))
-                    return;
+                // validate the policy if requested
+                if (!options.skip_validation)
+                    if (!ValidatePolicy(system, true)) return;
                 // set the required fields
                 Console.WriteLine("Setting the required fields...");
                 system.SetRequiredFields();
