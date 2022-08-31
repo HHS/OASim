@@ -37,5 +37,9 @@ namespace OASimCLI
 
         [Option("cutoff", Required = false, HelpText = "This is an optional datetime at which to stop the simulation early.")]
         public string cutoff { get; set; }
+
+        [Option("skip_validation", Required = false, HelpText = "If present: skip policy validation.")]
+        public bool skip_validation { get; set; }
+
     }
 }
