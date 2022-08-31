@@ -70,7 +70,8 @@ namespace OASim
 
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
-            WriteToInfoBox($"OASim Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion}");
+            string SMEassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(AllocationSystem)).GetName().Version.ToString();
+            WriteToInfoBox($"OASim {GUIassemblyVersion} (SimulationEngine {SMEassemblyVersion}, MatchRunEngine {MREassemblyVersion})");
             WriteToInfoBox(linebreak);
 
             try
@@ -654,8 +655,9 @@ namespace OASim
         {
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
+            string SMEassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(AllocationSystem)).GetName().Version.ToString();
             var message =
-                $"OASim Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} (Preview Release 2, 2/1/2021)." +
+                $"OASim Version {GUIassemblyVersion}, using SimulationEngine Version {SMEassemblyVersion} and MatchRunEngine Version {MREassemblyVersion} (development build)." +
                 Environment.NewLine + Environment.NewLine + Environment.NewLine +
                 "OASim is one of a family of tools for studying the organ allocation system. " +
                 "For more information, contact the Scientific Registry of Transplant Recipients at srtr@srtr.org." +
