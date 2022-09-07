@@ -6,6 +6,7 @@ using System.IO;
 using YamlDotNet.Serialization;
 using static MatchRunEngine.TableCache;
 using static MatchRunEngine.DataHelper;
+using System.Threading;
 
 namespace MatchRunEngine
 {
@@ -271,6 +272,100 @@ namespace MatchRunEngine
             if (fields == null)
                 fields = new List<ExpressionFieldDescriptor>();
             return fields;
+        }
+
+        public static void WriteFieldFeport(List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, string output, CancellationToken token = default)
+        {
+            var fieldstocheck = Fields.Where(x => x.Key != candid && x.Key != donid).ToDictionary(y => y.Key, y => y.Value);
+
+            var headers = $"{candid},{donid},{string.Join(",", fieldstocheck.Keys)}";
+            var field_output = new List<string>
+            {
+                headers
+            };
+
+            foreach (var candidate in candidates)
+            {
+                token.ThrowIfCancellationRequested();
+
+                var cand_values = $"{candidate.Id},{donor.Id}";
+
+                foreach (var field in fieldstocheck.Values)
+                {
+                    object value = null;
+
+                    if (field is ExpressionField)
+                    {
+                        var calcfield = field as ExpressionField;
+                        if (calcfield.Expression is MRBooleanExpression)
+                        {
+                            value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, Fields);
+                        }
+                        else if (calcfield.Expression is MRCategoricalExpression)
+                        {
+                            value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, candidates, Fields);
+                        }
+                        else if (calcfield.Expression is MRDatetimeExpression)
+                        {
+                            value = (calcfield.Expression as MRDatetimeExpression).Evaluate(donor, candidate, candidates, Fields);
+                        }
+                        else
+                            value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, candidates, Fields);
+                    }
+                    else if (field is LookupField)
+                    {
+                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                    }
+                    else if (field is LookupMultipleField)
+                    {
+                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                    }
+                    else if (field is AggrField)
+                    {
+                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                    }
+                    else if (field is HLACheckField)
+                    {
+                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                    }
+                    else if (field is DonorOrgansField)
+                    {
+                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                    }
+                    else if (field is InSetField)
+                    {
+                        value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                    }
+                    else if (field is BoolArrayField)
+                    {
+                        value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                    }
+                    else if (field is InputField)
+                    {
+                        if ((field as InputField).Type is DataType.boolean)
+                        {
+                            value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                        }
+                        else if ((field as InputField).Type is DataType.categorical)
+                        {
+                            value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                        }
+                        else if ((field as InputField).Type is DataType.datetime)
+                        {
+                            value = new MRDatetimeExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                        }
+                        else
+                            value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                    }
+
+                    cand_values = cand_values + "," + value.ToString();
+                }
+
+                field_output.Add(cand_values);
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            File.WriteAllLines(output, field_output);
         }
     }
 }

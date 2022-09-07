@@ -45,7 +45,7 @@ namespace MatchRunBenchmarks
             var CandHeaders = DataSourceTable.GetHeaders(CandData);
             var DonHeaders = DataSourceTable.GetHeaders(DonData);
             var FieldDescriptors = CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
-            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
+            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables);
             var FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);
             var Cands = ParseCandidateTable(CandData, RequiredFields);
             var Dons = ParseDonorTable(DonData, RequiredFields);
@@ -89,7 +89,7 @@ namespace MatchRunBenchmarks
             DonHeaders = DataSourceTable.GetHeaders(DonData);
             FieldDescriptors = FieldHelper.CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
             Tables = DeseralizeTableInput(tables_file);
-            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
+            RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables);
             FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);
             Cands = ParseCandidateTable(CandData, RequiredFields);
             Dons = ParseDonorTable(DonData, RequiredFields);
@@ -149,7 +149,7 @@ namespace MatchRunBenchmarks
                 Random_Seed = 9389029,
                 Iterations = iteration_inputs
             };
-            system = new SimulationSystem(inputs, OutputType.standard);
+            system = new SimulationSystem(inputs);
             system.SetRequiredFields();
             system.SetUpSystem();
             system.Iterations[0].CreateData(system.RequiredFields, system.CutoffDate);

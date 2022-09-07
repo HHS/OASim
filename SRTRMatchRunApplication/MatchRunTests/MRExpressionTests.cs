@@ -32,7 +32,7 @@ namespace MatchRunTests
 
             Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "input_date", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null));
 
             MRBooleanExpression expression = new MRBooleanExpression("datetime(2001, 1, 1) >= datetime(input_date)");
 
@@ -95,12 +95,12 @@ namespace MatchRunTests
 
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string> { { "param1", "A" } };
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "param2", 10 } };
-            Donor Donor = new Donor("id", new List<string> { "organ" }, new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null, null));
+            Donor Donor = new Donor("id", new List<string> { "organ" }, new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null));
 
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "param3", "B" } };
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "param4", 4 } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, cand_cat_dictionary, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, cand_cat_dictionary, null));
 
             MRBooleanExpression BoolExp = new MRBooleanExpression("param2 > 15 && param1 == 'A' && param4 < 100 && param3 == 'B'");
 
@@ -120,7 +120,7 @@ namespace MatchRunTests
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "age" , 1 } };
 
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null));
 
             MRCategoricalExpression exp = new MRCategoricalExpression("if (age < 10, 'P', 'A')");
 
@@ -146,7 +146,7 @@ namespace MatchRunTests
                 { "param1" , 10 }
                 , { "param2" , 20 }
             };
-            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(don_num_dictionary, null, null, null, null));
+            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(don_num_dictionary, null, null, null));
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?>
             {
@@ -154,7 +154,7 @@ namespace MatchRunTests
                 , { "param4" , 2 }
             };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null));
 
             MRNumericExpression NumExp = new MRNumericExpression("param1 + 15 - param2 * 1 + param3 / 1 - param4 + 1");
 
@@ -335,12 +335,12 @@ namespace MatchRunTests
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "age" , null } };
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string> { { "bloodtype", null } };
-            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null, null));
+            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null));
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "distance" , null } };
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "group", null }, { "abo_compat", "I" } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, cand_cat_dictionary, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, cand_cat_dictionary, null));
 
             HashSet<string> null_cands = new HashSet<string>();
             bool result1 = Expression1.Evaluate(Donor, Candidate, null, Fields);
@@ -371,7 +371,7 @@ namespace MatchRunTests
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "num", 11 } };
             Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "bloodtype", null }, { "a", "'ped'" }, { "b", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, cand_cat_dictionary, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, cand_cat_dictionary, null));
 
             HashSet<string> null_cands = new HashSet<string>();
             string result1 = Expression1.Evaluate(null, Candidate, null, Fields);
@@ -407,11 +407,11 @@ namespace MatchRunTests
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "age", null }, { "a", null }, { "b", 1 } };
             Dictionary<string, string> don_cat_dictionary = new Dictionary<string, string> { { "cat", null } };
-            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null, null));
+            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(don_num_dictionary, null, don_cat_dictionary, null));
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "wait_time_seconds", null }, { "inactive_seconds", null }, { "length", 1 }, { "width", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null));
 
             HashSet<string> null_cands = new HashSet<string>();
             double result1 = Expression1.Evaluate(Donor, Candidate, null, Fields);
@@ -437,10 +437,10 @@ namespace MatchRunTests
 
             Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "age", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null));
 
             Dictionary<string, double?> don_num_dictionary = new Dictionary<string, double?> { { "don_age", 2 } };
-            Donor Donor = new Donor("id", new List<string> { "organ" }, new ValueDictionary(don_num_dictionary, null, null, null, null));
+            Donor Donor = new Donor("id", new List<string> { "organ" }, new ValueDictionary(don_num_dictionary, null, null, null));
 
             HashSet<string> null_cands = new HashSet<string>();
             bool result = Expression.Evaluate(Donor, Candidate, null, Fields);
@@ -580,10 +580,10 @@ namespace MatchRunTests
 
             Dictionary<string, bool> cand_bool_dictionary = new Dictionary<string, bool> { { "bool1", false } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, null, null, cand_bool_dictionary, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, null, null, cand_bool_dictionary));
 
             Dictionary<string, bool> don_bool_dictionary = new Dictionary<string, bool> { { "bool2", true } };
-            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(null, null, null, don_bool_dictionary, null));
+            Donor Donor = new Donor("id", new List<string> { "organType" }, new ValueDictionary(null, null, null, don_bool_dictionary));
 
             HashSet<string> null_cands = new HashSet<string>();
             bool result = Expression.Evaluate(Donor, Candidate, null, Fields);
@@ -633,10 +633,10 @@ namespace MatchRunTests
             Dictionary<string, IField> Fields = new Dictionary<string, IField>();
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
 
-            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null, null));
+            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null));
 
             double result = Expression.Evaluate(Donor, Candidate, null, Fields);
 
@@ -655,10 +655,10 @@ namespace MatchRunTests
             Dictionary<string, IField> Fields = new Dictionary<string, IField>();
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate.MatchRunResult = new Screened("fieldname", "fieldexpression");
 
-            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null, null));
+            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null));
 
             Expression.Invoking(y => y.Evaluate(Donor, Candidate, null, Fields))
                 .Should().Throw<ArgumentException>();
@@ -676,11 +676,11 @@ namespace MatchRunTests
             Dictionary<string, IField> Fields = new Dictionary<string, IField>();
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
             (Candidate.MatchRunResult as PotentialRecipient).Rank = 8;
 
-            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null, null));
+            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null));
 
             double result = Expression.Evaluate(Donor, Candidate, null, Fields);
 
@@ -699,10 +699,10 @@ namespace MatchRunTests
             Dictionary<string, IField> Fields = new Dictionary<string, IField>();
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate.MatchRunResult = new Null_Data();
 
-            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null, null));
+            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null));
 
             Expression.Invoking(y => y.Evaluate(Donor, Candidate, null, Fields))
                 .Should().Throw<ArgumentException>();
@@ -720,20 +720,20 @@ namespace MatchRunTests
             Dictionary<string, IField> Fields = new Dictionary<string, IField>();
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
             (Candidate.MatchRunResult as PotentialRecipient).Rank = 8;
             (Candidate.MatchRunResult as PotentialRecipient).Offered = true;
 
-            Candidate Candidate1 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate1 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate1.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
             (Candidate1.MatchRunResult as PotentialRecipient).Rank = 1;
             (Candidate1.MatchRunResult as PotentialRecipient).Offered = true;
-            Candidate Candidate2 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate2 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate2.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
             (Candidate2.MatchRunResult as PotentialRecipient).Rank = 18;
             (Candidate2.MatchRunResult as PotentialRecipient).Offered = true;
-            Candidate Candidate3 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate3 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate3.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
             (Candidate3.MatchRunResult as PotentialRecipient).Rank = 7;
             (Candidate3.MatchRunResult as PotentialRecipient).Offered = true;
@@ -746,7 +746,7 @@ namespace MatchRunTests
                 , Candidate3
             };
 
-            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null, null));
+            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null));
 
             double result = Expression.Evaluate(Donor, Candidate, Candidates, Fields);
 
@@ -765,16 +765,16 @@ namespace MatchRunTests
             Dictionary<string, IField> Fields = new Dictionary<string, IField>();
 
             string[] OrgansNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate.MatchRunResult = new Null_Data();
 
-            Candidate Candidate1 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate1 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate1.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
             (Candidate1.MatchRunResult as PotentialRecipient).Rank = 1;
             (Candidate1.MatchRunResult as PotentialRecipient).Offered = false;
-            Candidate Candidate2 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate2 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate2.MatchRunResult = new Screened("fieldname", "fieldexpression");
-            Candidate Candidate3 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null, null));
+            Candidate Candidate3 = new Candidate("cand_id", OrgansNeeded, new ValueDictionary(null, null, null, null));
             Candidate3.MatchRunResult = new PotentialRecipient(4, "rulename", "tiername");
             (Candidate3.MatchRunResult as PotentialRecipient).Rank = 7;
             (Candidate3.MatchRunResult as PotentialRecipient).Offered = false;
@@ -787,7 +787,7 @@ namespace MatchRunTests
                 , Candidate3
             };
 
-            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null, null));
+            Donor Donor = new Donor("don_id", new List<string> { "organType" }, new ValueDictionary(null, null, null, null));
 
             Expression.Invoking(y => y.Evaluate(Donor, Candidate, Candidates, Fields))
                 .Should().Throw<ArgumentException>();

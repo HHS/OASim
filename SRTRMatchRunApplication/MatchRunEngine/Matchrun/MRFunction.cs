@@ -9,11 +9,6 @@ using static MatchRunEngine.DataHelper;
 namespace MatchRunEngine
 {
     /// <summary>
-    /// Defines the types of output allowed by the system which determines the fields that get parsed and calculated
-    /// </summary>
-    public enum OutputType { standard, reqfields, derivedfields, allfields };
-
-    /// <summary>
     /// The MRFunction class runs the matchrun, saves calculated values and writes the output
     /// </summary>
     public class MRFunction
@@ -152,42 +147,19 @@ namespace MatchRunEngine
         /// Writes the list of candidates and their values to the output location
         /// </summary>
         /// <param name="candidates">The list of candidates to write out</param>
-        /// <param name="donor">The donor to use for getting values</param>
         /// <param name="Fields">The dictionary of Fields to use</param>
-        /// <param name="outputType">The type of output requested</param>
         /// <param name="output">The output location as a string</param>
         /// <param name="token">The optional CancellationToken to stop the writing early</param>
-        public void WriteCandidatesToFile(List<Candidate> candidates,Donor donor,Dictionary<string, IField> Fields,OutputType outputType,string output, CancellationToken token = default)
+        public static void WriteCandidatesToFile(List<Candidate> candidates,Dictionary<string, IField> Fields, string output, CancellationToken token = default)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var candidate_output = new List<string>();
-            string headers = "ranking,status,tier,cand_id,rulename,tiername,sortfields,sortvalues";
+            string headers = $"ranking,status,tier,{candid},rulename,tiername,sortfields,sortvalues";
             var delimiter = ",";
 
             var FieldList = new Dictionary<string, IField>(Fields);
             FieldList.Remove(candid);
-            // get the right set of headers to use based on the type of output
-            if (outputType == OutputType.reqfields)
-            {
-                List<string> derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key).ToList();
-                List<string> derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key).ToList();
-                if (derivedcalcheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedcalcheaders);
-                if (derivedinputheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedinputheaders);
-            }
-            else if (outputType == OutputType.derivedfields)
-            {
-                List<string> derivedheaders = FieldList.Where(x => !(x.Value is InputField)).Select(x => x.Key).ToList();
-                if (derivedheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedheaders);
-            }
-            else if (outputType == OutputType.allfields)
-            {
-                List<string> derivedcalcheaders = FieldList.Where(y => !(y.Value is InputField)).Select(x => x.Key).ToList();
-                List<string> derivedinputheaders = FieldList.Where(y => y.Value is InputField).Select(x => x.Key).ToList();
-                List<string> originputheaders = candidates[0].Dictionaries.OriginalFields.Keys.Concat(donor.Dictionaries.OriginalFields.Keys).Where(y => y != candid).Except(derivedinputheaders).ToList();
-                if (derivedcalcheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedcalcheaders);
-                if (derivedinputheaders.Count > 0) headers += delimiter + string.Join(delimiter, derivedinputheaders);
-                if (originputheaders.Count > 0) headers += delimiter + string.Join(delimiter, originputheaders);
-            };
+
             candidate_output.Add(headers);
             // get the values for the headers from each candidate
             int position = 1;
@@ -195,34 +167,7 @@ namespace MatchRunEngine
             {
                 token.ThrowIfCancellationRequested();
                 var values = new List<string>();
-                if (outputType != OutputType.standard) {
-                    // get non-input values
-                    foreach (var field in FieldList.Where(y => !(y.Value is InputField)))
-                    {
-                        var value = GetCalculatedValue(field.Value, donor, candidate, FieldList, candidates);
-                        values.Add(value);
-                    }
-                    // get calculated input values
-                    if (outputType != OutputType.derivedfields) {
-                        foreach (var field in FieldList.Where(y => y.Value is InputField))
-                        {
-                            var value = GetCalculatedValue(field.Value, donor, candidate, FieldList, candidates);
-                            values.Add(value);
-                        }
-                    }
-                    // get non-calculated input values
-                    if (outputType == OutputType.allfields) {
-                        foreach (var field in candidate.Dictionaries.OriginalFields.Where(y => y.Key != candid).Where(x => !FieldList.ContainsKey(x.Key)))
-                        {
-                            values.Add(field.Value);
-                        }
-                        foreach (var field in donor.Dictionaries.OriginalFields.Where(x => !FieldList.ContainsKey(x.Key)))
-                        {
-                            values.Add(field.Value);
-                        }
-                    }
-                }
-
+ 
                 string cand_string = "";
                 string cand_status = "";
                 // create the output line based on the type of matchrunresult the candidate had
@@ -287,74 +232,6 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Checks for the value in the FieldCache and if not found calculates it
-        /// </summary>
-        /// <param name="field">The field to check</param>
-        /// <param name="donor">The donor to use for the calculation</param>
-        /// <param name="candidate">The candidate the field applies to</param>
-        /// <param name="Fields">The dictionary of fields to use</param>
-        /// <param name="candidates">The list of candidates to use in case the expression needs it</param>
-        /// <returns>The value of the field as a string</returns>
-        private string GetCalculatedValue(IField field , Donor donor, Candidate candidate, Dictionary<string, IField> Fields, List<Candidate> candidates)
-        {
-            CandDonValues.TryGetValue(field, candidate.Id, donor.Id, out object value);
-            if (value is null)
-            {
-                if (field is ExpressionField)
-                {
-                    var calcfield = field as ExpressionField;
-                    if (calcfield.Expression is MRBooleanExpression)
-                    {
-                        value = (calcfield.Expression as MRBooleanExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
-                    }
-                    else if (calcfield.Expression is MRCategoricalExpression)
-                    {
-                        value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
-                    }
-                    else if (calcfield.Expression is MRDatetimeExpression)
-                    {
-                        value = (calcfield.Expression as MRDatetimeExpression).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
-                    }
-                    else
-                        value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, candidates, Fields,  CandDonValues);
-                }
-                else if (field is LookupField)
-                {
-                    value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
-                }
-                else if (field is AggrField)
-                {
-                    value = null;
-                }
-                else if (field is HLACheckField)
-                {
-                    value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
-                }
-                else if (field is InputField)
-                {
-                    if ((field as InputField).Type is DataType.boolean)
-                    {
-                        value = new MRBooleanExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
-                    }
-                    else if ((field as InputField).Type is DataType.categorical)
-                    {
-                        value = new MRCategoricalExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
-                    }
-                    else if ((field as InputField).Type is DataType.datetime)
-                    {
-                        value = new MRDatetimeExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
-                    }
-                    else
-                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, Fields, CandDonValues);
-                }
-
-                CandDonValues.Add(field, candidate.Id, donor.Id, value);
-            }
-
-            return value.ToString();
-        }
-
-        /// <summary>
         /// Writes the Null Candidate ids to a file
         /// </summary>
         /// <param name="candidates">The list of candidates to write out</param>
@@ -366,7 +243,7 @@ namespace MatchRunEngine
             using StreamWriter file = File.AppendText(output);
             if (new FileInfo(output).Length == 0)
             {
-                string headers = "don_id, cand_id";
+                string headers = $"{donid},{candid}";
                 file.WriteLine(headers);
             }
             for (int i = 0; i < candidates.Count; i++)

@@ -162,7 +162,7 @@ namespace OASim
                 };
                 // create simulationsystem
                 WriteToInfoBox("Creating Simulation System...");
-                system = await Task.Run(() => new SimulationSystem(inputs, inputpanel.output_type, cancelToken.Token));
+                system = await Task.Run(() => new SimulationSystem(inputs, cancelToken.Token));
                 // validate the policy
                 if (inputpanel.validate_policy) await ValidatePolicyAsync(system, true);
                 // set the required fields
@@ -392,14 +392,10 @@ namespace OASim
                 };
                 // create simulationsystem
                 WriteToInfoBox("Creating Simulation System...");
-                system = await Task.Run(() => new SimulationSystem(inputs, inputpanel.output_type));
-                // set the required fields
-                WriteToInfoBox("Setting the required fields...");
-                await Task.Run(() => system.SetRequiredFields());
-                await CancelOrWriteTableInfo();
+                system = await Task.Run(() => new SimulationSystem(inputs));
                 // write report
                 await Task.Run(() => system.WriteReqFieldReport(filepath));
-
+                await CancelOrWriteTableInfo();
                 WriteToInfoBox("Required fields report written to " + filepath);
 
             }

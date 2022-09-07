@@ -55,7 +55,7 @@ namespace MatchRunTests
             var CandHeaders = DataSourceTable.GetHeaders(CandData);
             var DonHeaders = DataSourceTable.GetHeaders(DonData);
             var FieldDescriptors = CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
-            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
+            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables);
             var FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);
             var Cands = ParseCandidateTable(CandData, RequiredFields);
             var Dons = ParseDonorTable(DonData, RequiredFields);
@@ -65,7 +65,7 @@ namespace MatchRunTests
             string temp_output_path = Path.Combine(output_path, $"{organ}_temp_output.csv");
             string file_to_compare = Path.Combine(output_path, $"{organ}Matchrun{mr_id}.csv");
 
-            new MRFunction().WriteCandidatesToFile(SortedCands, Dons[0], FieldList, OutputType.standard, temp_output_path);
+            WriteCandidatesToFile(SortedCands, FieldList, temp_output_path);
 
             var new_output = File.ReadLines(temp_output_path);
             var standard_output = File.ReadLines(file_to_compare);
@@ -122,7 +122,7 @@ namespace MatchRunTests
                 DonorDescriptor = ReturnTableDescriptor("donor", don_data)
             };
 
-            var MatchRunSystem = new MatchRunSystem(Inputs, OutputType.standard);
+            var MatchRunSystem = new MatchRunSystem(Inputs);
             MatchRunSystem.SetRequiredFieldsAndParseTables();
             MatchRunSystem.RunMatchRun();
 

@@ -52,20 +52,14 @@ namespace MatchRunEngine
         /// <param name="outputType">The output type which specifies which fields are required</param>
         /// <param name="token">The cancellationtoken passed in from the user or default</param>
         /// <returns>The dictionary of required fields</returns>
-        public Dictionary<string, RequiredField> GetRequiredFields(PolicySystem PolicySystem
-                                                                        , List<IFieldDescriptor> derived_list
-                                                                        , List<ITableDescriptor> tables_list
-                                                                        , OutputType outputType)
+        public Dictionary<string, RequiredField> GetRequiredFields(PolicySystem PolicySystem, List<IFieldDescriptor> derived_list, List<ITableDescriptor> tables_list)
         {
             // add all the fields and levels used in the policy
             AddPolicyRequiredFields(PolicySystem.Policy);
             // add all the fields and levels used in screened fields
             AddScreenedRequiredFields(PolicySystem.Screens);
             // add all the fields and levels used in derived fields
-            AddDerivedFields(derived_list, tables_list, true);
-            // parse other derived fields if needed
-            if (outputType is OutputType.derivedfields || outputType is OutputType.allfields)
-                AddDerivedFields(derived_list, tables_list, false);
+            AddDerivedFields(derived_list, tables_list);
 
             // if candid or donid are required fields, don't check their levels so all ids arent required
             if (_requiredfields.ContainsKey(candid)) _requiredfields[candid].CheckLevels = false;
@@ -140,17 +134,13 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="derived_list">The list of derived field descriptors</param>
         /// <param name="tables_list">The list of table descriptors</param>
-        /// <param name="reqfields">True to only add fields required in polciy, False to add all fields</param>
-        public void AddDerivedFields(List<IFieldDescriptor> derived_list, List<ITableDescriptor> tables_list, bool reqfields)
+        public void AddDerivedFields(List<IFieldDescriptor> derived_list, List<ITableDescriptor> tables_list)
         {
             HashSet<string> FieldNames = new HashSet<string>();
             HashSet<string> addedfields = new HashSet<string>();
             HashSet<string> remainder;
 
-            if (reqfields)
-                remainder = derived_list.Where(x => _requiredfields.Select(y => y.Key).Contains(x.Name)).Select(x => x.Name).ToHashSet();
-            else
-                remainder = derived_list.Select(x => x.Name).ToHashSet();
+            remainder = derived_list.Where(x => _requiredfields.Select(y => y.Key).Contains(x.Name)).Select(x => x.Name).ToHashSet();
 
             while (remainder.Any())
             {
@@ -404,7 +394,7 @@ namespace MatchRunEngine
         {
             Directory.CreateDirectory(Path.GetDirectoryName(file));
             var field_output = new List<string>();
-            string headers = "name, type, source, levels, levelcheck";
+            string headers = "name,type,source,levels,levelcheck";
             field_output.Add(headers);
 
             foreach (var field in reqfields.Values)

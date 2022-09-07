@@ -5,15 +5,15 @@
     },
     "Metapolicy testing": {
       "commandName": "Project",
-      "commandLineArgs": "--skip_validation --metapolicy \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\\\multiorgan\\\\metapolicy_kp_2b.yml\" --candidate_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\cand\" --donor_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\don\" --output \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Minimum_Viable_Prototype\\\\output\\\\LungMatchrun.csv\" --loglevel 0"
+      "commandLineArgs": "--skip_validation --metapolicy \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\\\multiorgan\\\\metapolicy_kp_2b.yml\" --candidate_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\cand\" --donor_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\don\" --output \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Minimum_Viable_Prototype\\\\output\\\\metapolicy_kp.csv\" --loglevel 0"
     },
     "reqfield report": {
       "commandName": "Project",
-      "commandLineArgs": "--report_type reqfields --metapolicy \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\\\multiorgan\\\\metapolicy_kp_2b.yml\" --candidate_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\cand\" --donor_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\don\" --output \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Minimum_Viable_Prototype\\\\output\\\\LungMatchrun.csv\" --loglevel 0"
+      "commandLineArgs": "--report_type reqfields --metapolicy \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\\\multiorgan\\\\metapolicy_kp_2b.yml\" --candidate_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\cand\" --donor_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\don\" --output \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Minimum_Viable_Prototype\\\\output\\\\metapolicy_kp.csv\" --loglevel 0"
     },
     "validation report": {
       "commandName": "Project",
-      "commandLineArgs": "--report_type validation --metapolicy \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\\\multiorgan\\\\metapolicy_kp_2b.yml\" --candidate_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\cand\" --donor_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\don\" --output \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Minimum_Viable_Prototype\\\\output\\\\LungMatchrun.csv\" --loglevel 0"
+      "commandLineArgs": "--report_type validation --metapolicy \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\\\multiorgan\\\\metapolicy_kp_2b.yml\" --candidate_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\cand\" --donor_folders \"..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\don\" --output \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Scratch_And_Prototypes\\\\Minimum_Viable_Prototype\\\\output\\\\metapolicy_kp.csv\" --loglevel 0"
     }
   }
 }

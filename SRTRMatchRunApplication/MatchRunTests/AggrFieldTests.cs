@@ -24,13 +24,13 @@ namespace MatchRunTests
         static Donor donor = new Donor("don1", new List<string> { "organ" }, new ValueDictionary());
         static PotentialRecipient mrresult = new PotentialRecipient(1, "rulename1", "tiername1");
         static Screened screened = new Screened("fieldname", "expression");
-        static Candidate cand1 = new Candidate("cand1", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null, null, null)) { MatchRunResult = null };
-        static Candidate cand2 = new Candidate("cand2", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", -10 } }, null, null, null, null)) { MatchRunResult = mrresult };
-        static Candidate cand3 = new Candidate("cand3", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 50 } }, null, null, null, null)) { MatchRunResult = mrresult };
-        static Candidate cand4 = new Candidate("cand4", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null, null)) { MatchRunResult = mrresult };
-        static Candidate cand5 = new Candidate("cand5", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null, null)) { MatchRunResult = mrresult };
-        static Candidate cand6 = new Candidate("cand6", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 28 } }, null, null, null, null)) { MatchRunResult = screened };
-        static Candidate cand7 = new Candidate("cand7", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 2 } }, null, null, null, null)) { MatchRunResult = null, Transplanted = true };
+        static Candidate cand1 = new Candidate("cand1", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 5.12345 } }, null, null, null)) { MatchRunResult = null };
+        static Candidate cand2 = new Candidate("cand2", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", -10 } }, null, null, null)) { MatchRunResult = mrresult };
+        static Candidate cand3 = new Candidate("cand3", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 50 } }, null, null, null)) { MatchRunResult = mrresult };
+        static Candidate cand4 = new Candidate("cand4", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null)) { MatchRunResult = mrresult };
+        static Candidate cand5 = new Candidate("cand5", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 17.5 } }, null, null, null)) { MatchRunResult = mrresult };
+        static Candidate cand6 = new Candidate("cand6", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 28 } }, null, null, null)) { MatchRunResult = screened };
+        static Candidate cand7 = new Candidate("cand7", new[] { "organ" }, new ValueDictionary(new Dictionary<string, double?>() { { "test_input", 2 } }, null, null, null)) { MatchRunResult = null, Transplanted = true };
         List<Candidate> candlist = new List<Candidate> { cand1, cand2, cand3, cand4, cand5, cand6, cand7 };
 
         

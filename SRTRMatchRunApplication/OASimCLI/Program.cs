@@ -27,9 +27,9 @@ namespace OASimCLI
             var inputs = Parser.Default.ParseArguments<Options>(args);
             inputs.WithParsed(o =>
             {
-                if (o.reqfieldreport == Options.ReportType.reqfields)
+                if (o.report == Options.ReportType.reqfields)
                     GenerateReqFieldReport(o);
-                else if (o.reqfieldreport == Options.ReportType.validation)
+                else if (o.report == Options.ReportType.validation)
                     ValidatePolicyReport(o);
                 else
                     RunSimulation(o);
@@ -71,7 +71,7 @@ namespace OASimCLI
             {
                 // create simulationsystem
                 Console.WriteLine("Creating Simulation System...");
-                system = new SimulationSystem(CreateSimulationInputs(options), options.output_type);
+                system = new SimulationSystem(CreateSimulationInputs(options));
                 // validate the policy if requested
                 if (!options.skip_validation)
                     if (!ValidatePolicy(system, true)) return;
@@ -187,14 +187,11 @@ namespace OASimCLI
             {             
                 // Create new Simulation System.
                 Console.WriteLine("Creating Simulation System...");
-                var system = new SimulationSystem(CreateSimulationInputs(options), options.output_type);
-                // set the required fields
-                Console.WriteLine("Setting the required fields...");
-                system.SetRequiredFields();
-                WriteTableCreateInfo();
+                var system = new SimulationSystem(CreateSimulationInputs(options));
                 // generate the report
                 Console.WriteLine("Preparing report...");
                 system.WriteReqFieldReport(filepath);
+                WriteTableCreateInfo();
             }
             catch (Exception ex)
             {
@@ -216,7 +213,7 @@ namespace OASimCLI
             {
                 // Create new Simulation System.
                 Console.WriteLine("Creating Simulation System...");
-                var system = new SimulationSystem(CreateSimulationInputs(options), options.output_type);
+                var system = new SimulationSystem(CreateSimulationInputs(options));
                 ValidatePolicy(system, false);
             }
             catch (Exception ex)
