@@ -57,16 +57,15 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Creates a list of Candidates with their dictionaries filled by required fields from the given table. Use allfields flag to save the original fields
+        /// Creates a list of Candidates with their dictionaries filled by required fields from the given table
         /// </summary>
         /// <param name="table">The DataSourceTable to parse to get the values</param>
         /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
-        /// <param name="allfields">Flag used to save the fields in their original string format in the OriginalFields dictionary if set to true. False by default</param>
         /// <returns>The list of Candidates created from the table</returns>
-        public static List<Candidate> ParseCandidateTable(DataSourceTable table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        public static List<Candidate> ParseCandidateTable(DataSourceTable table, Dictionary<string, RequiredField> requiredfields)
         {
             var candidatelist = new List<Candidate>();
-            var listofrows = ParseTableForData(table, requiredfields, allfields, candid);
+            var listofrows = ParseTableForData(table, requiredfields, candid);
             foreach (var (id, dictionary) in listofrows)
             {
                 var candidate = new Candidate(id, new string[2] { "organ_1", "organ_2" }, dictionary);

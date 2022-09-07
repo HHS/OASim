@@ -108,10 +108,9 @@ namespace SimulationEngine
         /// <summary>
         /// Gets all the fields required to run the metapolicy
         /// </summary>
-        /// <param name="output">The type of output requested by the run</param>
         /// <param name="token">A cancellationtoken to cancel the parsing early</param>
         /// <returns></returns>
-        public Dictionary<string, RequiredField> GetRequiredFields(OutputType output, CancellationToken token = default)
+        public Dictionary<string, RequiredField> GetRequiredFields(CancellationToken token = default)
         {
             // set required fields for each policy system and placement model
             var RequiredFields = new Dictionary<string, RequiredField>();
@@ -151,10 +150,7 @@ namespace SimulationEngine
             }
 
             // add all derived fields found in the expressions above
-            helper.AddDerivedFields(DerivedFieldDescriptors, LookUpTableDescriptors, true);
-            // parse other derived fields if needed
-            if (output is OutputType.derivedfields || output is OutputType.allfields)
-                helper.AddDerivedFields(DerivedFieldDescriptors, LookUpTableDescriptors, false);
+            helper.AddDerivedFields(DerivedFieldDescriptors, LookUpTableDescriptors);
 
             // if candid or donid are required fields, don't check their levels so all ids arent required
             if (RequiredFields.ContainsKey(candid)) RequiredFields[candid].CheckLevels = false;

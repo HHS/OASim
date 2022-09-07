@@ -89,7 +89,7 @@ namespace MatchRunTests
                 var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list, OutputType.reqfields);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list);
                 RequiredFieldsList.Count.Should().Be(28);
                 var levels = RequiredFieldsList["abo_compat"];
                 levels.Levels.Should().BeEquivalentTo(new string[] { "I", "C", "X" });
@@ -109,7 +109,7 @@ namespace MatchRunTests
                 var cand_headers = GetHeaders(cand_table);
                 var don_headers = GetHeaders(don_table);
                 var FieldDescriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
-                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, tables_list, OutputType.reqfields);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, tables_list);
                 var valid_field_check = ValidateFields(RequiredFieldsList, FieldDescriptors);
 
                 valid_field_check.valid.Should().Be(true);
@@ -139,7 +139,7 @@ namespace MatchRunTests
                 var cand_headers = GetHeaders(cand_table);
                 var don_headers = GetHeaders(don_table);
                 var field_descriptors = CreateFieldDescriptors(derived_file, cand_headers, don_headers);
-                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, field_descriptors, tables_list, OutputType.reqfields);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, field_descriptors, tables_list);
                 var FieldList = CreateFields(RequiredFieldsList, field_descriptors, tables_list);
 
                 FieldList.Count.Should().Be(28);
@@ -156,7 +156,7 @@ namespace MatchRunTests
                 var PolicySystem = new PolicySystem(policy_file, screened_file);
                 var derived_list = DeseralizeDerivedInput(derived_file);
                 var tables_list = DeseralizeTableInput(tables_file);
-                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list, OutputType.reqfields);
+                var RequiredFieldsList = new RequiredFieldHelper().GetRequiredFields(PolicySystem, derived_list, tables_list);
 
                 var cand_table = new DataSourceTable("cand", BuildTableFromDescriptor(ReturnTableDescriptor("candidate", cand_data)));
                 var don_table = new DataSourceTable("don", BuildTableFromDescriptor(ReturnTableDescriptor("donor", don_data)));

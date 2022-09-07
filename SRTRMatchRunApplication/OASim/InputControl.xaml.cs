@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using System.Reactive.Linq;
 using System.IO;
 using static OASim.InputModel;
-using MatchRunEngine;
 
 namespace OASim
 {
@@ -62,8 +61,6 @@ namespace OASim
         public InputFile cutoff_date { get; set; }
 
         public string log_level = "0";
-
-        public OutputType output_type = OutputType.standard;
 
         public bool validate_policy = false;
 
@@ -143,8 +140,6 @@ namespace OASim
             this.FindControl<RadioButton>("0").IsChecked = true;
             SetLogInfo("log_info", "0");
 
-            this.FindControl<RadioButton>("standard").IsChecked = true;
-
             this.FindControl<CheckBox>("validation").IsChecked = false;
         }
 
@@ -177,34 +172,6 @@ namespace OASim
         {
             var selection = (sender as CheckBox).IsChecked;
             validate_policy = (bool) selection;
-        }
-
-        public void SelectOutputType(object sender, RoutedEventArgs e)
-        {
-            var selectedoutput = (sender as RadioButton).Name;
-            Enum.TryParse(selectedoutput, out OutputType result);
-            output_type = result;
-            SetOutputInfo("output_info", output_type);
-        }
-
-        private void SetOutputInfo(string outputinfo, OutputType type)
-        {
-            var output_box = this.FindControl<TextBlock>(outputinfo);
-            switch (type)
-            {
-                case OutputType.standard:
-                    output_box.Text = "";
-                    break;
-                case OutputType.reqfields:
-                    output_box.Text = "Required Fields: prints all required fields";
-                    break;
-                case OutputType.derivedfields:
-                    output_box.Text = "Derived Fields: prints all derived fields";
-                    break;
-                case OutputType.allfields:
-                    output_box.Text = "All Fields: prints all the fields";
-                    break;
-            }
         }
 
         private void SetLogInfo(string logname, string selectedlevel)

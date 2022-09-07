@@ -27,6 +27,7 @@ namespace MRCalc
         public static Button runmr_button;
         public static Button stopmr_button;
         public static NativeMenuItem reqfields_option;
+        public static NativeMenuItem fields_option;
         public static NativeMenuItem validation_option;
         public static NativeMenuItem clearform_option;
         public static NativeMenuItem import_option;
@@ -53,7 +54,8 @@ namespace MRCalc
             inputpanel = this.FindControl<InputControl>("Inputs");
             profilespanel = this.FindControl<Profiles>("Profiles");
             reqfields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
-            validation_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
+            fields_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
+            validation_option = (NativeMenu.GetMenu(this).Items[1] as NativeMenuItem).Menu.Items[2] as NativeMenuItem;
             clearform_option = (NativeMenu.GetMenu(this).Items[0] as NativeMenuItem).Menu.Items[0] as NativeMenuItem;
             import_option = (NativeMenu.GetMenu(this).Items[0] as NativeMenuItem).Menu.Items[1] as NativeMenuItem;
 
@@ -76,7 +78,7 @@ namespace MRCalc
                 WriteToInfoBox(message);
                 MessageBox.Show(this, message, "Error:", MessageBox.MessageType.Error, 500, 350);
             }
-            inputpanel.CheckMRStatus(runmr_button, reqfields_option, validation_option);
+            inputpanel.CheckMRStatus(runmr_button, reqfields_option, fields_option, validation_option);
         }
     
         private void SaveInput(object sender, System.ComponentModel.CancelEventArgs e)
@@ -112,7 +114,7 @@ namespace MRCalc
                     DonorDescriptor = inputpanel.donor_table
                 };
                 CancelOrWriteNextStep("Creating MatchRun System...");
-                var system = new MatchRunSystem(inputs, inputpanel.output_type, cancelToken.Token);
+                var system = new MatchRunSystem(inputs, cancelToken.Token);
                 await ValidatePolicyAsync(system, true);
                 CancelOrWriteNextStep("Parsing tables and creating the list of required fields and levels...");
                 await Task.Run(() => system.SetRequiredFieldsAndParseTables());
@@ -174,6 +176,7 @@ namespace MRCalc
             runmr_button.IsVisible = false;
             stopmr_button.IsVisible = true;
             reqfields_option.IsEnabled = false;
+            fields_option.IsEnabled = false;
             inputpanel.IsEnabled = false;
             inputpanel.CreateTableDescriptors();
             WriteToInfoBox("Policy validation report started on " + DateTime.Now.ToString());
@@ -244,13 +247,11 @@ namespace MRCalc
                     DonorDescriptor = inputpanel.donor_table
                 };
                 CancelOrWriteNextStep("Creating MatchRun System...");
-                var system = new MatchRunSystem(inputs, inputpanel.output_type, cancelToken.Token);
-                CancelOrWriteNextStep("Parsing tables and creating a list of required fields and levels...");
-                await Task.Run(() => system.SetRequiredFieldsAndParseTables());
-                CancelOrWriteTableInfo();
+                var system = new MatchRunSystem(inputs, cancelToken.Token);
                 // Prepare the report
                 CancelOrWriteNextStep("Preparing report...");
-                system.WriteReqFieldReport(filepath);
+                await Task.Run(() => system.WriteReqFieldReport(filepath));
+                CancelOrWriteTableInfo();
                 WriteToInfoBox("Required fields report written to " + filepath);
 
             }
@@ -285,6 +286,65 @@ namespace MRCalc
 
             var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
             await MessageBox.Show(this, message, "Required Field Report Completed", MessageBox.MessageType.Result, 500, 350);
+            return;
+        }
+
+        public async void GenerateFields()
+        {
+            await SetupRun("0", "Fields report started on " + DateTime.Now.ToString());
+            var filepath = Path.Combine(Path.GetDirectoryName(inputpanel.output_file.value), "fields.csv");
+            try
+            {
+                // Create inputs for match run system
+                var inputs = new MatchRunInputs
+                {
+                    Policy_File = inputpanel.policy_file.value,
+                    Derived_File = inputpanel.derived_file.value,
+                    Screened_File = inputpanel.screened_file.value,
+                    Tables_File = inputpanel.tables_file.value,
+                    CandidateDescriptor = inputpanel.candidate_table,
+                    DonorDescriptor = inputpanel.donor_table
+                };
+                CancelOrWriteNextStep("Creating MatchRun System...");
+                var system = new MatchRunSystem(inputs, cancelToken.Token);
+                // Prepare the report
+                CancelOrWriteNextStep("Preparing report...");
+                await Task.Run(() => system.WriteFieldReport(filepath));
+                CancelOrWriteTableInfo();
+                WriteToInfoBox("Fields report written to " + filepath);
+
+            }
+            // yaml exceptions
+            catch (YamlDotNet.Core.YamlException ex)
+            {
+                var errormessage = ex.Message;
+                if (ex.InnerException != null)
+                {
+                    errormessage += Environment.NewLine + ex.InnerException.Message;
+                }
+                await WriteAndShowErrorMessageAsync(errormessage);
+                return;
+            }
+            // general exceptions
+            catch (Exception ex)
+            {
+                // user requested cancellation
+                if (cancelToken.IsCancellationRequested)
+                {
+                    WriteToInfoBox("The run has been cancelled");
+                    FinishRun();
+                    cancelToken.Dispose();
+                    stopmr_button.IsEnabled = true;
+                    return;
+                }
+                await WriteAndShowErrorMessageAsync(ex.Message);
+                return;
+            }
+
+            FinishRun();
+
+            var message = "The field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
+            await MessageBox.Show(this, message, "Field Report Completed", MessageBox.MessageType.Result, 500, 350);
             return;
         }
 
@@ -458,6 +518,7 @@ namespace MRCalc
             runmr_button.IsVisible = false;
             stopmr_button.IsVisible = true;
             reqfields_option.IsEnabled = false;
+            fields_option.IsEnabled = false;
             validation_option.IsEnabled = false;
             clearform_option.IsEnabled = false;
             import_option.IsEnabled = false;
@@ -474,6 +535,7 @@ namespace MRCalc
             runmr_button.IsVisible = true;
             stopmr_button.IsVisible = false;
             reqfields_option.IsEnabled = true;
+            fields_option.IsEnabled = true;
             validation_option.IsEnabled = true;
             clearform_option.IsEnabled = true;
             import_option.IsEnabled = true;

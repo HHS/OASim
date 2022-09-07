@@ -79,13 +79,6 @@
         </StackPanel>
       </Border>
       <StackPanel Spacing="10">
-        <StackPanel Classes="inputline" Margin="5 -10 5 5">
-          <TextBlock Name="output_type_label"  Classes="input_label">Output Type: </TextBlock>
-          <RadioButton GroupName="output_level" Name="standard" IsChecked="True" Click="SelectOutputType" >Standard</RadioButton>
-          <RadioButton GroupName="output_level" Name="reqfields" IsChecked="False" Click="SelectOutputType" >Required Fields</RadioButton>
-          <RadioButton GroupName="output_level" Name="derivedfields" IsChecked="False" Click="SelectOutputType" >Derived Fields</RadioButton>
-          <RadioButton GroupName="output_level" Name="allfields" IsChecked="False" Click="SelectOutputType" >All Fields</RadioButton>
-        </StackPanel>
         <TextBlock Name="output_info" Classes="log_info"></TextBlock>
         <StackPanel Classes="inputline" Margin="5 -10 5 5">
           <TextBlock Name="log_label"  Classes="input_label">Log Level: </TextBlock>

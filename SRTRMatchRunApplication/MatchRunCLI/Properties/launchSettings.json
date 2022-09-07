@@ -5,7 +5,7 @@
     },
     "Lung Policy": {
       "commandName": "Project",
-      "commandLineArgs": "--allocation \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungAllocationPolicy.yml\" --derived \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDerivedFields.yml\" --tables \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungTables.yml\" --screened \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungScreenedFields.yml\" --candidate \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungCandData.csv\" --donor \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDonData.csv\" --output ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\output\\\\LungMatchrun.csv --loglevel 0  --output_type reqfields"
+      "commandLineArgs": "--allocation \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungAllocationPolicy.yml\" --derived \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDerivedFields.yml\" --tables \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungTables.yml\" --screened \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungScreenedFields.yml\" --candidate \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungCandData.csv\" --donor \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDonData.csv\" --output ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\output\\\\LungMatchrun.csv --loglevel 0"
     },
     "Heart Policy": {
       "commandName": "Project",
@@ -14,6 +14,10 @@
     "Required Fields Report": {
       "commandName": "Project",
       "commandLineArgs": "--allocation \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungAllocationPolicy.yml\" --derived \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDerivedFields.yml\" --tables \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungTables.yml\" --screened \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungScreenedFields.yml\" --candidate \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungCandData.csv\" --donor \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDonData.csv\" --output ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\output\\\\LungMatchrun.csv --report_type reqfields"
+    },
+    "Field Report": {
+      "commandName": "Project",
+      "commandLineArgs": "--allocation \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungAllocationPolicy.yml\" --derived \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDerivedFields.yml\" --tables \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungTables.yml\" --screened \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungScreenedFields.yml\" --candidate \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungCandData.csv\" --donor \"..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\Lung Policy\\\\LungDonData.csv\" --output ..\\\\..\\\\..\\\\..\\\\..\\\\..\\\\Policy_Implementation\\\\output\\\\LungMatchrun.csv --report_type fields"
     },
     "Validation Report": {
       "commandName": "Project",

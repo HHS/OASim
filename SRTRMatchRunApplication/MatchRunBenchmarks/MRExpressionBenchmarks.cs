@@ -58,7 +58,7 @@ namespace MatchRunBenchmarks
             var CandHeaders = DataSourceTable.GetHeaders(CandData);
             var DonHeaders = DataSourceTable.GetHeaders(DonData);
             var FieldDescriptors = CreateFieldDescriptors(derived_file, CandHeaders, DonHeaders);
-            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables, OutputType.reqfields);
+            var RequiredFields = new RequiredFieldHelper().GetRequiredFields(PolicySystem, FieldDescriptors, Tables);
             var FieldList = CreateFields(RequiredFields, FieldDescriptors, Tables);
             var Cands = ParseCandidateTable(CandData, RequiredFields);
             var Dons = ParseDonorTable(DonData, RequiredFields);

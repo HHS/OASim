@@ -34,9 +34,11 @@ namespace MatchRunCLI
                     DonorDescriptor = CreateDescriptorFromArgs("donor", o.donor.ToArray())
                 };
                 // run the specified report
-                if (o.reqfieldreport == Options.ReportType.reqfields)
+                if (o.report == Options.ReportType.reqfields)
                     GenerateReqFieldReport(o);
-                else if (o.reqfieldreport == Options.ReportType.validation)
+                else if (o.report == Options.ReportType.fields)
+                    GenerateFieldReport(o);
+                else if (o.report == Options.ReportType.validation)
                     ValidatePolicyReport(o);
                 else
                     RunMatchRun(o);
@@ -59,7 +61,7 @@ namespace MatchRunCLI
             {
                 // Create new MatchRun System.
                 Console.WriteLine("Creating MatchRun System...");
-                var system = new MatchRunSystem(systeminputs, options.output_type);
+                var system = new MatchRunSystem(systeminputs);
                 // validate policy system
                 if (!options.ignore_validation && !ValidatePolicy(system, true)) return;
                 // Set the required fields
@@ -119,14 +121,11 @@ namespace MatchRunCLI
             {
                 // Create new MatchRun System.
                 Console.WriteLine("Creating MatchRun System...");
-                var system = new MatchRunSystem(systeminputs, options.output_type);
-                // Set the required fields
-                Console.WriteLine("Parsing tables and creating list of required fields and levels...");
-                system.SetRequiredFieldsAndParseTables();
-                WriteTableCreateInfo();
+                var system = new MatchRunSystem(systeminputs);
                 // generate the report
                 Console.WriteLine("Preparing report...");
                 system.WriteReqFieldReport(filepath);
+                WriteTableCreateInfo();
             }
             catch (Exception ex)
             {
@@ -134,6 +133,33 @@ namespace MatchRunCLI
                 return;
             }
             var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
+            Console.WriteLine(message);
+        }
+
+        /// <summary>
+        /// Creates the Field Report and writes it to file
+        /// </summary>
+        /// <param name="options">input to the CLI</param>
+        public static void GenerateFieldReport(Options options)
+        {
+            Console.WriteLine("Field report started on " + DateTime.Now.ToString());
+            var filepath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(options.output_file), "fields.csv"));
+            try
+            {
+                // Create new MatchRun System.
+                Console.WriteLine("Creating MatchRun System...");
+                var system = new MatchRunSystem(systeminputs);
+                // generate the report
+                Console.WriteLine("Preparing report...");
+                system.WriteFieldReport(filepath);
+                WriteTableCreateInfo();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return;
+            }
+            var message = "The field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
             Console.WriteLine(message);
         }
 
@@ -148,7 +174,7 @@ namespace MatchRunCLI
             {
                 // create the Policy object from the policy_file
                 Console.WriteLine("Creating MatchRun System...");
-                var system = new MatchRunSystem(systeminputs, options.output_type);
+                var system = new MatchRunSystem(systeminputs);
                 ValidatePolicy(system, false);
             }
             catch (Exception ex)

@@ -53,7 +53,7 @@ namespace MatchRunTests
                 Metapolicy_File = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b.yml",
                 Random_Seed = 12345
             };
-            var system = new SimulationSystem(inputs, MatchRunEngine.OutputType.standard);
+            var system = new SimulationSystem(inputs);
             system.SetRequiredFields();
             system.SetUpSystem();
             system.Iterations[0].CreateData(system.RequiredFields, null);

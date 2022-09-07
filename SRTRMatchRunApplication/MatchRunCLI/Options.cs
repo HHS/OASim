@@ -32,16 +32,12 @@ namespace MatchRunCLI
         [Option("output", Required = true, HelpText = "This is the output file in a text format.")]
         public string output_file { get; set; }
 
-        [Option("output_type", Required = false, HelpText = "This is the output type. Standard is the default, 'reqfields' will print all required fields" +
-            "'derivedfields' will print all the fields in the derived file, 'allfields' will print everything including all cand/don fields.")]
-        public OutputType output_type { get; set; } = OutputType.standard;
-
         [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2.")]
         public string loglevel { get; set; }
 
-        public enum ReportType { matchrun, reqfields, validation };
-        [Option("report_type", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. Matchrun is the default.")]
-        public ReportType reqfieldreport { get; set; }
+        public enum ReportType { matchrun, reqfields, fields, validation };
+        [Option("report_type", Required = false, HelpText = "Select type of report to create: matchrun, reqfields, fields or validation. Matchrun is the default.")]
+        public ReportType report { get; set; }
 
         [Option("skip_validation", Required = false, HelpText = "If present: skip policy validation.")]
         public bool ignore_validation { get; set; }

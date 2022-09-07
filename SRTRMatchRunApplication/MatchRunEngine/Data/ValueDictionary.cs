@@ -24,10 +24,6 @@ namespace MatchRunEngine
         /// The dictionary of boolean values represented as bools
         /// </summary>
         public Dictionary<string, bool> BooleanValues { get; set; }
-        /// <summary>
-        /// The dictionary of unconverted original values represented as strings 
-        /// </summary>
-        public Dictionary<string, string> OriginalFields { get; set; }
 
         /// <summary>
         /// A constructor for ValueDictionary that creates new blank dictionaries  
@@ -38,7 +34,6 @@ namespace MatchRunEngine
             DatetimeValues = new Dictionary<string, DateTime?>();
             CategoricalValues = new Dictionary<string, string>();
             BooleanValues = new Dictionary<string, bool>();
-            OriginalFields = new Dictionary<string, string>();
         }
 
         /// <summary>
@@ -48,14 +43,12 @@ namespace MatchRunEngine
         /// <param name="DatetimeValues">A dictionary of nullable datetimes or null</param>
         /// <param name="CategoricalValues">A dictionary of stringss or null</param>
         /// <param name="BooleanValues">A dictionary of booleans or null</param>
-        /// <param name="OriginalFields">A dictionary of strings or null</param>
-        public ValueDictionary(Dictionary<string, double?> NumericValues, Dictionary<string, DateTime?> DatetimeValues, Dictionary<string, string> CategoricalValues, Dictionary<string, bool> BooleanValues, Dictionary<string, string> OriginalFields)
+        public ValueDictionary(Dictionary<string, double?> NumericValues, Dictionary<string, DateTime?> DatetimeValues, Dictionary<string, string> CategoricalValues, Dictionary<string, bool> BooleanValues)
         {
             this.NumericValues = NumericValues ?? new Dictionary<string, double?>();
             this.DatetimeValues = DatetimeValues ?? new Dictionary<string, DateTime?>();
             this.CategoricalValues = CategoricalValues ?? new Dictionary<string, string>();
             this.BooleanValues = BooleanValues ?? new Dictionary<string, bool>();
-            this.OriginalFields = OriginalFields ?? new Dictionary<string, string>();
         }
 
         /// <summary>
@@ -68,7 +61,6 @@ namespace MatchRunEngine
             DatetimeValues = MergeDictionaries(DatetimeValues, dict_to_merge.DatetimeValues);
             CategoricalValues = MergeDictionaries(CategoricalValues, dict_to_merge.CategoricalValues);
             BooleanValues = MergeDictionaries(BooleanValues, dict_to_merge.BooleanValues);
-            OriginalFields = MergeDictionaries(OriginalFields, dict_to_merge.OriginalFields);
         }
 
         /// <summary>

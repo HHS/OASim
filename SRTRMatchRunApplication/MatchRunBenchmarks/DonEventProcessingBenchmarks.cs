@@ -48,7 +48,7 @@ namespace MatchRunBenchmarks
             var cand_headers = GetHeaders(cand_folder);
             var don_headers = GetHeaders(don_folder);
             metapolicy = new Metapolicy(metapolicy_path);
-            var required_fields = metapolicy.GetRequiredFields(OutputType.standard);
+            var required_fields = metapolicy.GetRequiredFields();
             var field_descriptors = FieldHelper.CreateFieldDescriptors(metapolicy.DerivedFieldDescriptors, cand_headers, don_headers);
             fields = FieldHelper.CreateFields(required_fields, field_descriptors, metapolicy.LookUpTableDescriptors);
             allocation_system = new AllocationSystem(1, inputs, metapolicy, fields, seed);

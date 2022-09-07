@@ -59,9 +59,9 @@ namespace MatchRunEngine
         public string ToString(string source)
         {
             if (Type is DataType.categorical)
-                return string.Join(',', Name, Type.ToString(), source, "\"" + string.Join(", ", Levels) + "\"", CheckLevels.ToString());
+                return string.Join(',', Name, Type, source, "\"" + string.Join(", ", Levels) + "\"", CheckLevels);
             else
-                return string.Join(',', Name, Type.ToString(), source);
+                return string.Join(',', Name, Type, source, "", "");
         }
     }
 }

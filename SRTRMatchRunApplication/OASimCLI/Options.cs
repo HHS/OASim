@@ -21,16 +21,12 @@ namespace OASimCLI
         [Option("output", Required = true, HelpText = "This is the output file in a text format.")]
         public string output_file { get; set; }
 
-        [Option("output_type", Required = false, HelpText = "This is the output type. Standard is the default, 'reqfields' will print all required fields, " +
-            "'derivedfields' will print all the fields in the derived file, 'allfields' will print everything including all cand/don fields.")]
-        public OutputType output_type { get; set; } = OutputType.standard;
-
         [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2.")]
         public string loglevel { get; set; }
 
-        public enum ReportType { matchrun, reqfields, validation };
-        [Option("report_type", Required = false, HelpText = "Select type of report to create: matchrun, reqfields or validation. matchrun is the default.")]
-        public ReportType reqfieldreport { get; set; }
+        public enum ReportType { simulation, reqfields, validation };
+        [Option("report_type", Required = false, HelpText = "Select type of report to create: simulation, reqfields or validation. simulation is the default.")]
+        public ReportType report { get; set; }
 
         [Option("random_seed", Required = false, HelpText = "This is an optional seed for the random number generator.")]
         public int? random_seed { get; set; }

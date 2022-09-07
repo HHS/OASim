@@ -8,6 +8,7 @@ using static MatchRunEngine.ValidationFunctions;
 using static MatchRunEngine.FieldHelper;
 using static MatchRunEngine.RequiredFieldHelper;
 using static MatchRunEngine.DataSourceTable;
+using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.DataFile;
 
 
@@ -22,10 +23,7 @@ namespace SimulationEngine
         /// The inputs used for setting up and running the simulation
         /// </summary>
         public SimulationInputs Inputs { get; set; }
-        /// <summary>
-        /// The type of output requested which determines the fields that get added and written out
-        /// </summary>
-        public OutputType OutputType { get; set; }
+
         /// <summary>
         /// The token used to cancel the simulation early
         /// </summary>
@@ -67,12 +65,10 @@ namespace SimulationEngine
         /// The constructor for the SimulationSystem that takes in inputs
         /// </summary>
         /// <param name="inputs">The inputs to use for creating the system</param>
-        /// <param name="outputType">The type of output requested</param>
         /// <param name="token">The cancellation token used to stop the run early</param>
-        public SimulationSystem(SimulationInputs inputs, OutputType outputType, CancellationToken token = default)
+        public SimulationSystem(SimulationInputs inputs, CancellationToken token = default)
         {
             Inputs = inputs;
-            OutputType = outputType;
             RandomSeed = inputs.Random_Seed is null ? Environment.TickCount : (int)inputs.Random_Seed;
             CutoffDate = inputs.Cutoff_Date is null ? null : inputs.Cutoff_Date;
             _cancellationToken = token;
@@ -102,7 +98,7 @@ namespace SimulationEngine
         /// </summary>
         public void SetRequiredFields()
         {
-            RequiredFields = Metapolicy.GetRequiredFields(OutputType, _cancellationToken);
+            RequiredFields = Metapolicy.GetRequiredFields(_cancellationToken);
         }
 
         /// <summary>
@@ -149,6 +145,7 @@ namespace SimulationEngine
         /// <param name="outputLocation">The location of the file to write to</param>
         public void WriteReqFieldReport(string outputLocation)
         {
+            SetRequiredFields();
             // set FieldDescriptors using the first iterations headers
             var cand_headers = GetHeaders(Inputs.Iterations[0].Candidate_Folder);
             var don_headers = GetHeaders(Inputs.Iterations[0].Donor_Folder);
@@ -171,7 +168,8 @@ namespace SimulationEngine
                 allocation_results.AddRange(iteration.results);
             }
             var sorted_results = allocation_results.OrderBy(x => int.Parse(x.Item2)).ThenBy(x => x.Item1);
-            var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4, y.Item5, y.Item6)).Prepend("iteration,don_id,cand_id,rank,organ");
+            var headers = $"iteration,{donid},{candid},rank,organ";
+            var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4, y.Item5, y.Item6)).Prepend(headers);
             File.WriteAllLines(output_file, alloc_strings);
         }
     }

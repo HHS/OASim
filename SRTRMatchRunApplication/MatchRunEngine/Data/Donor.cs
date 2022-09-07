@@ -37,16 +37,15 @@ namespace MatchRunEngine
         }
 
         /// <summary>
-        /// Creates a list of Donors with their dictionaries filled by required fields from the given table. Use allfields flag to save the original fields
+        /// Creates a list of Donors with their dictionaries filled by required fields from the given table
         /// </summary>
         /// <param name="table">The DataSourceTable to parse to get the values</param>
         /// <param name="requiredfields">The RequiredField dictionary used to identify and convert the values</param>
-        /// <param name="allfields">Flag used to save the fields in their original string format in the OriginalFields dictionary if set to true. False by default</param>
         /// <returns>The list of Donors created from the table</returns>
-        public static List<Donor> ParseDonorTable(DataSourceTable table, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        public static List<Donor> ParseDonorTable(DataSourceTable table, Dictionary<string, RequiredField> requiredfields)
         {
             var donorlist = new List<Donor>();
-            var listofrows = ParseTableForData(table, requiredfields, allfields, donid);
+            var listofrows = ParseTableForData(table, requiredfields, donid);
             foreach (var (id, dictionary) in listofrows)
             {
                 var donor = new Donor(id, new List<string>(), dictionary);

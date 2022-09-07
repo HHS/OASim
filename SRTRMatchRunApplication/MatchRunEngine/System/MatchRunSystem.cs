@@ -20,10 +20,7 @@ namespace MatchRunEngine
         /// The inputs to use for setting up and running the matchrun
         /// </summary>
         public MatchRunInputs Inputs { get; set; }
-        /// <summary>
-        /// The type of output requested which determines the set of fields to use
-        /// </summary>
-        public OutputType OutputType { get; set; }
+
         /// <summary>
         /// The cancellation token that, if passed in to the contructor, is used to stop the process early
         /// </summary>
@@ -86,12 +83,10 @@ namespace MatchRunEngine
         /// Constructor for creating the MatchRun System from the given input
         /// </summary>
         /// <param name="inputs">The MatchRunInputs to use to set up the system</param>
-        /// <param name="outputType">The type of output requested</param>
         /// <param name="token">An optional cancellation token for stopping the process early</param>
-        public MatchRunSystem(MatchRunInputs inputs, OutputType outputType, CancellationToken token = default)
+        public MatchRunSystem(MatchRunInputs inputs, CancellationToken token = default)
         {
             Inputs = inputs;
-            OutputType = outputType;
             _cancellationToken = token;
 
             PolicySystem = new PolicySystem(Inputs.Policy_File, Inputs.Screened_File);
@@ -144,7 +139,7 @@ namespace MatchRunEngine
         /// <param name="outputLocation">The location of the file to write to</param>
         public void WriteCandsToFile(string outputLocation)
         {
-            MRFunction.WriteCandidatesToFile(Candidates, Donors[0], Fields, OutputType, outputLocation, _cancellationToken);
+            MRFunction.WriteCandidatesToFile(Candidates, Fields, outputLocation, _cancellationToken);
         }
 
         /// <summary>
@@ -153,9 +148,24 @@ namespace MatchRunEngine
         /// <param name="outputLocation">The location of the file to write to</param>
         public void WriteReqFieldReport(string outputLocation)
         {
+            SetRequiredFieldsAndParseTables();
             var fieldsources = GetFieldSources(RequiredFields, FieldDescriptors);
             WriteRequiredFields(RequiredFields, fieldsources, outputLocation);
         }
+        /// <summary>
+        /// Writes the report of the fields found in the inputs and their values per candidate and donor
+        /// </summary>
+        /// <param name="outputLocation"></param>
+        public void WriteFieldReport(string outputLocation)
+        {
+            SetRequiredFieldsAndParseTables();
+            CreateCandsAndDons();
+            SetFields();
+
+            WriteFieldFeport(Candidates, Donors[0], Fields, outputLocation, _cancellationToken);
+
+        }
+
 
         /// <summary>
         /// Deserializes table files, creates descriptors, and then creates the required fields dictionary
@@ -165,7 +175,7 @@ namespace MatchRunEngine
             FieldDescriptors = CreateFieldDescriptors(Inputs.Derived_File, GetHeaders(CandidateTable), GetHeaders(DonorTable));
             LookUpTableDescriptors = !string.IsNullOrWhiteSpace(Inputs.Tables_File) ? DeseralizeTableInput(Inputs.Tables_File) : new List<ITableDescriptor>();
                                       
-            RequiredFields = new RequiredFieldHelper(_cancellationToken).GetRequiredFields(PolicySystem, FieldDescriptors, LookUpTableDescriptors, OutputType);
+            RequiredFields = new RequiredFieldHelper(_cancellationToken).GetRequiredFields(PolicySystem, FieldDescriptors, LookUpTableDescriptors);
         }
 
         /// <summary>
@@ -182,10 +192,8 @@ namespace MatchRunEngine
         /// </summary>
         private void CreateCandsAndDons()
         {
-            bool allfields = OutputType == OutputType.allfields;
-
-            Candidates = ParseCandidateTable(CandidateTable, RequiredFields, allfields);
-            Donors = ParseDonorTable(DonorTable, RequiredFields, allfields);
+            Candidates = ParseCandidateTable(CandidateTable, RequiredFields);
+            Donors = ParseDonorTable(DonorTable, RequiredFields);
         }
 
         /// <summary>

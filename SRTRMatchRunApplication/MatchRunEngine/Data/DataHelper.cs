@@ -121,9 +121,8 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="files">List of DataFiles to parse</param>
         /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
-        /// <param name="allfields">Flag to check if it should save the original values in string format</param>
         /// <returns>Queue of Events (Cand_Event and Don_Event) ordered by Event_datetime</returns>
-        public static Queue<IEvent> ParseEvents(List<DataFile> files, Dictionary<string, RequiredField> requiredfields, bool allfields = false)
+        public static Queue<IEvent> ParseEvents(List<DataFile> files, Dictionary<string, RequiredField> requiredfields)
         {
             var eventlist = new List<IEvent>();
             string idcol;
@@ -191,8 +190,6 @@ namespace MatchRunEngine
                             foreach (var (index, name) in reqheaders)
                             {
                                 var value = cells[index];
-                                if (allfields) dictionaries.OriginalFields.Add(name, cells[index]);
-
                                 if (value == "") value = "NULL";
 
                                 ParseField(patid, value, requiredfields[name], dictionaries);
@@ -253,10 +250,9 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="table">The DataSourceTable to parse for values</param>
         /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
-        /// <param name="allfields">Flag to check if it should save the original values in string format</param>
         /// <param name="id">Patient Id used as a key</param>
         /// <returns>List of tuples of the patient id and its dictionary</returns>
-        public static List<(string id, ValueDictionary dictionary)> ParseTableForData(DataSourceTable table, Dictionary<string, RequiredField> requiredfields, bool allfields, string id)
+        public static List<(string id, ValueDictionary dictionary)> ParseTableForData(DataSourceTable table, Dictionary<string, RequiredField> requiredfields, string id)
         {
             if (!table.Values.Columns.Contains(id))
             {
@@ -279,8 +275,7 @@ namespace MatchRunEngine
                         {
                             var origval = table.Values.Rows[rowindex][col.ColumnName];
                             var value = origval.ToString().Trim();
-                            if (allfields)
-                                dictionaries.OriginalFields.Add(col.ColumnName, value);
+
                             if (value == "") value = "NULL";
                             ParseField(patid, value, requiredfields[col.ColumnName], dictionaries);
                         }
