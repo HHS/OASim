@@ -226,18 +226,19 @@ namespace MatchRunEngine
             // check for duplicate cand events
             var cand_events = eventlist.Where(x => x is Cand_Event).Select(y => y as Cand_Event);
             var same_eventtime = cand_events.GroupBy(x => new { x.Event_datetime, x.Id }).Where(y => y.Count() > 1);
-            if (same_eventtime.Any())
+            foreach (var eventtime in same_eventtime)
             {
-                foreach (var eventtime in same_eventtime)
+                var fields = new HashSet<string>();
+                foreach (Cand_Event candevent in eventtime)
                 {
-                    var fields = new List<string>();
-                    foreach (Cand_Event candevent in eventtime)
+                    foreach (var newfield in GetListOfKeys(candevent.Dictionaries))
                     {
-                        fields.AddRange(GetListOfKeys(candevent.Dictionaries));
-                    }
-                    if (fields.Count != fields.Distinct().Count())
-                    {
-                        throw new Exception("duplicate field values with the same event_datetime " + same_eventtime.First().Key);
+                        if (newfield == candid || newfield == cand_event_datetime) continue;
+                        else if (!fields.Add(newfield))
+                        {
+                            var errormsg = new { candid = candevent.Id, cand_event_datetime = candevent.Event_datetime, field = newfield };
+                            throw new Exception($"Error: duplicate field value {errormsg}");
+                        }
                     }
                 }
             }

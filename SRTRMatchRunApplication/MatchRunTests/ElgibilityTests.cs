@@ -84,7 +84,7 @@ namespace MatchRunTests
             cand_tables = cand_tables.Where(x => x.Type is FileType.cand_timevarying).ToList();
 
             var ex = Assert.Throws<Exception>(() => DataHelper.ParseEvents(cand_tables, requiredfields));
-            Assert.Contains("duplicate field values with the same event_datetime { Event_datetime = 12/31/2019 12:00:00 AM, Id = 2 }", ex.Message);
+            Assert.Contains("Error: duplicate field value { candid = 2, cand_event_datetime = 12/31/2019 12:00:00 AM, field = Waiting_Time }", ex.Message);
         }
     }
 }
