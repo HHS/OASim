@@ -164,11 +164,11 @@ namespace MatchRunTests
                 var donors = ParseDonorTable(don_table, RequiredFieldsList);
 
                 candidates.Count.Should().Be(1498);
-                candidates[456].Dictionaries.CategoricalValues.Count.Should().Be(2);
-                candidates[762].Dictionaries.NumericValues.Count.Should().Be(7);
+                candidates[456].Values.Count.Should().Be(12);
+                candidates[762].Values.Count.Should().Be(12);
                 donors.Count.Should().Be(265);
-                donors[102].Dictionaries.CategoricalValues.Count.Should().Be(1);
-                donors[30].Dictionaries.NumericValues.Count.Should().Be(3);
+                donors[102].Values.Count.Should().Be(4);
+                donors[30].Values.Count.Should().Be(4);
             }
         }
     }

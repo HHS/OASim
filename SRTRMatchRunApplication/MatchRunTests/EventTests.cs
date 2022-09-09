@@ -37,33 +37,33 @@ namespace MatchRunTests
             var cand_tables = DataFile.BuildDataFilesFromDirectory(cand_folder);
             var all_events = DataHelper.ParseEvents(cand_tables, requiredfields);
             var candinfo = CreateCandidatesForSimulation(cand_tables, all_events, requiredfields);
-            var dictionary = new ValueDictionary();
-            dictionary.NumericValues.Add("Age_At_Listing", 50.5);
-            dictionary.CategoricalValues.Add("Disease_Classification", "test_status");
-            dictionary.DatetimeValues.Add("new_date", DateTime.Parse("2015-01-01"));
+            var dictionary = new Dictionary<string, object>();
+            dictionary.Add("Age_At_Listing", 50.5);
+            dictionary.Add("Disease_Classification", "test_status");
+            dictionary.Add("new_date", DateTime.Parse("2015-01-01"));
 
             var cand_update = new Cand_Event("1", DateTime.Parse("2019-12-29"), dictionary);
             cand_update.UpdateCand(candinfo["1"]);
 
-            candinfo["1"].Dictionaries.NumericValues["Age_At_Listing"].Should().Be(50.5);
-            candinfo["1"].Dictionaries.CategoricalValues["Disease_Classification"].Should().Be("test_status");
-            candinfo["1"].Dictionaries.DatetimeValues["new_date"].Should().Be(DateTime.Parse("2015-01-01"));
+            candinfo["1"].Values["Age_At_Listing"].Should().Be(50.5);
+            candinfo["1"].Values["Disease_Classification"].Should().Be("test_status");
+            candinfo["1"].Values["new_date"].Should().Be(DateTime.Parse("2015-01-01"));
         }
 
         [Fact]
         public void GetDonorTest()
         {
-            var dictionary = new ValueDictionary();
-            dictionary.NumericValues.Add("Age_At_Listing", 50.5);
-            dictionary.CategoricalValues.Add("Disease_Classification", "test_status");
-            dictionary.DatetimeValues.Add("new_date", DateTime.Parse("2015-01-01"));
+            var dictionary = new Dictionary<string, object>();
+            dictionary.Add("Age_At_Listing", 50.5);
+            dictionary.Add("Disease_Classification", "test_status");
+            dictionary.Add("new_date", DateTime.Parse("2015-01-01"));
 
             var donor_update = new Don_Event("1", DateTime.Parse("2020-01-01"), new List<string> { "organ" }, dictionary);
             var donor = donor_update.CreateDonor();
 
-            donor.Dictionaries.NumericValues["Age_At_Listing"].Should().Be(50.5);
-            donor.Dictionaries.CategoricalValues["Disease_Classification"].Should().Be("test_status");
-            donor.Dictionaries.DatetimeValues["new_date"].Should().Be(DateTime.Parse("2015-01-01"));
+            donor.Values["Age_At_Listing"].Should().Be(50.5);
+            donor.Values["Disease_Classification"].Should().Be("test_status");
+            donor.Values["new_date"].Should().Be(DateTime.Parse("2015-01-01"));
         }
 
     }

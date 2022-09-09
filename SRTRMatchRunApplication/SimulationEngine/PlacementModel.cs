@@ -250,7 +250,7 @@ namespace SimulationEngine
         public string PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
         {
             Log.Information("Placing donor {@donor} using model {@Name}",donor.Id,Name);
-            int historical_offer_number = (int)donor.Dictionaries.NumericValues[OfferField];
+            int historical_offer_number = (int)donor.Values[OfferField];
             // rpois(1,X-1) + 1 (where X is the historical offer number at acceptance)
             // the Math.Net Poisson implementation requires lambda > 0
             int new_offer_number = 

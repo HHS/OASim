@@ -4,7 +4,6 @@ using System.Data;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using static MatchRunEngine.ValueDictionary;
 using static MatchRunEngine.TableHelper;
 
 
@@ -42,8 +41,8 @@ namespace MatchRunEngine
         /// <param name="id">Id (cand or don) used to identify patient for error messages</param>
         /// <param name="file_value">The value to parse in string format</param>
         /// <param name="requiredfield">The required field corresponding to the value</param>
-        /// <param name="dictionaries">The ValueDictionary to add the parsed value to</param>
-        public static void ParseField(string id, string file_value, RequiredField requiredfield, ValueDictionary dictionaries)
+        /// <param name="dictionary">The dictionary to add the parsed value to</param>
+        public static void ParseField(string id, string file_value, RequiredField requiredfield, Dictionary<string, object> dictionary)
         {
             // check for null value
             if (file_value == "NULL")
@@ -51,16 +50,16 @@ namespace MatchRunEngine
                 switch (requiredfield.Type)
                 {
                     case DataType.categorical:
-                        dictionaries.CategoricalValues.Add(requiredfield.Name, null);
+                        dictionary.Add(requiredfield.Name, null);
                         break;
                     case DataType.numeric:
-                        dictionaries.NumericValues.Add(requiredfield.Name, null);
+                        dictionary.Add(requiredfield.Name, null);
                         break;
                     case DataType.boolean:
-                        dictionaries.BooleanValues.Add(requiredfield.Name, false);
+                        dictionary.Add(requiredfield.Name, false);
                         break;
                     case DataType.datetime:
-                        dictionaries.DatetimeValues.Add(requiredfield.Name, null);
+                        dictionary.Add(requiredfield.Name, null);
                         break;
                     case DataType.collection:
                         throw new NotImplementedException();
@@ -78,7 +77,7 @@ namespace MatchRunEngine
                         {
                             throw new ArgumentException("Error: Candidate with ID " + id + " has a value not found in the policy file " + file_value + " for " + requiredfield.Name);
                         }
-                        dictionaries.CategoricalValues.Add(requiredfield.Name, file_value);
+                        dictionary.Add(requiredfield.Name, file_value);
                         break;
                     case DataType.numeric:
                         // try parsing the value as a double and exit with an error message if it fails
@@ -86,7 +85,7 @@ namespace MatchRunEngine
                         {
                             throw new ArgumentException("Error: Candidate with ID " + id + " has an uparsable value of " + file_value + " for " + requiredfield.Name);
                         }
-                        dictionaries.NumericValues.Add(requiredfield.Name, numeric_value); 
+                        dictionary.Add(requiredfield.Name, numeric_value); 
                         break;
                     case DataType.boolean:
                         // try converting the string to a bool
@@ -98,7 +97,7 @@ namespace MatchRunEngine
                             "f" => false,
                             _ => Convert.ToBoolean(file_value),
                         };
-                        dictionaries.BooleanValues.Add(requiredfield.Name, boolval);
+                        dictionary.Add(requiredfield.Name, boolval);
                         break;
                     case DataType.datetime:
                         // try parsing the value as a DateTime and exit with an error message if it fails
@@ -106,7 +105,7 @@ namespace MatchRunEngine
                         {
                             throw new ArgumentException("Error: Candidate with ID " + id + " has an unparsable value of " + file_value + " for " + requiredfield.Name);
                         }
-                        dictionaries.DatetimeValues.Add(requiredfield.Name, datetime_value); 
+                        dictionary.Add(requiredfield.Name, datetime_value); 
                         break;
                     case DataType.collection:
                         throw new NotImplementedException();
@@ -114,6 +113,23 @@ namespace MatchRunEngine
                         throw new NotImplementedException();
                 }
             }
+        }
+
+        /// <summary>
+        /// Merges the values from dict2 into dict1 and returns it. For any keys present in both, 
+        /// the original value from dict1 will be overwritten with the new value from dict2.
+        /// </summary>
+        /// <param name="dict1">The dictionary to merge values into</param>
+        /// <param name="dict2">The dictionary to get values from</param>
+        /// <returns>The merged dictionary</returns>
+        public static Dictionary<string, object> MergeDictionaries(Dictionary<string, object> dict1, Dictionary<string, object> dict2)
+        {
+            foreach (var val in dict2)
+            {
+                dict1[val.Key] = val.Value;
+            }
+
+            return dict1;
         }
 
         /// <summary>
@@ -182,7 +198,7 @@ namespace MatchRunEngine
                         else
                         {
                             var cells = line.Replace("\"", "").Trim().Split(',');
-                            var dictionaries = new ValueDictionary();
+                            var dictionary = new Dictionary<string, object>();
 
                             var patid = cells[idcolindex];
                             var eventtime = DateTime.Parse(cells[eventcolindex]);
@@ -192,12 +208,12 @@ namespace MatchRunEngine
                                 var value = cells[index];
                                 if (value == "") value = "NULL";
 
-                                ParseField(patid, value, requiredfields[name], dictionaries);
+                                ParseField(patid, value, requiredfields[name], dictionary);
                             }
 
                             if (idcol == candid)
                             {
-                                eventlist.Add(new Cand_Event(patid, eventtime, dictionaries));
+                                eventlist.Add(new Cand_Event(patid, eventtime, dictionary));
                             }
                             else if (idcol == donid)
                             {
@@ -207,7 +223,7 @@ namespace MatchRunEngine
                                     where orow[donid].Equals(cells[idcolindex])
                                     select organ
                                     ).ToList();
-                                eventlist.Add(new Don_Event(patid, eventtime, organs, dictionaries));
+                                eventlist.Add(new Don_Event(patid, eventtime, organs, dictionary));
                             }
 
                             linecount++;
@@ -231,7 +247,7 @@ namespace MatchRunEngine
                 var fields = new HashSet<string>();
                 foreach (Cand_Event candevent in eventtime)
                 {
-                    foreach (var newfield in GetListOfKeys(candevent.Dictionaries))
+                    foreach (var newfield in candevent.Values.Keys)
                     {
                         if (newfield == candid || newfield == cand_event_datetime) continue;
                         else if (!fields.Add(newfield))
@@ -253,7 +269,7 @@ namespace MatchRunEngine
         /// <param name="requiredfields">Dictionary of RequiredFields to check values</param>
         /// <param name="id">Patient Id used as a key</param>
         /// <returns>List of tuples of the patient id and its dictionary</returns>
-        public static List<(string id, ValueDictionary dictionary)> ParseTableForData(DataSourceTable table, Dictionary<string, RequiredField> requiredfields, string id)
+        public static List<(string id, Dictionary<string, object> dictionary)> ParseTableForData(DataSourceTable table, Dictionary<string, RequiredField> requiredfields, string id)
         {
             if (!table.Values.Columns.Contains(id))
             {
@@ -261,7 +277,7 @@ namespace MatchRunEngine
             }
             try
             {
-                var listofrows = new List<(string id, ValueDictionary dictionary)>();
+                var listofrows = new List<(string id, Dictionary<string, object> dictionary)>();
                 table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[id] };
                 foreach (DataRow row in table.Values.Rows)
                 {
@@ -269,7 +285,7 @@ namespace MatchRunEngine
                     var patid = table.Values.Rows[rowindex][id].ToString().Trim();
 
 
-                    var dictionaries = new ValueDictionary();
+                    var dictionary = new Dictionary<string, object>();
                     foreach (DataColumn col in table.Values.Columns)
                     {
                         if (requiredfields.ContainsKey(col.ColumnName))
@@ -278,10 +294,10 @@ namespace MatchRunEngine
                             var value = origval.ToString().Trim();
 
                             if (value == "") value = "NULL";
-                            ParseField(patid, value, requiredfields[col.ColumnName], dictionaries);
+                            ParseField(patid, value, requiredfields[col.ColumnName], dictionary);
                         }
                     }
-                    listofrows.Add((patid, dictionaries));
+                    listofrows.Add((patid, dictionary));
                 }
                 return listofrows;
             }

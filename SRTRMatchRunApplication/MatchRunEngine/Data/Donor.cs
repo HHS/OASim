@@ -1,6 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Data;
-using System.Linq;
 using static MatchRunEngine.DataHelper;
 
 namespace MatchRunEngine
@@ -19,21 +17,21 @@ namespace MatchRunEngine
         /// </summary>
         public List<string> Organs { get; set; }
         /// <summary>
-        /// The ValueDictionary containg all the values for the Donor 
+        /// The dictionary containg all the values for the Donor 
         /// </summary>
-        public ValueDictionary Dictionaries { get; set; }
+        public Dictionary<string, object> Values { get; set; }
 
         /// <summary>
         /// The constructor used to create a Donor from the given data
         /// </summary>
         /// <param name="id">The Id in string format</param>
-        /// <param name="organType">The OrganType in string format</param>
-        /// <param name="dictionaries">The Dictionaries containing the donor values in ValueDictionary format</param>
-        public Donor(string id, List<string> organs, ValueDictionary dictionaries)
+        /// <param name="organs">The list of organs in string format</param>
+        /// <param name="dictionary">The dictionary containing the donor values</param>
+        public Donor(string id, List<string> organs, Dictionary<string, object> dictionary)
         {
             Id = id;
             Organs = organs;
-            Dictionaries = dictionaries;
+            Values = dictionary;
         }
 
         /// <summary>

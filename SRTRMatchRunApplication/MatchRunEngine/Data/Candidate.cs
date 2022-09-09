@@ -5,7 +5,6 @@ using System.Linq;
 using static MatchRunEngine.DataSourceTable;
 using static MatchRunEngine.DataHelper;
 using static MatchRunEngine.DataFile;
-using static MatchRunEngine.ValueDictionary;
 using static MatchRunEngine.TableHelper;
 using System.IO;
 using System.Diagnostics;
@@ -34,9 +33,9 @@ namespace MatchRunEngine
         /// </summary>
         public bool Transplanted { get; set; }
         /// <summary>
-        /// The ValueDictionary containg all the values for the candidate 
+        /// The dictionary containg all the values for the candidate 
         /// </summary>
-        public ValueDictionary Dictionaries { get; set; }
+        public Dictionary<string, object> Values { get; set; }
 
         /// <summary>
         /// The latest matchrun result for the candidate
@@ -48,12 +47,12 @@ namespace MatchRunEngine
         /// </summary>
         /// <param name="id">The Id in string format</param>
         /// <param name="organsNeeded">The string array of organs needed by candidate</param>
-        /// <param name="dictionaries">The Dictionaries containing the candidate values in ValueDictionary format</param>
-        public Candidate(string id, string[] organsNeeded, ValueDictionary dictionaries)
+        /// <param name="dictionary">The dictionary containing the candidate values</param>
+        public Candidate(string id, string[] organsNeeded, Dictionary<string, object> dictionary)
         {
             Id = id;
             OrgansNeeded.AddRange(organsNeeded);
-            Dictionaries = dictionaries;
+            Values = dictionary;
         }
 
         /// <summary>
@@ -125,7 +124,7 @@ namespace MatchRunEngine
                         else
                         {
                             var cells = line.Replace("\"", "").Trim().Split(',');
-                            var dictionaries = new ValueDictionary();
+                            var dictionary = new Dictionary<string, object>();
 
                             var patid = cells[idcolindex];
 
@@ -135,17 +134,17 @@ namespace MatchRunEngine
 
                                 if (value == "") value = "NULL";
 
-                                ParseField(patid, value, requiredfields[name], dictionaries);
+                                ParseField(patid, value, requiredfields[name], dictionary);
                             }
 
                             if (cand_dictionary.TryGetValue(patid, out Candidate cand))
                             {
-                                cand.Dictionaries.MergeValueDictionaries(dictionaries);
+                                cand.Values = MergeDictionaries(cand.Values, dictionary);
                             }
                             else
                             {
                                 var new_cand = new Candidate(patid, new string[2] { "organ_1", "organ_2" }, CreateNullDictionary(cand_req_fields));
-                                new_cand.Dictionaries.MergeValueDictionaries(dictionaries);
+                                new_cand.Values = MergeDictionaries(new_cand.Values, dictionary);
                                 cand_dictionary[patid] = new_cand;
                             }
 
@@ -198,6 +197,38 @@ namespace MatchRunEngine
         public static List<Candidate> ReturnEligibleCandidates(Dictionary<string, Candidate> candidates, DateTime event_datetime)
         {
             return candidates.Where(x => x.Value.Eligibility_date <= event_datetime & !x.Value.Transplanted).Select(y => y.Value).ToList();
+        }
+
+        /// <summary>
+        /// Creates a dictionary filled with null values for the given list of required fields
+        /// </summary>
+        /// <param name="fields">The list of required fields to parse</param>
+        /// <returns>The dictionary created from the list</returns>
+        /// <exception cref="NotImplementedException">thrown if the type of field is not implemented</exception>
+        private static Dictionary<string, object> CreateNullDictionary(List<RequiredField> fields)
+        {
+            var dict = new Dictionary<string, object>();
+            foreach (var field in fields)
+            {
+                switch (field.Type)
+                {
+                    case DataType.categorical:
+                        dict.Add(field.Name, null);
+                        break;
+                    case DataType.numeric:
+                        dict.Add(field.Name, null);
+                        break;
+                    case DataType.boolean:
+                        dict.Add(field.Name, false);
+                        break;
+                    case DataType.datetime:
+                        dict.Add(field.Name, null);
+                        break;
+                    default:
+                        throw new NotImplementedException();
+                }
+            }
+            return dict;
         }
     }
 }
