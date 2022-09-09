@@ -382,46 +382,12 @@ namespace MatchRunEngine
                 {
                     if (my_field.Source == InputSource.candidate)
                     {
-                        switch (my_field.Type)
-                        {
-                            case DataType.boolean:
-                                ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.BooleanValues[param];
-                                break;
-                            case DataType.categorical:
-                                ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.CategoricalValues[param];
-                                break;
-                            case DataType.datetime:
-                                ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.DatetimeValues[param];
-                                break;
-                            case DataType.numeric:
-                                ParserExpression.Parameters[param] = CandidateToEvaluate.Dictionaries.NumericValues[param];
-                                break;
-                            default:
-                                throw new ArgumentException("Field was not given a value type: " + my_field.Name);
-                        }
+                        ParserExpression.Parameters[param] = CandidateToEvaluate.Values[param];
                         return;
-                    }
-                    
-
+                    }                  
                     else // donor
                     {
-                        switch (my_field.Type)
-                        {
-                            case DataType.boolean:
-                                ParserExpression.Parameters[param] = Donor.Dictionaries.BooleanValues[param];
-                                break;
-                            case DataType.categorical:
-                                ParserExpression.Parameters[param] = Donor.Dictionaries.CategoricalValues[param];
-                                break;
-                            case DataType.datetime:
-                                ParserExpression.Parameters[param] = Donor.Dictionaries.DatetimeValues[param];
-                                break;
-                            case DataType.numeric:
-                                ParserExpression.Parameters[param] = Donor.Dictionaries.NumericValues[param];
-                                break;
-                            default:
-                                throw new ArgumentException("Field was not given a value type: " + my_field.Name);
-                        }
+                        ParserExpression.Parameters[param] = Donor.Values[param];
                         return;
                     }
                 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using static MatchRunEngine.DataHelper;
 
 namespace MatchRunEngine
 {
@@ -34,19 +35,19 @@ namespace MatchRunEngine
         /// <summary>
         /// The Dictionaries contain the values provided by parsing the event
         /// </summary>
-        public ValueDictionary Dictionaries { get; set; }
+        public Dictionary<string, object> Values { get; set; }
 
         /// <summary>
         /// The constuctor for the Cand_Event that saves all the information provided 
         /// </summary>
         /// <param name="id">Id in string format</param>
         /// <param name="event_datetime">Event_datetime in DateTime format</param>
-        /// <param name="dictionaries">Dictionaries in ValueDictionary format</param>
-        public Cand_Event(string id, DateTime event_datetime, ValueDictionary dictionaries)
+        /// <param name="dictionary">the dictionary of values</param>
+        public Cand_Event(string id, DateTime event_datetime, Dictionary<string, object> dictionary)
         {
             Id = id;
             Event_datetime = event_datetime;
-            Dictionaries = dictionaries;
+            Values = dictionary;
         }
         /// <summary>
         /// Updates the given candidate by merging the Cand_Event dictionary values with it
@@ -54,7 +55,7 @@ namespace MatchRunEngine
         /// <param name="cand">Candidate to update</param>
         public void UpdateCand(Candidate cand)
         {
-            cand.Dictionaries.MergeValueDictionaries(Dictionaries); 
+            cand.Values = MergeDictionaries(cand.Values, Values);
         }
     }
 
@@ -76,21 +77,21 @@ namespace MatchRunEngine
         /// </summary>
         public List<string> Organs { get; set; }
         /// <summary>
-        /// The Dictionaries contain the values for the donor
+        /// The dictionary contain the values for the donor
         /// </summary>
-        public ValueDictionary Dictionaries { get; set; }
+        public Dictionary<string, object> Values { get; set; }
         /// <summary>
         /// The constructor for the Don_Event that saves all the information provided
         /// </summary>
         /// <param name="id">The Id of the donor in string format</param>
         /// <param name="event_datetime">The DateTime that the donor arrival will occur</param>
         /// <param name="dictionaries">The values of the donor saved as a ValueDictionary</param>
-        public Don_Event(string id, DateTime event_datetime, List<string> organs, ValueDictionary dictionaries)
+        public Don_Event(string id, DateTime event_datetime, List<string> organs, Dictionary<string, object> dictionary)
         {
             Id = id;
             Event_datetime = event_datetime;
             Organs = organs;
-            Dictionaries = dictionaries;
+            Values = dictionary;
         }
 
         /// <summary>
@@ -99,7 +100,7 @@ namespace MatchRunEngine
         /// <returns>A donor with the Id and ValueDictionary from the Don_Event</returns>
         public Donor CreateDonor()
         {
-            return new Donor(Id, Organs, Dictionaries);
+            return new Donor(Id, Organs, Values);
         }
     }
 }

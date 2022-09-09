@@ -47,12 +47,10 @@ namespace MatchRunTests
                 , { "center_codes", new LookupMultipleField("center_codes", "code", table, "region == 'A'") }
             };
 
-            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "center", "1122" } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate1 = new Candidate("id1", organsNeeded, new ValueDictionary(null, null, cand_cat_dictionary, null));
+            Candidate Candidate1 = new Candidate("id1", organsNeeded, new Dictionary<string, object>() { {"center", "1122" } });
 
-            cand_cat_dictionary = new Dictionary<string, string> { { "center", "2233" } };
-            Candidate Candidate2 = new Candidate("id2", organsNeeded, new ValueDictionary(null, null, cand_cat_dictionary, null));
+            Candidate Candidate2 = new Candidate("id2", organsNeeded, new Dictionary<string, object>() { { "center", "2233" } });
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
@@ -108,9 +106,8 @@ namespace MatchRunTests
                 , { "center_codes", new LookupMultipleField("center_codes", "code", table, "region == 'A'") }
             };
 
-            Dictionary<string, string> cand_cat_dictionary = new Dictionary<string, string> { { "center", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate1 = new Candidate("id1", organsNeeded, new ValueDictionary(null, null, cand_cat_dictionary, null));
+            Candidate Candidate1 = new Candidate("id1", organsNeeded, new Dictionary<string, object>() { { "center", null } });
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
@@ -131,9 +128,8 @@ namespace MatchRunTests
                 { "field_name", new InputField("field_name", InputSource.candidate, DataType.datetime) }
             };
 
-            Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "field_name", new DateTime(2000, 12, 12) } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new Dictionary<string, object>() { { "field_name", new DateTime(2000, 12, 12) } });
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
@@ -177,9 +173,8 @@ namespace MatchRunTests
                 { "field_name", new InputField("field_name", InputSource.candidate, DataType.datetime) }
             };
 
-            Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "field_name", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new Dictionary<string, object>() { { "field_name", null } });
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
@@ -202,9 +197,8 @@ namespace MatchRunTests
                 , {"field2", new InputField("field2", InputSource.candidate, DataType.datetime) }
             };
 
-            Dictionary<string, DateTime?> cand_dt_dictionary = new Dictionary<string, DateTime?> { { "field1", new DateTime(2002, 1, 1, 16, 10, 10) }, { "field2", new DateTime(2001, 1, 1, 10, 10, 10) } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(null, cand_dt_dictionary, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new Dictionary<string, object>() { { "field1", new DateTime(2002, 1, 1, 16, 10, 10) }, { "field2", new DateTime(2001, 1, 1, 10, 10, 10) } });
 
             HashSet<string> cands_with_nulls = new HashSet<string>();
 
@@ -251,9 +245,8 @@ namespace MatchRunTests
                 { "field_name", new InputField("field_name", InputSource.candidate, DataType.numeric) }
             };
 
-            Dictionary<string, double?> cand_num_dictionary = new Dictionary<string, double?> { { "field_name", null } };
             string[] organsNeeded = new[] { "organ1", "organ2" };
-            Candidate Candidate = new Candidate("id", organsNeeded, new ValueDictionary(cand_num_dictionary, null, null, null));
+            Candidate Candidate = new Candidate("id", organsNeeded, new Dictionary<string, object>() { {"field_name", null } });
 
             double result = expression.Evaluate(null, Candidate, null, Fields);
 
