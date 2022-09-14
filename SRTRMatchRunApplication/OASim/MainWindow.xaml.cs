@@ -683,8 +683,10 @@ namespace OASim
             Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
         }
 
-        public async void ImportProfile()
+        public void ImportProfile()
         {
+            WriteToInfoBox("Importing profiles is disabled for OASim");
+            /*
             OpenFileDialog file_selector = new OpenFileDialog
             {
                 Title = "Select profile to import",
@@ -697,11 +699,12 @@ namespace OASim
             filter.Extensions.Add("json");
             file_selector.Filters.Add(filter);
 
-            var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
-            if (file_selected != null)
+            var selector = await file_selector.ShowAsync((Window)this.GetVisualRoot());
+            if (selector != null)
             {
-                profilespanel.ImportNewProfiles(file_selected);
+                profilespanel.ImportNewProfiles(selector.FirstOrDefault());
             }
+            */
         }
     }
 }

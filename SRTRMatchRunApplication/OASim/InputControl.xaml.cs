@@ -146,13 +146,51 @@ namespace OASim
         public async void OnButtonClick(object sender, RoutedEventArgs e)
         {
             var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("button", "text"));
-            await GetPath(textbox);
+            var selectedtextbox = textbox.Name.Replace("_text", "");
+
+            OpenFileDialog file_selector = new()
+            {
+                Title = "Select " + selectedtextbox,
+                AllowMultiple = false,
+            };
+            file_selector.Filters.Add(ReturnDialogFilter(selectedtextbox));
+
+            var selector = await file_selector.ShowAsync((Window)this.GetVisualRoot());
+
+            if (selector != null)
+            {
+                textbox.Text = selector.FirstOrDefault();
+            }
         }
 
         public async void OnDirectoryClick(object sender, RoutedEventArgs e)
         {
             var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("button", "text"));
-            await GetDirectory(textbox);
+
+            OpenFolderDialog folder_selector = new()
+            {
+                Title = "Select " + textbox.Name.Replace("_text", "")
+            };
+            var selector = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
+
+            if (selector != null)
+            {
+                if (textbox.Name.Contains("output"))
+                {
+                    textbox.Text = Path.Combine(selector, "simulation.csv");
+                }
+                else
+                {
+                    if (string.IsNullOrWhiteSpace(textbox.Text))
+                    {
+                        textbox.Text = selector;
+                    }
+                    else if (!string.IsNullOrWhiteSpace(selector))
+                    {
+                        textbox.Text = textbox.Text + "," + selector;
+                    }
+                }
+            }
         }
 
         public void RemoveLast(object sender, RoutedEventArgs e)
@@ -192,51 +230,12 @@ namespace OASim
             }
         }
 
-        private async Task<string> GetPath(TextBox textbox)
-        {
-            var selectedtextbox = textbox.Name.Replace("_text", "");
-            OpenFileDialog file_selector = new OpenFileDialog
-            {
-                Title = "Select " + selectedtextbox,
-                AllowMultiple = false,  
-            };
-            file_selector.Filters.Add(ReturnDialogFilter(selectedtextbox));
-            var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
-            textbox.Text = file_selected;
-            return textbox.Text;
-        }
-
         private FileDialogFilter ReturnDialogFilter(string textbox)
         {
             var filter = new FileDialogFilter();
             filter.Name = "Policy File";
             filter.Extensions.Add("yml");
             return filter;
-        }
-
-        private async Task<string> GetDirectory(TextBox textbox)
-        {
-            OpenFolderDialog folder_selector = new OpenFolderDialog
-            {
-                Title = "Select " + textbox.Name.Replace("_text", "")             
-            };
-            var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
-            if (textbox.Name.Contains("output"))
-            {
-                textbox.Text = Path.Combine(folder_selected, "simulation.csv");
-            }
-            else
-            {
-                if (string.IsNullOrWhiteSpace(textbox.Text))
-                {
-                    textbox.Text = folder_selected;
-                }
-                else if (!string.IsNullOrWhiteSpace(folder_selected))
-                {
-                    textbox.Text = textbox.Text + "," + folder_selected;
-                }
-            }
-            return textbox.Text;
         }
     }
 }

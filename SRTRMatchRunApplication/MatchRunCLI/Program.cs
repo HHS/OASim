@@ -116,7 +116,6 @@ namespace MatchRunCLI
         public static void GenerateReqFieldReport(Options options)
         {
             Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
-            var filepath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv"));
             try
             {
                 // Create new MatchRun System.
@@ -124,7 +123,7 @@ namespace MatchRunCLI
                 var system = new MatchRunSystem(systeminputs);
                 // generate the report
                 Console.WriteLine("Preparing report...");
-                system.WriteReqFieldReport(filepath);
+                system.WriteReqFieldReport(options.output_file);
                 WriteTableCreateInfo();
             }
             catch (Exception ex)
@@ -132,7 +131,7 @@ namespace MatchRunCLI
                 Console.WriteLine(ex.Message);
                 return;
             }
-            var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
+            var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
         }
 
@@ -143,7 +142,6 @@ namespace MatchRunCLI
         public static void GenerateFieldReport(Options options)
         {
             Console.WriteLine("Field report started on " + DateTime.Now.ToString());
-            var filepath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(options.output_file), "fields.csv"));
             try
             {
                 // Create new MatchRun System.
@@ -151,7 +149,7 @@ namespace MatchRunCLI
                 var system = new MatchRunSystem(systeminputs);
                 // generate the report
                 Console.WriteLine("Preparing report...");
-                system.WriteFieldReport(filepath);
+                system.WriteFieldReport(options.output_file);
                 WriteTableCreateInfo();
             }
             catch (Exception ex)
@@ -159,7 +157,7 @@ namespace MatchRunCLI
                 Console.WriteLine(ex.Message);
                 return;
             }
-            var message = "The field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
+            var message = "The field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
         }
 
