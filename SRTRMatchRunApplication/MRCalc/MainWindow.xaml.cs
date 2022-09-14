@@ -594,7 +594,7 @@ namespace MRCalc
 
         public async void ImportProfile()
         {
-            OpenFileDialog file_selector = new OpenFileDialog
+            OpenFileDialog file_selector = new()
             {
                 Title = "Select profile to import",
                 AllowMultiple = false,
@@ -606,12 +606,12 @@ namespace MRCalc
             filter.Extensions.Add("json");
             file_selector.Filters.Add(filter);
 
-            var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
-            if (file_selected != null)
+            var selector = await file_selector.ShowAsync((Window)this.GetVisualRoot());
+            if (selector != null)
             {
                 try
                 {
-                    profilespanel.ImportNewProfiles(file_selected);
+                    profilespanel.ImportNewProfiles(selector.FirstOrDefault());
                 }
                 catch (Exception e)
                 {

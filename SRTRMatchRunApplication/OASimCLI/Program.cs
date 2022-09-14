@@ -110,7 +110,7 @@ namespace OASimCLI
                     pbar.Message = $"Running {iterations} simulation iterations";
                     tasks.Add(Task.Run(async () =>
                     {
-                        Console.WriteLine($"Creating candidates and events for iteration {0}", index + 1);
+                        Console.WriteLine($"Creating candidates and events for iteration {index + 1}");
                         var iteration = system.Iterations[index];
                         // create data for the iteration
                         iteration.CreateData(system.RequiredFields, system.CutoffDate);
@@ -118,7 +118,7 @@ namespace OASimCLI
                         // write a warning if there are ineligible candidates
                         var ineligible_cands = iteration.Candidates.Count(x => x.Value.Eligibility_date == null);
                         if (ineligible_cands > 0) 
-                            Console.WriteLine($"Warning: {0} candidates in iteration {1} are ineligible", ineligible_cands, index + 1);
+                            Console.WriteLine($"Warning: {ineligible_cands} candidates in iteration {index + 1} are ineligible");
                         // check if there are donor events
                         if (!iteration.Events.Any(x => x is Don_Event))
                         {
@@ -141,7 +141,7 @@ namespace OASimCLI
                             }
                         }
                         Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, iteration.Random_Seed);
-                        Console.WriteLine($"Running simulation for iteration {0}", index + 1);
+                        Console.WriteLine($"Running simulation for iteration {index + 1}");
 
                         var don_events = iteration.Events.Count(x => x is Don_Event);
                         using var child = pbar.Spawn(don_events, $"Iteration {index + 1}", childOptions);
@@ -182,7 +182,6 @@ namespace OASimCLI
         public static void GenerateReqFieldReport(Options options)
         {
             Console.WriteLine("Required fields report started on " + DateTime.Now.ToString());
-            var filepath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(options.output_file), "requiredfields.csv"));
             try
             {             
                 // Create new Simulation System.
@@ -190,7 +189,7 @@ namespace OASimCLI
                 var system = new SimulationSystem(CreateSimulationInputs(options));
                 // generate the report
                 Console.WriteLine("Preparing report...");
-                system.WriteReqFieldReport(filepath);
+                system.WriteReqFieldReport(options.output_file);
                 WriteTableCreateInfo();
             }
             catch (Exception ex)
@@ -198,7 +197,7 @@ namespace OASimCLI
                 Console.WriteLine(ex.Message);
                 return;
             }
-            var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + filepath;
+            var message = "The required field report has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + options.output_file;
             Console.WriteLine(message);
         }
 

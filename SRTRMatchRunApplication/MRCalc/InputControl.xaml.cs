@@ -177,13 +177,38 @@ namespace MRCalc
         public async void OnButtonClick(object sender, RoutedEventArgs e)
         {
             var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("button", "text"));
-            await GetPath(textbox);
+            var selectedtextbox = textbox.Name.Replace("_text", "");
+
+            OpenFileDialog file_selector = new()
+            {
+                Title = "Select " + selectedtextbox,
+                AllowMultiple = false,
+            };
+            file_selector.Filters.Add(ReturnDialogFilter(selectedtextbox));
+
+            var selector = await file_selector.ShowAsync((Window)this.GetVisualRoot());
+
+            if (selector != null)
+            {
+                textbox.Text = selector.FirstOrDefault();
+            }
         }
 
         public async void OnDirectoryClick(object sender, RoutedEventArgs e)
         {
             var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("button", "text"));
-            await GetDirectory(textbox);
+
+            OpenFolderDialog folder_selector = new()
+            {
+                Title = "Select " + textbox.Name.Replace("_text", "")
+            };
+
+            var selector = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
+
+            if (selector != null)
+            {
+                textbox.Text = Path.Combine(selector, "matchrun.csv");
+            }
         }
 
         public void ShowLogInfo(object sender, RoutedEventArgs e)
@@ -284,20 +309,6 @@ namespace MRCalc
             }
         }
 
-        private async Task<string> GetPath(TextBox textbox)
-        {
-            var selectedtextbox = textbox.Name.Replace("_text", "");
-            OpenFileDialog file_selector = new OpenFileDialog
-            {
-                Title = "Select " + selectedtextbox,
-                AllowMultiple = false,  
-            };
-            file_selector.Filters.Add(ReturnDialogFilter(selectedtextbox));
-            var file_selected = (await file_selector.ShowAsync((Window)this.GetVisualRoot())).FirstOrDefault();
-            textbox.Text = file_selected;
-            return textbox.Text;
-        }
-
         private FileDialogFilter ReturnDialogFilter(string textbox)
         {
             var filter = new FileDialogFilter();
@@ -323,17 +334,6 @@ namespace MRCalc
             }
 
             return filter;
-        }
-
-        private async Task<string> GetDirectory(TextBox textbox)
-        {
-            OpenFolderDialog folder_selector = new OpenFolderDialog
-            {
-                Title = "Select " + textbox.Name.Replace("_text", "")             
-            };
-            var folder_selected = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
-            textbox.Text = Path.Combine(folder_selected, "matchrun.csv");
-            return textbox.Text;
         }
     }
 }
