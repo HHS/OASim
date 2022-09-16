@@ -44,7 +44,15 @@ namespace MatchRunEngine
         {
             var input = new StreamReader(policy_path);
             var deserializer = new Deserializer();
-            var Policy = deserializer.Deserialize<Policy>(input);
+            Policy Policy;
+            try
+            {
+                Policy = deserializer.Deserialize<Policy>(input);
+            }
+            catch(System.Exception e) 
+            {
+                throw new System.Exception(e + "\n\nError found in policy file " + policy_path);
+            }
             input.Close();
 
             // convert expressions to string and save them 

@@ -202,7 +202,15 @@ namespace SimulationEngine
         {
             var input = new StreamReader(file_path);
             var deserializer = new Deserializer();
-            var model = deserializer.Deserialize<OfferAcceptanceModel>(input);
+            OfferAcceptanceModel model;
+            try
+            {
+                model = deserializer.Deserialize<OfferAcceptanceModel>(input);
+            }
+            catch (Exception e)
+            {
+                throw new Exception(e + "\n\nError found in acceptance model file " + file_path);
+            }
             input.Close();
 
             return model;
