@@ -84,7 +84,15 @@ namespace SimulationEngine
             var deserializer = new DeserializerBuilder()
             .WithTypeConverter(new IncludeQuotes())
             .Build();
-            var Metapolicy = deserializer.Deserialize<MetapolicyDescriptor>(input);
+            MetapolicyDescriptor Metapolicy;
+            try
+            {
+                Metapolicy = deserializer.Deserialize<MetapolicyDescriptor>(input);
+            }
+            catch (Exception e)
+            {
+                throw new Exception(e + "\n\nError found in metapolicy file " + input);
+            }
             input.Close();
 
             // create full paths relative to the metapolicy path

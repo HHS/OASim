@@ -106,8 +106,15 @@ namespace MatchRunEngine
                 .WithTagMapping("!file", typeof(FileTableDescriptor))
                 .WithTagMapping("!db", typeof(DbTableDescriptor))
                 .Build();
-
-            var fields = derived_deserializer.Deserialize<List<ITableDescriptor>>(derived_input);
+            List<ITableDescriptor> fields;
+            try
+            {
+                fields = derived_deserializer.Deserialize<List<ITableDescriptor>>(derived_input);
+            }
+            catch (Exception e)
+            {
+                throw new Exception(e + "\n\nError found in tables file " + input);
+            }
             derived_input.Close();
             // create empty list if nothing is deserialized
             if (fields == null)

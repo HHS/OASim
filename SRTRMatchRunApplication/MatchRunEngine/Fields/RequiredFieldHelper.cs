@@ -189,9 +189,13 @@ namespace MatchRunEngine
                     {
                         // create the data and save it in the tablecache
                         var fieldasdescriptor = (field as BoolArrayDescriptor);
-                        var candtable = tables_list.Find(x => x.Name == fieldasdescriptor.CandTable) as FileTableDescriptor;
-                        var dontable = tables_list.Find(x => x.Name == fieldasdescriptor.DonTable) as FileTableDescriptor;
-                        var matchtable = tables_list.Find(x => x.Name == fieldasdescriptor.MatchTable) as FileTableDescriptor;
+                        //if (tables_list.Contains(x => x.Name == fieldasdescriptor.CandTable))
+                        var candtable = tables_list.Find(x => x.Name == fieldasdescriptor.CandTable) as FileTableDescriptor
+                            ?? throw new Exception($"Table {fieldasdescriptor.CandTable} not found in the list of table descriptors");
+                        var dontable = tables_list.Find(x => x.Name == fieldasdescriptor.DonTable) as FileTableDescriptor
+                            ?? throw new Exception($"Table {fieldasdescriptor.DonTable} not found in the list of table descriptors");
+                        var matchtable = tables_list.Find(x => x.Name == fieldasdescriptor.MatchTable) as FileTableDescriptor
+                            ?? throw new Exception($"Table {fieldasdescriptor.MatchTable} not found in the list of table descriptors");
 
                         var (donindex, candindex, match) = BoolArrayField.CreateData(dontable, candtable, matchtable, _cancelToken);
                         if (!id_tables.ContainsKey(candtable.Name)) id_tables.Add(candtable.Name, candindex);

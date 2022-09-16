@@ -247,7 +247,15 @@ namespace MatchRunEngine
                 .WithTagMapping("!inset", typeof(InSetFieldDescriptor))
                 .WithTagMapping("!boolarray", typeof(BoolArrayDescriptor))
                 .Build();
-            var fields = derived_deserializer.Deserialize<List<IFieldDescriptor>>(derived_input);
+            List<IFieldDescriptor> fields;
+            try
+            {
+                fields = derived_deserializer.Deserialize<List<IFieldDescriptor>>(derived_input);
+            }
+            catch(Exception e)
+            {
+                throw new Exception(e + "\n\nError found in derived fields file " + input);
+            }
             derived_input.Close();
             // create empty list if nothing is deserialized
             if (fields == null)
@@ -266,7 +274,15 @@ namespace MatchRunEngine
             var derived_deserializer = new DeserializerBuilder()
                 .WithTagMapping("!expr", typeof(ExpressionFieldDescriptor))
                 .Build();
-            var fields = derived_deserializer.Deserialize<List<ExpressionFieldDescriptor>>(derived_input);
+            List<ExpressionFieldDescriptor> fields;
+            try
+            {
+                fields = derived_deserializer.Deserialize<List<ExpressionFieldDescriptor>>(derived_input);
+            }
+            catch (Exception e)
+            {
+                throw new Exception(e + "\n\nError found in screened fields file " + input);
+            }
             derived_input.Close();
             // create empty list if nothing is deserialized
             if (fields == null)
