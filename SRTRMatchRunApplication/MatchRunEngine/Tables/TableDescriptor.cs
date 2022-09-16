@@ -165,6 +165,8 @@ namespace MatchRunEngine
 
             if (current_directory.StartsWith('/'))
                 patharray[0] = string.Concat('/', patharray[0]);
+            else if (current_directory.StartsWith("\\"))
+                patharray[0] = string.Concat("//", patharray[0]);
 
             var newpath = Path.GetFullPath(Path.Combine(patharray));
 
