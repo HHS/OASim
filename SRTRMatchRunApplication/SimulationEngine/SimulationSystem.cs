@@ -159,9 +159,9 @@ namespace SimulationEngine
         /// Writes the results of the simulation by combining all the iteration results
         /// </summary>
         /// <param name="output_file">The path of the output file</param>
-        public void WriteSimulationResults(string output_file)
+        /// <returns>the full output file path which can be in appdata if there is an error writing to output_file</returns>
+        public string WriteSimulationResults(string output_file)
         {
-            new FileInfo(output_file).Directory.Create();
             var allocation_results = new List<(DateTime, string, string, string, string, string)>();
             foreach (var iteration in Iterations)
             {
@@ -170,7 +170,22 @@ namespace SimulationEngine
             var sorted_results = allocation_results.OrderBy(x => int.Parse(x.Item2)).ThenBy(x => x.Item1);
             var headers = $"iteration,{donid},{candid},rank,organ";
             var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4, y.Item5, y.Item6)).Prepend(headers);
-            File.WriteAllLines(output_file, alloc_strings);
+
+            try
+            {
+                new FileInfo(output_file).Directory.Create();
+                File.WriteAllLines(output_file, alloc_strings);
+                return Path.GetFullPath(output_file);
+            }
+            catch
+            {
+                var newpath = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                            "SRTR", "OASim", "simulation-" + DateTime.Now.ToString("MM-dd-hh-mm-ss") + ".csv")).FullName;
+
+                new FileInfo(newpath).Directory.Create();
+                File.WriteAllLines(newpath, alloc_strings);
+                return Path.GetFullPath(newpath);
+            }              
         }
     }
 }

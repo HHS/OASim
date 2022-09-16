@@ -4,9 +4,9 @@
     <TargetFrameworks>net6.0</TargetFrameworks>
     <ApplicationIcon>Assets\srtr.ico</ApplicationIcon>
     <StartupObject>OASim.Program</StartupObject>
-    <AssemblyVersion>4.3.1.0</AssemblyVersion>
-    <FileVersion>4.3.1.0</FileVersion>
-    <Version>4.3.1</Version>
+    <AssemblyVersion>4.4.0.0</AssemblyVersion>
+    <FileVersion>4.4.0.0</FileVersion>
+    <Version>4.4.0</Version>
     <PackageId>OASim</PackageId>
     <Authors>SRTR</Authors>
     <Company>SRTR</Company>
