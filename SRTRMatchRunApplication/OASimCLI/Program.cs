@@ -163,16 +163,23 @@ namespace OASimCLI
                 {
                     Console.WriteLine("Log file written with level " + options.loglevel);
                 }
+
+                // write out output from all the iterations
+                var output = system.WriteSimulationResults(options.output_file);
+
+                var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine;
+                if (output != Path.GetFullPath(options.output_file))
+                    message += $"Error writing to {options.output_file}.{Environment.NewLine}The file has been written to the {output}";
+                else
+                    message += $"Output written to: {output}";
+
+                Console.WriteLine(message);
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
                 return;
             }
-            // write out output from all the iterations
-            system.WriteSimulationResults(options.output_file);
-            var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + Path.GetFullPath(options.output_file);
-            Console.WriteLine(message);
         }
 
         /// <summary>

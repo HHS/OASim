@@ -242,8 +242,26 @@ namespace OASim
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
                 }
                 // output the sorted candidates to file     
-                system.WriteSimulationResults(inputpanel.output_file.value);
-                WriteToInfoBox("Simulation result file written to " + inputpanel.output_file.value);
+                var output = system.WriteSimulationResults(inputpanel.output_file.value);
+
+                var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine;
+
+                if (output != Path.GetFullPath(inputpanel.output_file.value))
+                {
+                    WriteToInfoBox($"Error writing to {inputpanel.output_file.value}");
+                    WriteToInfoBox($"File written to {output}");
+                    message += $"Error writing to {inputpanel.output_file.value}.{Environment.NewLine}The file has been written to the {output}";
+                }
+                else 
+                {
+                    WriteToInfoBox($"Simulation result file written to {output}");
+                    message += $"Output written to: {output}";
+                }
+
+                FinishRun();
+                await MessageBox.Show(this, message, "Simulation Completed", MessageBox.MessageType.Result, 500, 350);
+
+                return;
             }
             // yaml exceptions
             catch (YamlDotNet.Core.YamlException ex)
@@ -271,13 +289,6 @@ namespace OASim
                 await WriteAndShowErrorMessageAsync(ex.Message);
                 return;
             }
-
-            FinishRun();
-
-            var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine + "Output written to: " + inputpanel.output_file.value;
-            await MessageBox.Show(this, message, "Simulation Completed", MessageBox.MessageType.Result, 500, 350);
-
-            return;
         }
 
         /// <summary>
