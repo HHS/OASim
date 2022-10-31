@@ -490,12 +490,12 @@ namespace OASim
                 var loggerconfig = new LoggerConfiguration()
                 .ReadFrom.Configuration(config)
                 .MinimumLevel.Information()
-                .WriteTo.File(infologpath, restrictedToMinimumLevel: LogEventLevel.Information, rollingInterval: RollingInterval.Minute);
+                .WriteTo.File(infologpath, restrictedToMinimumLevel: LogEventLevel.Information, rollingInterval: RollingInterval.Minute, retainedFileCountLimit: 120);
 
                 if (level == "2") 
                 {
                     loggerconfig = loggerconfig.MinimumLevel.Debug();
-                    loggerconfig = loggerconfig.WriteTo.File(fulllogpath, restrictedToMinimumLevel: LogEventLevel.Debug, rollingInterval: RollingInterval.Minute);
+                    loggerconfig = loggerconfig.WriteTo.File(fulllogpath, restrictedToMinimumLevel: LogEventLevel.Debug, rollingInterval: RollingInterval.Minute, retainedFileCountLimit: 120);
                 }
 
                 Log.Logger = loggerconfig.CreateLogger();

@@ -199,7 +199,7 @@ namespace SimulationEngine
                             if (LogInfo) Log.Information("Candidate matches OrganAllocation {@candinfo}", new { candid = cand.Id, filter = allocation.Name });
                             matching_cands.Add(cand);
                         }
-                        if (LogInfo) Log.Information("Candidate does not match OrganAllocation {@candinfo}", new { candid = cand.Id, filter = allocation.Name });
+                        else if (LogInfo) Log.Information("Candidate does not match OrganAllocation {@candinfo}", new { candid = cand.Id, filter = allocation.Name });
                     }
                     // run the matchrun based on the allocation policy
                     matching_cands = MRFunction.RunMRFunction(Metapolicy.PolicySystems[allocation.Policy], matching_cands, donor, Fields);
