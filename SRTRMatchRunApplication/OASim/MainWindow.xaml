@@ -48,7 +48,7 @@
     Padding="1">
         <Viewbox>
             <DockPanel>
-                <NativeMenuBar DockPanel.Dock="Top"/>
+                <NativeMenuBar DockPanel.Dock="Top" Margin="15 0 0 0"/>
                 <StackPanel Orientation="Vertical" Margin="15 -15 15 15">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <views:Profiles Name="Profiles"/>

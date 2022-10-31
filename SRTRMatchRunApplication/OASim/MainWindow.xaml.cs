@@ -112,21 +112,17 @@ namespace OASim
                 stopwatch.Start();
 
                 // create iterations
-                var cand_iterations = inputpanel.candidate_folder.value.Split(",");
-                var don_iterations = inputpanel.donor_folder.value.Split(",");
-                n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
                 var iteration_inputs = new List<IterationInputs>();
-                for (int i = 0; i < n_iter; i++)
+                foreach (var iter in inputpanel.Iterations)
                 {
-                    var cand_ind = cand_iterations.Length > 1 ? i : 0;
-                    var don_ind = don_iterations.Length > 1 ? i : 0;
                     var iteration = new IterationInputs
                     {
-                        Candidate_Folder = cand_iterations[cand_ind],
-                        Donor_Folder = don_iterations[don_ind]
+                        Candidate_Folder = iter.Cand_Folder,
+                        Donor_Folder = iter.Don_Folder
                     };
                     iteration_inputs.Add(iteration);
                 }
+                n_iter = iteration_inputs.Count;
                 // if cutoff date is used, check if its valid and then set it
                 DateTime? cutoff_date = null;
                 if (!string.IsNullOrEmpty(inputpanel.cutoff_date.value))
@@ -380,21 +376,17 @@ namespace OASim
             try
             {
                 // create iterations
-                var cand_iterations = inputpanel.candidate_folder.value.Split(",");
-                var don_iterations = inputpanel.donor_folder.value.Split(",");
-                n_iter = Math.Max(cand_iterations.Length, don_iterations.Length);
                 var iteration_inputs = new List<IterationInputs>();
-                for (int i = 0; i < n_iter; i++)
+                foreach (var iter in inputpanel.Iterations)
                 {
-                    var cand_ind = cand_iterations.Length > 1 ? i : 0;
-                    var don_ind = don_iterations.Length > 1 ? i : 0;
                     var iteration = new IterationInputs
                     {
-                        Candidate_Folder = cand_iterations[cand_ind],
-                        Donor_Folder = don_iterations[don_ind]
+                        Candidate_Folder = iter.Cand_Folder,
+                        Donor_Folder = iter.Don_Folder
                     };
                     iteration_inputs.Add(iteration);
-                }             
+                }
+                n_iter = iteration_inputs.Count;
                 // create simulationinputs
                 var inputs = new SimulationInputs
                 {
