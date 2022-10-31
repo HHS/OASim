@@ -13,7 +13,7 @@
         <StackPanel Orientation="Vertical" Margin="10" Spacing="30">
             <Border
           BorderBrush="{DynamicResource srtr_blue}"
-          BorderThickness="1"
+          BorderThickness="0 0 0 0"
           Padding="1">
                 <StackPanel>
                     <StackPanel Classes="inputline">
@@ -39,37 +39,64 @@
                     </StackPanel>
                 </StackPanel>
             </Border>
-            <Border
-        BorderBrush="{DynamicResource srtr_blue}"
-        BorderThickness="1"
-        Padding="1">
-                <StackPanel>
-                    <StackPanel Classes="inputline">
-                        <TextBlock Name="candidate_label" Classes="input_label" FontWeight="Bold">Candidate Folder(s):</TextBlock>
-                        <TextBox Name="candidate_text" Classes="input_text"/>
-                        <Button Classes="addorsubtract" Name="candidate_button" Click="OnDirectoryClick">+</Button>
-                        <Button Classes="addorsubtract" Name="candidate_remove_button" Click="RemoveLast">-</Button>
-                    </StackPanel>
-                    <StackPanel Classes="inputline">
-                        <TextBlock Name="donor_label" Classes="input_label" FontWeight="Bold">Donor Folder(s):</TextBlock>
-                        <TextBox Name="donor_text" Classes="input_text"/>
-                        <Button Classes="addorsubtract" Name="donor_button" Click="OnDirectoryClick">+</Button>
-                        <Button Classes="addorsubtract" Name="donor_remove_button" Click="RemoveLast">-</Button>
-                    </StackPanel>
-                    <StackPanel Classes="inputline">
-                        <TextBlock Name="output_label" Classes="input_label" FontWeight="Bold">Output:</TextBlock>
-                        <TextBox Name="output_text" Classes="input_text" />
-                        <Button Classes="inputselect" Name="output_button" Click="OnDirectoryClick">SELECT</Button>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
+		<Border
+          BorderBrush="{DynamicResource srtr_blue}"
+          BorderThickness="0 0 0 0"
+          Padding="1">
+			<StackPanel>
+			<StackPanel Orientation="Horizontal" Classes="inputline">
+			    <TextBlock FontWeight="Bold" Classes="input_label" FontSize="15">Iterations</TextBlock>
+			    <Button Classes="addtab" Margin="0 0 0 -5" Name="add_tab" Click="AddTab">+</Button>
+			</StackPanel>
+			<TabControl Items="{Binding}" Name="Iteration_Tabs">
+					<TabControl.ItemTemplate>
+						<DataTemplate>
+						    <TextBlock Text="{Binding Header}" />
+						</DataTemplate>
+					</TabControl.ItemTemplate>
+					<TabControl.ContentTemplate>
+						<DataTemplate>
+							<Border
+                                  BorderBrush="{DynamicResource srtr_blue}"
+                                  BorderThickness="1"
+                                  Padding="1"
+								  Margin="5 -5 5 15">
+								<StackPanel>
+									<StackPanel Classes="inputline">
+										<TextBlock Classes="input_label" FontWeight="Bold">Candidate Folder:</TextBlock>
+										<TextBox Classes="input_text" Text="{Binding Cand_Folder}"/>
+										<Button Classes="inputselect" Click="SelectCandFolder">SELECT</Button>
+									</StackPanel>
+									<StackPanel Classes="inputline">
+										<TextBlock Classes="input_label" FontWeight="Bold">Donor Folder:</TextBlock>
+										<TextBox Classes="input_text" Text="{Binding Don_Folder}"/>
+										<Button Classes="inputselect" Click="SelectDonFolder">SELECT</Button>
+									</StackPanel>
+									<Button Classes="removetab" Click="RemoveIter">-</Button>
+								</StackPanel>
+							</Border>
+						</DataTemplate>
+					</TabControl.ContentTemplate>
+				</TabControl>
+						</StackPanel>
+							</Border>
+			<Border
+          BorderBrush="{DynamicResource srtr_blue}"
+          BorderThickness="0 0 0 0"
+          Padding="1">
+				<StackPanel>
+			 <StackPanel Classes="inputline">
+                <TextBlock Name="output_label" Classes="input_label" FontWeight="Bold">Output:</TextBlock>
+                <TextBox Name="output_text" Classes="input_text" />
+                <Button Classes="inputselect" Name="output_button" Click="OnDirectoryClick">SELECT</Button>
+            </StackPanel>
             <StackPanel Spacing="10">
-                <StackPanel Classes="inputline" Margin="5 -10 5 5">
+                <StackPanel Classes="inputline" Margin="5 0 5 -15">
                     <TextBlock Name="validation_label"  Classes="input_label">Validate Policy:</TextBlock>
                     <CheckBox Name="validation" Click="SetValidation" IsChecked="False"></CheckBox>
                 </StackPanel>
                 <TextBlock Name="output_info" Classes="log_info"></TextBlock>
-                <StackPanel Classes="inputline" Margin="5 -10 5 5">
+                <StackPanel Classes="inputline" Margin="5 -15 5 5">
                     <TextBlock Name="log_label"  Classes="input_label">Log Level:</TextBlock>
                     <RadioButton GroupName="log_level" Name="0" IsChecked="True" Click="ShowLogInfo" >Off</RadioButton>
                     <RadioButton GroupName="log_level" Name="1" IsChecked="False" Click="ShowLogInfo" >Info</RadioButton>
@@ -77,6 +104,8 @@
                 </StackPanel>
                 <TextBlock Name="log_info" Classes="log_info"></TextBlock>
             </StackPanel>
+		 </StackPanel>
+		</Border>
         </StackPanel>
     </Border>
 </UserControl>

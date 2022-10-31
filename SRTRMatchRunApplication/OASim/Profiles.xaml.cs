@@ -10,6 +10,8 @@ using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using System.Text.Json;
+using MatchRunEngine;
+using Microsoft.Extensions.Options;
 
 namespace OASim
 {
@@ -27,6 +29,8 @@ namespace OASim
         public static string defaultprofile = " ";
 
         public List<Input> profiles { get; set; }
+
+        public static JsonSerializerOptions JsonOpts = new() { IncludeFields = true };
 
         public Profiles()
         {
@@ -64,17 +68,17 @@ namespace OASim
                 {
                     lastused
                 };
-                string modelstring = JsonSerializer.Serialize(profilelist);
+                string modelstring = JsonSerializer.Serialize(profilelist, JsonOpts);
 
                 File.WriteAllText(profileinfo.FullName, modelstring);
             }
-            List<Input> settings = JsonSerializer.Deserialize<List<Input>>(File.ReadAllText(profileinfo.FullName));
+            List<Input> settings = JsonSerializer.Deserialize<List<Input>>(File.ReadAllText(profileinfo.FullName), JsonOpts);
             return settings;
         }
 
         private static void WriteProfiles(List<Input> profilestoread)
         {
-            var serealizedprofiles = JsonSerializer.Serialize(profilestoread);
+            var serealizedprofiles = JsonSerializer.Serialize(profilestoread, JsonOpts);
             File.WriteAllText(profileinfo.FullName, serealizedprofiles);
         }
 
@@ -97,8 +101,12 @@ namespace OASim
             profile.metapolicy_file = inputpanel.metapolicy_file.textbox.Text;
             profile.random_seed = inputpanel.random_seed.textbox.Text;
             profile.cutoff_date = inputpanel.cutoff_date.textbox.Text;
-            profile.candidate_folder = inputpanel.candidate_folder.textbox.Text;
-            profile.donor_folder = inputpanel.donor_folder.textbox.Text;
+            var iter_list = new List<(string, string)>();
+            foreach (var iter in inputpanel.Iterations)
+            {
+                iter_list.Add((iter.Cand_Folder, iter.Don_Folder));
+            }
+            profile.iterations = iter_list;
             profile.output_file = inputpanel.output_file.textbox.Text;
         }
 
@@ -175,13 +183,17 @@ namespace OASim
         public void ImportNewProfiles(string path)
         {
             profiles = DeseralizeProfiles();
-            var newprofiles = JsonSerializer.Deserialize<List<Input>>(File.ReadAllText(path));
+            var newprofiles = JsonSerializer.Deserialize<List<Input>>(File.ReadAllText(path), JsonOpts);
 
             foreach (var profile in newprofiles)
             {
                 profile.metapolicy_file = CreateCompletePath(path, profile.metapolicy_file);
-                profile.candidate_folder = CreateCompletePath(path, profile.candidate_folder);
-                profile.donor_folder = CreateCompletePath(path, profile.donor_folder);
+                var iterations = new List<(string, string)>();
+                foreach (var (cand_folder, don_folder) in profile.iterations)
+                {
+                    iterations.Add((CreateCompletePath(path, cand_folder), CreateCompletePath(path, don_folder)));
+                }
+                profile.iterations = iterations;
                 profile.output_file = CreateCompletePath(path, "output\\output.csv");
 
                 profiles.Add(profile);

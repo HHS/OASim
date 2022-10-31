@@ -5,16 +5,59 @@ using Avalonia.Markup.Xaml;
 using Avalonia.VisualTree;
 using System;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Reactive.Linq;
 using System.IO;
 using static OASim.InputModel;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace OASim
 {
 
     public class InputControl : UserControl
     {
+        public class Iteration : INotifyPropertyChanged
+        {
+            public event PropertyChangedEventHandler PropertyChanged;
+            public string Header { get; set; }
+            private string cand_folder { get; set; }
+            private string don_folder { get; set; }
+
+            public Iteration(string header, string cand_folder, string don_folder)
+            {
+                Header = header;
+                this.cand_folder = cand_folder;
+                this.don_folder = don_folder;
+            }
+
+            public string Cand_Folder
+            {
+                get { return cand_folder; }
+                set
+                {
+                    cand_folder = value;
+                    OnPropertyChanged();
+                }
+            }
+
+            public string Don_Folder
+            {
+                get { return don_folder; }
+                set
+                {
+                    don_folder = value;
+                    OnPropertyChanged();
+                }
+            }
+
+            protected void OnPropertyChanged([CallerMemberName] string name = null)
+            {
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+            }
+        }
+
         public class InputFile
         {
             public TextBox textbox { get; set; }
@@ -36,11 +79,6 @@ namespace OASim
                 else
                 {
                     var text = value.Replace(",", Environment.NewLine);
-                    var numofiterations = value.Split(",").Length;
-                    if (numofiterations > 1)
-                    {
-                        text = string.Format("iterations: {0}" + Environment.NewLine, numofiterations) + text;
-                    }
                     textbox.SetValue(ToolTip.TipProperty, text);
                 }
             }
@@ -54,16 +92,16 @@ namespace OASim
         }
 
         public InputFile metapolicy_file { get; set; }
-        public InputFile candidate_folder { get; set; }
-        public InputFile donor_folder{ get; set; }
         public InputFile output_file { get; set; }
         public InputFile random_seed { get; set; }
         public InputFile cutoff_date { get; set; }
 
+        public ObservableCollection<Iteration> Iterations = new();
+        public TabControl IterationTabs { get; set; }
+
         public string log_level = "0";
 
         public bool validate_policy = false;
-
 
 
         public InputControl()
@@ -82,18 +120,18 @@ namespace OASim
                 reports = false;
                 validation = false;
             }
-            else if (string.IsNullOrEmpty(candidate_folder.value))
-                reports = false;
-            else if (string.IsNullOrEmpty(donor_folder.value))
-                reports = false;
             else if (string.IsNullOrEmpty(output_file.value))
                 reports = false;
-
-            var cand_iterations = candidate_folder.value.Split(",");
-            var don_iterations = donor_folder.value.Split(",");
-            if ((cand_iterations.Length != don_iterations.Length) && (cand_iterations.Length != 1) && (don_iterations.Length != 1))
+            else if (Iterations != null)
             {
-                reports = false;
+                foreach (var iter in Iterations)
+                {
+                    if (string.IsNullOrEmpty(iter.Cand_Folder) || (string.IsNullOrEmpty(iter.Don_Folder)))
+                    {
+                        reports = false;
+                        break;
+                    }
+                }
             }
 
             run_button.IsEnabled = reports;
@@ -106,8 +144,25 @@ namespace OASim
             try
             {
                 metapolicy_file.textbox.Text = profile.metapolicy_file;
-                candidate_folder.textbox.Text = profile.candidate_folder;
-                donor_folder.textbox.Text = profile.donor_folder;
+				
+                Iterations.Clear();
+                if (profile.iterations != null)
+                {
+                    for (int i = 0; i < profile.iterations.Count; i++)
+                    {
+                        var newiter = new Iteration((i + 1).ToString(), profile.iterations[i].cand_folder, profile.iterations[i].don_folder);
+                        newiter.PropertyChanged += OnTabChanged;
+                        Iterations.Add(newiter);
+                    }
+                }
+                else
+                {
+                    var newiter = new Iteration("1", "", "");
+                    newiter.PropertyChanged += OnTabChanged;
+                    Iterations.Add(newiter);
+                }
+                DataContext = Iterations;
+
                 output_file.textbox.Text = profile.output_file;
                 random_seed.textbox.Text = profile.random_seed;
                 cutoff_date.textbox.Text = profile.cutoff_date;
@@ -121,18 +176,36 @@ namespace OASim
         private void SetUpForm()
         {
             metapolicy_file = new InputFile(this.FindControl<TextBox>("metapolicy_text"), "");
-            candidate_folder = new InputFile(this.FindControl<TextBox>("candidate_text"), "");
-            donor_folder = new InputFile(this.FindControl<TextBox>("donor_text"), "");
             output_file = new InputFile(this.FindControl<TextBox>("output_text"), "");
             random_seed = new InputFile(this.FindControl<TextBox>("seed_text"), "");
             cutoff_date = new InputFile(this.FindControl<TextBox>("cutoff_text"), "");
+
+            IterationTabs = this.FindControl<TabControl>("Iteration_Tabs");
+            Iterations.Add(new Iteration("1", "", ""));
+            DataContext = Iterations;
+
+            Iterations.CollectionChanged += OnCollectionChanged;
+            Iterations[0].PropertyChanged += OnTabChanged;
+        }
+
+        public void OnCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button, MainWindow.reqfields_option, MainWindow.validation_option);
+            Profiles.DisplayUnsavedChanges();
+        }
+
+        public void OnTabChanged(object sender, PropertyChangedEventArgs e)
+        {
+            MainWindow.inputpanel.CheckMRStatus(MainWindow.runmr_button, MainWindow.reqfields_option, MainWindow.validation_option);
+            Profiles.DisplayUnsavedChanges();
         }
 
         public void ClearForm()
         {
             metapolicy_file.textbox.Text = "";
-            candidate_folder.textbox.Text = "";
-            donor_folder.textbox.Text = "";
+            Iterations.Clear();
+            Iterations.Add(new Iteration("1", "", ""));
+            Iterations[0].PropertyChanged += OnTabChanged;
             output_file.textbox.Text = "";
             random_seed.textbox.Text = "";
             cutoff_date.textbox.Text = "";
@@ -160,6 +233,68 @@ namespace OASim
             if (selector != null)
             {
                 textbox.Text = selector.FirstOrDefault();
+            }
+        }
+
+        public void AddTab(object sender, RoutedEventArgs e)
+        {
+            var newiter = new Iteration((Iterations.Count + 1).ToString(), "", "");
+            newiter.PropertyChanged += OnTabChanged;
+            Iterations.Add(newiter);
+            IterationTabs.SelectedItem = newiter;
+        }
+
+        public void RemoveIter(object sender, RoutedEventArgs e)
+        {
+            var selection = IterationTabs.ItemCount;
+            if (selection > 1)
+            {
+                Iterations.RemoveAt(IterationTabs.SelectedIndex);
+                var newvals = 1;
+                foreach (var iter in Iterations)
+                {
+                    iter.Header = newvals.ToString();
+                    newvals++;
+                }
+                Iterations = new ObservableCollection<Iteration>(Iterations);
+                Iterations.CollectionChanged += OnCollectionChanged;
+                DataContext = Iterations;
+            }
+        }
+
+        public async void SelectCandFolder(object sender, RoutedEventArgs e)
+        {
+            OpenFolderDialog folder_selector = new()
+            {
+                Title = "Select Candidate Folder"
+            };
+            var selector = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
+
+            if (selector != null)
+            {
+                var iter = Iterations.ElementAt(IterationTabs.SelectedIndex);
+                iter.Cand_Folder = selector;
+                Iterations = new ObservableCollection<Iteration>(Iterations);
+                Iterations.CollectionChanged += OnCollectionChanged;
+                DataContext = Iterations;
+            }
+        }
+
+        public async void SelectDonFolder(object sender, RoutedEventArgs e)
+        {
+            OpenFolderDialog folder_selector = new()
+            {
+                Title = "Select Donor Folder"
+            };
+            var selector = await folder_selector.ShowAsync((Window)this.GetVisualRoot());
+
+            if (selector != null)
+            {
+                var iter = Iterations.ElementAt(IterationTabs.SelectedIndex);
+                iter.Don_Folder = selector;
+                Iterations = new ObservableCollection<Iteration>(Iterations);
+                Iterations.CollectionChanged += OnCollectionChanged;
+                DataContext = Iterations;
             }
         }
 
@@ -191,13 +326,6 @@ namespace OASim
                     }
                 }
             }
-        }
-
-        public void RemoveLast(object sender, RoutedEventArgs e)
-        {
-            var textbox = this.FindControl<TextBox>((sender as Button).Name.Replace("remove_button", "text"));
-            var newfolders = string.Join(",", textbox.Text.Split(",").SkipLast(1));
-            textbox.Text = newfolders;
         }
        
         public void ShowLogInfo(object sender, RoutedEventArgs e)
