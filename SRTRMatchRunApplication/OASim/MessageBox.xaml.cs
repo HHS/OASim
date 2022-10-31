@@ -12,7 +12,7 @@ namespace OASim
 {
     class MessageBox : Window
     {
-        public static TextBlock msgtext;
+        public static TextBox msgtext;
         public static StackPanel buttonpanel;
 
         public enum MessageType
@@ -58,7 +58,7 @@ namespace OASim
                 Width = width,
                 Height = height
             };
-            msgtext = msgbox.FindControl<TextBlock>("Text");
+            msgtext = msgbox.FindControl<TextBox>("Text");
             msgtext.Text = text;
             msgtext.Width = width * 0.8;
             msgtext.Height = height * 0.8;
@@ -119,7 +119,7 @@ namespace OASim
                 Width = width,
                 Height = height
             };
-            msgtext = msgbox.FindControl<TextBlock>("Text");
+            msgtext = msgbox.FindControl<TextBox>("Text");
             msgtext.Text = text;
             msgtext.Width = width * 0.8;
             msgtext.Height = height * 0.8;
@@ -162,7 +162,7 @@ namespace OASim
                 Width = width,
                 Height = height
             };
-            msgtext = msgbox.FindControl<TextBlock>("Text");
+            msgtext = msgbox.FindControl<TextBox>("Text");
             msgtext.Foreground = new SolidColorBrush(Colors.Red);
             msgtext.TextAlignment = TextAlignment.Center;
 
