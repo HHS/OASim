@@ -74,11 +74,11 @@ namespace SimulationEngine
         {
             // combine all the derived files
             DerivedFieldDescriptors = new List<IFieldDescriptor>();
-            foreach (var policy in descriptor.Policies)
+            foreach (var derivedfile in descriptor.Configuration.Derived)
             {
-                if (!string.IsNullOrWhiteSpace(policy.Derived))
+                if (!string.IsNullOrWhiteSpace(derivedfile))
                 {
-                    DerivedFieldDescriptors.AddRange(DeseralizeDerivedInput(policy.Derived));
+                    DerivedFieldDescriptors.AddRange(DeseralizeDerivedInput(derivedfile));
                 }
             }
             // check that theyre all unique
@@ -90,11 +90,11 @@ namespace SimulationEngine
 
             // combine all the lookup files
             LookUpTableDescriptors = new List<ITableDescriptor>();
-            foreach (var policy in descriptor.Policies)
+            foreach (var lookupfile in descriptor.Configuration.Tables)
             {
-                if (!string.IsNullOrWhiteSpace(policy.Tables))
+                if (!string.IsNullOrWhiteSpace(lookupfile))
                 {
-                    LookUpTableDescriptors.AddRange(DeseralizeTableInput(policy.Tables));
+                    LookUpTableDescriptors.AddRange(DeseralizeTableInput(lookupfile));
                 }
             }
             // check that theyre all unique
