@@ -17,18 +17,23 @@ namespace SimulationEngine
         /// </summary>
         public string Allocation { get; set; }
         /// <summary>
-        /// The location of the yaml file that defines derived field descriptors
+        /// The locations of the yaml files used to create Screens for the PolicySystem
         /// </summary>
-        public string Derived { get; set; }
-        /// <summary>
-        /// The location of the yaml file used to create Screens for the PolicySystem
-        /// </summary>
-        public string Screened { get; set; }
-        /// <summary>
-        /// The location of the yaml file that defines table descriptors 
-        /// </summary>
-        public string Tables { get; set; }
+        public string[] Screened { get; set; }
         public PolicyDescriptor() { }
+    }
+
+    public class ConfigurationDescriptor
+    {
+        /// <summary>
+        /// The locations of the yaml files that define derived field descriptors
+        /// </summary>
+        public string[] Derived { get; set; }
+        /// <summary>
+        /// The locations of the yaml files that define table descriptors 
+        /// </summary>
+        public string[] Tables { get; set; }
+        public ConfigurationDescriptor() { }
     }
 
     public class PlacementModelDescriptor
@@ -75,6 +80,7 @@ namespace SimulationEngine
         /// </summary>
         public string Name { get; set; }
         public List<PolicyDescriptor> Policies { get; set; }
+        public ConfigurationDescriptor Configuration { get; set; }
         public List<PlacementModelDescriptor> PlacementModels { get; set; }
         public List<OrganAllocation> OrganAllocations { get; set; }
         public MetapolicyDescriptor() { }
@@ -91,7 +97,7 @@ namespace SimulationEngine
             }
             catch (Exception e)
             {
-                throw new Exception(e + "\n\nError found in metapolicy file " + input);
+                throw new Exception(e + "\n\nError found in metapolicy file " + metapolicy_path);
             }
             input.Close();
 
@@ -99,10 +105,13 @@ namespace SimulationEngine
             foreach (var policy in Metapolicy.Policies)
             {
                 policy.Allocation = !string.IsNullOrWhiteSpace(policy.Allocation) ? ReturnFullPath(policy.Allocation, metapolicy_path) : null;
-                policy.Derived = !string.IsNullOrWhiteSpace(policy.Derived) ? ReturnFullPath(policy.Derived, metapolicy_path) : null;
-                policy.Screened = !string.IsNullOrWhiteSpace(policy.Screened) ? ReturnFullPath(policy.Screened, metapolicy_path) : null;
-                policy.Tables = !string.IsNullOrWhiteSpace(policy.Tables) ? ReturnFullPath(policy.Tables, metapolicy_path) : null;
+                for (int i = 0; i < policy.Screened.Length; i++)
+                    policy.Screened[i] = !string.IsNullOrWhiteSpace(policy.Screened[i]) ? ReturnFullPath(policy.Screened[i], metapolicy_path) : null;
             }
+            for (int i = 0; i < Metapolicy.Configuration.Derived.Length; i++)
+                Metapolicy.Configuration.Derived[i] = !string.IsNullOrWhiteSpace(Metapolicy.Configuration.Derived[i]) ? ReturnFullPath(Metapolicy.Configuration.Derived[i], metapolicy_path) : null;
+            for (int i = 0; i < Metapolicy.Configuration.Tables.Length; i++)
+                Metapolicy.Configuration.Tables[i] = !string.IsNullOrWhiteSpace(Metapolicy.Configuration.Tables[i]) ? ReturnFullPath(Metapolicy.Configuration.Tables[i], metapolicy_path) : null;
             foreach (var model in Metapolicy.PlacementModels)
             {
                 model.Location = !string.IsNullOrWhiteSpace(model.Location) ? ReturnFullPath(model.Location, metapolicy_path) : null;

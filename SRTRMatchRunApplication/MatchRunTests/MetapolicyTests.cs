@@ -23,9 +23,38 @@ namespace MatchRunTests
         [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\metapolicy\\metapolicy_kp_2b.yml")]
         [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\metapolicy\\metapolicy_li_only.yml")]
         [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b.yml")]
+        [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\multiple_input_files\\metapolicy_kp_2b_scenario_1.yml")]
+        [InlineData( "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\multiple_input_files\\metapolicy_kp_2b_scenario_2.yml")]
         public void MetapolicyDeserializationTest(string FilePath)
         {
             MetapolicyDescriptor DeserializedMetapolicy = DeserializeMetapolicy(FilePath);
+        }
+
+        [Fact]
+        public void MetapolicyDuplicateScreenTest()
+        {
+            var duplicate_screen_metapolicy = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b_duplicate_screen.yml";
+
+            var ex = Assert.Throws<Exception>(() => new Metapolicy(duplicate_screen_metapolicy));
+            Assert.Contains("Error: Screened Fields must be unique. The following fields are repeated: " + Environment.NewLine + "abo_incompat,high_kpdi_young_cand,cand_inactive", ex.Message);
+        }
+
+        [Fact]
+        public void MetapolicyDuplicateTablesTest()
+        {
+            var duplicate_table_metapolicy = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b_duplicate_table.yml";
+
+            var ex = Assert.Throws<Exception>(() => new Metapolicy(duplicate_table_metapolicy));
+            Assert.Contains("Error: Lookup Tables must be unique. The following tables are repeated: " + Environment.NewLine + "match_equiv_tbl_pk,cand_hla_tbl_pk,don_hla_tbl_pk", ex.Message);
+        }
+
+        [Fact]
+        public void MetapolicyDuplicateDerivedFieldsTest()
+        {
+            var duplicate_fields_metapolicy = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b_duplicate_derived.yml";
+
+            var ex = Assert.Throws<Exception>(() => new Metapolicy(duplicate_fields_metapolicy));
+            Assert.Contains("Error: Derived Fields must be unique. The following fields are repeated: " + Environment.NewLine + "abo_compat,one_or_both_kidneys", ex.Message);
         }
 
         [Fact]
