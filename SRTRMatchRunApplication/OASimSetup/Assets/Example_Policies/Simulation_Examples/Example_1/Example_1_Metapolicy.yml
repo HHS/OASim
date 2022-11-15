@@ -26,9 +26,9 @@ OrganAllocations:
           PlacementModel: First In List
           OnSuccess:
             Remove:
-              - ''
+              - 'test'
             EndMatchRun: true
           OnFailure:
             Remove:
-              - ''
+              - 'test'
             EndMatchRun: true
