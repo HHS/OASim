@@ -1,0 +1,33 @@
+Name: Different Rules Based on Donor Age
+RuleList: 
+  - Name: Older Donors
+    DonorFilter: don_age >= 18
+    TierList:
+      - CandidateFilter: Disease_Classification == 'Status 1' && Age < 18
+        SortFields: 
+          - SortNumber: Waiting_Time
+      - CandidateFilter: Disease_Classification == 'Status 1' && Age >= 18
+        SortFields: 
+          - SortNumber: Waiting_Time
+      - CandidateFilter: Disease_Classification == 'Status 2'
+        SortFields: 
+          - SortNumber: Waiting_Time
+      - CandidateFilter: Disease_Classification == 'Status 3' && Age < 18
+        SortFields: 
+          - SortNumber: Waiting_Time
+      - CandidateFilter: Disease_Classification == 'Status 3' && Age >= 18
+        SortFields: 
+          - SortNumber: Waiting_Time
+
+  - Name: Younger Donors
+    DonorFilter: don_age < 18
+    TierList:
+      - CandidateFilter: Disease_Classification == 'Status 3'
+        SortFields: 
+          - SortNumber: Waiting_Time
+      - CandidateFilter: Disease_Classification == 'Status 2'
+        SortFields: 
+          - SortNumber: Waiting_Time
+      - CandidateFilter: Disease_Classification == 'Status 1'
+        SortFields: 
+          - SortNumber: Waiting_Time
