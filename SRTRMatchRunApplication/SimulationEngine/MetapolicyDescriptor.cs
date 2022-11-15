@@ -105,13 +105,20 @@ namespace SimulationEngine
             foreach (var policy in Metapolicy.Policies)
             {
                 policy.Allocation = !string.IsNullOrWhiteSpace(policy.Allocation) ? ReturnFullPath(policy.Allocation, metapolicy_path) : null;
+
+                policy.Screened ??= Array.Empty<string>();
                 for (int i = 0; i < policy.Screened.Length; i++)
                     policy.Screened[i] = !string.IsNullOrWhiteSpace(policy.Screened[i]) ? ReturnFullPath(policy.Screened[i], metapolicy_path) : null;
             }
+
+            Metapolicy.Configuration.Derived ??= Array.Empty<string>();
             for (int i = 0; i < Metapolicy.Configuration.Derived.Length; i++)
                 Metapolicy.Configuration.Derived[i] = !string.IsNullOrWhiteSpace(Metapolicy.Configuration.Derived[i]) ? ReturnFullPath(Metapolicy.Configuration.Derived[i], metapolicy_path) : null;
+
+            Metapolicy.Configuration.Tables ??= Array.Empty<string>();
             for (int i = 0; i < Metapolicy.Configuration.Tables.Length; i++)
                 Metapolicy.Configuration.Tables[i] = !string.IsNullOrWhiteSpace(Metapolicy.Configuration.Tables[i]) ? ReturnFullPath(Metapolicy.Configuration.Tables[i], metapolicy_path) : null;
+            
             foreach (var model in Metapolicy.PlacementModels)
             {
                 model.Location = !string.IsNullOrWhiteSpace(model.Location) ? ReturnFullPath(model.Location, metapolicy_path) : null;
