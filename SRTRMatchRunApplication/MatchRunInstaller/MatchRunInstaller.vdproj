@@ -69,6 +69,12 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_5937B289D4CE47E08D4F2DF58405E91B"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_5F1483B2DBD9486CB13E40E4C8D4CAF9"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -76,6 +82,12 @@
         "Entry"
         {
         "MsmKey" = "8:_635755B0A3CA43489540526AEC66501F"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_70496517E48E444B90601C37F19D61F7"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -334,7 +346,7 @@
                 {
                 "Name" = "8:.NET Framework"
                 "Message" = "8:[VSDNETMSG]"
-                "FrameworkVersion" = "8:.NETFramework,Version=v4.6.1"
+                "FrameworkVersion" = "8:v4.6.1"
                 "AllowLaterVersions" = "11:FALSE"
                 "InstallUrl" = "8:http://go.microsoft.com/fwlink/?LinkId=671728"
                 }
@@ -1199,7 +1211,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:OASim"
         "ProductCode" = "8:{662C00F6-F376-4712-B641-B4DE378AD809}"
-        "PackageCode" = "8:{5A03469D-987D-4B2A-9ED8-7C0EC220BF4B}"
+        "PackageCode" = "8:{6B80694B-24D7-40BF-89E8-C472C287A559}"
         "UpgradeCode" = "8:{F3110B6D-7127-4AB6-AB11-30A9F0D81FE7}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -1222,7 +1234,7 @@
         "UseSystemSearchPath" = "11:TRUE"
         "TargetPlatform" = "3:1"
         "PreBuildEvent" = "8:"
-        "PostBuildEvent" = "8:\"c:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.18362.0\\x86\\MsiInfo.exe\" $(BuiltOuputPath) -w 10 && cscript //nologo \"$(ProjectDir)WiRunSql.vbs\" \"$(BuiltOuputPath)\" \"INSERT INTO Property(Property, Value) VALUES ('DISABLEADVTSHORTCUTS', '1')\""
+        "PostBuildEvent" = "8:\"c:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.19041.0\\x86\\MsiInfo.exe\" $(BuiltOuputPath) -w 10 && cscript //nologo \"$(ProjectDir)WiRunSql.vbs\" \"$(BuiltOuputPath)\" \"INSERT INTO Property(Property, Value) VALUES ('DISABLEADVTSHORTCUTS', '1')\""
         "RunPostBuildEvent" = "3:0"
         }
         "Registry"
@@ -1291,34 +1303,6 @@
         }
         "Shortcut"
         {
-            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_05150CFE67DF4B0CAE8B50597069C7C5"
-            {
-            "Name" = "8:MRCalc"
-            "Arguments" = "8:"
-            "Description" = "8:"
-            "ShowCmd" = "3:1"
-            "IconIndex" = "3:0"
-            "Transitive" = "11:FALSE"
-            "Target" = "8:_CF5E4197EE054401910BE60A55E26ED3"
-            "Folder" = "8:_5D9DDAA5B5AB47A0950269911D7FABB9"
-            "WorkingFolder" = "8:_640504F652E6474BB8F2958E4C6A421C"
-            "Icon" = "8:_BB35DC0E41EF42B6BD1210CB3E226C59"
-            "Feature" = "8:"
-            }
-            "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_411A386CC8374CD8B891BCF977443F26"
-            {
-            "Name" = "8:OASim"
-            "Arguments" = "8:"
-            "Description" = "8:"
-            "ShowCmd" = "3:1"
-            "IconIndex" = "3:0"
-            "Transitive" = "11:FALSE"
-            "Target" = "8:_8CEDF814CBE747EFB2542813961419D2"
-            "Folder" = "8:_5D9DDAA5B5AB47A0950269911D7FABB9"
-            "WorkingFolder" = "8:_640504F652E6474BB8F2958E4C6A421C"
-            "Icon" = "8:_E5141A282C194BD6858B2BE9877A2B9C"
-            "Feature" = "8:"
-            }
         }
         "UserInterface"
         {
@@ -1671,7 +1655,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_3AF991B9E83C44028E890C37B3E121BE"
             {
-            "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Release\\netcoreapp3.1\\win-x64\\MatchRunProfileUpdater.exe"
+            "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Release\\net6.0\\win-x64\\apphost.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1698,9 +1682,65 @@
                 {
                 }
             }
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_5937B289D4CE47E08D4F2DF58405E91B"
+            {
+            "SourcePath" = "8:..\\OASim\\obj\\Release\\net6.0\\OASim.dll"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_5D9DDAA5B5AB47A0950269911D7FABB9"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            "ProjectOutputGroupRegister" = "3:1"
+            "OutputConfiguration" = "8:"
+            "OutputGroupCanonicalName" = "8:Built"
+            "OutputProjectGuid" = "8:{859D56AF-980C-4F08-923A-C41AB9E70994}"
+            "ShowKeyOutput" = "11:TRUE"
+                "ExcludeFilters"
+                {
+                }
+            }
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_70496517E48E444B90601C37F19D61F7"
+            {
+            "SourcePath" = "8:..\\MRCalc\\obj\\Release\\net6.0\\MRCalc.dll"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_5D9DDAA5B5AB47A0950269911D7FABB9"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            "ProjectOutputGroupRegister" = "3:1"
+            "OutputConfiguration" = "8:"
+            "OutputGroupCanonicalName" = "8:Built"
+            "OutputProjectGuid" = "8:{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}"
+            "ShowKeyOutput" = "11:TRUE"
+                "ExcludeFilters"
+                {
+                }
+            }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_8CEDF814CBE747EFB2542813961419D2"
             {
-            "SourcePath" = "8:..\\OASim\\obj\\Release\\netcoreapp3.1\\win-x64\\OASim.exe"
+            "SourcePath" = "8:..\\OASim\\obj\\Release\\net6.0\\win-x64\\apphost.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1729,7 +1769,7 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_90C2F8CB73764F9EBA76B30CE9A07CF5"
             {
-            "SourcePath" = "8:..\\..\\..\\builds\\win\\cli\\MatchRunCLI.exe"
+            "SourcePath" = "8:..\\MatchRunCLI\\bin\\Publish\\net6.0\\win\\MatchRunCLI.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1758,7 +1798,7 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_CF5E4197EE054401910BE60A55E26ED3"
             {
-            "SourcePath" = "8:..\\MRCalc\\obj\\Release\\netcoreapp3.1\\win-x64\\MRCalc.exe"
+            "SourcePath" = "8:..\\MRCalc\\obj\\Release\\net6.0\\win-x64\\apphost.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
@@ -1787,7 +1827,7 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_E4565DD759F14F578F529C9E26E9F336"
             {
-            "SourcePath" = "8:..\\..\\..\\builds\\win\\cli\\OASimCLI.exe"
+            "SourcePath" = "8:..\\OASimCLI\\bin\\Publish\\net6.0\\win\\OASimCLI.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_640504F652E6474BB8F2958E4C6A421C"
