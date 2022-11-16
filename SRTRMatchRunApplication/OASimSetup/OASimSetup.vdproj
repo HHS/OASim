@@ -15,7 +15,67 @@
     {
         "Entry"
         {
+        "MsmKey" = "8:_01B33C3C61B64CF3A85C114EE27BB4EE"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_0A7137B912C44740B39FFDCEBC6E3A70"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_0C599AE6AF544B86AC12C9AA86CE43DE"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_197D120C7FA546199D4E168B8E26A1CD"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_1FB61C6355474FAEBCD7D4D5D2BC90F0"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_266BDB2599AB457C9AED2D61961A4824"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_287B26D780B646EB827101543824DF90"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_29CEDE140EDE4258807F01EF85BB5967"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_308C12C0E91D41C4B15FD19C87569CB7"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_4428D93B50114A8E9EA1B9E55E398939"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_5D86C225C76D408588ECBD804F74E65B"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -27,7 +87,43 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_7403B4EAEAC74EA7923588BE8B9D1EAD"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_7E59DAA0C6CE44D09BA4779C71C18294"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_82522B7B0896417EB9880B0BB9D6B32D"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_8919B22A3821498DB8DBB8208211010B"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_8B04B5A4F2F8444C952A9FAE5D094BB8"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_92808D1A613E47EDA908E619739C6721"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_954B9B26234A4C6B811A058EC3901494"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -51,7 +147,91 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_AEA79E440F284B0F9C139689DA4B295D"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_B546A01F8E774F48B7CE70B3627D4CF6"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_C17882E36F854F2DA6F1F84623FEEDA7"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_C8E3DF6913C44054B2BAB6EF08C5A18F"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_CEB68BBD4FE94019B9071F384248D148"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_D372D80AD8184287AFB3EFD1E4FE156F"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_D3DFEC2AA3434989909D3EA88B3BA586"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_D5F8493FFE1C4316B479FDDDC0842613"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_D9CB2542A30C47239CAF2290C010FB94"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_DBD26290F10249C0BBB778C8DFE77E6C"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_E3A06262322D4F669EA12BA4F6D09A0B"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_F0F1AB8FFEAF41AFAC520311AB81747A"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_F5671F8E2CB8467580A8CEA7C1979AEB"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_F7234B491B0B4EAEB93C10FD9F7035C7"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_FC1062096F51456BABE0EB898A814CE6"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -152,12 +332,312 @@
         }
         "File"
         {
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_01B33C3C61B64CF3A85C114EE27BB4EE"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\donor_filter_policy.yml"
+            "TargetName" = "8:donor_filter_policy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_0A7137B912C44740B39FFDCEBC6E3A70"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_3\\height_ratio_policy_age.yml"
+            "TargetName" = "8:height_ratio_policy_age.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_8E2E4AA627D9462A8281BA33B49CC82A"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_0C599AE6AF544B86AC12C9AA86CE43DE"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Donor_Data\\donor.csv"
+            "TargetName" = "8:donor.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_BF5323B6512D4326A4E4A789BD762948"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_197D120C7FA546199D4E168B8E26A1CD"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\example_older_donor_data.csv"
+            "TargetName" = "8:example_older_donor_data.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_1FB61C6355474FAEBCD7D4D5D2BC90F0"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\candidate_screening.yml"
+            "TargetName" = "8:candidate_screening.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_266BDB2599AB457C9AED2D61961A4824"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\first_in_list_placement.yml"
+            "TargetName" = "8:first_in_list_placement.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_5853986427794753B43CC637A1CD3620"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_287B26D780B646EB827101543824DF90"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_4\\Candidate_Data\\changing_candidate_data.csv"
+            "TargetName" = "8:changing_candidate_data.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_799274DDD6844634BC95F75AD1F13CF4"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_29CEDE140EDE4258807F01EF85BB5967"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\single_cand_grouping_policy.yml"
+            "TargetName" = "8:single_cand_grouping_policy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_308C12C0E91D41C4B15FD19C87569CB7"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_3\\Example_3_Metapolicy.yml"
+            "TargetName" = "8:Example_3_Metapolicy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_8E2E4AA627D9462A8281BA33B49CC82A"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_4428D93B50114A8E9EA1B9E55E398939"
             {
             "SourcePath" = "8:Assets\\banner.png"
             "TargetName" = "8:banner.png"
             "Tag" = "8:"
             "Folder" = "8:_1236F8C5E1B54F9C9E11B8D395164EA0"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_5D86C225C76D408588ECBD804F74E65B"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_2\\Example_2_Metapolicy.yml"
+            "TargetName" = "8:Example_2_Metapolicy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_6CDE9A988BED46AAB0817447E011739D"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_7403B4EAEAC74EA7923588BE8B9D1EAD"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\height_ratio_calc_derived_fields.yml"
+            "TargetName" = "8:height_ratio_calc_derived_fields.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_7E59DAA0C6CE44D09BA4779C71C18294"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_4\\time_to_donor_event_derived.yml"
+            "TargetName" = "8:time_to_donor_event_derived.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_9F305ADE62BB491D9DD014A6D134CB08"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_82522B7B0896417EB9880B0BB9D6B32D"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\height_ratio_policy.yml"
+            "TargetName" = "8:height_ratio_policy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8919B22A3821498DB8DBB8208211010B"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_3\\Candidate_Data\\changing_candidate_data.csv"
+            "TargetName" = "8:changing_candidate_data.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_882DBA6838B14A0588CAB97402571E24"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8B04B5A4F2F8444C952A9FAE5D094BB8"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_4\\Candidate_Data\\static_candidate_data.csv"
+            "TargetName" = "8:static_candidate_data.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_799274DDD6844634BC95F75AD1F13CF4"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -192,12 +672,312 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_954B9B26234A4C6B811A058EC3901494"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Donor_Data\\donor_organs.csv"
+            "TargetName" = "8:donor_organs.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_BF5323B6512D4326A4E4A789BD762948"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_AEA79E440F284B0F9C139689DA4B295D"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_1\\Example_1_Metapolicy.yml"
+            "TargetName" = "8:Example_1_Metapolicy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_E009BC3867EA46869C57637AFCF7157C"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B546A01F8E774F48B7CE70B3627D4CF6"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\example_younger_donor_data.csv"
+            "TargetName" = "8:example_younger_donor_data.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_C17882E36F854F2DA6F1F84623FEEDA7"
+            {
+            "SourcePath" = "8:Assets\\profiles\\OASim\\profiles.json"
+            "TargetName" = "8:profiles.json"
+            "Tag" = "8:"
+            "Folder" = "8:_2A91C371ABDC4059B22C0A2A6D107C8A"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_C8E3DF6913C44054B2BAB6EF08C5A18F"
+            {
+            "SourcePath" = "8:Assets\\profiles\\MRCalc\\profiles.json"
+            "TargetName" = "8:profiles.json"
+            "Tag" = "8:"
+            "Folder" = "8:_BE867CA3159C400C96278BBDCC00B7E8"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_CEB68BBD4FE94019B9071F384248D148"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_4\\time_to_donor_event_policy.yml"
+            "TargetName" = "8:time_to_donor_event_policy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_9F305ADE62BB491D9DD014A6D134CB08"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_D372D80AD8184287AFB3EFD1E4FE156F"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_1\\Candidate_Data\\candidate.csv"
+            "TargetName" = "8:candidate.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_B5D2A4C6001B48EA856EFC876E61F942"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_D3DFEC2AA3434989909D3EA88B3BA586"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_2\\screening_added_date.yml"
+            "TargetName" = "8:screening_added_date.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_6CDE9A988BED46AAB0817447E011739D"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_D5F8493FFE1C4316B479FDDDC0842613"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_4\\Example_4_Metapolicy.yml"
+            "TargetName" = "8:Example_4_Metapolicy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_9F305ADE62BB491D9DD014A6D134CB08"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_D9CB2542A30C47239CAF2290C010FB94"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\distance_calc_derived_fields.yml"
+            "TargetName" = "8:distance_calc_derived_fields.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_DBD26290F10249C0BBB778C8DFE77E6C"
             {
             "SourcePath" = "8:Assets\\mrcalc.ico"
             "TargetName" = "8:mrcalc.ico"
             "Tag" = "8:"
             "Folder" = "8:_1236F8C5E1B54F9C9E11B8D395164EA0"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_E3A06262322D4F669EA12BA4F6D09A0B"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_3\\Candidate_Data\\static_candidate_data.csv"
+            "TargetName" = "8:static_candidate_data.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_882DBA6838B14A0588CAB97402571E24"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F0F1AB8FFEAF41AFAC520311AB81747A"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\two_cand_groupings_policy.yml"
+            "TargetName" = "8:two_cand_groupings_policy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F5671F8E2CB8467580A8CEA7C1979AEB"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\example_candidate_data.csv"
+            "TargetName" = "8:example_candidate_data.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F7234B491B0B4EAEB93C10FD9F7035C7"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\Simulation_Examples\\Example_2\\Candidate_Data\\candidate.csv"
+            "TargetName" = "8:candidate.csv"
+            "Tag" = "8:"
+            "Folder" = "8:_99E7B6EB3C4E4EDF9982EC587787F9FE"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_FC1062096F51456BABE0EB898A814CE6"
+            {
+            "SourcePath" = "8:Assets\\Example_Policies\\distance_policy.yml"
+            "TargetName" = "8:distance_policy.yml"
+            "Tag" = "8:"
+            "Folder" = "8:_399CC8B172D6457A97FEAA62A0D11115"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -273,6 +1053,193 @@
             "Property" = "8:ProgramMenuFolder"
                 "Folders"
                 {
+                }
+            }
+            "{1525181F-901A-416C-8A58-119130FE478E}:_AB4068C41E1F4ACAB96ACB89120B07C3"
+            {
+            "Name" = "8:#1918"
+            "AlwaysCreate" = "11:FALSE"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Property" = "8:PersonalFolder"
+                "Folders"
+                {
+                    "{9EF0B969-E518-4E46-987F-47570745A589}:_72AF1EB7275549F6A66063A0E43AF649"
+                    {
+                    "Name" = "8:Organ Allocation Policy Files"
+                    "AlwaysCreate" = "11:FALSE"
+                    "Condition" = "8:"
+                    "Transitive" = "11:FALSE"
+                    "Property" = "8:_84A787BDDFD146C294A653DA50C92997"
+                        "Folders"
+                        {
+                            "{9EF0B969-E518-4E46-987F-47570745A589}:_399CC8B172D6457A97FEAA62A0D11115"
+                            {
+                            "Name" = "8:Example_Policies"
+                            "AlwaysCreate" = "11:FALSE"
+                            "Condition" = "8:"
+                            "Transitive" = "11:FALSE"
+                            "Property" = "8:_55814B9578154C4AA31A2709BF44ABD1"
+                                "Folders"
+                                {
+                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_5853986427794753B43CC637A1CD3620"
+                                    {
+                                    "Name" = "8:Simulation_Examples"
+                                    "AlwaysCreate" = "11:FALSE"
+                                    "Condition" = "8:"
+                                    "Transitive" = "11:FALSE"
+                                    "Property" = "8:_9B5BBD5B73634FC18A9194429847A115"
+                                        "Folders"
+                                        {
+                                            "{9EF0B969-E518-4E46-987F-47570745A589}:_6CDE9A988BED46AAB0817447E011739D"
+                                            {
+                                            "Name" = "8:Example_2"
+                                            "AlwaysCreate" = "11:FALSE"
+                                            "Condition" = "8:"
+                                            "Transitive" = "11:FALSE"
+                                            "Property" = "8:_3953ACA6A7954B0897800A32B4730BAD"
+                                                "Folders"
+                                                {
+                                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_99E7B6EB3C4E4EDF9982EC587787F9FE"
+                                                    {
+                                                    "Name" = "8:Candidate_Data"
+                                                    "AlwaysCreate" = "11:FALSE"
+                                                    "Condition" = "8:"
+                                                    "Transitive" = "11:FALSE"
+                                                    "Property" = "8:_80675BC3086B448E86AA58BBA66E2419"
+                                                        "Folders"
+                                                        {
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            "{9EF0B969-E518-4E46-987F-47570745A589}:_8E2E4AA627D9462A8281BA33B49CC82A"
+                                            {
+                                            "Name" = "8:Example_3"
+                                            "AlwaysCreate" = "11:FALSE"
+                                            "Condition" = "8:"
+                                            "Transitive" = "11:FALSE"
+                                            "Property" = "8:_C7390F2639B14450B50A7DCBE8391B48"
+                                                "Folders"
+                                                {
+                                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_882DBA6838B14A0588CAB97402571E24"
+                                                    {
+                                                    "Name" = "8:Candidate_Data"
+                                                    "AlwaysCreate" = "11:FALSE"
+                                                    "Condition" = "8:"
+                                                    "Transitive" = "11:FALSE"
+                                                    "Property" = "8:_7631C11B17C44FE48E426D55DC710DDE"
+                                                        "Folders"
+                                                        {
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            "{9EF0B969-E518-4E46-987F-47570745A589}:_9F305ADE62BB491D9DD014A6D134CB08"
+                                            {
+                                            "Name" = "8:Example_4"
+                                            "AlwaysCreate" = "11:FALSE"
+                                            "Condition" = "8:"
+                                            "Transitive" = "11:FALSE"
+                                            "Property" = "8:_68C84225F5A0423887094C63DE959033"
+                                                "Folders"
+                                                {
+                                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_799274DDD6844634BC95F75AD1F13CF4"
+                                                    {
+                                                    "Name" = "8:Candidate_Data"
+                                                    "AlwaysCreate" = "11:FALSE"
+                                                    "Condition" = "8:"
+                                                    "Transitive" = "11:FALSE"
+                                                    "Property" = "8:_B5F5BF9B58084CC2927612D0E79091A2"
+                                                        "Folders"
+                                                        {
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            "{9EF0B969-E518-4E46-987F-47570745A589}:_BF5323B6512D4326A4E4A789BD762948"
+                                            {
+                                            "Name" = "8:Donor_Data"
+                                            "AlwaysCreate" = "11:FALSE"
+                                            "Condition" = "8:"
+                                            "Transitive" = "11:FALSE"
+                                            "Property" = "8:_0F7773ACCC3E4D81831A7167286B186D"
+                                                "Folders"
+                                                {
+                                                }
+                                            }
+                                            "{9EF0B969-E518-4E46-987F-47570745A589}:_E009BC3867EA46869C57637AFCF7157C"
+                                            {
+                                            "Name" = "8:Example_1"
+                                            "AlwaysCreate" = "11:FALSE"
+                                            "Condition" = "8:"
+                                            "Transitive" = "11:FALSE"
+                                            "Property" = "8:_38576C8AE91C45D8993135B92C43C415"
+                                                "Folders"
+                                                {
+                                                    "{9EF0B969-E518-4E46-987F-47570745A589}:_B5D2A4C6001B48EA856EFC876E61F942"
+                                                    {
+                                                    "Name" = "8:Candidate_Data"
+                                                    "AlwaysCreate" = "11:FALSE"
+                                                    "Condition" = "8:"
+                                                    "Transitive" = "11:FALSE"
+                                                    "Property" = "8:_A9B1E39ECCE340FAA8D2B54DA3662A98"
+                                                        "Folders"
+                                                        {
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            "{1525181F-901A-416C-8A58-119130FE478E}:_CC1E1E1658614178B417DBDFD603E6F5"
+            {
+            "Name" = "8:#1915"
+            "AlwaysCreate" = "11:FALSE"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Property" = "8:AppDataFolder"
+                "Folders"
+                {
+                    "{9EF0B969-E518-4E46-987F-47570745A589}:_3AF7D6398FA74BD8B7F037EEDE58B1C8"
+                    {
+                    "Name" = "8:SRTR"
+                    "AlwaysCreate" = "11:FALSE"
+                    "Condition" = "8:"
+                    "Transitive" = "11:FALSE"
+                    "Property" = "8:_94C72E5B84224BB3A1C56257493FBEB7"
+                        "Folders"
+                        {
+                            "{9EF0B969-E518-4E46-987F-47570745A589}:_2A91C371ABDC4059B22C0A2A6D107C8A"
+                            {
+                            "Name" = "8:OASim"
+                            "AlwaysCreate" = "11:FALSE"
+                            "Condition" = "8:"
+                            "Transitive" = "11:FALSE"
+                            "Property" = "8:_651EF8DCE9674DFDA88F6CBF2D71A455"
+                                "Folders"
+                                {
+                                }
+                            }
+                            "{9EF0B969-E518-4E46-987F-47570745A589}:_BE867CA3159C400C96278BBDCC00B7E8"
+                            {
+                            "Name" = "8:MRCalc"
+                            "AlwaysCreate" = "11:FALSE"
+                            "Condition" = "8:"
+                            "Transitive" = "11:FALSE"
+                            "Property" = "8:_AD61787DBB534309BD8D924072D758AD"
+                                "Folders"
+                                {
+                                }
+                            }
+                        }
+                    }
                 }
             }
             "{1525181F-901A-416C-8A58-119130FE478E}:_D98C013003224A159CF6FDE94C3C8D97"
