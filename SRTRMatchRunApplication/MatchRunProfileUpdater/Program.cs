@@ -93,7 +93,7 @@ namespace MatchRunProfileUpdater
             string newpath;
             if ((args[1] == "add") && !currentpath.Contains("OASim"))
             {
-                newpath = Path.Combine(currentpath, oasimpath, mrcalcpath);
+                newpath = Path.Combine(currentpath, oasimpath + mrcalcpath);
                 env.SetValue("Path", newpath);
                 Console.WriteLine("Path updated with {0} and {1}", oasimpath, mrcalcpath);
             }
