@@ -93,6 +93,12 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_7498C8C81ED34BCF9A093293379F70BF"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_7E59DAA0C6CE44D09BA4779C71C18294"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -307,6 +313,34 @@
     {
         "CustomAction"
         {
+            "{4AA51A2D-7D85-4A59-BA75-B0809FC8B380}:_0A150B13EDAD4C6C930134ED9B643489"
+            {
+            "Name" = "8:Publish Items from MatchRunProfileUpdater (Active)"
+            "Condition" = "8:"
+            "Object" = "8:_7498C8C81ED34BCF9A093293379F70BF"
+            "FileType" = "3:2"
+            "InstallAction" = "3:1"
+            "Arguments" = "8:{MyDocLocation} add"
+            "EntryPoint" = "8:"
+            "Sequence" = "3:1"
+            "Identifier" = "8:_E3BA1C02_1A5E_40CB_AD61_86024B94E32B"
+            "InstallerClass" = "11:FALSE"
+            "CustomActionData" = "8:"
+            }
+            "{4AA51A2D-7D85-4A59-BA75-B0809FC8B380}:_E2E9B93DE74E47D3BDCB17EDA995291D"
+            {
+            "Name" = "8:Publish Items from MatchRunProfileUpdater (Active)"
+            "Condition" = "8:"
+            "Object" = "8:_7498C8C81ED34BCF9A093293379F70BF"
+            "FileType" = "3:2"
+            "InstallAction" = "3:4"
+            "Arguments" = "8:{MyDocLocation} remove"
+            "EntryPoint" = "8:"
+            "Sequence" = "3:1"
+            "Identifier" = "8:_7B2EA6F9_7B2D_4A2F_8EF8_770E9FA7A5A4"
+            "InstallerClass" = "11:FALSE"
+            "CustomActionData" = "8:"
+            }
         }
         "DefaultFeature"
         {
@@ -1793,6 +1827,35 @@
             "OutputProjectGuid" = "8:{859D56AF-980C-4F08-923A-C41AB9E70994}"
             "ShowKeyOutput" = "11:TRUE"
             "PublishProfilePath" = "8:Properties\\PublishProfiles\\win-x64 release.pubxml"
+                "ExcludeFilters"
+                {
+                }
+            }
+            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_7498C8C81ED34BCF9A093293379F70BF"
+            {
+            "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Debug\\net6.0\\apphost.exe"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_1236F8C5E1B54F9C9E11B8D395164EA0"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            "ProjectOutputGroupRegister" = "3:1"
+            "OutputConfiguration" = "8:"
+            "OutputGroupCanonicalName" = "8:PublishItems"
+            "OutputProjectGuid" = "8:{98484D99-EA51-44CF-8614-EBDC30767719}"
+            "ShowKeyOutput" = "11:TRUE"
+            "PublishProfilePath" = "8:Properties\\PublishProfiles\\FolderProfile.pubxml"
                 "ExcludeFilters"
                 {
                 }
