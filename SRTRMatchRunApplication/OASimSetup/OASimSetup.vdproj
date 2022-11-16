@@ -551,7 +551,7 @@
             "SourcePath" = "8:Assets\\banner.png"
             "TargetName" = "8:banner.png"
             "Tag" = "8:"
-            "Folder" = "8:_76AF93D9DB7A401191B82DAEDE352E31"
+            "Folder" = "8:_7BB2397288964EB2AC9EC87073168201"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -778,7 +778,7 @@
             "ReadOnly" = "11:FALSE"
             "Hidden" = "11:FALSE"
             "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
+            "Permanent" = "11:TRUE"
             "SharedLegacy" = "11:FALSE"
             "PackageAs" = "3:1"
             "Register" = "3:1"
@@ -798,7 +798,7 @@
             "ReadOnly" = "11:FALSE"
             "Hidden" = "11:FALSE"
             "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
+            "Permanent" = "11:TRUE"
             "SharedLegacy" = "11:FALSE"
             "PackageAs" = "3:1"
             "Register" = "3:1"
@@ -911,7 +911,7 @@
             "SourcePath" = "8:Assets\\mrcalc.ico"
             "TargetName" = "8:mrcalc.ico"
             "Tag" = "8:"
-            "Folder" = "8:_76AF93D9DB7A401191B82DAEDE352E31"
+            "Folder" = "8:_10CC83D5EBAB407AB98A4B5C8B18FADA"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -1042,6 +1042,17 @@
             "Property" = "8:LOCALAPPDATAFOLDER"
                 "Folders"
                 {
+                    "{9EF0B969-E518-4E46-987F-47570745A589}:_10CC83D5EBAB407AB98A4B5C8B18FADA"
+                    {
+                    "Name" = "8:MRCalc"
+                    "AlwaysCreate" = "11:FALSE"
+                    "Condition" = "8:"
+                    "Transitive" = "11:FALSE"
+                    "Property" = "8:_55613B9D04414C39B4A7EDC431C78CC1"
+                        "Folders"
+                        {
+                        }
+                    }
                     "{9EF0B969-E518-4E46-987F-47570745A589}:_76AF93D9DB7A401191B82DAEDE352E31"
                     {
                     "Name" = "8:OASim"
@@ -1049,6 +1060,17 @@
                     "Condition" = "8:"
                     "Transitive" = "11:FALSE"
                     "Property" = "8:_29DF9F2208D54704AF660B8F96992845"
+                        "Folders"
+                        {
+                        }
+                    }
+                    "{9EF0B969-E518-4E46-987F-47570745A589}:_7BB2397288964EB2AC9EC87073168201"
+                    {
+                    "Name" = "8:Shared"
+                    "AlwaysCreate" = "11:FALSE"
+                    "Condition" = "8:"
+                    "Transitive" = "11:FALSE"
+                    "Property" = "8:_A5FE970DD2304706921E62CD279833C7"
                         "Folders"
                         {
                         }
@@ -1315,7 +1337,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:OASim"
         "ProductCode" = "8:{F9CC46B9-AE72-4259-9110-7910B4222955}"
-        "PackageCode" = "8:{E5AA9AF6-7E55-4F0C-A8E5-B95C9B10DE87}"
+        "PackageCode" = "8:{0734C70F-57CC-49B6-871F-3DCC899BF591}"
         "UpgradeCode" = "8:{73D4A1EF-0C65-455C-93FB-AEF2FAB34BCF}"
         "AspNetVersion" = "8:4.0.30319.0"
         "RestartWWWService" = "11:FALSE"
@@ -1815,7 +1837,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_6E19E636E0C348E5A7C16F2E6EA8DE99"
             {
-            "SourcePath" = "8:..\\OASim\\obj\\Release\\net6.0\\win-x64\\apphost.exe"
+            "SourcePath" = "8:..\\OASim\\bin\\Publish\\net6.0\\win\\OASim.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_76AF93D9DB7A401191B82DAEDE352E31"
@@ -1844,10 +1866,10 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_7498C8C81ED34BCF9A093293379F70BF"
             {
-            "SourcePath" = "8:..\\MatchRunProfileUpdater\\obj\\Debug\\net6.0\\apphost.exe"
+            "SourcePath" = "8:..\\MatchRunProfileUpdater\\bin\\Publish\\net6.0\\MatchRunProfileUpdater.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
-            "Folder" = "8:_76AF93D9DB7A401191B82DAEDE352E31"
+            "Folder" = "8:_7BB2397288964EB2AC9EC87073168201"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -1873,10 +1895,10 @@
             }
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_969994C5ABF64D7E8A6304C3754B81DA"
             {
-            "SourcePath" = "8:..\\MRCalc\\obj\\Release\\net6.0\\win-x64\\apphost.exe"
+            "SourcePath" = "8:..\\MRCalc\\bin\\Publish\\net6.0\\win\\MRCalc.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
-            "Folder" = "8:_76AF93D9DB7A401191B82DAEDE352E31"
+            "Folder" = "8:_10CC83D5EBAB407AB98A4B5C8B18FADA"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
@@ -1905,7 +1927,7 @@
             "SourcePath" = "8:..\\MatchRunCLI\\bin\\Publish\\net6.0\\win\\MatchRunCLI.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
-            "Folder" = "8:_76AF93D9DB7A401191B82DAEDE352E31"
+            "Folder" = "8:_10CC83D5EBAB407AB98A4B5C8B18FADA"
             "Condition" = "8:"
             "Transitive" = "11:FALSE"
             "Vital" = "11:TRUE"
