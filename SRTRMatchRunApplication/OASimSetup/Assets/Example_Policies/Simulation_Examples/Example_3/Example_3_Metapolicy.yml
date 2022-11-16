@@ -1,0 +1,34 @@
+Name: Example 3
+
+Policies:
+    - Name: Height Ratio Age
+      Allocation: height_ratio_policy_age.yml
+      Screened: 
+        - ../../candidate_screening.yml
+        
+Configuration:
+    Derived:
+      - ../../height_ratio_calc_derived_fields.yml
+      
+PlacementModels:
+    - Name: First In List
+      Location: ../first_in_list_placement.yml
+      Type: 0
+
+OrganAllocations:
+    - Name: Example 3
+      PolicyFilter: true
+      ListingFilter: true
+      Policy: Height Ratio Age
+      MatchRunSegments:
+        - Name: Full Allocation
+          SegmentFilter: true
+          PlacementModel: First In List
+          OnSuccess:
+            Remove:
+              - 'organ'
+            EndMatchRun: true
+          OnFailure:
+            Remove:
+              - 'organ'
+            EndMatchRun: true

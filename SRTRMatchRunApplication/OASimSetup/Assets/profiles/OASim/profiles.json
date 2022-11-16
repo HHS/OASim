@@ -25,15 +25,10 @@
 	},
 	{
 		"name": "Simulation Tutorial: Example 3",
-		"policy": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_3\\height_ratio_policy_age.yml",
-		"derived": "{MyDocLocation}\\Example_Policies\\height_ratio_calc_derived_fields.yml",
-		"screened": "{MyDocLocation}\\Example_Policies\\candidate_screening.yml",
-		"placementmodel": "{MyDocLocation}\\Example_Policies\\first_in_list_placement.yml",
-		"model_type": 0,
-		"random_seed": null,
-		"tables": null,
-		"candidate_folder": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_3\\Candidate_Data",
-		"donor_folder": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data",
+		"metapolicy_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_3\\Example_3_Metapolicy.yml",
+		"iterations":[{
+			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_3\\Candidate_Data",
+			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
 		"output_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_3\\Example_3_Results.csv"
 	},
 	{
