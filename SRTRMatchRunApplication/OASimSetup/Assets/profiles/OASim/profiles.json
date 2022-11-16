@@ -5,7 +5,7 @@
 		"iterations":[{
 			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_1\\Candidate_Data",
 			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
-		"output_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_1\\Example_1_Results.csv"
+		"output_file": "{MyDocLocation}\\OASim Output\\Example_1_Results.csv"
 	},
 	{
 		"name": "Simulation Tutorial: Example 1",
@@ -13,7 +13,7 @@
 		"iterations":[{
 			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_1\\Candidate_Data",
 			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
-		"output_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_1\\Example_1_Results.csv"
+		"output_file": "{MyDocLocation}\\OASim Output\\Example_1_Results.csv"
 	},
 	{
 		"name": "Simulation Tutorial: Example 2",
@@ -21,7 +21,7 @@
 		"iterations":[{
 			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_2\\Candidate_Data",
 			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
-		"output_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_2\\Example_2_Results.csv"
+		"output_file": "{MyDocLocation}\\OASim Output\\Example_2_Results.csv"
 	},
 	{
 		"name": "Simulation Tutorial: Example 3",
@@ -29,7 +29,7 @@
 		"iterations":[{
 			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_3\\Candidate_Data",
 			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
-		"output_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_3\\Example_3_Results.csv"
+		"output_file": "{MyDocLocation}\\OASim Output\\Example_3_Results.csv"
 	},
 	{
 		"name": "Simulation Tutorial: Example 4",
@@ -37,6 +37,6 @@
 		"iterations":[{
 			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_4\\Candidate_Data",
 			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
-		"output_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_4\\Example_4_Results.csv"
+		"output_file": "{MyDocLocation}\\OASim Output\\Example_4_Results.csv"
 	}	
 ]
