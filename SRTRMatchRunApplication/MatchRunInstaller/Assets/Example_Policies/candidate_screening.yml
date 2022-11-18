@@ -1,4 +1,0 @@
-# screens patients during matchrun
-- !expr
-  Name: not_eligible_for_allocation
-  Expression: Waiting_Time <= 7.5 && (Disease_Classification == 'Status 2' || Disease_Classification == 'Status 3')
