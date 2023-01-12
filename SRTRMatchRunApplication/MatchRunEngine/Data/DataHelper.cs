@@ -145,7 +145,7 @@ namespace MatchRunEngine
             string eventcol;
 
             // get organs table by combining all the don_organs files
-            var organs_tbl = GetOrganTable(files.Where(x => x.Type == FileType.don_organs).ToList());
+            var organs_dict = GetOrganDictionary(files.Where(x => x.Type == FileType.don_organs).ToList());
 
             // parse each time varying file to create events
             foreach (var file in files.Where(x => x.Type == FileType.cand_timevarying || x.Type == FileType.don_info))
@@ -217,13 +217,14 @@ namespace MatchRunEngine
                             }
                             else if (idcol == donid)
                             {
-                                List<string> organs = (
-                                    from orow in organs_tbl.AsEnumerable()
-                                    let organ = orow.Field<string>(don_organs)
-                                    where orow[donid].Equals(cells[idcolindex])
-                                    select organ
-                                    ).ToList();
-                                eventlist.Add(new Don_Event(patid, eventtime, organs, dictionary));
+                                if (organs_dict.TryGetValue(patid, out var organs))
+                                {
+                                    eventlist.Add(new Don_Event(patid, eventtime, organs, dictionary));
+                                }
+                                else
+                                {
+                                    eventlist.Add(new Don_Event(patid, eventtime, new List<string>(), dictionary));
+                                }
                             }
 
                             linecount++;
@@ -307,12 +308,9 @@ namespace MatchRunEngine
             }
         }
 
-        public static DataTable GetOrganTable(List<DataFile> datafiles)
+        public static Dictionary<string, List<string>> GetOrganDictionary(List<DataFile> datafiles)
         {
-            // construct a merged table of all donor organ input data
-            var organs_tbl = new DataTable();
-            organs_tbl.Columns.Add(donid, typeof(string));
-            organs_tbl.Columns.Add(don_organs, typeof(string));
+            var organs_dict = new Dictionary<string, List<string>>();
             foreach (var table in datafiles)
             {
                 try
@@ -336,16 +334,22 @@ namespace MatchRunEngine
                         }
                         else
                         {
-                            var dr = organs_tbl.NewRow();
-                            dr[0] = cells[idcolindex];
-                            dr[1] = cells[donorgansindex];
-                            organs_tbl.Rows.Add(dr);
+                            if (organs_dict.ContainsKey(cells[idcolindex]))
+                            {
+                                organs_dict[cells[idcolindex]].Add(cells[donorgansindex]);
+                            }
+                            else
+                            {
+                                organs_dict[cells[idcolindex]] = new List<string>
+                                {
+                                    cells[donorgansindex]
+                                };
+                            }
                         }
                     }
-                    organs_tbl.AcceptChanges();
 
                     stopwatch.Stop();
-                    query_info.Add((Path.GetFileName(table.FilePath), stopwatch.Elapsed.TotalSeconds, organs_tbl.Rows.Count));
+                    query_info.Add((Path.GetFileName(table.FilePath), stopwatch.Elapsed.TotalSeconds, organs_dict.Count));
                 }
                 catch (Exception ex)
                 {
@@ -353,7 +357,7 @@ namespace MatchRunEngine
                 }
             }
 
-            return organs_tbl;
+            return organs_dict;
         }
     }
 }
