@@ -99,25 +99,20 @@ namespace OASimCLI
                 // set up the iterations
                 Console.WriteLine("Setting up iterations...");
                 system.SetUpSystem();
-                Console.WriteLine();
-                Console.WriteLine();
-                var tasks = new List<Task>();
                 var iterations = system.Inputs.Iterations.Count;
-                using var pbar = new ProgressBar(iterations, $"Running simulation iteration 1/{iterations}", pboptions);
+
+                var setup_tasks = new List<Task>();
                 for (int i = 0; i < iterations; i++)
                 {
                     var index = i;
-                    pbar.Message = $"Running {iterations} simulation iterations";
-                    tasks.Add(Task.Run(async () =>
+                    setup_tasks.Add(Task.Run(() =>
                     {
-                        Console.WriteLine($"Creating candidates and events for iteration {index + 1}");
                         var iteration = system.Iterations[index];
                         // create data for the iteration
                         iteration.CreateData(system.RequiredFields, system.CutoffDate);
-                        WriteTableCreateInfo();
                         // write a warning if there are ineligible candidates
                         var ineligible_cands = iteration.Candidates.Count(x => x.Value.Eligibility_date == null);
-                        if (ineligible_cands > 0) 
+                        if (ineligible_cands > 0)
                             Console.WriteLine($"Warning: {ineligible_cands} candidates in iteration {index + 1} are ineligible");
                         // check if there are donor events
                         if (!iteration.Events.Any(x => x is Don_Event))
@@ -141,23 +136,40 @@ namespace OASimCLI
                             }
                         }
                         Log.Information("Iteration {@iteration} using random seed {@random_seed}", index + 1, iteration.Random_Seed);
-                        Console.WriteLine($"Running simulation for iteration {index + 1}");
-
-                        var don_events = iteration.Events.Count(x => x is Don_Event);
-                        using var child = pbar.Spawn(don_events, $"Iteration {index + 1}", childOptions);
-                        void ReportProgress(int value)
-                        {
-                            child.Message = $"Iteration {index + 1}, seed {iteration.Random_Seed} (donor event {value}/{don_events})";
-                            if (value != 0) child.Tick();
-                        }   
-                        var progressIndicator = new Progress<int>(ReportProgress);
-                        await iteration.RunSimulationAsync(options.output_file, progressIndicator);
-                        pbar.Tick();
                     }));
                 }
-                // run the iterations
-                Task t = Task.WhenAll(tasks.ToArray());
-                t.Wait();
+
+                Console.WriteLine($"Created data for {iterations} iterations");
+                Task setup = Task.WhenAll(setup_tasks.ToArray());
+                setup.Wait();
+                WriteTableCreateInfo();
+                Console.WriteLine();
+
+                var sim_tasks = new List<Task>();
+                using (var pbar = new ProgressBar(iterations, $"Running simulation iteration 1/{iterations}", pboptions))
+                {
+                    for (int i = 0; i < iterations; i++)
+                    {
+                        var index = i;
+                        pbar.Message = $"Running {iterations} simulation iterations";
+                        sim_tasks.Add(Task.Run(async () =>
+                        {
+                            var iteration = system.Iterations[index];
+                            var don_events = iteration.Events.Count(x => x is Don_Event);
+                            using var child = pbar.Spawn(don_events, $"Iteration {index + 1}", childOptions);
+                            void ReportProgress(int value)
+                            {
+                                child.Message = $"Iteration {index + 1}, seed {iteration.Random_Seed} (donor event {value}/{don_events})";
+                                if (value != 0) child.Tick();
+                            }
+                            var progressIndicator = new Progress<int>(ReportProgress);
+                            await iteration.RunSimulationAsync(options.output_file, progressIndicator);
+                            pbar.Tick();
+                        }));
+                    }
+                    Task sim = Task.WhenAll(sim_tasks.ToArray());
+                    sim.Wait();
+                }
 
                 if ((options.loglevel != null) && (options.loglevel != "0"))
                 {
@@ -167,9 +179,9 @@ namespace OASimCLI
                 // write out output from all the iterations
                 var output = system.WriteSimulationResults(options.output_file);
 
-                var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine;
+                var message = "The simulation has been completed" + Environment.NewLine;
                 if (output != Path.GetFullPath(options.output_file))
-                    message += $"Error writing to {options.output_file}.{Environment.NewLine}The file has been written to the {output}";
+                    message += $"Error writing to {options.output_file}.{Environment.NewLine} The file has been written to the {output}";
                 else
                     message += $"Output written to: {output}";
 
