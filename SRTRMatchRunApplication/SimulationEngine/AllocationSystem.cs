@@ -57,12 +57,14 @@ namespace SimulationEngine
         /// The Matchrun function to use for running the matchrun
         /// </summary>
         public MRFunction MRFunction { get; set; }
-
-        public bool LogInfo { get; set; }
         /// <summary>
-        /// The results of the allocation saved as the date, iteration index, don_id and cand_id, rank and organ
+        /// The results of the allocations
         /// </summary>
-        public List<(DateTime, string, string, string, string, string)> results = new();
+        public List<Placement> Placements = new();
+        /// <summary>
+        /// Flag for logging
+        /// </summary>
+        public bool LogInfo { get; set; }
 
         /// <summary>
         /// The constructor for the allocation system
@@ -149,7 +151,7 @@ namespace SimulationEngine
                         // add to output
                         foreach (var (cand_id, organ, rank, null_cand_ids) in allocations)
                         {
-                            results.Add((update.Event_datetime, (Index + 1).ToString(), donor.Id, cand_id, rank, organ));
+                            Placements.Add(new Placement(update.Event_datetime, Index + 1, donor.Id, cand_id, rank, organ));
                             // if any candidates couldn't be matched because of null values, output them to file
                             if (null_cand_ids.Count > 0)
                             {
