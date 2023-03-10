@@ -162,14 +162,14 @@ namespace SimulationEngine
         /// <returns>the full output file path which can be in appdata if there is an error writing to output_file</returns>
         public string WriteSimulationResults(string output_file)
         {
-            var allocation_results = new List<(DateTime, string, string, string, string, string)>();
+            var headers = $"iteration,{donid},{candid},rank,organ";
+            var allocation_results = new List<Placement>();
             foreach (var iteration in Iterations)
             {
-                allocation_results.AddRange(iteration.results);
+                allocation_results.AddRange(iteration.Placements);
             }
-            var sorted_results = allocation_results.OrderBy(x => int.Parse(x.Item2)).ThenBy(x => x.Item1);
-            var headers = $"iteration,{donid},{candid},rank,organ";
-            var alloc_strings = sorted_results.Select(y => string.Join(",", y.Item2, y.Item3, y.Item4, y.Item5, y.Item6)).Prepend(headers);
+            var sorted_results = allocation_results.OrderBy(x => x.iteration).ThenBy(x => x.date);
+            var alloc_strings = sorted_results.Select(y => string.Join(",", y.iteration, y.don_id, y.cand_id, y.rank, y.organ)).Prepend(headers);
 
             try
             {
