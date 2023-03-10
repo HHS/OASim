@@ -635,7 +635,12 @@ namespace OASim
             progresspanel.IsVisible = false;
             query_info.Clear();
             loaded_tables.Clear();
+            id_tables.Clear();
+            match_tables.Clear();
+            system = null;
             WriteToInfoBox(linebreak);
+
+            GC.Collect();
         }
 
         public static void WriteToInfoBox(string text)
