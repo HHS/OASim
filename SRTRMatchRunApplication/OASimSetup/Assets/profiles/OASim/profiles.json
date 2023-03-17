@@ -1,0 +1,42 @@
+[
+	{
+		"name": " ",
+		"metapolicy_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_1\\Example_1_Metapolicy.yml",
+		"iterations":[{
+			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_1\\Candidate_Data",
+			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
+		"output_file": "{MyDocLocation}\\OASim Output\\Example_1_Results.csv"
+	},
+	{
+		"name": "Simulation Tutorial: Example 1",
+		"metapolicy_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_1\\Example_1_Metapolicy.yml",
+		"iterations":[{
+			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_1\\Candidate_Data",
+			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
+		"output_file": "{MyDocLocation}\\OASim Output\\Example_1_Results.csv"
+	},
+	{
+		"name": "Simulation Tutorial: Example 2",
+		"metapolicy_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_2\\Example_2_Metapolicy.yml",
+		"iterations":[{
+			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_2\\Candidate_Data",
+			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
+		"output_file": "{MyDocLocation}\\OASim Output\\Example_2_Results.csv"
+	},
+	{
+		"name": "Simulation Tutorial: Example 3",
+		"metapolicy_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_3\\Example_3_Metapolicy.yml",
+		"iterations":[{
+			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_3\\Candidate_Data",
+			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
+		"output_file": "{MyDocLocation}\\OASim Output\\Example_3_Results.csv"
+	},
+	{
+		"name": "Simulation Tutorial: Example 4",
+		"metapolicy_file": "{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_4\\Example_4_Metapolicy.yml",
+		"iterations":[{
+			"Item1":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Example_4\\Candidate_Data",
+			"Item2":"{MyDocLocation}\\Example_Policies\\Simulation_Examples\\Donor_Data"}],
+		"output_file": "{MyDocLocation}\\OASim Output\\Example_4_Results.csv"
+	}	
+]

@@ -86,21 +86,22 @@ namespace MatchRunProfileUpdater
                 Console.WriteLine("Failed to update OASim profile");
             }
 
-            var mrgui = ";" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "OASim");
+            var oasimpath = ";" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "OASim");
+            var mrcalcpath = ";" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SRTR", "MRCalc");
             var env = Registry.CurrentUser.OpenSubKey(@"Environment", true);
             var currentpath = env.GetValue("Path").ToString();
             string newpath;
             if ((args[1] == "add") && !currentpath.Contains("OASim"))
             {
-                newpath = Path.Combine(currentpath, mrgui);
+                newpath = Path.Combine(currentpath, oasimpath + mrcalcpath);
                 env.SetValue("Path", newpath);
-                Console.WriteLine("Path updated with {0}", docpath);
+                Console.WriteLine("Path updated with {0} and {1}", oasimpath, mrcalcpath);
             }
             else if (args[1] == "remove")
             {
-                newpath = currentpath.Replace(mrgui, string.Empty);
+                newpath = currentpath.Replace(oasimpath, string.Empty).Replace(mrcalcpath, string.Empty);
                 env.SetValue("Path", newpath);
-                Console.WriteLine("{0} removed from Path", docpath);
+                Console.WriteLine("{0} and {1} removed from Path", oasimpath, mrcalcpath);
             }
             BroadcastEnvironment();
         }

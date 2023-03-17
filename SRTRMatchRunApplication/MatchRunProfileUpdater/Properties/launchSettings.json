@@ -1,0 +1,16 @@
+{
+  "profiles": {
+    "WSL": {
+      "commandName": "WSL2",
+      "distributionName": ""
+    },
+    "debug add": {
+      "commandName": "Project",
+      "commandLineArgs": "{MyDocLocation} add"
+    },
+    "debug remove": {
+      "commandName": "Project",
+      "commandLineArgs": "{MyDocLocation} remove"
+    }
+  }
+}

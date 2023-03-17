@@ -12,8 +12,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MRCalc", "MRCalc\MRCalc.csp
 		{EC422C6C-C070-42E9-B583-2DE8C2B5BCB3} = {EC422C6C-C070-42E9-B583-2DE8C2B5BCB3}
 	EndProjectSection
 EndProject
-Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "OASimInstaller", "MatchRunInstaller\MatchRunInstaller.vdproj", "{A709FCF4-52D4-4A25-91E8-F6C6013A0593}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunProfileUpdater", "MatchRunProfileUpdater\MatchRunProfileUpdater.csproj", "{98484D99-EA51-44CF-8614-EBDC30767719}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunCLI", "MatchRunCLI\MatchRunCLI.csproj", "{F6776D62-5255-43B6-A35C-05A37E3A9C20}"
@@ -32,7 +30,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "OASim", "OASim\OASim.csproj
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunBenchmarks", "MatchRunBenchmarks\MatchRunBenchmarks.csproj", "{1FF4FD0C-590E-4261-9BD4-2611ACA7083B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MatchRunProfiling", "MatchRunProfiling\MatchRunProfiling.csproj", "{39124332-B503-481D-AE74-F278A1ABECD2}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MatchRunProfiling", "MatchRunProfiling\MatchRunProfiling.csproj", "{39124332-B503-481D-AE74-F278A1ABECD2}"
+EndProject
+Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "OASimSetup", "OASimSetup\OASimSetup.vdproj", "{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -108,16 +108,6 @@ Global
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|x64.Build.0 = Release|Any CPU
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|x86.ActiveCfg = Release|Any CPU
 		{1E60DF87-06CD-45EF-9E40-D87ADFDA9AC4}.Release|x86.Build.0 = Release|Any CPU
-		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Debug|Any CPU.ActiveCfg = Debug
-		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Debug|ARM.ActiveCfg = Debug
-		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Debug|ARM64.ActiveCfg = Debug
-		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Debug|x64.ActiveCfg = Debug
-		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Debug|x86.ActiveCfg = Debug
-		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Release|Any CPU.ActiveCfg = Release
-		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Release|ARM.ActiveCfg = Release
-		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Release|ARM64.ActiveCfg = Release
-		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Release|x64.ActiveCfg = Release
-		{A709FCF4-52D4-4A25-91E8-F6C6013A0593}.Release|x86.ActiveCfg = Release
 		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{98484D99-EA51-44CF-8614-EBDC30767719}.Debug|ARM.ActiveCfg = Debug|Any CPU
@@ -258,6 +248,16 @@ Global
 		{39124332-B503-481D-AE74-F278A1ABECD2}.Release|x64.Build.0 = Release|Any CPU
 		{39124332-B503-481D-AE74-F278A1ABECD2}.Release|x86.ActiveCfg = Release|Any CPU
 		{39124332-B503-481D-AE74-F278A1ABECD2}.Release|x86.Build.0 = Release|Any CPU
+		{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}.Debug|Any CPU.ActiveCfg = Debug
+		{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}.Debug|ARM.ActiveCfg = Debug
+		{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}.Debug|ARM64.ActiveCfg = Debug
+		{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}.Debug|x64.ActiveCfg = Debug
+		{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}.Debug|x86.ActiveCfg = Debug
+		{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}.Release|Any CPU.ActiveCfg = Release
+		{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}.Release|ARM.ActiveCfg = Release
+		{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}.Release|ARM64.ActiveCfg = Release
+		{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}.Release|x64.ActiveCfg = Release
+		{E9625EB6-C2F8-4211-9AFC-FE5EA5A7771C}.Release|x86.ActiveCfg = Release
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
