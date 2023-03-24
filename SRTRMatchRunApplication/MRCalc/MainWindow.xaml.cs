@@ -562,7 +562,7 @@ namespace MRCalc
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
             var message =
-                $"MRCalc Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} (Preview Release 2, 2/1/2021)." +
+                $"MRCalc Version {GUIassemblyVersion}, using MatchRunEngine Version {MREassemblyVersion} (development build)." +
                 Environment.NewLine + Environment.NewLine + Environment.NewLine +
                 "MRCalc is one of a family of tools for studying the organ allocation system. " +
                 "For more information, contact the Scientific Registry of Transplant Recipients at srtr@srtr.org." +
