@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Threading;
 
 namespace MatchRunProfileUpdater
@@ -51,6 +52,7 @@ namespace MatchRunProfileUpdater
         /// Currently only {MyDocLocation} is supported to point to users MyDocuments folder
         /// </summary>
         /// <param name="args"></param>
+        [SupportedOSPlatform("windows")]
         static void Main(string[] args)
         {
             if (args.Length < 2) Environment.Exit(0);

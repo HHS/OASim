@@ -110,14 +110,14 @@ namespace MRCalc
             profile.output_file = inputpanel.output_file.textbox.Text;
 
             if (inputpanel.cand_file_checker.IsChecked == true)
-                profile.candidate_type = datatype.file;
+                profile.candidate_type = Datatype.file;
             else
-                profile.candidate_type = datatype.dsn;
+                profile.candidate_type = Datatype.dsn;
 
             if (inputpanel.don_file_checker.IsChecked == true)
-                profile.donor_type = datatype.file;
+                profile.donor_type = Datatype.file;
             else
-                profile.donor_type = datatype.dsn;
+                profile.donor_type = Datatype.dsn;
         }
 
         private void ProfileChanged(object sender, SelectionChangedEventArgs e)
