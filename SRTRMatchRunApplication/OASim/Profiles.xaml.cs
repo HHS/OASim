@@ -11,7 +11,6 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using System.Text.Json;
 using MatchRunEngine;
-using Microsoft.Extensions.Options;
 
 namespace OASim
 {
