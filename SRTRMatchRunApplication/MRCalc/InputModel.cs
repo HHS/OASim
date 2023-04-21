@@ -2,7 +2,7 @@
 {
     public class InputModel
     {
-        public enum datatype { file, dsn };
+        public enum Datatype { file, dsn };
 
         public class Input
         {
@@ -14,11 +14,11 @@
             public string candidate_file { get; set; }
             public string candidate_query { get; set; }
             public string candidate_dsn { get; set; }
-            public datatype candidate_type { get; set; }
+            public Datatype candidate_type { get; set; }
             public string donor_file { get; set; }
             public string donor_query { get; set; }
             public string donor_dsn { get; set; }
-            public datatype donor_type { get; set; }
+            public Datatype donor_type { get; set; }
             public string output_file { get; set; }
         }
     }

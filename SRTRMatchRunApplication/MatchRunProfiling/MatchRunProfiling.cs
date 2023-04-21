@@ -17,11 +17,11 @@ namespace MatchRunProfiling
         static readonly string metapolicy_path = Path.Combine(input_root, "MetapolicyKI2022_01_Current.yml");
         static readonly int seed = 9384934;
 
-        private AllocationSystem allocation_system;
-        private Metapolicy metapolicy;
-        private List<Candidate> candidates;
-        private Dictionary<string, IField> fields;
-        private Donor donor;
+        private AllocationSystem? allocation_system;
+        private Metapolicy? metapolicy;
+        private List<Candidate>? candidates;
+        private Dictionary<string, IField>? fields;
+        private Donor? donor;
 
         private void SetUpAllocation()
         {
@@ -46,13 +46,13 @@ namespace MatchRunProfiling
                 var update = allocation_system.Events.Dequeue();
                 if (update is Don_Event)
                 {
-                    donor = (update as Don_Event).CreateDonor();
+                    donor = (update as Don_Event)?.CreateDonor();
                     candidates = Candidate.ReturnEligibleCandidates(allocation_system.Candidates, update.Event_datetime);
                     break;
                 }
                 else if (update is Cand_Event)
                 {
-                    (update as Cand_Event).UpdateCand(allocation_system.Candidates[update.Id]);
+                    (update as Cand_Event)?.UpdateCand(allocation_system.Candidates[update.Id]);
                 }
             }
         }
@@ -66,8 +66,8 @@ namespace MatchRunProfiling
         [Benchmark]
         public List<(string cand_id, string organ, string rank, HashSet<string> null_cand_ids)> AllocateBenchmark()
         {
-            var results = allocation_system.Allocate(candidates, donor);
-            return results;
+            var results = allocation_system?.Allocate(candidates, donor);
+            return results ?? new List<(string cand_id, string organ, string rank, HashSet<string> null_cand_ids)>();
         }
 
     }

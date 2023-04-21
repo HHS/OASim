@@ -116,12 +116,12 @@ namespace MRCalc
                 donor_dsn.textbox.Text = profile.donor_dsn;
                 output_file.textbox.Text = profile.output_file;
 
-                if (profile.candidate_type == datatype.dsn)
+                if (profile.candidate_type == Datatype.dsn)
                     cand_file_checker.IsChecked = false;
                 else
                     cand_file_checker.IsChecked = true;
                 ShowCorrectSelector("candidate");
-                if (profile.donor_type == datatype.dsn)
+                if (profile.donor_type == Datatype.dsn)
                     don_file_checker.IsChecked = false;
                 else
                     don_file_checker.IsChecked = true;
