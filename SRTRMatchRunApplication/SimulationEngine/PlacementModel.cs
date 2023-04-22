@@ -164,8 +164,8 @@ namespace SimulationEngine
                     Log.Information("Reached offer cutoff of {@Cutoff}",Cutoff);
                     break;
                 }
-                var result = Terms.Evaluate(donor, candidates[i], candidates, fields);
                 (candidates[i].MatchRunResult as PotentialRecipient).Offered = true;
+                var result = Terms.Evaluate(donor, candidates[i], candidates, fields);
                 var acceptance_probability = Math.Exp(result) / (1 + Math.Exp(result));
                 var draw = random.NextDouble();
                 if (draw <= acceptance_probability)

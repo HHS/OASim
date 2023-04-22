@@ -431,7 +431,11 @@ namespace MatchRunEngine
                         int tier_num = (CandidateToEvaluate.MatchRunResult as PotentialRecipient).Tier;
                         internal_dataset = Candidates.Where(x => x.MatchRunResult is not null && (x.MatchRunResult is PotentialRecipient) && (x.MatchRunResult as PotentialRecipient).Tier == tier_num).ToList();
                     }
-                    else throw new ArgumentException("cannot use tier_candidates internal dataset outside of a SortNumber");
+                    else throw new ArgumentException("cannot use tier_candidates internal dataset before the candidate has been assigned to a tier");
+                }
+                else if (my_field.From == FromType.offered_candidates)
+                {
+                    internal_dataset = Candidates.Where(x => x.MatchRunResult is not null && (x.MatchRunResult is PotentialRecipient) && (x.MatchRunResult as PotentialRecipient).Offered).ToList();
                 }
                 else // transplanted_candidates
                     internal_dataset = Candidates.Where(x => x.Transplanted).ToList();
@@ -560,8 +564,19 @@ namespace MatchRunEngine
 
                     else
                     {
-                        MRNumericExpression expression = new MRNumericExpression(args.Parameters[0].ParsedExpression.ToString());
-                        args.Result = expression.Evaluate(Donor, Candidates[0], null, Fields, _cache);
+                        var fieldname = args.Parameters[0].ParsedExpression.ToString();
+                        var fieldtype = FieldRefs[fieldname.Trim('[', ']')];
+
+                        if (fieldtype is DataType.boolean)
+                            args.Result = new MRBooleanExpression(fieldname).Evaluate(Donor, Candidates[0], null, Fields, _cache);
+                        else if (fieldtype is DataType.categorical)
+                            args.Result = new MRCategoricalExpression(fieldname).Evaluate(Donor, Candidates[0], null, Fields, _cache);
+                        else if (fieldtype is DataType.collection)
+                            args.Result = new MRCollectionExpression(fieldname).Evaluate(Donor, Candidates[0], Fields, null, _cache);
+                        else if (fieldtype is DataType.datetime)
+                            args.Result = new MRDatetimeExpression(fieldname).Evaluate(Donor, Candidates[0], null, Fields, _cache);
+                        else if (fieldtype is DataType.numeric)
+                            args.Result = new MRNumericExpression(fieldname).Evaluate(Donor, Candidates[0], null, Fields, _cache);
                     }
                 }
 
@@ -904,6 +919,13 @@ namespace MatchRunEngine
                 ExpressionString = "true";
             else if (ExpressionString.Trim('[', ']', '(', ')') == "False")
                 ExpressionString = "false";
+
+            // if any of the fields are using `from_dataset` replace it with just the field name to find its types properly
+            while (ExpressionString.Contains("from_dataset("))
+            {
+                var dataset_field = ExpressionString.Split("from_dataset(")[1].Split(")")[0];
+                ExpressionString = ExpressionString.Replace($"from_dataset({dataset_field})", dataset_field);
+            }
 
             LogicalExpression expression = Expression.Compile(ExpressionString, false);
 
