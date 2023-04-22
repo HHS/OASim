@@ -9,7 +9,7 @@ namespace MatchRunEngine
     /// <summary>
     /// Defines the types of candidates to aggregate over 
     /// </summary>
-    public enum FromType { transplanted_candidates, match_candidates, tier_candidates }
+    public enum FromType { transplanted_candidates, match_candidates, tier_candidates, offered_candidates }
 
     /// <summary>
     /// The descriptor for the Aggregate Field which is used to deserialize from yaml
@@ -88,7 +88,7 @@ namespace MatchRunEngine
         {
             Name = name;
             Type = type ?? throw new ArgumentException("!aggr fields require a Type parameter of max, min, median, mean, or sum"); // throw an exception if type is null
-            From = from ?? throw new ArgumentException("!aggr fields require a From parameter of transplanted_candidates, match_candidates or tier_candidates"); // throw an exception if from is null
+            From = from ?? throw new ArgumentException("!aggr fields require a From parameter of transplanted_candidates, match_candidates, tier_candidates or offered_candidates"); // throw an exception if from is null
             Where = new MRBooleanExpression(where);
             WhereText = where;
             Expression = new MRNumericExpression(expression);

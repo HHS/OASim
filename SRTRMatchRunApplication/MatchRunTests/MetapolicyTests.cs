@@ -91,5 +91,31 @@ namespace MatchRunTests
 
             system.Iterations[0].Placements.Should().BeEquivalentTo(real_results);
         }
+
+        [Fact]
+        public async void MetapolicyCorrectFieldType()
+        {
+            var inputs = new SimulationInputs
+            {
+                Iterations = new List<IterationInputs>
+                {
+                    new IterationInputs()
+                    {
+                        Candidate_Folder = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\cand_center_rank",
+                        Donor_Folder = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\don"
+                    }
+                },
+                Metapolicy_File = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b_center_rank.yml",
+                Random_Seed = 12345
+            };
+            var system = new SimulationSystem(inputs);
+            system.SetRequiredFields();
+            system.SetUpSystem();
+            system.Iterations[0].CreateData(system.RequiredFields, null);
+
+            await system.Iterations[0].RunSimulationAsync("", null);
+
+            system.RequiredFields["cand_center"].Type.Should().Be(MatchRunEngine.DataType.categorical);
+        }
     }
 }

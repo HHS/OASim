@@ -144,5 +144,70 @@ namespace MatchRunTests
             var result = (sum_derived_field.Expression as MRNumericExpression).Evaluate(donor, cand4, candlist, Fields);
             result.Should().Be(25);
         }
+
+        // tests that MRexpression correctly evaluates a value based on offered_candidates
+        [Fact]
+        public void OfferedCandValueTest()
+        {
+            var donor = new Donor("don1", new List<string> { "organ" }, new Dictionary<string, object>());
+            var cand1 = new Candidate("cand1", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "HIUW" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand2 = new Candidate("cand2", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "MNCT" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand3 = new Candidate("cand3", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "HIUW" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand4 = new Candidate("cand4", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "MNCT" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand5 = new Candidate("cand5", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "MNCT" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand6 = new Candidate("cand6", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "CAOP" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand7 = new Candidate("cand7", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "ALOB" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+
+            var candlist = new List<Candidate> { cand1, cand2, cand3, cand4, cand5, cand6, cand7};
+           
+            var center_rank = new AggrField("center_rank", AggrType.sum, FromType.offered_candidates, "from_dataset(cand_center) == cand_center", "1");
+            var center_rank_expr = new ExpressionField("center_rank_expr", "center_rank", DataType.numeric);
+            var cand_center = new InputField("cand_center", InputSource.candidate, DataType.categorical);
+            var fields = new Dictionary<string, IField>() 
+            { 
+                { "center_rank", center_rank }, 
+                { "center_rank_expr", center_rank_expr },
+                { "cand_center", cand_center }
+            };
+
+            (cand1.MatchRunResult as PotentialRecipient).Offered = true;
+            var result1 = (center_rank_expr.Expression as MRNumericExpression).Evaluate(donor, cand1, candlist, fields);
+            result1.Should().Be(1);
+
+            (cand2.MatchRunResult as PotentialRecipient).Offered = true;
+            (cand3.MatchRunResult as PotentialRecipient).Offered = true;
+            var result2 = (center_rank_expr.Expression as MRNumericExpression).Evaluate(donor, cand3, candlist, fields);
+            result2.Should().Be(2);
+
+            (cand4.MatchRunResult as PotentialRecipient).Offered = true;
+            (cand5.MatchRunResult as PotentialRecipient).Offered = true;
+            var result3 = (center_rank_expr.Expression as MRNumericExpression).Evaluate(donor, cand5, candlist, fields);
+            result3.Should().Be(3);
+
+            (cand6.MatchRunResult as PotentialRecipient).Offered = true;
+            (cand7.MatchRunResult as PotentialRecipient).Offered = true;
+            var result4 = (center_rank_expr.Expression as MRNumericExpression).Evaluate(donor, cand6, candlist, fields);
+            result4.Should().Be(1);
+        }
+
+        // check that multiple from_dataset functions in one expression are parsed correctly
+        [Fact]
+        public void MultipleFromDataSetTest()
+        {
+            var newexpr = new MRBooleanExpression("(from_dataset(t1) > 5) || (t2 == from_dataset(t2)) || from_dataset(t3)");
+            newexpr.FieldRefs["t1"].Should().Be(DataType.numeric);
+            newexpr.FieldRefs["t2"].Should().Be(DataType.categorical);
+            newexpr.FieldRefs["t3"].Should().Be(DataType.boolean);
+        }
+
+        // check that from_dataset and regular fields are parsed correctly
+        [Fact]
+        public void FromDataSetAndRegularTest()
+        {
+            var newexpr = new MRNumericExpression("n1 * from_dataset(n2) + (if (from_dataset(s1) == 'test', 1, 0))");
+            newexpr.FieldRefs["n1"].Should().Be(DataType.numeric);
+            newexpr.FieldRefs["n2"].Should().Be(DataType.numeric);
+            newexpr.FieldRefs["s1"].Should().Be(DataType.categorical);
+        }
     }
 }
