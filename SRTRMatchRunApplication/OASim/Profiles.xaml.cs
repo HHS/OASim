@@ -193,7 +193,7 @@ namespace OASim
                     iterations.Add((CreateCompletePath(path, cand_folder), CreateCompletePath(path, don_folder)));
                 }
                 profile.iterations = iterations;
-                profile.output_file = CreateCompletePath(path, "output\\output.csv");
+                profile.output_file = CreateCompletePath(path, profile.output_file);
 
                 profiles.Add(profile);
                 WriteToInfoBox(string.Format("Profile {0} added from {1}", profile.name, path));
