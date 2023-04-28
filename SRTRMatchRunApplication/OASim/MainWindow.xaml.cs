@@ -691,10 +691,8 @@ namespace OASim
             Profiles.profileSelector.SelectedItem = Profiles.defaultprofile;
         }
 
-        public void ImportProfile()
+        public async void ImportProfile()
         {
-            WriteToInfoBox("Importing profiles is disabled for OASim");
-            /*
             OpenFileDialog file_selector = new OpenFileDialog
             {
                 Title = "Select profile to import",
@@ -712,7 +710,6 @@ namespace OASim
             {
                 profilespanel.ImportNewProfiles(selector.FirstOrDefault());
             }
-            */
         }
     }
 }

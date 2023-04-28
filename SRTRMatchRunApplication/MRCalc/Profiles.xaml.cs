@@ -203,7 +203,7 @@ namespace MRCalc
                 profile.tables = CreateCompletePath(path, profile.tables);
                 profile.candidate_file = CreateCompletePath(path, profile.candidate_file);
                 profile.donor_file = CreateCompletePath(path, profile.donor_file);
-                profile.output_file = CreateCompletePath(path, "output\\output.csv");
+                profile.output_file = CreateCompletePath(path, profile.output_file);
 
                 profiles.Add(profile);
                 WriteToInfoBox(string.Format("Profile {0} added from {1}", profile.name, path));
