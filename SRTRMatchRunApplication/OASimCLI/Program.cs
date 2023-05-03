@@ -163,7 +163,7 @@ namespace OASimCLI
                                 if (value != 0) child.Tick();
                             }
                             var progressIndicator = new Progress<int>(ReportProgress);
-                            await iteration.RunSimulationAsync(options.output_file, progressIndicator);
+                            await iteration.RunSimulationAsync(options.output_file, options.output_offers, progressIndicator);
                             pbar.Tick();
                         }));
                     }
@@ -177,13 +177,17 @@ namespace OASimCLI
                 }
 
                 // write out output from all the iterations
-                var output = system.WriteSimulationResults(options.output_file);
+                var (output, offer_output) = system.WriteSimulationResults(options.output_file, options.output_offers);
 
                 var message = "The simulation has been completed" + Environment.NewLine;
+
                 if (output != Path.GetFullPath(options.output_file))
-                    message += $"Error writing to {options.output_file}.{Environment.NewLine} The file has been written to the {output}";
+                    message += $"Error writing to {options.output_file}.{Environment.NewLine}The file has been written to the {output}";
                 else
                     message += $"Output written to: {output}";
+
+                message += options.output_offers ? $"{Environment.NewLine}Output offers written to {offer_output}" : "";
+
 
                 Console.WriteLine(message);
             }

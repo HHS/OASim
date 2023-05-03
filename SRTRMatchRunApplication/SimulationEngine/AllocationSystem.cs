@@ -62,6 +62,10 @@ namespace SimulationEngine
         /// </summary>
         public List<Placement> Placements = new();
         /// <summary>
+        /// The results of offers saved if flag is on
+        /// </summary>
+        public List<Offer> Offers = new();
+        /// <summary>
         /// Flag for logging
         /// </summary>
         public bool LogInfo { get; set; }
@@ -118,8 +122,9 @@ namespace SimulationEngine
         /// Runs the simulation by going through all the events
         /// </summary>
         /// <param name="output_file">The output file to use for writing the null results</param>
+        /// <param name="save_offers">If true, the system will save all offers made</param>
         /// <param name="progress">The progress indicator to use</param>
-        public async Task RunSimulationAsync(string output_file, IProgress<int> progress)
+        public async Task RunSimulationAsync(string output_file, bool save_offers, IProgress<int> progress)
         {
             var updateprogress = 0;
             if (progress != null) progress.Report(updateprogress);
@@ -142,24 +147,13 @@ namespace SimulationEngine
                         CancelToken.ThrowIfCancellationRequested();
                         var donor = (update as Don_Event).CreateDonor();
                         var eligible_cands = ReturnEligibleCandidates(Candidates, update.Event_datetime);
-                        var allocations = Allocate(eligible_cands, donor);
+                        Allocate(eligible_cands, donor, update.Event_datetime, save_offers, output_file);
                         // clear matchrunresults after allocation
                         foreach (var cand in eligible_cands)
                         {
                             cand.MatchRunResult = null;
                         }
-                        // add to output
-                        foreach (var (cand_id, organ, rank, null_cand_ids) in allocations)
-                        {
-                            Placements.Add(new Placement(update.Event_datetime, Index + 1, donor.Id, cand_id, rank, organ));
-                            // if any candidates couldn't be matched because of null values, output them to file
-                            if (null_cand_ids.Count > 0)
-                            {
-                                var filename = Index + "_" + donor.Id + "_" + "null_candidates.csv";
-                                var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), filename);
-                                MRFunction.WriteNullCandidateIDsToFile(null_cand_ids.ToList(), donor.Id, null_cands_output_file);
-                            }
-                        }
+
                         if (progress != null)
                         {
                             updateprogress++;
@@ -179,10 +173,11 @@ namespace SimulationEngine
         /// </summary>
         /// <param name="candidates">The list of candidates to run</param>
         /// <param name="donor">The donor to run</param>
-        /// <returns>The id of the candidate that was placed and a set of ids that could not be assigned</returns>
-        public List<(string cand_id, string organ, string rank, HashSet<string> null_cand_ids)> Allocate(List<Candidate> candidates, Donor donor)
+        /// <param name="update_datetime">The datetime of the allocation</param>
+        /// <param name="save_offers">If true, save all offers</param>
+        /// <param name="output_file">The location of the output (used to write null cand data)</param>
+        public void Allocate(List<Candidate> candidates, Donor donor, DateTime update_datetime, bool save_offers, string output_file)
         {
-            var results = new List<(string, string, string, HashSet<string>)>();
             // clear the cache for each allocation
             //MRFunction.CandDonValues.Clear();
             // go through organ allocations
@@ -209,6 +204,13 @@ namespace SimulationEngine
                     // Where() should preserve the relative ordering of the original list https://stackoverflow.com/a/6146742
                     var potential_recipients = matching_cands.Where(c => c.MatchRunResult is PotentialRecipient).ToList();
                     var null_cand_ids = matching_cands.Where(x => x.MatchRunResult is Null_Data).Select(x => x.Id).ToHashSet();
+                    // if any candidates couldn't be matched because of null values, output them to file
+                    if (null_cand_ids.Count > 0)
+                    {
+                        var filename = Index + "_" + donor.Id + "_" + "null_candidates.csv";
+                        var null_cands_output_file = Path.Combine(Path.GetDirectoryName(output_file), filename);
+                        MRFunction.WriteNullCandidateIDsToFile(null_cand_ids.ToList(), donor.Id, null_cands_output_file);
+                    }
                     // filter the candidates based on the matchrunsegments
                     foreach (var segment in allocation.MatchRunSegments)
                     {
@@ -224,24 +226,35 @@ namespace SimulationEngine
                             else if (LogInfo) Log.Information("Candidate does not match SegmentFilter {@candinfo}", new { candid = cand.Id, segment = segment.Name });
                         }
                         // run the placement model
-                        var selected_cand = Metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, Fields, Random);
+                        var (selected_cand, declined) = Metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, Fields, Random);
                         // OnSuccess
                         if (selected_cand != null)
                         {
                             // if a candidate was found, set them as transplanted
                             var candidate = filtered_cands.First(x => x.Id == selected_cand);
                             candidate.Transplanted = true;
+                            var rank = (candidate.MatchRunResult as PotentialRecipient).Rank.ToString();
+                            // record offers if flag is set
+                            if (save_offers)
+                            {
+                                var segment_name = "\"" + segment.Name + "\"";
+                                foreach (var decline in declined)
+                                {
+                                    var declined_rank = (Candidates[decline].MatchRunResult as PotentialRecipient).Rank.ToString();
+                                    Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, decline, declined_rank, false, segment_name));
+                                }
+                                Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, selected_cand, rank, true, segment_name));
+                            }
                             // remove organ(s) from donor and record transplant to recipient
                             foreach (var remove in segment.OnSuccess.Remove)
                             {
                                 var organ = remove.Evaluate(donor, candidate, filtered_cands, Fields, null);
                                 if (donor.Organs.Remove(organ))
                                 {
-                                    var rank = (candidate.MatchRunResult as PotentialRecipient).Rank;
-                                    results.Add((selected_cand, organ, rank.ToString(), null_cand_ids));
+                                    Placements.Add(new Placement(update_datetime, Index + 1, donor.Id, selected_cand, rank, organ));
                                     if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after placement with Candidate {@candidate}", organ, donor.Id, candidate.Id);
                                 }
-                                if (!donor.Organs.Any()) return results;
+                                if (!donor.Organs.Any()) return;
                             }
                             // check if we need to end the matchrun
                             if (segment.OnSuccess.EndMatchRun.Evaluate(donor, candidate, filtered_cands, Fields, null))
@@ -252,16 +265,28 @@ namespace SimulationEngine
                         // OnFailure
                         else
                         {
+                            // record offers if flag is set
+                            if (save_offers)
+                            {
+                                var segment_name = "\"" + segment.Name + "\"";
+                                foreach (var decline in declined)
+                                {
+                                    var declined_cand = Candidates[decline];
+                                    var declined_rank = (declined_cand.MatchRunResult as PotentialRecipient).Rank.ToString();
+                                    Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, decline, declined_rank, false, segment_name));
+                                }
+                                Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, "", "", true, segment_name));
+                            }
                             // remove organs from donor
                             foreach (var remove in segment.OnFailure.Remove)
                             {
                                 var organ = remove.Evaluate(donor, null, null, Fields, null);
                                 if (donor.Organs.Remove(organ))
                                 {
-                                    results.Add(("", organ, "", null_cand_ids));
+                                    Placements.Add(new Placement(update_datetime, Index + 1, donor.Id, "", "", organ));
                                     if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after no placement", organ, donor.Id);
                                 }
-                                if (!donor.Organs.Any()) return results;
+                                if (!donor.Organs.Any()) return;
                             }
                             // check if we need to end the matchrun
                             if (segment.OnFailure.EndMatchRun.Evaluate(donor, null, null, Fields, null))
@@ -280,8 +305,6 @@ namespace SimulationEngine
             {
                 Log.Information("Donor {@donor} had remaining organs discarded: {@organs}", donor.Id, string.Join(",", donor.Organs));
             }
-
-            return results;
         }
     }
 }

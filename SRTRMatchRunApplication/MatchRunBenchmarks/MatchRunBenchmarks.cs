@@ -153,8 +153,8 @@ namespace MatchRunBenchmarks
             system.SetRequiredFields();
             system.SetUpSystem();
             system.Iterations[0].CreateData(system.RequiredFields, system.CutoffDate);
-            await system.Iterations[0].RunSimulationAsync("test", null);
-            system.WriteSimulationResults("test");
+            await system.Iterations[0].RunSimulationAsync("test", false, null);
+            system.WriteSimulationResults("test", false);
         }
     }
 

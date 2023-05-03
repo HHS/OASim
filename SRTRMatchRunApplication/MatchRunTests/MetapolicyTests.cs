@@ -87,7 +87,7 @@ namespace MatchRunTests
             system.SetUpSystem();
             system.Iterations[0].CreateData(system.RequiredFields, null);
 
-            await system.Iterations[0].RunSimulationAsync("", null);
+            await system.Iterations[0].RunSimulationAsync("", false, null);
 
             system.Iterations[0].Placements.Should().BeEquivalentTo(real_results);
         }
@@ -113,7 +113,7 @@ namespace MatchRunTests
             system.SetUpSystem();
             system.Iterations[0].CreateData(system.RequiredFields, null);
 
-            await system.Iterations[0].RunSimulationAsync("", null);
+            await system.Iterations[0].RunSimulationAsync("", false, null);
 
             system.RequiredFields["cand_center"].Type.Should().Be(MatchRunEngine.DataType.categorical);
         }

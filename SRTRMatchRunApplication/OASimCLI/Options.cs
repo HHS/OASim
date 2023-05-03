@@ -21,6 +21,9 @@ namespace OASimCLI
         [Option("output", Required = true, HelpText = "This is the output file in a text format.")]
         public string output_file { get; set; }
 
+        [Option("output_offers", Required = false, HelpText = "If present: output all offers made in a separate file")]
+        public bool output_offers { get; set; }
+
         [Option("loglevel", Required = false, HelpText = "This is the optional log level: 0, 1 or 2.")]
         public string loglevel { get; set; }
 
