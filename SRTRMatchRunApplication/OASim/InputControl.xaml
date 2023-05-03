@@ -91,6 +91,10 @@
                 <Button Classes="inputselect" Name="output_button" Click="OnDirectoryClick">SELECT</Button>
             </StackPanel>
             <StackPanel Spacing="10">
+				<StackPanel Classes="inputline" Margin="5 -5 5 0">
+					<TextBlock Name="output_offers_label"  Classes="input_label">Output All Offers:</TextBlock>
+					<CheckBox Name="output_offers" Click="SetOffers" IsChecked="False"></CheckBox>
+				</StackPanel>
                 <StackPanel Classes="inputline" Margin="5 0 5 -15">
                     <TextBlock Name="validation_label"  Classes="input_label">Validate Policy:</TextBlock>
                     <CheckBox Name="validation" Click="SetValidation" IsChecked="False"></CheckBox>

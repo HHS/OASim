@@ -64,10 +64,10 @@ namespace MatchRunProfiling
         }
 
         [Benchmark]
-        public List<(string cand_id, string organ, string rank, HashSet<string> null_cand_ids)> AllocateBenchmark()
+        public void AllocateBenchmark()
         {
-            var results = allocation_system?.Allocate(candidates, donor);
-            return results ?? new List<(string cand_id, string organ, string rank, HashSet<string> null_cand_ids)>();
+            allocation_system?.Allocate(candidates, donor, allocation_system.Events.Peek().Event_datetime, false, "");
+            //return results ?? new List<((string cand_id, List<string>), string organ, string rank, HashSet<string> null_cand_ids)>();
         }
 
     }

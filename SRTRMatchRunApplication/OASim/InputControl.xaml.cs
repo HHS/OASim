@@ -103,6 +103,8 @@ namespace OASim
 
         public bool validate_policy = false;
 
+        public bool output_offers = false;
+
 
         public InputControl()
         {
@@ -338,6 +340,12 @@ namespace OASim
         {
             var selection = (sender as CheckBox).IsChecked;
             validate_policy = (bool) selection;
+        }
+
+        public void SetOffers(object sender, RoutedEventArgs e)
+        {
+            var selection = (sender as CheckBox).IsChecked;
+            output_offers = (bool)selection;
         }
 
         private void SetLogInfo(string logname, string selectedlevel)

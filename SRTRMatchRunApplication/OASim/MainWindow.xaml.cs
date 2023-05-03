@@ -222,7 +222,7 @@ namespace OASim
                         // run the simulation
                         Log.Information($"Iteration {0} using random seed {1}", iteration.Index + 1, iteration.Random_Seed);
                         await CancelOrWriteNextStepAsync(string.Format("Running iteration {0} with random seed {1}...", iteration.Index + 1, iteration.Random_Seed));
-                        await RunSimulationAsync(iteration, inputpanel.output_file.value);
+                        await RunSimulationAsync(iteration, inputpanel.output_file.value, inputpanel.output_offers);
                         await Task.Run(() => iter_complete++);
                         await Dispatcher.UIThread.InvokeAsync(() => mainprogresstext.Text = string.Format("iterations: {0}/{1}", iter_complete, n_iter));
                         await Dispatcher.UIThread.InvokeAsync(() => mainprogressbar.Value = iter_complete);
@@ -238,7 +238,7 @@ namespace OASim
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
                 }
                 // output the sorted candidates to file     
-                var output = system.WriteSimulationResults(inputpanel.output_file.value);
+                var (output, output_offers) = system.WriteSimulationResults(inputpanel.output_file.value, inputpanel.output_offers);
 
                 var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine;
 
@@ -246,12 +246,18 @@ namespace OASim
                 {
                     WriteToInfoBox($"Error writing to {inputpanel.output_file.value}");
                     WriteToInfoBox($"File written to {output}");
-                    message += $"Error writing to {inputpanel.output_file.value}.{Environment.NewLine}The file has been written to the {output}";
+                    message += $"Error writing to {inputpanel.output_file.value}.{Environment.NewLine}{Environment.NewLine}The file has been written to the {output}";
                 }
                 else 
                 {
                     WriteToInfoBox($"Simulation result file written to {output}");
                     message += $"Output written to: {output}";
+                }
+
+                if (inputpanel.output_offers)
+                {
+                    WriteToInfoBox($"Output offers written to {output_offers}");
+                    message += $"{Environment.NewLine}{Environment.NewLine}Output offers written to {output_offers}";
                 }
 
                 FinishRun();
@@ -291,7 +297,7 @@ namespace OASim
         /// Runs the simulation, writes out candidates that couldnt be matched (if any),
         /// and writes the candidates to file
         /// </summary>
-        private async Task RunSimulationAsync(AllocationSystem allocationSystem, string output_file)
+        private async Task RunSimulationAsync(AllocationSystem allocationSystem, string output_file, bool output_offers)
         {
             var don_events = allocationSystem.Events.Count(x => x is Don_Event);
             var progressgrid = progresspanel.Children[allocationSystem.Index + 1] as Grid;
@@ -304,7 +310,7 @@ namespace OASim
                 if (value != 0) await Dispatcher.UIThread.InvokeAsync(() => progressbar.Value++);
             }
             var progressIndicator = new Progress<int>(ReportProgressAsync);
-            await allocationSystem.RunSimulationAsync(output_file, progressIndicator);
+            await allocationSystem.RunSimulationAsync(output_file, output_offers, progressIndicator);
             await Dispatcher.UIThread.InvokeAsync(() => progresstext.Text = string.Format("iteration {0} completed", allocationSystem.Index + 1));
         }
 

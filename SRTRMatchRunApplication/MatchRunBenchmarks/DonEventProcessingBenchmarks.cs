@@ -141,10 +141,10 @@ namespace MatchRunBenchmarks
         }
 
         [Benchmark]
-        public List<(string cand_id, string organ, string rank, HashSet<string> null_cand_ids)> AllocateBenchmark()
+        public void AllocateBenchmark()
         {
-            var results = allocation_system.Allocate(candidates, donor);
-            return results;
+            allocation_system.Allocate(candidates, donor, allocation_system.Events.Peek().Event_datetime, false, "");
+            return;
         }
 
         [Benchmark]
@@ -175,7 +175,7 @@ namespace MatchRunBenchmarks
         public string AllocateStep4PlaceOrgan()
         {
             var segment = allocation.MatchRunSegments[0];
-            return metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, fields, allocation_system.Random);
+            return metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, fields, allocation_system.Random).accepted;
         }
     }
 }
