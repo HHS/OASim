@@ -29,8 +29,9 @@ namespace SimulationEngine
         /// <param name="candidates">the candidates to recieve the organ</param>
         /// <param name="fields">the dictionary of fields</param>
         /// <param name="random">the random number generator</param>
+        /// <param name="aggr_candidates">list of candidates to use for aggregation</param>
         /// <returns>The ID of the candidate that recieved the organ and the IDs of the candidates that declined it</returns>
-        public (string accepted, List<string> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random);
+        public ((string accepted, double probability), List<(string id, double probability)> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random, List<Candidate> aggr_candidates);
 
         /// <summary>
         /// Adds the fields required by this placement model to the given collection of required fields.
@@ -77,13 +78,14 @@ namespace SimulationEngine
         /// <param name="candidates">the candidates to recieve the organ</param>
         /// <param name="fields">the dictionary of fields</param>
         /// <param name="random">the random number generator</param>
+        /// <param name="aggr_candidates">list of candidates to use for aggregation</param>
         /// <returns>The ID of the candidate that recieved the organ and the IDs of the candidates that declined it</returns>
-        public (string accepted, List<string> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
+        public ((string accepted, double probability), List<(string id, double probability)> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random, List<Candidate> aggr_candidates)
         {
-            var declined = new List<string>();
-            if (Index == null || Index >= candidates.Count) return (null, declined);
+            var declined = new List<(string, double)>();
+            if (Index == null || Index >= candidates.Count) return ((null, 0), declined);
             (candidates[Index.GetValueOrDefault()].MatchRunResult as PotentialRecipient).Offered = true;
-            return (candidates[Index.GetValueOrDefault()].Id, declined);
+            return ((candidates[Index.GetValueOrDefault()].Id, 1), declined);
         }
 
         /// <summary>
@@ -153,12 +155,14 @@ namespace SimulationEngine
         /// <param name="candidates">the candidates to recieve the organ</param>
         /// <param name="fields">the dictionary of fields</param>
         /// <param name="random">the random number generator</param>
+        /// <param name="aggr_candidates">list of candidates to use for aggregation</param>
         /// <returns>The ID of the candidate that recieved the organ and the IDs of the candidates that declined it</returns>
-        public (string accepted, List<string> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
+        public ((string accepted, double probability), List<(string id, double probability)> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random, List<Candidate> aggr_candidates)
         {
             Log.Information("Placing donor {@donor} using model {@Name}",donor.Id,Name);
             string selected_id = null;
-            var declined = new List<string>();
+            double selected_probability = 0;
+            var declined = new List<(string, double)>();
             for (int i = 0; i < candidates.Count; i++)
             {
                 if (i > Cutoff)
@@ -167,23 +171,24 @@ namespace SimulationEngine
                     break;
                 }
                 (candidates[i].MatchRunResult as PotentialRecipient).Offered = true;
-                var result = Terms.Evaluate(donor, candidates[i], candidates, fields);
+                var result = Terms.Evaluate(donor, candidates[i], aggr_candidates, fields, new FieldCache());
                 var acceptance_probability = Math.Exp(result) / (1 + Math.Exp(result));
                 var draw = random.NextDouble();
                 if (draw <= acceptance_probability)
                 {
                     Log.Information("Offer {@i} accepted by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].Id,acceptance_probability,draw);
                     selected_id = candidates[i].Id;
+                    selected_probability = acceptance_probability;
                     break;
                 }
                 else
                 {
                     Log.Debug("Offer {@i} rejected by {@candidate}: probability {@acceptance_probability}, draw {@draw}",i,candidates[i].Id,acceptance_probability,draw);
-                    declined.Add(candidates[i].Id);
+                    declined.Add((candidates[i].Id, acceptance_probability));
                 }
             }
             if (selected_id is null) Log.Debug("Discarding organ from {@donor}",donor.Id);
-            return (selected_id, declined);
+            return ((selected_id, selected_probability), declined);
         }
 
         /// <summary>
@@ -257,8 +262,9 @@ namespace SimulationEngine
         /// <param name="candidates">the candidates to recieve the organ</param>
         /// <param name="fields">the dictionary of fields</param>
         /// <param name="random">the random number generator</param>
+        /// <param name="aggr_candidates">list of candidates to use for aggregation</param>
         /// <returns>The ID of the candidate that recieved the organ and the IDs of the candidates that declined it</returns>
-        public (string accepted, List<string> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random)
+        public ((string accepted, double probability), List<(string id, double probability)> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random, List<Candidate> aggr_candidates)
         {
             Log.Information("Placing donor {@donor} using model {@Name}",donor.Id,Name);
             int historical_offer_number = (int)donor.Values[OfferField];
@@ -278,7 +284,7 @@ namespace SimulationEngine
                 Log.Debug("Allocating to candidate {@cand_id}", selected_id);
                 (candidates[new_offer_number - 1].MatchRunResult as PotentialRecipient).Offered = true;
             }
-            return (selected_id, new List<string>());
+            return ((selected_id, 1), new List<(string, double)>());
         }
 
         /// <summary>

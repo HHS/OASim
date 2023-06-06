@@ -192,14 +192,14 @@ namespace SimulationEngine
             }
             else
             {
-                var offer_headers = $"iteration,{donid},{candid},rank,segment,accepted";
+                var offer_headers = $"iteration,{donid},{candid},rank,segment,accepted,probability";
                 var iteration_offers = new List<Offer>();
                 foreach (var iteration in Iterations)
                 {
                     iteration_offers.AddRange(iteration.Offers);
                 }
                 var offer_results = iteration_offers.OrderBy(x => x.iteration).ThenBy(x => x.date);
-                var offer_strings = offer_results.Select(y => string.Join(",", y.iteration, y.don_id, y.cand_id, y.rank, y.segment, y.accepted)).Prepend(offer_headers);
+                var offer_strings = offer_results.Select(y => string.Join(",", y.iteration, y.don_id, y.cand_id, y.rank, y.segment, y.accepted, y.probability)).Prepend(offer_headers);
 
                 var offer_name = Path.GetFileNameWithoutExtension(output_file) + "_output_offers" + Path.GetExtension(output_file);
                 var offer_filename = Path.Combine(Path.GetDirectoryName(output_file), offer_name);

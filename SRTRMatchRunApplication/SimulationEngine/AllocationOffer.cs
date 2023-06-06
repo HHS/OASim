@@ -12,7 +12,9 @@ namespace SimulationEngine
         public bool accepted { get; set; }
         public string segment { get; set; }
 
-        public Offer(DateTime dt, int iter, string don, string cand, string rnk, bool accpt, string sgmnt)
+        public double probability { get; set; }
+
+        public Offer(DateTime dt, int iter, string don, string cand, string rnk, bool accpt, string sgmnt, double prob)
         {
             date = dt;
             iteration = iter;
@@ -21,6 +23,7 @@ namespace SimulationEngine
             rank = rnk;
             accepted = accpt;
             segment = sgmnt;
+            probability = prob;
         }
     }
 }
