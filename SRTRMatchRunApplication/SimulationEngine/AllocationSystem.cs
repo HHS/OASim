@@ -226,7 +226,7 @@ namespace SimulationEngine
                             else if (LogInfo) Log.Information("Candidate does not match SegmentFilter {@candinfo}", new { candid = cand.Id, segment = segment.Name });
                         }
                         // run the placement model
-                        var (selected_cand, declined) = Metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, Fields, Random);
+                        var ((selected_cand, selected_cand_prob), declined) = Metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, Fields, Random, potential_recipients);
                         // OnSuccess
                         if (selected_cand != null)
                         {
@@ -240,10 +240,10 @@ namespace SimulationEngine
                                 var segment_name = "\"" + segment.Name + "\"";
                                 foreach (var decline in declined)
                                 {
-                                    var declined_rank = (Candidates[decline].MatchRunResult as PotentialRecipient).Rank.ToString();
-                                    Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, decline, declined_rank, false, segment_name));
+                                    var declined_rank = (Candidates[decline.id].MatchRunResult as PotentialRecipient).Rank.ToString();
+                                    Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, decline.id, declined_rank, false, segment_name, decline.probability));
                                 }
-                                Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, selected_cand, rank, true, segment_name));
+                                Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, selected_cand, rank, true, segment_name, selected_cand_prob));
                             }
                             // remove organ(s) from donor and record transplant to recipient
                             foreach (var remove in segment.OnSuccess.Remove)
@@ -271,11 +271,11 @@ namespace SimulationEngine
                                 var segment_name = "\"" + segment.Name + "\"";
                                 foreach (var decline in declined)
                                 {
-                                    var declined_cand = Candidates[decline];
+                                    var declined_cand = Candidates[decline.id];
                                     var declined_rank = (declined_cand.MatchRunResult as PotentialRecipient).Rank.ToString();
-                                    Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, decline, declined_rank, false, segment_name));
+                                    Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, decline.id, declined_rank, false, segment_name, decline.probability));
                                 }
-                                Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, "", "", true, segment_name));
+                                Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, "", "", true, segment_name, 0));
                             }
                             // remove organs from donor
                             foreach (var remove in segment.OnFailure.Remove)
