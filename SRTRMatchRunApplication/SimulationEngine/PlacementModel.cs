@@ -23,14 +23,17 @@ namespace SimulationEngine
         public string Name { get; set; }
 
         /// <summary>
-        /// Returns the id of the candidate who received the organ and returns null if the organ was discarded
+        /// Returns the id and acceptance probability of the candidate who received the organ and the list of ids and probabilities of declines
         /// </summary>
         /// <param name="donor">the donor to place</param>
         /// <param name="candidates">the candidates to recieve the organ</param>
         /// <param name="fields">the dictionary of fields</param>
         /// <param name="random">the random number generator</param>
         /// <param name="aggr_candidates">list of candidates to use for aggregation</param>
-        /// <returns>The ID of the candidate that recieved the organ and the IDs of the candidates that declined it</returns>
+        /// <returns>
+        /// The ID and probability of the candidate that received the organ and the IDs and probabilities of the candidates that declined it.
+        /// Non-placement is indicated by a null value for receiving candidate ID
+        /// </returns>
         public ((string accepted, double probability), List<(string id, double probability)> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random, List<Candidate> aggr_candidates);
 
         /// <summary>
@@ -79,7 +82,7 @@ namespace SimulationEngine
         /// <param name="fields">the dictionary of fields</param>
         /// <param name="random">the random number generator</param>
         /// <param name="aggr_candidates">list of candidates to use for aggregation</param>
-        /// <returns>The ID of the candidate that recieved the organ and the IDs of the candidates that declined it</returns>
+        /// <returns>The ID and probability of 1 of the candidate that recieved the organ and an empty list of declines</returns>
         public ((string accepted, double probability), List<(string id, double probability)> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random, List<Candidate> aggr_candidates)
         {
             var declined = new List<(string, double)>();
@@ -156,7 +159,7 @@ namespace SimulationEngine
         /// <param name="fields">the dictionary of fields</param>
         /// <param name="random">the random number generator</param>
         /// <param name="aggr_candidates">list of candidates to use for aggregation</param>
-        /// <returns>The ID of the candidate that recieved the organ and the IDs of the candidates that declined it</returns>
+        /// <returns>The ID and probability of the candidate that recieved the organ and the IDs and probabilities of the candidates that declined it</returns>
         public ((string accepted, double probability), List<(string id, double probability)> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random, List<Candidate> aggr_candidates)
         {
             Log.Information("Placing donor {@donor} using model {@Name}",donor.Id,Name);
@@ -263,7 +266,7 @@ namespace SimulationEngine
         /// <param name="fields">the dictionary of fields</param>
         /// <param name="random">the random number generator</param>
         /// <param name="aggr_candidates">list of candidates to use for aggregation</param>
-        /// <returns>The ID of the candidate that recieved the organ and the IDs of the candidates that declined it</returns>
+        /// <returns>The ID and probability of 1 of the candidate that recieved the organ and an empty list of declines</returns>
         public ((string accepted, double probability), List<(string id, double probability)> declined) PlaceOrgan(Donor donor, List<Candidate> candidates, Dictionary<string, IField> fields, Random random, List<Candidate> aggr_candidates)
         {
             Log.Information("Placing donor {@donor} using model {@Name}",donor.Id,Name);
