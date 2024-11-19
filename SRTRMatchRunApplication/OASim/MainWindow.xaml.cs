@@ -238,7 +238,7 @@ namespace OASim
                     WriteToInfoBox("Log file written with level " + inputpanel.log_level);
                 }
                 // output the sorted candidates to file     
-                var (output, output_offers) = system.WriteSimulationResults(inputpanel.output_file.value, inputpanel.output_offers);
+                var (output, output_offers, preplacement_output) = system.WriteSimulationResults(inputpanel.output_file.value, inputpanel.output_offers);
 
                 var message = "The simulation has been completed" + Environment.NewLine + Environment.NewLine;
 
@@ -257,7 +257,9 @@ namespace OASim
                 if (inputpanel.output_offers)
                 {
                     WriteToInfoBox($"Output offers written to {output_offers}");
+                    WriteToInfoBox($"Preplacement offers written to {preplacement_output}");
                     message += $"{Environment.NewLine}{Environment.NewLine}Output offers written to {output_offers}";
+                    message += $"{Environment.NewLine}{Environment.NewLine}Preplacement written to {preplacement_output}";
                 }
 
                 FinishRun();

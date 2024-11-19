@@ -66,6 +66,10 @@ namespace SimulationEngine
         /// </summary>
         public List<Offer> Offers = new();
         /// <summary>
+        /// The results of preplacements saved if flag is on
+        /// </summary>
+        public List<Preplacement> Preplacements = new();
+        /// <summary>
         /// Flag for logging
         /// </summary>
         public bool LogInfo { get; set; }
@@ -225,25 +229,81 @@ namespace SimulationEngine
                             }
                             else if (LogInfo) Log.Information("Candidate does not match SegmentFilter {@candinfo}", new { candid = cand.Id, segment = segment.Name });
                         }
+                        // run the preplacement model
+                        if (segment.PreplacementModel != null)
+                        {
+                            var preplacementResult = Metapolicy.PreplacementModels[segment.PreplacementModel].PreplaceOrgan(donor, filtered_cands, Fields, Random, potential_recipients);
+                            if (preplacementResult.Outcome == PreplacementOutcome.non_utilized)
+                            {
+                                // remove organs from donor
+                                foreach (var remove in segment.OnFailure.Remove)
+                                {
+                                    var organ = remove.Evaluate(donor, null, null, Fields, null);
+                                    if (donor.Organs.Remove(organ))
+                                    {
+                                        Placements.Add(new Placement(update_datetime, Index + 1, donor.Id, "", "", organ, preplacementResult.ModelName));
+                                        if (save_offers) Preplacements.Add(new Preplacement(update_datetime, Index + 1, donor.Id, "", preplacementResult.ModelName, preplacementResult.Outcome.ToString(), preplacementResult.PreplacedProb));
+                                        if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after non-utilization decision", organ, donor.Id);
+                                    }
+                                    if (!donor.Organs.Any()) return;
+                                }
+                                // check if we need to end the matchrun
+                                if (segment.OnFailure.EndMatchRun.Evaluate(donor, null, null, Fields, null))
+                                {
+                                    break;
+                                }
+                                else continue;
+                            }
+                            else if (preplacementResult.Outcome == PreplacementOutcome.assigned)
+                            {
+                                // if a candidate was found, set them as transplanted
+                                var candidate = filtered_cands.First(x => x.Id == preplacementResult.PlacedCandId);
+                                candidate.Transplanted = true;
+                                var rank = (candidate.MatchRunResult as PotentialRecipient).Rank.ToString();
+                                // remove organ(s) from donor and record transplant to recipient
+                                foreach (var remove in segment.OnSuccess.Remove)
+                                {
+                                    var organ = remove.Evaluate(donor, candidate, filtered_cands, Fields, null);
+                                    if (donor.Organs.Remove(organ))
+                                    {
+                                        Placements.Add(new Placement(update_datetime, Index + 1, donor.Id, preplacementResult.PlacedCandId, rank, organ, preplacementResult.ModelName));
+                                        if (save_offers) Preplacements.Add(new Preplacement(update_datetime, Index + 1, donor.Id, preplacementResult.PlacedCandId, preplacementResult.ModelName, preplacementResult.Outcome.ToString(), preplacementResult.PreplacedProb));
+                                        if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after assigned placement with Candidate {@candidate}", organ, donor.Id, candidate.Id);
+                                    }
+                                    if (!donor.Organs.Any()) return;
+                                }
+                                // check if we need to end the matchrun
+                                if (segment.OnSuccess.EndMatchRun.Evaluate(donor, candidate, filtered_cands, Fields, null))
+                                {
+                                    break;
+                                }
+                                else continue;
+                            }
+                            else if (preplacementResult.Outcome == PreplacementOutcome.delegated)
+                            {
+                                if (save_offers) Preplacements.Add(new Preplacement(update_datetime, Index + 1, donor.Id, preplacementResult.PlacedCandId, preplacementResult.ModelName, preplacementResult.Outcome.ToString(), preplacementResult.PreplacedProb));
+                                if (LogInfo) Log.Information("Donor {@donor} has been delegated to be placed", donor.Id);
+                            }
+                        }
                         // run the placement model
-                        var ((selected_cand, selected_cand_prob), declined) = Metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, Fields, Random, potential_recipients);
+                        var placementResult = Metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, Fields, Random, potential_recipients);
                         // OnSuccess
-                        if (selected_cand != null)
+                        if (placementResult.Outcome)
                         {
                             // if a candidate was found, set them as transplanted
-                            var candidate = filtered_cands.First(x => x.Id == selected_cand);
+                            var candidate = filtered_cands.First(x => x.Id == placementResult.PlacedCandId);
                             candidate.Transplanted = true;
                             var rank = (candidate.MatchRunResult as PotentialRecipient).Rank.ToString();
                             // record offers if flag is set
                             if (save_offers)
                             {
                                 var segment_name = "\"" + segment.Name + "\"";
-                                foreach (var decline in declined)
+                                foreach (var decline in placementResult.Declines)
                                 {
                                     var declined_rank = (Candidates[decline.id].MatchRunResult as PotentialRecipient).Rank.ToString();
                                     Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, decline.id, declined_rank, false, segment_name, decline.probability));
                                 }
-                                Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, selected_cand, rank, true, segment_name, selected_cand_prob));
+                                Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, placementResult.PlacedCandId, rank, true, segment_name, placementResult.PlacedProb));
                             }
                             // remove organ(s) from donor and record transplant to recipient
                             foreach (var remove in segment.OnSuccess.Remove)
@@ -251,7 +311,7 @@ namespace SimulationEngine
                                 var organ = remove.Evaluate(donor, candidate, filtered_cands, Fields, null);
                                 if (donor.Organs.Remove(organ))
                                 {
-                                    Placements.Add(new Placement(update_datetime, Index + 1, donor.Id, selected_cand, rank, organ));
+                                    Placements.Add(new Placement(update_datetime, Index + 1, donor.Id, placementResult.PlacedCandId, rank, organ, placementResult.ModelName));
                                     if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after placement with Candidate {@candidate}", organ, donor.Id, candidate.Id);
                                 }
                                 if (!donor.Organs.Any()) return;
@@ -269,13 +329,13 @@ namespace SimulationEngine
                             if (save_offers)
                             {
                                 var segment_name = "\"" + segment.Name + "\"";
-                                foreach (var decline in declined)
+                                foreach (var decline in placementResult.Declines)
                                 {
                                     var declined_cand = Candidates[decline.id];
                                     var declined_rank = (declined_cand.MatchRunResult as PotentialRecipient).Rank.ToString();
                                     Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, decline.id, declined_rank, false, segment_name, decline.probability));
                                 }
-                                Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, "", "", true, segment_name, 0));
+                                Offers.Add(new Offer(update_datetime, Index + 1, donor.Id, "", "", false, segment_name, 0));
                             }
                             // remove organs from donor
                             foreach (var remove in segment.OnFailure.Remove)
@@ -283,7 +343,7 @@ namespace SimulationEngine
                                 var organ = remove.Evaluate(donor, null, null, Fields, null);
                                 if (donor.Organs.Remove(organ))
                                 {
-                                    Placements.Add(new Placement(update_datetime, Index + 1, donor.Id, "", "", organ));
+                                    Placements.Add(new Placement(update_datetime, Index + 1, donor.Id, "", "", organ, placementResult.ModelName));
                                     if (LogInfo) Log.Information("{@organ} removed from Donor {@donor} after no placement", organ, donor.Id);
                                 }
                                 if (!donor.Organs.Any()) return;

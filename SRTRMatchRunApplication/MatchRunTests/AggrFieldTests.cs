@@ -190,6 +190,51 @@ namespace MatchRunTests
             result4.Should().Be(1);
         }
 
+        // tests that it correctly aggregates non-double values 
+        [Fact]
+        public void StringAggrTest()
+        {
+            var donor = new Donor("don1", new List<string> { "organ" }, new Dictionary<string, object>());
+            var cand1 = new Candidate("cand1", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "HIUW" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand2 = new Candidate("cand2", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "MNCT" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand3 = new Candidate("cand3", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "HIUW" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand4 = new Candidate("cand4", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "MNCT" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand5 = new Candidate("cand5", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "MNCT" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand6 = new Candidate("cand6", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "CAOP" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+            var cand7 = new Candidate("cand7", new[] { "organ" }, new Dictionary<string, object>() { { "cand_center", "ALOB" } }) { MatchRunResult = new PotentialRecipient(1, "rulename1", "tiername1") };
+
+            var candlist = new List<Candidate> { cand1, cand2, cand3, cand4, cand5, cand6, cand7};
+           
+            var center_rank = new AggrField("distinct_center_count", AggrType.distinct, FromType.offered_candidates, "true", "from_dataset(cand_center)");
+            var center_rank_expr = new ExpressionField("center_count_expr", "distinct_center_count", DataType.numeric);
+            var cand_center = new InputField("cand_center", InputSource.candidate, DataType.categorical);
+            var fields = new Dictionary<string, IField>() 
+            { 
+                { "distinct_center_count", center_rank }, 
+                { "center_count_expr", center_rank_expr },
+                { "cand_center", cand_center }
+            };
+
+            (cand1.MatchRunResult as PotentialRecipient).Offered = true;
+            var result1 = (center_rank_expr.Expression as MRNumericExpression).Evaluate(donor, cand1, candlist, fields);
+            result1.Should().Be(1);
+
+            (cand2.MatchRunResult as PotentialRecipient).Offered = true;
+            (cand3.MatchRunResult as PotentialRecipient).Offered = true;
+            var result2 = (center_rank_expr.Expression as MRNumericExpression).Evaluate(donor, cand3, candlist, fields);
+            result2.Should().Be(2);
+
+            (cand4.MatchRunResult as PotentialRecipient).Offered = true;
+            (cand5.MatchRunResult as PotentialRecipient).Offered = true;
+            var result3 = (center_rank_expr.Expression as MRNumericExpression).Evaluate(donor, cand5, candlist, fields);
+            result3.Should().Be(2);
+
+            (cand6.MatchRunResult as PotentialRecipient).Offered = true;
+            (cand7.MatchRunResult as PotentialRecipient).Offered = true;
+            var result4 = (center_rank_expr.Expression as MRNumericExpression).Evaluate(donor, cand6, candlist, fields);
+            result4.Should().Be(4);
+        }
+
         // check that multiple from_dataset functions in one expression are parsed correctly
         [Fact]
         public void MultipleFromDataSetTest()

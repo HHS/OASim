@@ -58,15 +58,42 @@ namespace MatchRunTests
         }
 
         [Fact]
+        public void MetapolicyPreplacementDeserializeTest()
+        {
+            var preplacement_metapolicy = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\preplacement\\metapolicy_preplacement.yml";
+            var new_metapolicy_file = DeserializeMetapolicy(preplacement_metapolicy);
+
+            new_metapolicy_file.PreplacementModels.Count.Should().Be(2);
+
+            new_metapolicy_file.PreplacementModels[0].Name.Should().Be("FixedPreplacement");
+            new_metapolicy_file.PreplacementModels[0].Type.Should().Be(Preplacement_Type.fixed_result);
+
+            new_metapolicy_file.PreplacementModels[1].Name.Should().Be("NonUtilPreplacement");
+            new_metapolicy_file.PreplacementModels[1].Type.Should().Be(Preplacement_Type.non_utilization);
+
+        }
+
+        [Fact]
+        public void MetapolicyPreplacementTest()
+        {
+            var preplacement_metapolicy = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b_preplacement.yml";
+            var new_metapolicy = new Metapolicy(preplacement_metapolicy);
+            new_metapolicy.PreplacementModels.Count.Should().Be(3);
+            new_metapolicy.OrganAllocations[0].MatchRunSegments[0].PreplacementModel.Should().Be("FixedPreplacementAssigned");
+            new_metapolicy.OrganAllocations[1].MatchRunSegments[1].PreplacementModel.Should().Be("NonUtilizationPreplacement");
+            new_metapolicy.OrganAllocations[2].MatchRunSegments[0].PreplacementModel.Should().Be(null);
+        }
+
+        [Fact]
         public async void MetapolicyResultsTest()
         {
             var real_results = new List<Placement>
             {
-                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "KI_don_1", "KI_ID_19718", "1", "LK"),
-                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "KI_don_1", "KI_ID_27423", "2","RK"),
-                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "PK_don_1", "PK_ID_1638", "5", "PA"),
-                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "PK_don_1", "KI_ID_997", "2", "LK"),
-                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "PK_don_1", "KI_ID_5381", "4", "RK"),
+                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "KI_don_1", "KI_ID_19718", "1", "LK", "Example offer-acceptance model"),
+                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "KI_don_1", "KI_ID_27423", "2","RK", "Example offer-acceptance model"),
+                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "PK_don_1", "PK_ID_1638", "5", "PA", "Example offer-acceptance model"),
+                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "PK_don_1", "KI_ID_997", "2", "LK", "Example offer-acceptance model"),
+                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "PK_don_1", "KI_ID_5381", "4", "RK", "Example offer-acceptance model"),
             };
 
             var inputs = new SimulationInputs
@@ -80,6 +107,41 @@ namespace MatchRunTests
                     }
                 },
                 Metapolicy_File = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b.yml",
+                Random_Seed = 12345
+            };
+            var system = new SimulationSystem(inputs);
+            system.SetRequiredFields();
+            system.SetUpSystem();
+            system.Iterations[0].CreateData(system.RequiredFields, null);
+
+            await system.Iterations[0].RunSimulationAsync("", false, null);
+
+            system.Iterations[0].Placements.Should().BeEquivalentTo(real_results);
+        }
+
+        [Fact]
+        public async void MetapolicyPreplacementResultsTest()
+        {
+            var real_results = new List<Placement>
+            {
+                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "KI_don_1", "KI_ID_19718", "1", "LK", "Example offer-acceptance model"),
+                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "KI_don_1", "KI_ID_16228", "5","RK", "Example offer-acceptance model"),
+                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "PK_don_1", "", "", "PA", "Fixed Preplacement Non-Utilized Test"),
+                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "PK_don_1", "KI_ID_19434", "1", "LK", "Example offer-acceptance model"),
+                new Placement(DateTime.Parse("1/2/2022 12:00:00 AM"), 1, "PK_don_1", "KI_ID_997", "2", "RK", "Example offer-acceptance model"),
+            };
+
+            var inputs = new SimulationInputs
+            {
+                Iterations = new List<IterationInputs>
+                {
+                    new IterationInputs()
+                    {
+                        Candidate_Folder = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\cand",
+                        Donor_Folder = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\data_multi\\don"
+                    }
+                },
+                Metapolicy_File = "..\\..\\..\\..\\..\\..\\Scratch_And_Prototypes\\multiorgan\\metapolicy_kp_2b_preplacement.yml",
                 Random_Seed = 12345
             };
             var system = new SimulationSystem(inputs);

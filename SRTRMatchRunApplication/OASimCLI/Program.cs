@@ -177,7 +177,7 @@ namespace OASimCLI
                 }
 
                 // write out output from all the iterations
-                var (output, offer_output) = system.WriteSimulationResults(options.output_file, options.output_offers);
+                var (output, offer_output, preplacement_output) = system.WriteSimulationResults(options.output_file, options.output_offers);
 
                 var message = "The simulation has been completed" + Environment.NewLine;
 
@@ -186,7 +186,7 @@ namespace OASimCLI
                 else
                     message += $"Output written to: {output}";
 
-                message += options.output_offers ? $"{Environment.NewLine}Output offers written to {offer_output}" : "";
+                message += options.output_offers ? $"{Environment.NewLine}Output offers written to {offer_output}{Environment.NewLine}Preplacements written to {preplacement_output}" : "";
 
 
                 Console.WriteLine(message);

@@ -76,6 +76,7 @@ namespace MatchRunEngine
             var cands_passed_screen = candidates.Where(x => x.MatchRunResult is null || x.MatchRunResult is Null_Data).ToList();
             foreach (var candidate in cands_passed_screen)
             {
+                candidate.MatchRunResult = null;
                 for (int i = 0; i < rule.TierList.Count; i++)
                 {
                     if (rule.TierList[i].CandidateFilter.Evaluate(donor, candidate, candidates, Fields, CandDonValues))

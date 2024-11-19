@@ -161,16 +161,16 @@ namespace SimulationEngine
         /// <param name="output_file">The path of the output file</param>
         /// <param name="write_offers">If true, write out all offers in a separate file</param>
         /// <returns>the full output file path which can be in appdata if there is an error writing to output_file and offers path if write_offers is true</returns>
-        public (string output_path, string offers_path) WriteSimulationResults(string output_file, bool write_offers)
+        public (string output_path, string offers_path, string preplacement_path) WriteSimulationResults(string output_file, bool write_offers)
         {
-            var headers = $"iteration,{donid},{candid},rank,organ";
+            var headers = $"iteration,{donid},{candid},rank,organ,model_name";
             var allocation_results = new List<Placement>();
             foreach (var iteration in Iterations)
             {
                 allocation_results.AddRange(iteration.Placements);
             }
             var sorted_results = allocation_results.OrderBy(x => x.iteration).ThenBy(x => x.date);
-            var alloc_strings = sorted_results.Select(y => string.Join(",", y.iteration, y.don_id, y.cand_id, y.rank, y.organ)).Prepend(headers);
+            var alloc_strings = sorted_results.Select(y => string.Join(",", y.iteration, y.don_id, y.cand_id, y.rank, y.organ, y.model_name)).Prepend(headers);
 
             if (!write_offers)
             {
@@ -178,7 +178,7 @@ namespace SimulationEngine
                 {
                     new FileInfo(output_file).Directory.Create();
                     File.WriteAllLines(output_file, alloc_strings);
-                    return (Path.GetFullPath(output_file), "");
+                    return (Path.GetFullPath(output_file), "", "");
                 }
                 catch
                 {
@@ -187,11 +187,12 @@ namespace SimulationEngine
 
                     new FileInfo(newpath).Directory.Create();
                     File.WriteAllLines(newpath, alloc_strings);
-                    return (Path.GetFullPath(newpath), "");
+                    return (Path.GetFullPath(newpath), "", "");
                 }
             }
             else
             {
+                // create offer file
                 var offer_headers = $"iteration,{donid},{candid},rank,segment,accepted,probability";
                 var iteration_offers = new List<Offer>();
                 foreach (var iteration in Iterations)
@@ -204,12 +205,26 @@ namespace SimulationEngine
                 var offer_name = Path.GetFileNameWithoutExtension(output_file) + "_output_offers" + Path.GetExtension(output_file);
                 var offer_filename = Path.Combine(Path.GetDirectoryName(output_file), offer_name);
 
+                // create preplacement file
+                var preplacement_headers = $"iteration,{donid},{candid},model_name,outcome,probability";
+                var iteration_preplacement = new List<Preplacement>();
+                foreach (var iteration in Iterations)
+                {
+                    iteration_preplacement.AddRange(iteration.Preplacements);
+                }
+                var preplacement_results = iteration_preplacement.OrderBy(x => x.iteration).ThenBy(x => x.date);
+                var preplacement_strings = preplacement_results.Select(y => string.Join(",", y.iteration, y.don_id, y.cand_id, y.model_name, y.outcome, y.probability)).Prepend(preplacement_headers);
+
+                var preplacement_name = Path.GetFileNameWithoutExtension(output_file) + "_preplacements" + Path.GetExtension(output_file);
+                var preplacement_filename = Path.Combine(Path.GetDirectoryName(output_file), preplacement_name);
+
                 try
                 {
                     new FileInfo(output_file).Directory.Create();
                     File.WriteAllLines(output_file, alloc_strings);
                     File.WriteAllLines(offer_filename, offer_strings);
-                    return (Path.GetFullPath(output_file), Path.GetFullPath(offer_filename));
+                    File.WriteAllLines(preplacement_filename, preplacement_strings);
+                    return (Path.GetFullPath(output_file), Path.GetFullPath(offer_filename), Path.GetFullPath(preplacement_filename));
                 }
                 catch
                 {
@@ -219,10 +234,14 @@ namespace SimulationEngine
                     var newofferspath = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                                 "SRTR", "OASim", "simulation_output_offers-" + DateTime.Now.ToString("MM-dd-hh-mm-ss") + ".csv")).FullName;
 
+                    var newpreplacementpath = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                                "SRTR", "OASim", "simulation_preplacement-" + DateTime.Now.ToString("MM-dd-hh-mm-ss") + ".csv")).FullName;
+
                     new FileInfo(newpath).Directory.Create();
                     File.WriteAllLines(newpath, alloc_strings);
                     File.WriteAllLines(newofferspath, offer_strings);
-                    return (Path.GetFullPath(newpath), Path.GetFullPath(newofferspath));
+                    File.WriteAllLines(newpreplacementpath, preplacement_strings);
+                    return (Path.GetFullPath(newpath), Path.GetFullPath(newofferspath), Path.GetFullPath(newpreplacementpath));
                 }
             }
         }
