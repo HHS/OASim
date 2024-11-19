@@ -440,29 +440,55 @@ namespace MatchRunEngine
                 else // transplanted_candidates
                     internal_dataset = Candidates.Where(x => x.Transplanted).ToList();
 
-                List<double> results = new List<double>();
+                List<double> double_results = new();
+                HashSet<string> distinct_results = new();
+                int count_results = 0;
 
                 foreach (Candidate cand in internal_dataset)
-                    if (my_field.Where.Evaluate(Donor, CandidateToEvaluate, new List<Candidate> { cand }, Fields, _cache))
-                        results.Add(my_field.Expression.Evaluate(Donor, CandidateToEvaluate, new List<Candidate> { cand }, Fields, _cache));
-
-                results.Sort();
-
-                if (results.Count == 0)
                 {
-                    ParserExpression.Parameters[param] = 0;
-                    return;
+                    if (my_field.Where.Evaluate(Donor, CandidateToEvaluate, new List<Candidate> { cand }, Fields, _cache))
+                    {
+                        if (my_field.Type == AggrType.count)
+                        {
+                            count_results++;
+                        }
+                        else if (my_field.Type == AggrType.distinct)
+                        {
+                            distinct_results.Add((my_field.Expression as MRCategoricalExpression).Evaluate(Donor, CandidateToEvaluate, new List<Candidate> { cand }, Fields, _cache));
+                        }
+                        else
+                        {
+                            double_results.Add((my_field.Expression as MRNumericExpression).Evaluate(Donor, CandidateToEvaluate, new List<Candidate> { cand }, Fields, _cache));
+                        }
+                    }
                 }
 
-                ParserExpression.Parameters[param] = my_field.Type switch
+                if (my_field.Type == AggrType.count)
                 {
-                    AggrType.max => results.Max(),
-                    AggrType.mean => results.Average(),
-                    AggrType.median => results[Convert.ToInt32(Math.Ceiling(Convert.ToDouble(results.Count / 2)))],// median will be defined as the lower of the two midpoints in a list with an even number of entries
-                    AggrType.min => results.Min(),
-                    AggrType.sum => (object)results.Sum(),
-                    _ => throw new Exception("aggregate type not defined: " + my_field.Type.ToString()),
-                };
+                    ParserExpression.Parameters[param] = count_results;
+                }
+                else if (my_field.Type == AggrType.distinct)
+                {
+                    ParserExpression.Parameters[param] = distinct_results.Count;
+                }
+                else
+                {
+                    if (double_results.Count == 0)
+                    {
+                        ParserExpression.Parameters[param] = 0;
+                        return;
+                    }
+
+                    ParserExpression.Parameters[param] = my_field.Type switch
+                    {
+                        AggrType.max => double_results.Max(),
+                        AggrType.mean => double_results.Average(),
+                        AggrType.median => double_results[Convert.ToInt32(Math.Ceiling(Convert.ToDouble(double_results.Count / 2)))],// median will be defined as the lower of the two midpoints in a list with an even number of entries
+                        AggrType.min => double_results.Min(),
+                        AggrType.sum => double_results.ConvertAll(x => (double)x).Sum(),
+                        _ => throw new Exception("aggregate type not defined: " + my_field.Type.ToString()),
+                    };
+                }
             }
 
             void InSetFieldEval(string param, InSetField my_field)
@@ -944,7 +970,11 @@ namespace MatchRunEngine
                 else if (this is MRNumericExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.numeric);
                 else if (this is MRDatetimeExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.datetime);
                 else if (this is MRCollectionExpression) AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.collection);
-                else AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.categorical);
+                else
+                {
+                    AddToFieldRefs(ExpressionString.Trim('[', ']'), DataType.categorical);
+                    AddCategoricalToDictionary(ExpressionString.Trim('[', ']'), false, (false, ""));
+                }
             }
 
             // a UnaryExpression should only show up if it's a negated stand-alone boolean

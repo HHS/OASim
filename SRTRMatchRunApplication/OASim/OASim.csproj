@@ -6,7 +6,7 @@
     <StartupObject>OASim.Program</StartupObject>
     <AssemblyVersion>5.3.0.0</AssemblyVersion>
     <FileVersion>5.3.0.0</FileVersion>
-    <Version>5.3.0</Version>
+    <Version>5.4.0</Version>
     <PackageId>OASim</PackageId>
     <Authors>SRTR</Authors>
     <Company>SRTR</Company>

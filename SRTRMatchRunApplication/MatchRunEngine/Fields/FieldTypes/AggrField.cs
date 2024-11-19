@@ -5,7 +5,7 @@ namespace MatchRunEngine
     /// <summary>
     /// Defines the types of aggregation supported 
     /// </summary>
-    public enum AggrType { sum, max, min, mean, median }
+    public enum AggrType { sum, max, min, mean, median, count, distinct }
     /// <summary>
     /// Defines the types of candidates to aggregate over 
     /// </summary>
@@ -65,9 +65,9 @@ namespace MatchRunEngine
         /// </summary>
         public MRBooleanExpression Where { get; set; }
         /// <summary>
-        /// The numeric expression to apply to each matching candidate
+        /// The expression to apply to each matching candidate
         /// </summary>
-        public MRNumericExpression Expression { get; set; }
+        public MRExpression Expression { get; set; }
         /// <summary>
         /// The expression saved as a string used for output
         /// </summary>
@@ -84,14 +84,18 @@ namespace MatchRunEngine
         /// <param name="from">The subset of candidates to aggregate</param>
         /// <param name="where">The condition candidates must match</param>
         /// <param name="expression">The expression to aggregate</param>
+        /// <param name="datatype">The type of data the expression outputs</param>
         public AggrField(string name, AggrType? type, FromType? from, string where, string expression)
         {
             Name = name;
-            Type = type ?? throw new ArgumentException("!aggr fields require a Type parameter of max, min, median, mean, or sum"); // throw an exception if type is null
+            Type = type ?? throw new ArgumentException("!aggr fields require a Type parameter of max, min, median, mean, sum, count or distinct"); // throw an exception if type is null
             From = from ?? throw new ArgumentException("!aggr fields require a From parameter of transplanted_candidates, match_candidates, tier_candidates or offered_candidates"); // throw an exception if from is null
             Where = new MRBooleanExpression(where);
             WhereText = where;
-            Expression = new MRNumericExpression(expression);
+            if (type == AggrType.count || type == AggrType.distinct)
+                Expression = new MRCategoricalExpression(expression);
+            else
+                Expression = new MRNumericExpression(expression);
             ExpressionText = expression;
         }
     }

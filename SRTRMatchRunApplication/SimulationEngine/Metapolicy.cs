@@ -20,6 +20,10 @@ namespace SimulationEngine
         /// </summary>
         public Dictionary<string, IPlacementModel> PlacementModels { get; set; }
         /// <summary>
+        /// The dictionary of preplacement models to use to decide what to do with the organs
+        /// </summary>
+        public Dictionary<string, IPreplacementModel> PreplacementModels { get; set; }
+        /// <summary>
         /// List of derived field descriptors created from combining the derived field files
         /// </summary>
         public List<IFieldDescriptor> DerivedFieldDescriptors { get; set; }
@@ -60,6 +64,19 @@ namespace SimulationEngine
                     _ => throw new NotImplementedException(),
                 };
                 PlacementModels.Add(model.Name, placement_model);
+            }
+
+            // create dictionary of preplacement models
+            PreplacementModels = new Dictionary<string, IPreplacementModel>();
+            foreach (var model in descriptor.PreplacementModels)
+            {
+                IPreplacementModel preplacement_model = model.Type switch
+                {
+                    Preplacement_Type.non_utilization => new NonUtilizationModel(model.Location),
+                    Preplacement_Type.fixed_result => new FixedResultModel(model.Location),
+                    _ => throw new NotImplementedException(),
+                };
+                PreplacementModels.Add(model.Name, preplacement_model);
             }
             
             // merge the derived and lookup descriptors
@@ -122,6 +139,10 @@ namespace SimulationEngine
                 helper.AddScreenedRequiredFields(system.Value.Screens);
             }
             foreach (var model in PlacementModels.Values)
+            {
+                model.AddRequiredFields(RequiredFields);
+            }
+            foreach (var model in PreplacementModels.Values)
             {
                 model.AddRequiredFields(RequiredFields);
             }

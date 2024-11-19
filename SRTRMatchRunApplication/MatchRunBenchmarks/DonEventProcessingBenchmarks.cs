@@ -175,7 +175,7 @@ namespace MatchRunBenchmarks
         public string AllocateStep4PlaceOrgan()
         {
             var segment = allocation.MatchRunSegments[0];
-            return metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, fields, allocation_system.Random, filtered_cands).Item1.accepted;
+            return metapolicy.PlacementModels[segment.PlacementModel].PlaceOrgan(donor, filtered_cands, fields, allocation_system.Random, filtered_cands).PlacedCandId;
         }
     }
 }

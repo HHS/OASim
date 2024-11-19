@@ -259,11 +259,19 @@ namespace MatchRunEngine
         /// <returns>The list of fields found in the expression</returns>
         private List<string> ParseAggregateField(IFieldDescriptor field)
         {
-            var expression = (field as AggrFieldDescriptor).Expression ?? throw new ArgumentException("Error: Null expression", field.Name);
-            var where = (field as AggrFieldDescriptor).Where ?? throw new ArgumentException("Error: Null where expression", field.Name);
+            var fielddesciptor = (field as AggrFieldDescriptor);
+            var expression = fielddesciptor.Expression ?? throw new ArgumentException("Error: Null expression", field.Name);
+            var where = fielddesciptor.Where ?? throw new ArgumentException("Error: Null where expression", field.Name);
 
-            var MRExpr = new MRNumericExpression(expression);
+            MRExpression MRExpr;
             var WhereExpr = new MRBooleanExpression(where);
+
+            if (fielddesciptor.Type == AggrType.count || fielddesciptor.Type == AggrType.distinct)
+            {
+                MRExpr = new MRCategoricalExpression(expression);
+            }
+            else
+                MRExpr = new MRNumericExpression(expression);
 
             if (!_requiredfields.ContainsKey(field.Name))
                 _requiredfields.Add(field.Name, new RequiredField(field.Name, DataType.numeric, new HashSet<string>()));

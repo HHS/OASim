@@ -49,8 +49,12 @@ namespace MatchRunEngine
             string source;
             foreach (var field in requiredfields.Values)
             {
-                var descriptor = descriptor_list.First(x => x.Name == field.Name);
-                if (descriptor is InputFieldDescriptor)
+                var descriptor = descriptor_list.FirstOrDefault(x => x.Name == field.Name);
+                if (descriptor is null)
+                {
+                    source = "NOT DEFINED";
+                }
+                else if (descriptor is InputFieldDescriptor)
                 {
                     source = (descriptor as InputFieldDescriptor).Source.ToString();
                 }
@@ -338,7 +342,13 @@ namespace MatchRunEngine
                     }
                     else if (field is AggrField)
                     {
-                        value = new MRNumericExpression(field.Name).Evaluate(donor, candidate, candidates, Fields);
+                        var calcfield = field as AggrField;
+                        if (calcfield.Expression is MRCategoricalExpression)
+                        {
+                            value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, candidates, Fields);
+                        }
+                        else
+                            value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, candidates, Fields);
                     }
                     else if (field is HLACheckField)
                     {

@@ -44,6 +44,14 @@ namespace SimulationEngine
         public PlacementModelDescriptor() { }
     }
 
+    public class PreplacementModelDescriptor
+    {
+        public string Name { get; set; }
+        public string Location { get; set; }
+        public Preplacement_Type Type { get; set; }
+        public PreplacementModelDescriptor() { }
+    }
+
     public class MatchRunSegmentEndpoint
     {
         public List<MRCategoricalExpression> Remove { get; set; }
@@ -55,6 +63,7 @@ namespace SimulationEngine
     {
         public string Name { get; set; }
         public MRBooleanExpression SegmentFilter { get; set; }
+        public string? PreplacementModel { get; set; }
         public string PlacementModel { get; set; }
         public MatchRunSegmentEndpoint OnSuccess { get; set; }
         public MatchRunSegmentEndpoint OnFailure { get; set; }
@@ -82,6 +91,7 @@ namespace SimulationEngine
         public List<PolicyDescriptor> Policies { get; set; }
         public ConfigurationDescriptor Configuration { get; set; }
         public List<PlacementModelDescriptor> PlacementModels { get; set; }
+        public List<PreplacementModelDescriptor> PreplacementModels { get; set; }
         public List<OrganAllocation> OrganAllocations { get; set; }
         public MetapolicyDescriptor() { }
         public static MetapolicyDescriptor DeserializeMetapolicy(string metapolicy_path)
@@ -120,6 +130,12 @@ namespace SimulationEngine
                 Metapolicy.Configuration.Tables[i] = !string.IsNullOrWhiteSpace(Metapolicy.Configuration.Tables[i]) ? ReturnFullPath(Metapolicy.Configuration.Tables[i], metapolicy_path) : null;
             
             foreach (var model in Metapolicy.PlacementModels)
+            {
+                model.Location = !string.IsNullOrWhiteSpace(model.Location) ? ReturnFullPath(model.Location, metapolicy_path) : null;
+            }
+
+            Metapolicy.PreplacementModels ??= new List<PreplacementModelDescriptor>();
+            foreach (var model in Metapolicy.PreplacementModels)
             {
                 model.Location = !string.IsNullOrWhiteSpace(model.Location) ? ReturnFullPath(model.Location, metapolicy_path) : null;
             }
