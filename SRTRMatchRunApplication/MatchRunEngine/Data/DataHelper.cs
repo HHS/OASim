@@ -276,10 +276,19 @@ namespace MatchRunEngine
             {
                 throw new Exception($"table {table.Name} must have an id specified in the input data as {id}");
             }
+
+            var listofrows = new List<(string id, Dictionary<string, object> dictionary)>();
+
             try
             {
-                var listofrows = new List<(string id, Dictionary<string, object> dictionary)>();
                 table.Values.PrimaryKey = new DataColumn[] { table.Values.Columns[id] };
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error creating primary key ({id}) for {table.Name}: {ex.Message}");
+            }
+            try
+            {
                 foreach (DataRow row in table.Values.Rows)
                 {
                     var rowindex = table.Values.Rows.IndexOf(row);
