@@ -21,7 +21,7 @@
         /// <summary>
         /// The id of the candidate if it's placed or null
         /// </summary>
-        public string? PlacedCandId { get; set; }
+        public string PlacedCandId { get; set; }
         /// <summary>
         /// The probability of the preplacement
         /// </summary>

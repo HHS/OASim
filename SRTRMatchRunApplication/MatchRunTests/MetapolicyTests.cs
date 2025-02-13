@@ -6,6 +6,7 @@ using Xunit.Abstractions;
 using FluentAssertions;
 using SimulationEngine;
 using static SimulationEngine.MetapolicyDescriptor;
+using System.Threading.Tasks;
 
 namespace MatchRunTests
 {
@@ -85,7 +86,7 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public async void MetapolicyResultsTest()
+        public async Task MetapolicyResultsTest()
         {
             var real_results = new List<Placement>
             {
@@ -120,7 +121,7 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public async void MetapolicyPreplacementResultsTest()
+        public async Task MetapolicyPreplacementResultsTest()
         {
             var real_results = new List<Placement>
             {
@@ -155,7 +156,7 @@ namespace MatchRunTests
         }
 
         [Fact]
-        public async void MetapolicyCorrectFieldType()
+        public async Task MetapolicyCorrectFieldType()
         {
             var inputs = new SimulationInputs
             {

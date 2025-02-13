@@ -22,7 +22,8 @@ namespace OASimCLI
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
             string SMEassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(AllocationSystem)).GetName().Version.ToString();
-            Console.WriteLine($"OASim {GUIassemblyVersion} (SimulationEngine {SMEassemblyVersion}, MatchRunEngine {MREassemblyVersion})");
+            string FrameworkVersion = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription;
+            Console.WriteLine($"OASim {GUIassemblyVersion} (SimulationEngine {SMEassemblyVersion}, MatchRunEngine {MREassemblyVersion}, {FrameworkVersion})");
 
             var inputs = Parser.Default.ParseArguments<Options>(args);
             inputs.WithParsed(o =>
