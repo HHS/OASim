@@ -71,7 +71,8 @@ namespace OASim
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
             string SMEassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(AllocationSystem)).GetName().Version.ToString();
-            WriteToInfoBox($"OASim {GUIassemblyVersion} (SimulationEngine {SMEassemblyVersion}, MatchRunEngine {MREassemblyVersion})");
+            string FrameworkVersion = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription;
+            WriteToInfoBox($"OASim {GUIassemblyVersion} (SimulationEngine {SMEassemblyVersion}, MatchRunEngine {MREassemblyVersion}, {FrameworkVersion})");
             WriteToInfoBox(linebreak);
 
             try
@@ -668,9 +669,12 @@ namespace OASim
             string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
             string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
             string SMEassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(AllocationSystem)).GetName().Version.ToString();
+            string FrameworkVersion = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription;
             var message =
                 $"OASim Version {GUIassemblyVersion}, using SimulationEngine Version {SMEassemblyVersion} and MatchRunEngine Version {MREassemblyVersion} (development build)." +
-                Environment.NewLine + Environment.NewLine + Environment.NewLine +
+                Environment.NewLine + Environment.NewLine +
+                $"Execution framework: {FrameworkVersion}." +
+                Environment.NewLine + Environment.NewLine +
                 "OASim is one of a family of tools for studying the organ allocation system. " +
                 "For more information, contact the Scientific Registry of Transplant Recipients at srtr@srtr.org." +
                 Environment.NewLine + Environment.NewLine + Environment.NewLine +

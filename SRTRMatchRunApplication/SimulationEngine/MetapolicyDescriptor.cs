@@ -63,7 +63,7 @@ namespace SimulationEngine
     {
         public string Name { get; set; }
         public MRBooleanExpression SegmentFilter { get; set; }
-        public string? PreplacementModel { get; set; }
+        public string PreplacementModel { get; set; }
         public string PlacementModel { get; set; }
         public MatchRunSegmentEndpoint OnSuccess { get; set; }
         public MatchRunSegmentEndpoint OnFailure { get; set; }
@@ -163,7 +163,7 @@ namespace SimulationEngine
                 return type == typeof(MRCategoricalExpression);
             }
 
-            public object ReadYaml(IParser parser, Type type)
+            public object ReadYaml(IParser parser, Type type, ObjectDeserializer objectDeserializer)
             {
                 object value;
                 Scalar scalar = (Scalar)parser.Current;
@@ -185,7 +185,7 @@ namespace SimulationEngine
                 return value;
             }
 
-            public void WriteYaml(IEmitter emitter, object value, Type type)
+            public void WriteYaml(IEmitter emitter, object value, Type type, ObjectSerializer objectSerializer)
             {
             }
         }
