@@ -19,6 +19,11 @@ namespace MatchRunCLI
 
         static void Main(string[] args)
         {
+            string GUIassemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            string MREassemblyVersion = System.Reflection.Assembly.GetAssembly(typeof(MRFunction)).GetName().Version.ToString();
+            string FrameworkVersion = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription;
+            Console.WriteLine($"MRCalc {GUIassemblyVersion} (MatchRunEngine {MREassemblyVersion}, {FrameworkVersion})");
+
             var inputs = Parser.Default.ParseArguments<Options>(args);
 
             inputs.WithParsed(o =>
