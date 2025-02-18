@@ -116,7 +116,7 @@ namespace MRCalc
                 };
                 CancelOrWriteNextStep("Creating MatchRun System...");
                 var system = new MatchRunSystem(inputs, cancelToken.Token);
-                await ValidatePolicyAsync(system, true);
+                if (inputpanel.validate_policy) await ValidatePolicyAsync(system, true);
                 CancelOrWriteNextStep("Parsing tables and creating the list of required fields and levels...");
                 await Task.Run(() => system.SetRequiredFieldsAndParseTables());
                 CancelOrWriteTableInfo();

@@ -64,6 +64,8 @@ namespace MRCalc
 
         public string log_level = "0";
 
+        public bool validate_policy = true;
+
         public RadioButton cand_file_checker { get; set; }
         public RadioButton don_file_checker { get; set; }
 
@@ -233,6 +235,12 @@ namespace MRCalc
                     loginfo.Text = "Debug: Information and evaluation results";
                     break;
             }
+        }
+
+        public void SetValidation(object sender, RoutedEventArgs e)
+        {
+            var selection = (sender as CheckBox).IsChecked;
+            validate_policy = (bool) selection;
         }
 
         private void ShowCandInput(object sender, RoutedEventArgs e)
