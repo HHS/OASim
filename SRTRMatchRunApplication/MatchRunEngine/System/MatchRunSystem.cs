@@ -162,7 +162,7 @@ namespace MatchRunEngine
             CreateCandsAndDons();
             SetFields();
 
-            WriteFieldFeport(Candidates, Donors[0], Fields, outputLocation, _cancellationToken);
+            WriteFieldFeport(this, Donors[0], Fields, outputLocation, _cancellationToken);
 
         }
 
