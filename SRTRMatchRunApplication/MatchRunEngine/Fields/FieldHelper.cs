@@ -294,7 +294,7 @@ namespace MatchRunEngine
             return fields;
         }
 
-        public static void WriteFieldFeport(List<Candidate> candidates, Donor donor, Dictionary<string, IField> Fields, string output, CancellationToken token = default)
+        public static void WriteFieldFeport(MatchRunSystem system, Donor donor, Dictionary<string, IField> Fields, string output, CancellationToken token = default)
         {
             var fieldstocheck = Fields.Where(x => x.Key != candid && x.Key != donid).ToDictionary(y => y.Key, y => y.Value);
 
@@ -304,7 +304,9 @@ namespace MatchRunEngine
                 headers
             };
 
-            foreach (var candidate in candidates)
+            var candidates = system.RunMatchRun();
+
+            foreach (var candidate in candidates.OrderBy(x => x.Id))
             {
                 token.ThrowIfCancellationRequested();
 
@@ -345,10 +347,14 @@ namespace MatchRunEngine
                         var calcfield = field as AggrField;
                         if (calcfield.Expression is MRCategoricalExpression)
                         {
-                            value = (calcfield.Expression as MRCategoricalExpression).Evaluate(donor, candidate, candidates, Fields);
+                            var cat_aggr_field = new ExpressionField("field_helper_cat", calcfield.Name, DataType.categorical);
+                            value = (cat_aggr_field.Expression as MRCategoricalExpression).Evaluate(donor, candidate, candidates, Fields);
                         }
                         else
-                            value = (calcfield.Expression as MRNumericExpression).Evaluate(donor, candidate, candidates, Fields);
+                        {
+                            var num_aggr_field = new ExpressionField("field_helper_num", calcfield.Name, DataType.numeric);
+                            value = (num_aggr_field.Expression as MRNumericExpression).Evaluate(donor, candidate, candidates, Fields);
+                        }
                     }
                     else if (field is HLACheckField)
                     {
