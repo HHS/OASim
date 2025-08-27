@@ -594,15 +594,15 @@ namespace MatchRunEngine
                         var fieldtype = FieldRefs[fieldname.Trim('[', ']')];
 
                         if (fieldtype is DataType.boolean)
-                            args.Result = new MRBooleanExpression(fieldname).Evaluate(Donor, Candidates[0], null, Fields, _cache);
+                            args.Result = new MRBooleanExpression(fieldname).Evaluate(Donor, Candidates[0], Candidates, Fields, _cache);
                         else if (fieldtype is DataType.categorical)
-                            args.Result = new MRCategoricalExpression(fieldname).Evaluate(Donor, Candidates[0], null, Fields, _cache);
+                            args.Result = new MRCategoricalExpression(fieldname).Evaluate(Donor, Candidates[0], Candidates, Fields, _cache);
                         else if (fieldtype is DataType.collection)
-                            args.Result = new MRCollectionExpression(fieldname).Evaluate(Donor, Candidates[0], Fields, null, _cache);
+                            args.Result = new MRCollectionExpression(fieldname).Evaluate(Donor, Candidates[0], Fields, Candidates, _cache);
                         else if (fieldtype is DataType.datetime)
-                            args.Result = new MRDatetimeExpression(fieldname).Evaluate(Donor, Candidates[0], null, Fields, _cache);
+                            args.Result = new MRDatetimeExpression(fieldname).Evaluate(Donor, Candidates[0], Candidates, Fields, _cache);
                         else if (fieldtype is DataType.numeric)
-                            args.Result = new MRNumericExpression(fieldname).Evaluate(Donor, Candidates[0], null, Fields, _cache);
+                            args.Result = new MRNumericExpression(fieldname).Evaluate(Donor, Candidates[0], Candidates, Fields, _cache);
                     }
                 }
 
