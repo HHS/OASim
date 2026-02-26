@@ -162,7 +162,7 @@ namespace MatchRunEngine
         /// <returns>The full path of the given path</returns>
         public static string ReturnFullPath(string path, string current_directory)
         {
-            if (File.Exists(path))
+            if (File.Exists(path) && Path.IsPathFullyQualified(path))
             {
                 return path;
             }
