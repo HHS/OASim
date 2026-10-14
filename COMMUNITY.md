@@ -62,6 +62,26 @@ TODO: A list of CONTRIBUTORS is generated below using contributors.yml located i
 ![](https://img.shields.io/github/contributors/HHS/OASim?style=flat-square&label=Contributor%20Count(incl.%20bots)) 
 
 <!-- readme: contributors -start -->
+<table>
+	<tbody>
+		<tr>
+            <td align="center">
+                <a href="https://github.com/joshpyke">
+                    <img src="https://avatars.githubusercontent.com/u/21062586?v=4" width="100;" alt="joshpyke"/>
+                    <br />
+                    <sub><b>joshpyke</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/natalialuzuriaga">
+                    <img src="https://avatars.githubusercontent.com/u/29980737?v=4" width="100;" alt="natalialuzuriaga"/>
+                    <br />
+                    <sub><b>Natalia Luzuriaga</b></sub>
+                </a>
+            </td>
+		</tr>
+	<tbody>
+</table>
 <!-- readme: contributors -end -->
 
 <!--
