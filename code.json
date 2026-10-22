@@ -1,6 +1,6 @@
 {
   "name": "OASim",
-  "identifier": "oasim1",
+  "identifier": "oasim-109d76f3-5129-45f9-ad5b-3b6af5469fa3",
   "organization": "U.S. Department of Health & Human Services",
   "status": "Development",
   "permissions": {
@@ -27,8 +27,8 @@
   "date": {},
   "tags": [],
   "contact": {
-    "email": "opensource@cms.hhs.gov",
-    "name": "CMS OSPO"
+    "email": "",
+    "name": ""
   },
   "feedbackMechanism": "https://github.com/HHS/OASim/issues"
 }
