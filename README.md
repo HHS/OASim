@@ -10,7 +10,7 @@ OASim was created by the Scientific Registry of Transplant Recipients (SRTR), wi
 
 ### Project Vision
 
-A shared and continuously-improving toolset for simulation-based organ allocation studies.
+A continuously improving toolset for simulation-based organ allocation studies.
 
 ### Project Mission
 
