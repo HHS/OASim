@@ -3,19 +3,26 @@
 A discrete event simulator for solid organ allocation
 
 ## About the Project
-<!-- TODO: Write an about statement for this project. -->
+
+OASim (Organ Allocation Simulator) is a platform for conducting discrete-event simulations of the organ allocation system.
+
+OASim was created by the Scientific Registry of Transplant Recipients (SRTR), with oversight and funding from the Health Resources and Services Administration. SRTR operates OASim in support of the national allocation policy development work conducted by the volunteer committees of the Organ Procurement and Transplantation Network. More information on SRTR and OASim is available on the [SRTR website](https://srtr.hrsa.gov/requesting-data/srtr-simulation-analysis/).
 
 ### Project Vision
-<!-- TODO: What is the vision for this project? -->
+
+A continuously improving toolset for simulation-based organ allocation studies.
 
 ### Project Mission
-<!-- TODO: Write a mission statement for this project. -->
+
+To empower anyone interested in improving the general understanding and performance of the national organ allocation system. 
 
 ### Agency Mission
-<!-- TODO: Must include since this is an agency-led project -->
+
+To improve health outcomes through access to quality services, a skilled health workforce, and innovative, high-value programs.
 
 ### Team Mission
-<!-- TODO: Must include since this is an agency-led project -->
+
+To provide advanced statistical and epidemiological analyses related to solid organ allocation and transplantation in support of the Department of Health and Human Services and its agents in their oversight of the national organ transplantation system.
 
 ## Core Team
 
