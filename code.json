@@ -1,7 +1,8 @@
 {
   "name": "OASim",
-  "identifier": "oasim-109d76f3-5129-45f9-ad5b-3b6af5469fa3",
-  "organization": "U.S. Department of Health & Human Services",
+  "version": "",
+  "description": "",
+  "longDescription": "",
   "status": "Development",
   "permissions": {
     "licenses": [
@@ -12,23 +13,59 @@
     ],
     "usageType": [
       "governmentWideReuse"
-    ]
+    ],
+    "exemptionText": ""
   },
-  "reuseFrequency": {
-    "forks": 0
-  },
+  "organization": "U.S. Department of Health & Human Services",
   "repositoryURL": "https://github.com/HHS/OASim",
+  "repositoryHost": "",
   "repositoryVisibility": "private",
-  "languages": [],
+  "homepageURL": "",
+  "downloadURL": "",
+  "disclaimerURL": "",
+  "disclaimerText": "",
+  "vcs": "git",
+  "laborHours": 8564,
+  "reuseFrequency": {
+    "forks": 0,
+    "clones": 0
+  },
+  "platforms": [],
+  "categories": [],
+  "softwareType": "",
+  "languages": [
+    "C#",
+    "HTML",
+    "VBScript"
+  ],
   "maintenance": "internal",
   "contractNumber": [
     "0"
   ],
-  "date": {},
+  "SBOM": "https://github.com/HHS/OASim/network/dependencies",
+  "relatedCode": [],
+  "reusedCode": [],
+  "partners": [],
+  "date": {
+    "created": "2026-09-17T19:42:18Z",
+    "lastModified": "2026-10-23T17:20:53Z",
+    "metadataLastUpdated": "2026-11-01T00:15:33.290Z"
+  },
   "tags": [],
   "contact": {
     "email": "",
     "name": ""
   },
-  "feedbackMechanism": "https://github.com/HHS/OASim/issues"
+  "feedbackMechanism": "https://github.com/HHS/OASim/issues",
+  "AIUseCaseID": "0",
+  "localisation": false,
+  "repositoryType": "",
+  "userInput": false,
+  "fismaLevel": "",
+  "group": "",
+  "projects": [],
+  "systems": [],
+  "subsetInHealthcare": [],
+  "userType": [],
+  "maturityModelTier": 2
 }
